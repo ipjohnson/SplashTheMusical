@@ -143,3 +143,9 @@ xychart/parser-xychart-jison-059	pass
 xychart/parser-xychart-jison-060	pass
 xychart/parser-xychart-jison-061	pass
 xychart/parser-xychart-jison-062	pass
+xychart/stm-xychart-bakery-bars	pass
+xychart/stm-xychart-checkout-plain	pass
+xychart/stm-xychart-checkout	pass
+xychart/stm-xychart-ferry-long	pass
+xychart/stm-xychart-greenhouse-hours	pass
+xychart/stm-xychart-library-horizontal	pass

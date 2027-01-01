@@ -7,6 +7,8 @@ namespace SplashTheMusical.Diagrams.XyChart;
 /// <summary>Draws an <see cref="XyChartDrawing"/>, from the grid at the back to the texts at the front.</summary>
 internal static class XyChartEnhancedRenderer
 {
+	private const double TargetWidth = 1.5;
+
 	public static void Render(XyChartDrawing drawing, SvgWriter svg, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(drawing);
@@ -32,6 +34,11 @@ internal static class XyChartEnhancedRenderer
 			}
 
 			svg.EndElement();
+		}
+
+		foreach (var line in drawing.Events)
+		{
+			Line(svg, line.Points, line.Color, 1, "stm-xy-event", null);
 		}
 
 		if (drawing.Bars.Count > 0)
@@ -67,10 +74,33 @@ internal static class XyChartEnhancedRenderer
 			Line(svg, leader.Points, leader.Color, 1.25, "stm-xy-leader", null, "2 2");
 		}
 
+		foreach (var target in drawing.Targets)
+		{
+			if (drawing.Bars.Count > 0)
+			{
+				Line(svg, target.Points, colors.Background, TargetWidth + 2, "stm-xy-casing", null);
+			}
+
+			Line(svg, target.Points, target.Color, TargetWidth, "stm-xy-target", null, "7 4");
+		}
+
 		foreach (var line in drawing.Lines)
 		{
 			checkpoint.Check();
 			Curve(svg, line);
+		}
+
+		foreach (var dot in drawing.Dots)
+		{
+			svg.StartElement("circle");
+			svg.WriteAttribute(SvgName.Class, "stm-xy-dot");
+			svg.WriteAttribute("cx", Round(dot.At.X));
+			svg.WriteAttribute("cy", Round(dot.At.Y));
+			svg.WriteAttribute("r", XyChartDot.Radius);
+			svg.WriteAttribute(SvgName.Fill, dot.Paint.Color);
+			svg.WriteAttribute(SvgName.Stroke, dot.Paint.Background);
+			svg.WriteAttribute(SvgName.StrokeWidth, 2);
+			svg.EndElement();
 		}
 
 		foreach (var label in drawing.Labels)
@@ -157,6 +187,10 @@ internal static class XyChartEnhancedRenderer
 		XyChartLabelKind.AxisTitle => "stm-xy-title",
 		XyChartLabelKind.Series => "stm-xy-series",
 		XyChartLabelKind.Data => "stm-xy-data",
+		XyChartLabelKind.Target => "stm-xy-target-text",
+		XyChartLabelKind.Event => "stm-xy-event-text",
+		XyChartLabelKind.Called => "stm-xy-called",
+		XyChartLabelKind.Callout => "stm-xy-callout",
 		_ => "stm-xy-point",
 	};
 

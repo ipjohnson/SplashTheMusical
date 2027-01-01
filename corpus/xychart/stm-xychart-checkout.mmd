@@ -1,0 +1,11 @@
+%% @subtitle The fraud check slowed the checkout, and a queue brought it back under its target.
+%% @target 500: Under half a second
+%% @event Apr: The fraud check starts
+%% @event Jul: The fraud check moves to a queue
+xychart-beta
+    title "Time to check out, in ms"
+    x-axis [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep]
+    y-axis "ms" 0 --> 900
+    %% @callout max: Every order waited for the check
+    %% @callout last
+    line [420, 450, 480, 610, 790, 840, 520, 410, 380]

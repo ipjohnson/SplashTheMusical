@@ -1,0 +1,23 @@
+---
+config:
+  theme: dark
+---
+%% @title Fewer people took the morning ferry to the outer islands this winter
+%% @subtitle The bridge works and the new timetable each moved people to the bus.
+%% @target 900: The number of passengers under which the town pays a part of every crossing, as the council and the ferry company agreed for the years until 2030, and looks at it again each spring
+%% @target 2600: All seats of the larger boat are taken
+%% @event Week 3: The bridge at the sound is closed for repairs and every bus takes the road around the bay
+%% @event Week 4: The new timetable starts
+%% @event Week 5: The school holidays begin in the northern half of the county and in two of the islands' own schools, which are a week earlier than the schools of the town
+%% @event Week 5: The café on board closes
+%% @event Week 9: The bridge opens again
+%% @leftout The evening ferry, which another company runs.
+xychart-beta
+    title "Passengers"
+    x-axis [Week 1, Week 2, Week 3, Week 4, Week 5, Week 6, Week 7, Week 8, Week 9, Week 10, Week 11, Week 12]
+    y-axis "Passengers in a week" 0 --> 2500
+    %% @callout Week 4: The fullest crossing of the winter, when two boats went out one after the other
+    %% @callout last
+    line "The morning ferry from the town" [1820, 1790, 2210, 2480, 1610, 1480, 1390, 1220, 1010, 860, 840, 870]
+    %% @callout max: The last week of the closed bridge
+    line "The bus around the bay" [310, 330, 620, 700, 940, 1010, 1180, 1310, 820, 900, 930, 960]

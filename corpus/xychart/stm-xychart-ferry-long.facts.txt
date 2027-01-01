@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ac6af71765c0fd46
+accept	yes
+config	theme	"dark"
+drawn	yes
+label	Passengers
+label	Passengers in a week
+label	Week1
+label	Week10
+label	Week11
+label	Week12
+label	Week2
+label	Week3
+label	Week4
+label	Week5
+label	Week6
+label	Week7
+label	Week8
+label	Week9
+preamble-config	theme	"dark"
+series	line	1820,1790,2210,2480,1610,1480,1390,1220,1010,860,840,870
+series	line	310,330,620,700,940,1010,1180,1310,820,900,930,960
+title	Passengers
+type	xychart
+x-axis		Week1,Week2,Week3,Week4,Week5,Week6,Week7,Week8,Week9,Week10,Week11,Week12
+y-axis	Passengers in a week

@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d22d6310f04ffea2
+accept	yes
+drawn	yes
+label	Books
+label	Books lent by each branch
+label	Harbour
+label	Market Square
+label	Mill Lane, upper floor
+label	Old Town
+label	Station
+orientation	horizontal
+series	bar	610,720,180,430,390
+title	Books lent by each branch
+type	xychart
+x-axis		Market Square,Harbour,Mill Lane, upper floor,Station,Old Town
+y-axis	Books

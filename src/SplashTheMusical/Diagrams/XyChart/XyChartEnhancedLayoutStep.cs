@@ -24,7 +24,7 @@ namespace SplashTheMusical.Diagrams.XyChart;
 /// room for its plot, its bars or its texts.
 /// </para>
 /// </remarks>
-internal static class XyChartEnhancedLayoutStep
+internal static partial class XyChartEnhancedLayoutStep
 {
 	/// <summary>The widest name of a series at the end of its line.</summary>
 	private const double WidestSeries = 160;
@@ -71,8 +71,13 @@ internal static class XyChartEnhancedLayoutStep
 	/// <summary>The least room between two markers on a line.</summary>
 	private const double MarkerRoom = 24;
 	private const double PointGap = 8;
+	private const double PointStep = 12;
+	private const double NearPoint = PointGap + PointStep;
 	private const double FarthestPoint = 104;
 	private const double LeaderGap = 1.5;
+
+	/// <summary>The radius of the dot on a value that is called out, with the gap around it.</summary>
+	private const double DotRadius = XyChartDot.Radius + 1;
 
 	/// <summary>The room between two points under which their line is thinner.</summary>
 	private const double DenseRoom = 5;
@@ -90,7 +95,7 @@ internal static class XyChartEnhancedLayoutStep
 
 	public static FontSpec Font(XyChartLabelKind kind, string family) => kind switch
 	{
-		XyChartLabelKind.Series => new(family, 12, 700),
+		XyChartLabelKind.Series or XyChartLabelKind.Called => new(family, 12, 700),
 		XyChartLabelKind.Data => new(family, 11),
 		_ => new(family, 12),
 	};
@@ -107,12 +112,27 @@ internal static class XyChartEnhancedLayoutStep
 		public double Height { get; } = height;
 	}
 
-	/// <summary>The name of a line beside the plot, with the place it wants.</summary>
-	private sealed class EndName(XyChartSeries series, Block text)
+	/// <summary>The name of a line, or the words of a target or an event, beside the plot with the place it wants.</summary>
+	/// <param name="markWidth">The width of the numbered mark that may stand for it.</param>
+	private sealed class SideText(Block text, double markWidth)
 	{
-		public XyChartSeries Series { get; } = series;
+		/// <summary>The line it names, or <c>null</c> for a target or an event.</summary>
+		public XyChartSeries? Series { get; init; }
+
+		/// <summary>The target or the event, or <c>null</c> for a name.</summary>
+		public XyChartRemark? Remark { get; init; }
+
+		/// <summary>The text under the chart when <see cref="IsMark"/>.</summary>
+		public FrameNote? Note { get; init; }
+
+		/// <summary>Whether a numbered mark stands in its place.</summary>
+		public bool IsMark { get; set; }
 
 		public Block Text { get; } = text;
+
+		public double Width => IsMark ? markWidth : Text.Width;
+
+		public double Height => IsMark ? NumberedMark.Height + 4 : Text.Height;
 
 		public double Wanted { get; set; }
 
@@ -133,7 +153,7 @@ internal static class XyChartEnhancedLayoutStep
 		OverLinesWithoutLeader,
 	}
 
-	private sealed class Step
+	private sealed partial class Step
 	{
 		private readonly XyChartDocument _document;
 		private readonly DiagramRenderContext _context;
@@ -146,6 +166,7 @@ internal static class XyChartEnhancedLayoutStep
 		private readonly List<XyChartSeries> _series = [];
 		private readonly bool _horizontal;
 		private readonly string? _title;
+		private readonly XyChartDetails _details;
 
 		/// <summary>The names of the categories, or <c>null</c> when the axis has numbers.</summary>
 		private readonly List<string>? _names;
@@ -182,8 +203,12 @@ internal static class XyChartEnhancedLayoutStep
 		private List<(double At, string Text)> _numbers = [];
 		private List<Block> _rowNames = [];
 		private int _everyRow = 1;
-		private readonly List<EndName> _ends = [];
+
+		/// <summary>The names of the lines and then the words of the targets.</summary>
+		private readonly List<SideText> _ends = [];
 		private double _endsSize;
+		private readonly List<SideText> _events = [];
+		private double _eventsSize;
 		private Block? _valuesTitle;
 		private Block? _namesTitle;
 		private readonly List<XyChartSeries> _inLegend = [];
@@ -212,6 +237,16 @@ internal static class XyChartEnhancedLayoutStep
 			{
 				_barSeries += series.IsBar ? 1 : 0;
 				_slots = _names is null ? Math.Max(_slots, series.Values.Count) : _slots;
+			}
+
+			_details = new XyChartDetails(document, _db, _series);
+			for (var i = _details.Events.Count - 1; i >= 0; i--)
+			{
+				if (IsOffAxis(_details.Events[i]))
+				{
+					_details.Notes.Insert(0, new FrameNote(_details.Events[i].Text, _details.Events[i].Name));
+					_details.Events.RemoveAt(i);
+				}
 			}
 
 			var title = _db.Title.Length > 0 ? XyChartText.ShownOf(_db.Title) : document.Title is { } given ? Parsing.EntityCodes.Decode(given) : null;
@@ -342,7 +377,7 @@ internal static class XyChartEnhancedLayoutStep
 		private bool IsBare()
 		{
 			var named = _series.Exists(s => s.Name.Length > 0 || s.Labels is not null);
-			var titled = _title is not null || _document.DiagramAnnotations.Count > 0;
+			var titled = _title is not null || HasWords() || _details.HasCallouts || _details.Notes.Count > 0;
 			var axes = (_db.XAxis.Title.Length > 0 && !IsHidden(_config.XAxis.ShowTitle)) || (_db.YAxis.Title.Length > 0 && !IsHidden(_config.YAxis.ShowTitle));
 			if (named || titled || axes)
 			{
@@ -350,6 +385,20 @@ internal static class XyChartEnhancedLayoutStep
 			}
 
 			return (IsHidden(_config.XAxis.ShowLabel) && IsHidden(_config.YAxis.ShowLabel)) || (_names is null && !((_config.Height ?? 500) >= BareHeight));
+		}
+
+		/// <summary>Whether an annotation of the whole chart gives the frame a text.</summary>
+		private bool HasWords()
+		{
+			foreach (var annotation in _document.DiagramAnnotations)
+			{
+				if (annotation is { Word: not "look", Ignored: false })
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		/// <summary>The ends of the value axis, which of them may move to a round step, and whether the source turns it round.</summary>
@@ -363,6 +412,11 @@ internal static class XyChartEnhancedLayoutStep
 					low = Math.Min(low, value ?? low);
 					high = Math.Max(high, value ?? high);
 				}
+			}
+
+			foreach (var target in _details.Targets)
+			{
+				(low, high) = (Math.Min(low, target.At), Math.Max(high, target.At));
 			}
 
 			XyChartRange? given = null;
@@ -443,18 +497,18 @@ internal static class XyChartEnhancedLayoutStep
 
 		private static double Size(double? given, double fallback) => given is > 0 and <= 20000 ? given.Value : fallback;
 
-		/// <summary>The height that the rows need, or that the names beside a chart do.</summary>
+		/// <summary>The height that the rows need, or that the texts beside a chart do.</summary>
 		private double LeastHeight()
 		{
+			var beside = 0.0;
+			foreach (var text in _horizontal ? _events : _ends)
+			{
+				beside += text.Height;
+			}
+
 			if (!_horizontal)
 			{
-				var names = 0.0;
-				foreach (var end in _ends)
-				{
-					names += end.Text.Height;
-				}
-
-				return names;
+				return beside;
 			}
 
 			var row = LeastSlot();
@@ -466,7 +520,7 @@ internal static class XyChartEnhancedLayoutStep
 				}
 			}
 
-			return Math.Min(_slots * row, WidestPlot);
+			return Math.Max(beside, Math.Min(_slots * row, WidestPlot));
 		}
 
 		/// <summary>Decides where the name of each series stands: at the end of its line, in the legend, or over the plot.</summary>
@@ -485,7 +539,7 @@ internal static class XyChartEnhancedLayoutStep
 
 				if (!series.IsBar && EndsAtTheSide(series))
 				{
-					_ends.Add(new EndName(series, Text(series.Name, Math.Min(WidestSeries, _width * 0.3), XyChartLabelKind.Series)));
+					_ends.Add(new SideText(Text(series.Name, Math.Min(WidestSeries, _width * 0.3), XyChartLabelKind.Series), 0) { Series = series });
 				}
 				else if (_series.Count == 1)
 				{
@@ -497,6 +551,8 @@ internal static class XyChartEnhancedLayoutStep
 					_inLegend.Add(series);
 				}
 			}
+
+			ArrangeRemarks();
 		}
 
 		/// <summary>Whether a line reaches the last place of the axis, so its name can stand beside the plot.</summary>
@@ -516,7 +572,7 @@ internal static class XyChartEnhancedLayoutStep
 			_endsSize = 0;
 			foreach (var end in _ends)
 			{
-				_endsSize = Math.Max(_endsSize, SeriesGap + end.Text.Width);
+				_endsSize = Math.Max(_endsSize, SeriesGap + end.Width);
 			}
 
 			var left = _showValues ? _widestStep + LabelGap : 0;
@@ -560,7 +616,14 @@ internal static class XyChartEnhancedLayoutStep
 			}
 
 			_left = left;
-			_top = HeaderHeight(_valuesTitle);
+			Shrink(_events, _width);
+			_eventsSize = 0;
+			foreach (var item in _events)
+			{
+				_eventsSize = Math.Max(_eventsSize, item.Height + EventGap);
+			}
+
+			_top = HeaderHeight(_valuesTitle) + _eventsSize;
 			_below = _placedNames is { } names ? LabelGap + names.Height : _numbers.Count > 0 ? LabelGap + LineHeight(XyChartLabelKind.Name) : _showValues ? LineHeight(XyChartLabelKind.Value) / 2 : 0;
 			_below += _namesTitle is { } title ? PartGap + title.Height : 0;
 		}
@@ -608,10 +671,15 @@ internal static class XyChartEnhancedLayoutStep
 
 			left = left > 0 ? left + LabelGap : 0;
 			var right = 0.0;
+			foreach (var item in _events)
+			{
+				right = Math.Max(right, SeriesGap + item.Width);
+			}
+
 			for (var pass = 0; pass < 3; pass++)
 			{
 				_plotWidth = _width - left - right;
-				var least = (_bare ? 1 : LeastPlotWidth) + _padHigh + _padLow;
+				var least = Math.Max((_bare ? 1 : LeastPlotWidth) + _padHigh + _padLow, Math.Min(_details.Targets.Count * (RemarkMarkWidth + SeriesApart), WidestPlot));
 				if (_plotWidth < least)
 				{
 					_width += least - _plotWidth;
@@ -639,64 +707,67 @@ internal static class XyChartEnhancedLayoutStep
 			_below = _endsSize + (_showValues ? LabelGap + line : 0) + (_valuesTitle is { } title ? PartGap + title.Height : 0);
 		}
 
-		/// <summary>The names of the lines stand in a row under a horizontal chart. They go in the legend when they have no room there.</summary>
+		/// <summary>
+		/// The names of the lines and the words of the targets stand in a row under a horizontal chart. Without room for all,
+		/// the names go in the legend, and then the longest words have a numbered mark.
+		/// </summary>
 		private void ArrangeEndsUnderRows()
 		{
-			_endsSize = 0;
 			var wide = 0.0;
 			foreach (var end in _ends)
 			{
-				wide += end.Text.Width + SeriesApart;
-				_endsSize = Math.Max(_endsSize, SeriesGap + end.Text.Height);
+				wide += end.Width + SeriesApart;
 			}
 
-			if (wide <= _plotWidth)
+			if (wide > _plotWidth)
 			{
-				return;
+				if (_ends[0].Series is { } first && _series.Count == 1)
+				{
+					_alone = first;
+					_aloneName = Text(_alone.Name, _width, XyChartLabelKind.Series);
+				}
+				else if (_ends[0].Series is not null)
+				{
+					_inLegend.Clear();
+					_inLegend.AddRange(_series.FindAll(s => !string.IsNullOrWhiteSpace(s.Name)));
+				}
+
+				_ = _ends.RemoveAll(e => e.Series is not null);
+				Shrink(_ends, _plotWidth);
 			}
 
 			_endsSize = 0;
-			if (_series.Count == 1)
+			foreach (var end in _ends)
 			{
-				_alone = _ends[0].Series;
-				_aloneName = Text(_alone.Name, _width, XyChartLabelKind.Series);
+				_endsSize = Math.Max(_endsSize, SeriesGap + end.Height);
 			}
-			else
-			{
-				_inLegend.Clear();
-				_inLegend.AddRange(_series.FindAll(s => !string.IsNullOrWhiteSpace(s.Name)));
-			}
-
-			_ends.Clear();
 		}
 
 		/// <summary>The room that the texts at the highest and the lowest values take past them.</summary>
 		private void ArrangePads(XyChartLabelKind kind)
 		{
-			var points = _series.Exists(s => s.Labels is not null);
+			var points = _details.HasCallouts || _series.Exists(s => s.Labels is not null);
 			var negative = _showData && _low < 0;
 			if (!_horizontal)
 			{
 				var line = LineHeight(kind) + (2 * DataGap);
-				(_padLow, _padHigh) = (negative ? line : 0, _showData || points ? line : 0);
+				_padLow = negative ? line : 0;
+				_padHigh = _showData || points ? line : 0;
+				_padHigh = Math.Max(_padHigh, CalloutRoom(_plotHeight - _padLow - _padHigh));
 				return;
 			}
 
 			var data = _showData ? WidestData() + (2 * DataGap) : 0;
 			_padLow = negative ? data : 0;
-			_padHigh = data;
-			foreach (var series in _series)
-			{
-				if (series.Labels is not null)
-				{
-					_padHigh = Math.Max(_padHigh, 40);
-				}
-			}
+			_padHigh = points ? Math.Max(data, 40) : data;
 
 			if (_reversed)
 			{
 				(_padLow, _padHigh) = (_padHigh, _padLow);
 			}
+
+			// The first pass has no width of the plot yet.
+			_padHigh = Math.Max(_padHigh, CalloutRoom((_plotWidth > 0 ? _plotWidth : _width * 0.8) - _padLow - _padHigh));
 		}
 
 		private double HeaderHeight(Block? title)
@@ -821,7 +892,8 @@ internal static class XyChartEnhancedLayoutStep
 				: _inset + (part * (AxisLength - (2 * _inset)));
 		}
 
-		private double LeastWidth() => Math.Max(Math.Min(_slots * LeastSlot(), WidestPlot), LeastPointWidth());
+		private double LeastWidth() =>
+			Math.Max(Math.Max(Math.Min(_slots * LeastSlot(), WidestPlot), Math.Min(_events.Count * (RemarkMarkWidth + SeriesApart), WidestPlot)), LeastPointWidth());
 
 		/// <summary>The least room of a slot, for its bars and for their values.</summary>
 		private double LeastSlot()
@@ -897,7 +969,7 @@ internal static class XyChartEnhancedLayoutStep
 		private FrameLayout Framed(List<FrameNote> marks, out double margin)
 		{
 			var legend = _inLegend.ConvertAll(s => LegendEntry.Series(s.Name, s.Paint));
-			var words = DiagramFrame.Of(_document.DiagramAnnotations, _title, legend, marks, []);
+			var words = DiagramFrame.Of(_document.DiagramAnnotations, _title, legend, marks, _details.Notes);
 			margin = 0;
 			var frame = FrameLayout.Of(words, _width, _height, _colors.Tones, _family, _measurer, _checkpoint);
 			if (frame.PictureX == 0)
@@ -930,7 +1002,9 @@ internal static class XyChartEnhancedLayoutStep
 			var room = new XyChartRoom(_horizontal, new ShapeBounds(left, top, right, bottom), _checkpoint);
 			DrawBars(drawing, room, Place);
 			var curves = DrawLines(drawing, room, Place);
-			DrawEnds(drawing, room, curves, left, top, right, bottom);
+			DrawEvents(drawing, room, words, frame.PictureX + margin, left, top, right, bottom);
+			DrawEnds(drawing, room, curves, words, left, top, right, bottom);
+			DrawCallouts(drawing, room, curves, words);
 			DrawPointTexts(drawing, room, curves, words);
 			DrawData(drawing, room);
 			DrawTitles(drawing, left, top, right, bottom, frame.PictureX + margin, frame.PictureY + margin);
@@ -1131,12 +1205,23 @@ internal static class XyChartEnhancedLayoutStep
 			return curves;
 		}
 
-		/// <summary>Writes the name of each line beside its end. Names that would meet move apart as little as they can.</summary>
-		private void DrawEnds(XyChartDrawing drawing, XyChartRoom room, List<(XyChartSeries Series, XyChartCurve Curve)> curves, double left, double top, double right, double bottom)
+		/// <summary>
+		/// Writes the name of each line beside its end, and draws the targets with their words there. Texts that would meet
+		/// move apart as little as they can.
+		/// </summary>
+		private void DrawEnds(XyChartDrawing drawing, XyChartRoom room, List<(XyChartSeries Series, XyChartCurve Curve)> curves, List<FrameNote> words, double left, double top, double right, double bottom)
 		{
-			var placed = new List<(EndName Name, PathPoint End)>();
+			var placed = new List<(SideText Name, PathPoint End)>();
+			var order = new List<SideText>();
 			foreach (var end in _ends)
 			{
+				if (end.Remark is { } target)
+				{
+					end.Wanted = _horizontal ? left + ValueAt(target.At) : bottom - ValueAt(target.At);
+					order.Add(end);
+					continue;
+				}
+
 				foreach (var (series, curve) in curves)
 				{
 					if (series == end.Series)
@@ -1144,13 +1229,13 @@ internal static class XyChartEnhancedLayoutStep
 						var last = curve.Points[^1];
 						end.Wanted = _horizontal ? last.X : last.Y;
 						placed.Add((end, last));
+						order.Add(end);
 					}
 				}
 			}
 
-			var order = new List<EndName>(placed.ConvertAll(p => p.Name));
 			SortByPlace(order);
-			double Extent(EndName name) => _horizontal ? name.Text.Width + SeriesApart : name.Text.Height;
+			double Extent(SideText name) => _horizontal ? name.Width + SeriesApart : name.Height;
 			if (_horizontal)
 			{
 				Spread(order, Extent, left - (SeriesApart / 2), right + (SeriesApart / 2));
@@ -1160,15 +1245,24 @@ internal static class XyChartEnhancedLayoutStep
 				Spread(order, Extent, top - LabelGap, bottom + (LabelGap / 2));
 			}
 
+			foreach (var text in order)
+			{
+				if (text.Remark is not null)
+				{
+					DrawTarget(drawing, room, text, words, left, top, right, bottom);
+				}
+			}
+
 			foreach (var (name, end) in placed)
 			{
-				var color = name.Series.TextColor;
+				var series = name.Series!;
+				var color = series.TextColor;
 				const double Clear = SeriesDrawing.MarkerRadius + 2;
 				if (_horizontal)
 				{
 					drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Series, name.Text.Lines, name.At, bottom + SeriesGap + (name.Text.Height / 2), 0, color));
 					room.AddLine([new(end.X, end.Y + Clear), new(end.X, bottom)]);
-					drawing.Leaders.Add(new XyChartLeader(name.Series.Paint.Color, [new(end.X, end.Y + Clear), new(end.X, bottom + 2), new(name.At, bottom + SeriesGap - 3)]));
+					drawing.Leaders.Add(new XyChartLeader(series.Paint.Color, [new(end.X, end.Y + Clear), new(end.X, bottom + 2), new(name.At, bottom + SeriesGap - 3)]));
 					continue;
 				}
 
@@ -1176,12 +1270,12 @@ internal static class XyChartEnhancedLayoutStep
 				if (Math.Abs(name.At - end.Y) > 1 || right - end.X > LineInset + 1)
 				{
 					room.AddLine([new(end.X + Clear, end.Y), new(right, end.Y)]);
-					drawing.Leaders.Add(new XyChartLeader(name.Series.Paint.Color, [new(end.X + Clear, end.Y), new(right + 2, end.Y), new(right + SeriesGap - 3, name.At)]));
+					drawing.Leaders.Add(new XyChartLeader(series.Paint.Color, [new(end.X + Clear, end.Y), new(right + 2, end.Y), new(right + SeriesGap - 3, name.At)]));
 				}
 			}
 		}
 
-		private static void SortByPlace(List<EndName> names)
+		private static void SortByPlace(List<SideText> names)
 		{
 			for (var i = 1; i < names.Count; i++)
 			{
@@ -1193,7 +1287,7 @@ internal static class XyChartEnhancedLayoutStep
 		}
 
 		/// <summary>Places names in their order between two ends, each as near to the place it wants as the others allow.</summary>
-		private static void Spread(List<EndName> names, Func<EndName, double> extent, double low, double high)
+		private static void Spread(List<SideText> names, Func<SideText, double> extent, double low, double high)
 		{
 			// A group of names that touch stands at the mean of what its names want.
 			var groups = new List<(int First, double Extent, double Sum, int Count)>();
@@ -1238,8 +1332,7 @@ internal static class XyChartEnhancedLayoutStep
 		}
 
 		/// <summary>
-		/// Writes the source's texts at the points of the lines, each in the first free place around its point. One without
-		/// a free place has a numbered mark, and its text stands under the chart.
+		/// Writes the source's texts at the points of the lines, each in the first free place around its point.
 		/// </summary>
 		private void DrawPointTexts(XyChartDrawing drawing, XyChartRoom room, List<(XyChartSeries Series, XyChartCurve Curve)> curves, List<FrameNote> words)
 		{
@@ -1261,52 +1354,36 @@ internal static class XyChartEnhancedLayoutStep
 						continue;
 					}
 
-					if (FreePlace(room, point, text.Width + 4, text.Height) is { } box)
-					{
-						room.AddText(box);
-						var (x, y) = ((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2);
-						drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Point, text.Lines, x, y, 0, _series.Count > 1 ? series.TextColor : _colors.Text) { Plate = box });
-						DrawLeader(box);
-						continue;
-					}
-
-					words.Add(new FrameNote(labels[i]));
-					var (width, height) = (NumberedMark.Width(words.Count, _family, _measurer) + 4, NumberedMark.Height + 4);
-					var mark = FreePlace(room, point, width, height)
-						?? FreePlace(room, point, width, height, PlaceRule.OverLines)
-						?? FreePlace(room, point, width, height, PlaceRule.OverLinesWithoutLeader)
-						?? new ShapeBounds(point.X - (width / 2), point.Y - (height / 2), point.X + (width / 2), point.Y + (height / 2));
-					room.AddText(mark);
-					drawing.Marks.Add(new PathPoint((mark.MinX + mark.MaxX) / 2, (mark.MinY + mark.MaxY) / 2));
-					DrawLeader(mark);
-
-					void DrawLeader(ShapeBounds box)
-					{
-						if (Leader(point, box) is var (from, to) && room.IsClear(from, to))
-						{
-							room.AddLine([from, to]);
-							drawing.Leaders.Add(new XyChartLeader(series.Paint.Color, [from, to]));
-						}
-					}
+					DrawNear(
+						drawing,
+						room,
+						point,
+						SeriesDrawing.MarkerRadius,
+						series.Paint.Color,
+						[text],
+						0,
+						0,
+						new FrameNote(labels[i]),
+						words,
+						(box, _) => drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Point, text.Lines, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, 0, _series.Count > 1 ? series.TextColor : _colors.Text) { Plate = box }));
 				}
 			}
 		}
 
 		/// <summary>The line from a point to the box of its text, or <c>null</c> for a box that stands beside the point.</summary>
-		private static (PathPoint From, PathPoint To)? Leader(PathPoint point, ShapeBounds box)
+		private static (PathPoint From, PathPoint To)? Leader(PathPoint point, ShapeBounds box, double reach)
 		{
 			var near = new PathPoint(Math.Clamp(point.X, box.MinX, box.MaxX), Math.Clamp(point.Y, box.MinY, box.MaxY));
 			var (dx, dy) = (near.X - point.X, near.Y - point.Y);
 			var away = Math.Sqrt((dx * dx) + (dy * dy));
-			var (first, last) = ((SeriesDrawing.MarkerRadius + 1) / away, 1 - (LeaderGap / away));
+			var (first, last) = ((reach + 1) / away, 1 - (LeaderGap / away));
 			return away > PointGap * 2 ? (new PathPoint(point.X + (dx * first), point.Y + (dy * first)), new PathPoint(point.X + (dx * last), point.Y + (dy * last))) : null;
 		}
 
 		/// <summary>The free place nearest to a point for a box: over and under it first, then beside it, then further away.</summary>
-		private ShapeBounds? FreePlace(XyChartRoom room, PathPoint point, double width, double height, PlaceRule rule = PlaceRule.Free)
+		private ShapeBounds? FreePlace(XyChartRoom room, PathPoint point, double reach, double width, double height, double nearest, double farthest, PlaceRule rule = PlaceRule.Free)
 		{
-			var farthest = rule != PlaceRule.Free ? _plotWidth + _plotHeight : FarthestPoint;
-			for (var gap = PointGap; gap <= farthest; gap += 12)
+			for (var gap = nearest; gap <= farthest; gap += PointStep)
 			{
 				for (var side = 0; side < 12; side++)
 				{
@@ -1328,7 +1405,7 @@ internal static class XyChartEnhancedLayoutStep
 					};
 					var (left, top) = (point.X + x - (width / 2), point.Y + y - (height / 2));
 					var box = new ShapeBounds(left, top, left + width, top + height);
-					if ((rule == PlaceRule.Free ? room.IsFree(box) : room.IsFreeOfTexts(box)) && (rule == PlaceRule.OverLinesWithoutLeader || Leader(point, box) is not var (from, to) || room.IsClear(from, to)))
+					if ((rule == PlaceRule.Free ? room.IsFree(box) : room.IsFreeOfTexts(box)) && (rule == PlaceRule.OverLinesWithoutLeader || Leader(point, box, reach) is not var (from, to) || room.IsClear(from, to)))
 					{
 						return box;
 					}
@@ -1351,6 +1428,11 @@ internal static class XyChartEnhancedLayoutStep
 			var height = LineHeight(XyChartLabelKind.Data);
 			foreach (var bar in drawing.Bars)
 			{
+				if (bar.IsCalled)
+				{
+					continue;
+				}
+
 				var text = DataText(bar.Value);
 				var width = Width(text, XyChartLabelKind.Data);
 				var (along, across) = _horizontal ? (width, height) : (height, width);
@@ -1376,7 +1458,7 @@ internal static class XyChartEnhancedLayoutStep
 					}
 
 					var box = DataBox(bar.Box, place * direction, direction, width, height);
-					if (!room.IsFree(box, place < 0 ? bar.Box : null))
+					if (!room.IsFree(box, place < 0 ? bar.Box : null, overEvents: true))
 					{
 						continue;
 					}

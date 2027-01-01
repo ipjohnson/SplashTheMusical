@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ac6af71765c0fd46
+box	axis	x	75.477	468	389.936	27
+box	axis	y	5	42.15	69.477	424.85
+box	axis-title	y	5	176.286	17.32	156.555
+box	category	Week1	79.367	479	43.328	16
+box	category	Week10	352.698	479	51.109	16
+box	category	Week11	384.016	479	50.078	16
+box	category	Week12	414.303	479	51.109	16
+box	category	Week2	110.17	479	43.328	16
+box	category	Week3	140.972	479	43.328	16
+box	category	Week4	171.774	479	43.328	16
+box	category	Week5	202.577	479	43.328	16
+box	category	Week6	233.379	479	43.328	16
+box	category	Week7	264.182	479	43.328	16
+box	category	Week8	294.984	479	43.328	16
+box	category	Week9	325.786	479	43.328	16
+box	plot	plot	101.031	53.421	338.827	354.882
+box	series	0	101.031	53.421	338.827	268.206
+box	series	1	101.031	244.763	338.827	163.54
+box	title	Passengers	217.632	8.356	105.625	22.15
+canvas	0	0	700	500
+font	Liberation Sans	382

@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dc854b309dc413bd
+box	axis	x	67.359	468	556.772	27
+box	axis	y	5	40.854	61.359	426.146
+box	axis-title	y	5	228.778	17	51.594
+box	category	Apr	298.363	479	21.797	16
+box	category	Aug	588.67	479	24.922	16
+box	category	Feb	151.264	479	24.125	16
+box	category	Jan	79.07	479	22.578	16
+box	category	Jul	519.211	479	17.906	16
+box	category	Jun	443.907	479	22.578	16
+box	category	Mar	224.232	479	24.125	16
+box	category	May	369.002	479	26.453	16
+box	plot	plot	68.509	50.15	554.472	416.85
+box	series	0	68.509	122.078	554.472	344.922
+box	series	1	68.509	300.003	554.472	166.997
+box	series	2	90.359	50.15	510.772	264.996
+box	title	Loaves baked each day	240.105	8.356	211.281	22.15
+canvas	0	0	700	500
+font	Liberation Sans	186
