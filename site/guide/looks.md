@@ -1,7 +1,8 @@
 # Looks
 
 A look decides how STM draws every diagram: its colours, line weights, corners, spacing and the styles of a few class
-names. With no look named, STM draws in the look `stm`, which has mermaid.js's colours and, outside gantt charts, its shapes.
+names. With no look named, STM draws in the look `stm`, which has mermaid.js's colours and, outside gantt charts and sequence
+diagrams, its shapes.
 [The look `mermaid`](#the-default-and-mermaid-js-s-drawing) draws what mermaid.js draws. Every `Mermaid` also knows ten
 looks with a design of their own: three looks each in a light and a dark palette, and four that draw shadows, glows and
 sheens:
@@ -50,7 +51,7 @@ void main() {
 
 | Look | What it draws |
 |---|---|
-| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which is the gantt chart. It draws every other type as `mermaid` does |
+| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart and the sequence diagram. It draws every other type as `mermaid` does |
 | `mermaid` | What mermaid.js draws, in every type |
 
 Every look of STM's own draws a gantt chart in the enhanced layout too. Each task's name stands in a column at the left,
@@ -61,6 +62,17 @@ it is. mermaid.js ignores them, so the source draws in every Mermaid host:
 <<< @/.vitepress/theme/diagrams/shop-plan.mmd{mermaid}
 
 <LookDiagram look="calm" diagram="plan" />
+
+A sequence diagram is drawn in the enhanced layout too. Each participant is a card, and each text stands over its own line
+or beside it. A wide text widens only the columns it stands over. Comments name the phases, give the time of a message, and
+say that one failed or is a second try:
+
+<<< @/.vitepress/theme/diagrams/room-booking.mmd{mermaid}
+
+<LookDiagram look="calm" diagram="booking" />
+
+[The enhanced layouts](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/enhanced-diagrams.md#each-types-words)
+list the words of each type.
 
 `MermaidOptions.Look = "mermaid"` and `stm render --look mermaid` ask for mermaid.js's drawing. So does an author, for
 one diagram, with a comment that mermaid.js ignores:

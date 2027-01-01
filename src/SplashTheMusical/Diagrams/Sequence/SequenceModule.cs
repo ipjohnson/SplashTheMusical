@@ -58,7 +58,7 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 		ArgumentNullException.ThrowIfNull(context);
 		if (layout.Enhanced is { } enhanced)
 		{
-			SequenceEnhancedRenderer.Render(enhanced, svg, context.SvgId, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			SequenceEnhancedRenderer.Render(enhanced, svg, context.SvgId, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint, new SequencePlayers(context.Animation, context.States, context.Messages, context.Scaled, svg.RecordsLayers));
 			return;
 		}
 
@@ -69,11 +69,16 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 	/// A participant has the theme's <c>actorBkg</c> and <c>actorBorder</c>, a note its <c>noteBkgColor</c> and
 	/// <c>noteBorderColor</c>, and an activation its <c>activationBkgColor</c> and <c>activationBorderColor</c>. A
 	/// message, <c>msg:n</c>, is the <c>n</c>th message the layout places, in the theme's <c>signalColor</c>, along its
-	/// line or its self loop.
+	/// line or its self loop. The enhanced layout gives the colours and the line that it draws.
 	/// </remarks>
 	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
 		var sequence = (SequenceLayout)layout;
+		if (sequence.Enhanced is { } enhanced)
+		{
+			return SequenceAnimation.Target(enhanced, element);
+		}
+
 		switch (element.Kind)
 		{
 			case AnimationElementKind.Note:
@@ -100,6 +105,9 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 			? color.String
 			: null;
 
+	/// <remarks>What the enhanced layout draws beside an element fades with it and moves nowhere. mermaid.js's layout has no followers.</remarks>
+	internal override (double X, double Y)? FollowerNudge(DiagramLayout layout) => ((SequenceLayout)layout).Enhanced is null ? null : (0, 0);
+
 	/// <remarks>
 	/// A participant is its column, from its top box to its bottom box, anchored at its top box. A message is its line
 	/// and its text, anchored at the middle of its line. A note and an activation are their rectangle.
@@ -107,6 +115,11 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element)
 	{
 		var sequence = (SequenceLayout)layout;
+		if (sequence.Enhanced is { } enhanced)
+		{
+			return SequenceAnimation.Place(enhanced, element);
+		}
+
 		if (element.Kind == AnimationElementKind.Note)
 		{
 			var note = SequenceRenderer.IndexOf(element.Id, "note:");

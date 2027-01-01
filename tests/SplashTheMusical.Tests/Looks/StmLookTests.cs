@@ -175,13 +175,13 @@ public class StmLookTests
 			var flowchart = XDocument.Parse(Render(look, LookSpread.SemanticClasses));
 			var sequence = XDocument.Parse(Render(look, Spread("sequence/mermaider-sequence-full")));
 			var rects = flowchart.Descendants(Svg + "rect").ToArray();
-			var actors = sequence.Descendants(Svg + "rect").Where(r => ((string?)r.Attribute("class"))?.Contains("actor-top", StringComparison.Ordinal) == true).ToArray();
-			var notes = sequence.Descendants(Svg + "rect").Where(r => (string?)r.Attribute("class") == "note").ToArray();
+			var actors = sequence.Descendants(Svg + "rect").Where(r => (string?)r.Attribute("class") == "stm-seq-card").ToArray();
+			var notes = sequence.Descendants(Svg + "rect").Where(r => (string?)r.Attribute("class") == "stm-seq-note").ToArray();
 
 			flowchart.Descendants(Svg + "path").Count(p => (string?)p.Attribute("class") == "labelTag").Should().Be(3, look.Name);
 			rects.Where(r => (string?)r.Attribute("class") == "basic label-container").All(r => (string?)r.Attribute("rx") == radius).Should().BeTrue(look.Name);
 			rects.Count(r => r.Parent?.Attribute("class")?.Value.Contains("cluster", StringComparison.Ordinal) == true && (string?)r.Attribute("rx") == radius).Should().Be(1, look.Name);
-			actors.Should().HaveCount(3, look.Name);
+			actors.Should().HaveCount(4, look.Name);
 			actors.All(r => (string?)r.Attribute("rx") == radius).Should().BeTrue(look.Name);
 			notes.Should().HaveCount(2, look.Name);
 			notes.All(r => (string?)r.Attribute("rx") == radius).Should().BeTrue(look.Name);

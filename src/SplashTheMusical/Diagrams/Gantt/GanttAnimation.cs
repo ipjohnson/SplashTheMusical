@@ -23,12 +23,6 @@ internal static class GanttAnimation
 
 	private static string[] BuildIsoFormats() => ["YYYY-MM-DD", "YYYY-MM-DD[T]HH:mm", "YYYY-MM-DD[T]HH:mm:ss", "YYYY-MM-DD[T]HH:mm:ss.SSS"];
 
-	/// <summary>
-	/// The id of the follower of a task or a section: its texts in the enhanced layout, which fade with it and stand still
-	/// while its bar or its title is raised.
-	/// </summary>
-	public static string TextsId(string element) => element + "~texts";
-
 	public static string SectionId(int index) => SectionPrefix + (index + 1).ToString(CultureInfo.InvariantCulture);
 
 	/// <summary>The db of <paramref name="document"/> as of 1970, or <c>null</c> when its dates do not resolve.</summary>
@@ -53,7 +47,7 @@ internal static class GanttAnimation
 		void Add(string prefix, ScopeElement element)
 		{
 			elements.Add((prefix, element));
-			followers.Add(new ScopeFollower(new AnimationElement(TextsId(element.Element.Id), AnimationElementKind.Node), element));
+			followers.Add(new ScopeFollower(new AnimationElement(AnimationFollowers.TextsId(element.Element.Id), AnimationElementKind.Node), element));
 		}
 
 		var tasks = new Dictionary<string, (double Start, double End)>(StringComparer.Ordinal);

@@ -3,8 +3,9 @@
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
 Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
-drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
-comments and its animations, and which every look but `mermaid` draws.
+drawing. [The gantt chart](#the-gantt-charts-layout) and [the sequence diagram](#the-sequence-diagrams-layout) have an
+enhanced layout, which draws a source's own statements, its comments and its animations, and which every look but
+`mermaid` draws.
 The section of each other type's layout says what it draws and whether a look turns it on, and
 [What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
 and when to write a [figure](figure.md), and it gives the words the two share.
@@ -570,7 +571,8 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
 - **`LookOptions.EnhancedTypes`** holds the diagram types that draw in the enhanced layout. It is empty in
   `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm`, every look a `LookDesign` makes, such as
   those of `StmLook.All`, and every `ColorSchemeLook` hold the types that are finished. They take them from
-  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt` so far.
+  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt` and
+  `sequence` so far.
 - **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
   well. Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are
   kept.
@@ -671,7 +673,7 @@ A chart plays every animation that mermaid.js's layout plays, as
 - **An effect stands on the task's bar**: a mark's ring, a badge, a raise and a sweep's growth. A callout starts after the
   texts beside the bar, and a close focus and a group hold the name too.
 - **The texts, the plan and the lines to the task fade with the bar and stand still**, because a name far from its bar would
-  move away if the bar's raise scaled it. They are in the follower that `GanttAnimation.TextsId` names.
+  move away if the bar's raise scaled it. They are in the follower that `AnimationFollowers.TextsId` names.
 - **A section is its title, and a `vert` task its text.** A section's notes and the line of a `vert` are their followers.
 
 The chart reads `useWidth`, `useMaxWidth`, `axisFormat`, `tickInterval`, `topAxis` and `displayMode` of the `gantt` config.
@@ -681,15 +683,16 @@ layout's own, so the other keys, such as `barHeight` and `leftPadding`, change n
 ### The sequence diagram's layout
 
 `SequenceEnhancedLayoutStep` and `SequenceEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Sequence` draw it from the
-same `SequenceDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `sequence`.
-It draws the words of [the comments](#sequence-diagram) and of the frame. The animations are not drawn in it yet.
+same `SequenceDb` as mermaid.js's drawing. It draws the words of [the comments](#sequence-diagram) and of the frame. A
+ZenUML diagram has a layout of its own, which no look changes.
 
 - **`SequenceColumns` places the lifelines.** A gap is as wide as the cards and the texts in it need. What stands over
   several gaps widens them evenly, and only by what they lack. So one long text widens one column and not all of them.
 - **A participant is a card with its name.** An `actor` and each other type has its sign and its word, such as "Database".
   The names of its links stand on the card. They cannot be clicked, because STM writes no link into an SVG.
 - **The cards are repeated under the rows** when those are taller than 620, unless `mirrorActors` is `false`.
-- **A `box` is a tint of its colour** behind its participants, with its text over them. A box without a colour is grey.
+- **A `box` is a tint of its colour** behind its participants, with its text over them. A pale colour stays as it is, and a
+  strong one is mixed with the background. A box without a colour is grey.
 - **A message's text stands over its line.** When the line passes other lifelines, the text stands in the gap nearest to the
   line's middle that is wide enough. When none is, it stands across the lifelines, which it interrupts. It never stands on
   an activation.
@@ -736,6 +739,18 @@ The comments add to it, in `SequenceDetails` and `SequenceEnhancedSides`:
   `activate` or `link`, is a numbered mark on the card or beside the title of the `box`. One about nothing that is drawn stands
   under the picture without a number.
 - **The legend names each sign that the picture has**: failed, tried again, worked and waiting.
+
+A diagram plays every animation that mermaid.js's layout plays, as [animation.md](animation.md#sequence-actions) says.
+`SequenceAnimation` gives the places, the colours and the lines:
+
+- **A dot, a drawn line and a stream run along the message's own line**, from the sender to the head at the receiver, and
+  around the loop of a message to its own sender. They take the line's colour.
+- **A mark's ring, a badge and a raise stand on the participant's card.** A callout of a message starts after the texts at
+  the right of its row, so its leader crosses none of them.
+- **The time, the note, the wait and the mark of a message fade with it and stand still**, and so do a participant's marks.
+  They are in the follower that `AnimationFollowers.TextsId` names.
+- **An activation that the source does not end comes with the message before it**, because no target names it.
+- **The phases, the frames of the blocks and the boxes are always shown.**
 
 The diagram reads `mirrorActors`, `hideUnusedParticipants`, `showSequenceNumbers`, `messageAlign`, `noteAlign` and
 `useMaxWidth` of the `sequence` config. The sizes, the margins and the fonts of messages, notes and actors are the layout's

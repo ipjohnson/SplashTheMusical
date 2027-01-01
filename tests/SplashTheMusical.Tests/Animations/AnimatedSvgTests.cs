@@ -54,7 +54,8 @@ public class AnimatedSvgTests
 	[Row("request-sequence")]
 	public void TheManifestIsTheFixtures(string name)
 	{
-		var animated = Mermaid.Default.Render(Fixture(name + ".mmd")).Animation!;
+		// The fixture is the contract with AgentDriver, so it stays the drawing of mermaid.js's layout.
+		var animated = Mermaid.Default.Render(Fixture(name + ".mmd"), new RenderOptions { Look = "mermaid" }).Animation!;
 
 		var differences = ManifestRules.Differences(Fixture(name + ".manifest.json"), animated.Manifest!);
 
@@ -217,7 +218,7 @@ public class AnimatedSvgTests
 	[VerifyTest]
 	public void LayersFollowTheirElementsInTheStillAndHoldWhatTheyDraw()
 	{
-		var animated = Mermaid.Default.Render(Fixture("request-sequence.mmd")).Animation!;
+		var animated = Mermaid.Default.Render(Fixture("request-sequence.mmd"), new RenderOptions { Look = "mermaid" }).Animation!;
 
 		animated.Layers.Select(l => l.Id).Should().Equal(["msg:1", "msg:2", "msg:3", "msg:4", "msg:5", "msg:6", "static:0"]);
 		animated.Layers.Select(l => l.FileName).Should().Equal(Enumerable.Range(0, 7).Select(i => $"layer-{i}.svg"));
@@ -411,7 +412,7 @@ public class AnimatedSvgTests
 	[VerifyTest]
 	public void AFrameInAStepShowsItsDotOnThePathAndItsFadesPart()
 	{
-		var animated = Mermaid.Default.Render(Fixture("request-sequence.mmd")).Animation!;
+		var animated = Mermaid.Default.Render(Fixture("request-sequence.mmd"), new RenderOptions { Look = "mermaid" }).Animation!;
 
 		// msg:1 runs linearly along M76,117L295,117 from 0s to 1s.
 		var frame = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(0.25)));

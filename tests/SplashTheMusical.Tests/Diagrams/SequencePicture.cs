@@ -447,19 +447,3 @@ public sealed class SequencePicture
 			Math.Max(Points[i - 1].Y, Points[i].Y)));
 	}
 }
-
-/// <summary>A look that turns the enhanced layout of a sequence diagram on, with the colours of another one.</summary>
-public sealed class EnhancedSequenceLook(string name = "enhanced-sequence", IDiagramLook? colors = null) : IDiagramLook
-{
-	public static EnhancedSequenceLook Instance { get; } = new();
-
-	public string Name => name;
-
-	public MermaidValue? ConfigDefaults => colors?.ConfigDefaults;
-
-	public Themes.IThemeProvider? Themes => colors?.Themes;
-
-	public IReadOnlyList<LookClass> Classes => colors?.Classes ?? [];
-
-	public LookOptions Options { get; } = (colors?.Options ?? LookOptions.Default) with { EnhancedTypes = ["sequence"] };
-}

@@ -684,6 +684,8 @@ public class AnimationSvgsTests
 		.. new[] { "auto", "build", "tour" }.Select(preset => ($"enhanced/gantt-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedGanttChart}")),
 		("enhanced/gantt-steps", $"---\nanimation:\n  steps:\n    - highlight: Build UI\n      badge: {{ at: Design the API, text: late, as: warn }}\n    - mark: {{ des1: ok, ship: fail }}\n    - highlight: Launch\n      callout: {{ at: ui, text: Waits for the texts }}\n    - highlight: freeze\n      focus: {{ at: ui, close: true }}\n    - note: {{ span: task:1..task:2, text: two weeks }}\n---\n{EnhancedGanttChart}"),
 		("enhanced/gantt-compact-sweep", $"---\ndisplayMode: compact\nanimation:\n  steps:\n    - sweep: 2024-01-06\n    - sweep: 2024-01-16\n      badge: {{ at: Build UI, text: early, as: ok }}\n    - sweep: end\n---\n{EnhancedGanttChart}"),
+		.. new[] { "auto", "build", "walk", "flow", "tour" }.Select(preset => ($"enhanced/sequence-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedSequence}")),
+		("enhanced/sequence-steps", $"---\nanimation:\n  steps:\n    - travel: Browser -> API\n      mark: {{ msg:2: ok, D: warn }}\n    - travel: {{ route: API -> API, token: token }}\n      badge: {{ at: D, text: busy, as: warn }}\n    - focus: {{ at: msg:3, close: true }}\n      callout: {{ at: msg:3, text: the slow part }}\n    - play: msg:3..msg:5\n      note: {{ span: msg:3..msg:4, text: 38 ms }}\n    - because: {{ route: D -> API, text: the index is missing }}\n      group: {{ nodes: [API, D], label: Backend, as: info }}\n---\n{EnhancedSequence}"),
 	];
 
 	private const string EnhancedGanttChart = """
@@ -700,6 +702,19 @@ public class AnimationSvgsTests
 		  section Launch
 		  Freeze :vert, freeze, 2024-01-12, 0d
 		  Ship :crit, milestone, ship, after ui, 0d
+		""";
+
+	private const string EnhancedSequence = """
+		sequenceDiagram
+		  participant B as Browser
+		  participant API
+		  participant D as Orders DB
+		  B->>+API: GET /orders
+		  API->>API: check the token
+		  Note right of API: The token lives for an hour.
+		  API->>D: SELECT orders
+		  D-->>API: 12 rows
+		  API-->>-B: 200 OK
 		""";
 
 	private static IEnumerable<(string Name, string Source, RenderOptions Options)> All() =>

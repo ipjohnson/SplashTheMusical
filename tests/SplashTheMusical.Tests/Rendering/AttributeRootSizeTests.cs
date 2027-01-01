@@ -38,7 +38,7 @@ public class AttributeRootSizeTests
 	[VerifyTest]
 	public void TheStylesheetOutputKeepsMermaidJsRootSize()
 	{
-		var root = Root(Mermaid.Default.RenderSvg(Issue882, new RenderOptions { SiteConfig = Neo }));
+		var root = Root(Mermaid.Default.RenderSvg(Issue882, new RenderOptions { Look = "mermaid", SiteConfig = Neo }));
 
 		var (_, _, width, height) = ViewBox(root);
 		Number(root, "width").Should().Be(width);

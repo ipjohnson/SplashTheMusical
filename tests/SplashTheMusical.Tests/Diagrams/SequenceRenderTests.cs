@@ -79,7 +79,7 @@ public class SequenceRenderTests
 		string[] expected = ["Alice actor-bottom", "Alice actor-top", "S actor-bottom", "S actor-top", "S stacked", "S stacked"];
 		var attributes = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes });
 		var text = look.Length == 0 ? Source : $"%%{{init: {{\"look\": \"{look}\", \"theme\": \"default\"}}}}%%\n" + Source;
-		foreach (var svg in new[] { Render(Source, look.Length == 0 ? null : look), SvgDocuments.Checked(attributes.RenderSvg(text)) })
+		foreach (var svg in new[] { Render(Source, look.Length == 0 ? null : look), SvgDocuments.Checked(attributes.RenderSvg(text, new RenderOptions { Look = "mermaid" })) })
 		{
 			var named = XDocument.Parse(svg).Descendants()
 				.Where(e => e.Name.LocalName == "rect" && e.Attribute("name") is not null)
@@ -264,7 +264,7 @@ public class SequenceRenderTests
 	private static string Render(string source, string? look = null)
 	{
 		var text = look is null ? source : $"%%{{init: {{\"look\": \"{look}\", \"theme\": \"default\"}}}}%%\n" + source;
-		return SvgDocuments.Checked(Mermaid.Default.RenderSvg(text));
+		return SvgDocuments.Checked(Mermaid.Default.RenderSvg(text, new RenderOptions { Look = "mermaid" }));
 	}
 
 	private static string Position(string? classes)

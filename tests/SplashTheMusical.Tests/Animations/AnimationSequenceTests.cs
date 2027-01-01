@@ -168,7 +168,7 @@ public class AnimationSequenceTests
 		animated.Layers.Select(l => l.Id).Should().Contain("note:1");
 		animated.Layers.Select(l => l.Id).Should().Contain("activation:1");
 		animated.Layers.Single(l => l.Id == "note:1").Svg.Should().Contain("cold start");
-		animated.Layers.Single(l => l.Id == "activation:1").Svg.Should().Contain("activation0");
+		animated.Layers.Single(l => l.Id == "activation:1").Svg.Should().Contain("stm-seq-activation");
 		svg.Should().Contain("<g class=\"stm-anim stm-anim-");
 		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 		SvgDocuments.Checked(svg);

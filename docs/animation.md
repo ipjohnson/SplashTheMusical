@@ -720,6 +720,11 @@ start. A note and an activation take `opacity`, `translate`, `scale`, `fill`, `s
 so `show` reveals them and `highlight` pulses them, but not `role`, `ghost` or the overlays drawn on a node. A focus
 leaves them at their own opacity, as it leaves the parts no target names.
 
+In the [enhanced layout](enhanced-diagrams.md#the-sequence-diagrams-layout) of a sequence diagram, what stands apart from
+a message's line and text is a follower `<msg>~texts`: its time, its note, its wait, and an activation after it that never
+ends. A participant and a note have such a follower for the marks of their notes. A follower takes the `opacity` tracks of
+its element and no `translate`, because `SequenceModule.FollowerNudge` is 0 by 0. mermaid.js's layout has none.
+
 A note's bracket is a `StateOverlay` of kind `Note`, as a group is, by an id such as `msg:4~note-0`, which
 `AttentionDrawing` places right of the diagram's box and of the state overlays' margin. It moves right past the callouts
 and notes already placed that show at the same time and that it would overlap. Its bracket and pill take the role's
@@ -825,7 +830,8 @@ shows the step's callouts and focus and the frame at the step before shows none 
   target names keep their opacity.
 - A close focus moves the view in on the boxes of the lit elements and of the callouts, groups and reasons that show
   while it holds, with a padding of 24 units, at most 3 times, kept inside the diagram, eased over 400 ms. The view
-  goes back to the whole diagram when the focus ends or is no longer close.
+  goes back to the whole diagram when the focus ends or is no longer close. In the enhanced layout of a sequence diagram
+  a participant beside a lit message counts with its card and not with its whole column.
 - A callout is its text in lines of at most 160 units, broken between words, on a box clear of the diagram's box,
   joined to its element by a leader line with a dot at its element. It takes the first side of right, left, above and
   below whose leader crosses no other node or participant box, else the side whose leader crosses fewest, and moves
@@ -1766,7 +1772,7 @@ path and `offset-distance` animated from 0% to 100%.
   them on a `g` around each part it draws: a node, a subgraph, an edge's path and its label, a message's text and
   line, and a participant's drawing at the top and the bottom. A participant's lifeline gets `stm-anim-N-fade`, which
   only its opacity animates, so a `scale` does not stretch it. Each state overlay gets the next classes after the
-  scope's elements, its followers, such as a pie's legend entries and a gantt task's texts, and its layers, such as a mockup's pointer, on a `g` around it, and the `metadata` names it as the manifest does.
+  scope's elements, its followers, such as a pie's legend entries and the texts of a gantt task or a message, and its layers, such as a mockup's pointer, on a `g` around it, and the `metadata` names it as the manifest does.
 - `opacity`, `translate` and `scale` animate that group. `translate` and `scale` are CSS's own properties, with
   `transform-box: fill-box` and `transform-origin: 50% 50%`, so they compose with the `transform` attribute of what is
   inside and scale it about its centre. `fill`, `stroke`, `stroke-width` and `dash` animate the shapes inside: a node's
@@ -2129,7 +2135,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `state/auto`, `state/composite-build` and `state/composite-run`. `AnimationSequenceTests` holds the sequence actions:
   `play` and its marks, `note` and its bracket in both outputs and each step's frame, the message ranges, the notes and
   activations as targets and in the natural order, and ZenUML's messages and outputs, and the browser check draws
-  `sequence/play-note`, `zenuml/play` and `zenuml/auto`. `AnimationArchitectureC4Tests` holds architecture and C4
+  `sequence/play-note`, `zenuml/play` and `zenuml/auto`. `SequenceEnhancedAnimationTests` holds the effects of a sequence
+  diagram in the enhanced layout to the lines of their own messages and to the cards, and the browser check draws the
+  `enhanced/sequence-` cases in the look `stm`. `AnimationArchitectureC4Tests` holds architecture and C4
   diagrams: their edges by either end, `auto` and `build`, the problems, a C4 dynamic diagram's numbered relations and
   ranges, both outputs, a still diagram's markup and a service's centre in the manifest, and the browser check draws
   `architecture/auto`, `build`, `walk`, `steps` and `highlights`, and `c4/context-steps`. `AnimationGitTests`

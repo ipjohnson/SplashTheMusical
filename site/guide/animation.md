@@ -171,7 +171,8 @@ A step of a sequence or ZenUML diagram can group its messages. `play` draws a ra
 after another, each from its sender to its receiver, and `note` brackets a span of messages beside the diagram with what
 it costs or means. `mark`, `callout` and `travel` take a message as `msg:3`, as `Browser -> API` or as
 `Browser -> API |GET /orders|`. A sequence diagram's notes are targets too, as `note:1` or by their text, and so are its
-activations, as `activation:1`.
+activations, as `activation:1`. What [a comment adds to a message](./looks#the-default-and-mermaid-js-s-drawing), such as
+its time, shows with the message.
 
 ```yaml
 animation:

@@ -11,6 +11,12 @@ internal static class AnimationFollowers
 	public const double Nudge = 4;
 
 	/// <summary>
+	/// The id of the follower that holds what an enhanced layout draws of an element beside its own shape, such as a gantt
+	/// task's texts and a message's time. It fades with the element and stands still while the shape is raised.
+	/// </summary>
+	public static string TextsId(string element) => element + "~texts";
+
+	/// <summary>
 	/// <paramref name="animation"/> with a track per follower after each of its leader's opacity and translate tracks.
 	/// A leader moved <c>d</c> out moves its follower <see cref="Nudge"/> times <c>d</c> over
 	/// <see cref="AnimationReader.HighlightPull"/>, at most <see cref="Nudge"/>, along <paramref name="toward"/>.
@@ -28,6 +34,17 @@ internal static class AnimationFollowers
 			return animation;
 		}
 
+		var byLeader = new Dictionary<AnimationElement, List<AnimationElement>>();
+		foreach (var follower in followers)
+		{
+			if (!byLeader.TryGetValue(follower.Leader.Element, out var own))
+			{
+				byLeader[follower.Leader.Element] = own = [];
+			}
+
+			own.Add(follower.Element);
+		}
+
 		var tracks = new List<AnimationTrack>(animation.Tracks.Count);
 		var added = false;
 		foreach (var track in animation.Tracks)
@@ -41,12 +58,9 @@ internal static class AnimationFollowers
 			var elements = new List<AnimationElement>();
 			foreach (var element in track.Elements)
 			{
-				foreach (var follower in followers)
+				if (byLeader.TryGetValue(element, out var own))
 				{
-					if (follower.Leader.Element == element)
-					{
-						elements.Add(follower.Element);
-					}
+					elements.AddRange(own);
 				}
 			}
 

@@ -479,7 +479,7 @@ internal sealed class AnimationScope
 	public IReadOnlyList<ScopeElement> Regions { get; private init; } = [];
 
 	/// <summary>The elements that play another element's tracks, such as a pie's legend entries, in the order they are drawn.</summary>
-	public IReadOnlyList<ScopeFollower> Followers { get; private init; } = [];
+	public IReadOnlyList<ScopeFollower> Followers { get; private set; } = [];
 
 	/// <summary>
 	/// The layers a module draws only for an animation whose tracks name them, such as a mockup's pointer and the focus
@@ -677,8 +677,8 @@ internal sealed class AnimationScope
 	/// diagram draws in the order they start, each <c>activation:&lt;n&gt;</c>.
 	/// </summary>
 	/// <remarks>
-	/// An activation is drawn when it ends: a deactivation ends the participant's latest one, or the latest of all, as
-	/// <c>bounds.endActivation</c> does, and an activation of a participant the db does not hold is none.
+	/// The followers are what the enhanced layout draws of a participant, a message or a note outside its own shape, such as
+	/// a message's time and its wait. Only an element that may have some is a leader, and mermaid.js's layout draws none of them.
 	/// </remarks>
 	public static AnimationScope Of(SequenceDocument document)
 	{
@@ -706,55 +706,63 @@ internal sealed class AnimationScope
 		var db = SequenceDb.From(document);
 		var notes = 0;
 		var signals = 0;
-		var open = new List<(string Actor, int Start, string? With)>();
-		var ended = new List<(string Actor, int Start, string? With)>();
-		string? last = null;
-		foreach (var message in db.Messages)
+		var followed = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var (actor, annotations) in db.ActorAnnotations)
 		{
-			switch (message.Type)
+			if (annotations.Count > 0)
 			{
-				case SequenceLineType.Note:
-					var id = "note:" + (++notes).ToString(System.Globalization.CultureInfo.InvariantCulture);
-					scope.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Note), null, message.Text, null, null, []) { With = last });
-					break;
-				case SequenceLineType.ActiveStart or SequenceLineType.CentralConnection or SequenceLineType.CentralConnectionReverse:
-					if (message.From is { } actor && db.Actor(actor) is not null)
-					{
-						open.Add((actor, message.Id, last));
-					}
-
-					break;
-				case SequenceLineType.ActiveEnd:
-					var index = open.FindLastIndex(a => a.Actor == message.From);
-					index = index < 0 ? open.Count - 1 : index;
-					if (index >= 0)
-					{
-						ended.Add(open[index]);
-						open.RemoveAt(index);
-					}
-
-					break;
-				case var type when SequenceLayoutStep.IsSignal(type):
-					last = "msg:" + (++signals).ToString(System.Globalization.CultureInfo.InvariantCulture);
-					break;
+				followed.Add(actor);
 			}
 		}
 
-		var started = new List<(string Actor, int Start, string? With, int Index)>(ended.Count);
-		foreach (var (actor, start, after) in ended)
+		foreach (var message in db.Messages)
 		{
-			started.Add((actor, start, after, started.Count));
+			if (message.Type == SequenceLineType.Note)
+			{
+				var id = SequenceRenderer.NoteId(notes++);
+				Follow(message, id);
+				scope.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Note), null, message.Text, null, null, []) { With = After(signals) });
+			}
+			else if (SequenceLayoutStep.IsSignal(message.Type))
+			{
+				Follow(message, SequenceRenderer.MessageId(signals++));
+			}
 		}
 
-		started.Sort((a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Index.CompareTo(b.Index));
-		var activation = 0;
-		foreach (var (actor, _, after, _) in started)
+		var activations = SequenceAnimation.Activations(db, out var unended);
+		foreach (var activation in unended)
 		{
-			var id = "activation:" + (++activation).ToString(System.Globalization.CultureInfo.InvariantCulture);
-			scope.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Activation), null, labels.GetValueOrDefault(actor, actor), null, null, []) { With = after });
+			followed.Add(SequenceAnimation.Owner(activation));
+		}
+
+		var followers = new List<ScopeFollower>(followed.Count);
+		foreach (var element in scope.Elements)
+		{
+			if (followed.Contains(element.Element.Id))
+			{
+				followers.Add(new ScopeFollower(new AnimationElement(AnimationFollowers.TextsId(element.Element.Id), AnimationElementKind.Node), element));
+			}
+		}
+
+		scope.Followers = followers;
+		for (var i = 0; i < activations.Count; i++)
+		{
+			var actor = activations[i].Actor;
+			var id = SequenceRenderer.ActivationId(i);
+			scope.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Activation), null, labels.GetValueOrDefault(actor, actor), null, null, []) { With = After(activations[i].With) });
 		}
 
 		return scope;
+
+		static string? After(int messages) => messages == 0 ? null : SequenceRenderer.MessageId(messages - 1);
+
+		void Follow(SequenceDbMessage message, string id)
+		{
+			if (message.Annotations.Count > 0)
+			{
+				followed.Add(id);
+			}
+		}
 
 		void Walk(List<SequenceStatement> statements)
 		{

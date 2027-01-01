@@ -10,15 +10,19 @@ namespace SplashTheMusical.Animations;
 /// Where an element is drawn, in the root's coordinates: <see cref="Box"/>, all of it, which a group outlines and a
 /// close focus moves the view in on, and <see cref="Anchor"/>, the part a callout's leader and a reason's line
 /// meet, which is the whole box of a node, a participant's top box, or a point on an edge or a message.
-/// <see cref="Foot"/> is a second part a leader must not cross, such as a participant's bottom box.
+/// <see cref="Foot"/> is a second part a leader must not cross, such as a participant's bottom box. <see cref="End"/> is
+/// the part a close focus moves in on instead when what runs to the element is lit too, such as a participant's card
+/// beside its message.
 /// </summary>
-internal readonly struct AttentionPlace(ShapeBounds box, ShapeBounds anchor, ShapeBounds? foot = null)
+internal readonly struct AttentionPlace(ShapeBounds box, ShapeBounds anchor, ShapeBounds? foot = null, ShapeBounds? end = null)
 {
 	public ShapeBounds Box { get; } = box;
 
 	public ShapeBounds Anchor { get; } = anchor;
 
 	public ShapeBounds? Foot { get; } = foot;
+
+	public ShapeBounds? End { get; } = end;
 }
 
 /// <summary>
@@ -897,13 +901,21 @@ internal sealed class AttentionDrawing
 	/// <summary>The transform that shows the elements' boxes with a padding as large as the root's view box allows, kept inside the diagram.</summary>
 	private static (double X, double Y, double Scale) Fit(IReadOnlyList<AnimationElement> lit, ShapeBounds beside, SvgViewBox root, Func<AnimationElement, AttentionPlace?> places)
 	{
-		var box = beside;
+		var placed = new List<AttentionPlace>(lit.Count);
+		var ends = false;
 		foreach (var element in lit)
 		{
 			if (places(element) is { } place)
 			{
-				box = box.Union(place.Box);
+				placed.Add(place);
+				ends |= place.End is null;
 			}
+		}
+
+		var box = beside;
+		foreach (var place in placed)
+		{
+			box = box.Union(ends ? place.End ?? place.Box : place.Box);
 		}
 
 		if (box.IsEmpty)

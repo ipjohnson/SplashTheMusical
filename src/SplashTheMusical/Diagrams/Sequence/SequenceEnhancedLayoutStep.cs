@@ -201,9 +201,12 @@ internal static partial class SequenceEnhancedLayoutStep
 		public List<(double Top, double Bottom)> Cuts { get; } = [];
 	}
 
-	private sealed class Bar(Column column, int level)
+	/// <param name="element">What an animation knows it as, as <see cref="SequenceActiveBar.Element"/> is.</param>
+	private sealed class Bar(Column column, int level, string element)
 	{
 		public Column Column { get; } = column;
+
+		public string Element { get; } = element;
 
 		public int Level { get; } = level;
 
@@ -220,6 +223,12 @@ internal static partial class SequenceEnhancedLayoutStep
 	{
 		/// <summary>The message, or <c>null</c> before the first row.</summary>
 		public SequenceDbMessage? Message { get; } = message;
+
+		/// <summary>The animation id of the follower that holds its wait, its time and its notes, or <c>null</c> for a block.</summary>
+		public string? Follower { get; init; }
+
+		/// <summary>The message as it is drawn.</summary>
+		public SequenceArrowRow? Row { get; set; }
 
 		public int Index { get; } = index;
 
@@ -410,6 +419,9 @@ internal static partial class SequenceEnhancedLayoutStep
 		/// <summary>The blocks in the source's order, so each stands after the one around it.</summary>
 		private readonly List<Block> _blocks = [];
 		private readonly Item _head = new(null, -1, null, null);
+
+		/// <summary>The animation id of each activation, by the db id of the statement that starts it.</summary>
+		private readonly Dictionary<int, string> _activations = [];
 		private readonly SequenceColumns _places;
 		private readonly SequenceColors _colors;
 		private double _cardHeight = LeastCardHeight;
@@ -430,6 +442,7 @@ internal static partial class SequenceEnhancedLayoutStep
 			_checkpoint = context.Checkpoint;
 			_family = Mermaid.FontFamily(context.Config);
 			ReadColumns();
+			ReadActivations();
 			ReadItems();
 			_places = new SequenceColumns(_columns.Count);
 			_colors = Colors(DiagramTones.Of(context));
@@ -463,7 +476,7 @@ internal static partial class SequenceEnhancedLayoutStep
 			{
 				CornerRadius = _context.Look.CornerRadius ?? 6,
 				Shadow = _context.Look.Shadow,
-				Sheen = _context.Look.Sheen,
+				Sheen = ReadableSheen(_context.Look.Sheen, _colors),
 			};
 			if (_columns.Count > 0)
 			{
@@ -634,6 +647,24 @@ internal static partial class SequenceEnhancedLayoutStep
 		}
 
 		/// <summary>
+		/// The look's sheen, or none where it would hide the texts under it, as a white sheen does on the cards of a dark
+		/// theme that the source sets.
+		/// </summary>
+		private static LookSheen? ReadableSheen(LookSheen? sheen, SequenceColors colors)
+		{
+			if (sheen is null)
+			{
+				return null;
+			}
+
+			var light = SchemeColor.Mix(SchemeColor.FromKhroma(sheen.Color), SchemeColor.FromKhroma(sheen.BottomColor ?? sheen.Color), 0.5);
+			var weight = (sheen.TopOpacity + sheen.BottomOpacity) / 2;
+			bool Reads(string text, string fill) =>
+				SchemeColor.Contrast(SchemeColor.FromKhroma(text), SchemeColor.Mix(light, SchemeColor.FromKhroma(fill), weight)) >= DiagramTones.TextContrast;
+			return Reads(colors.CardText, colors.CardFill) && Reads(colors.NoteText, colors.NoteFill) ? sheen : null;
+		}
+
+		/// <summary>
 		/// The source's colour, or as much of it as keeps a text over it readable. A <c>rect</c> with no colour, or with one
 		/// that cannot be told from what is around it, is a little darker or lighter than that.
 		/// </summary>
@@ -649,7 +680,7 @@ internal static partial class SequenceEnhancedLayoutStep
 					tint = SchemeColor.Mix(given, around, a * step / 20);
 				}
 
-				if (SchemeColor.Contrast(tint, around) > 1.03)
+				if (Shows(tint, around))
 				{
 					return tint;
 				}
@@ -659,15 +690,17 @@ internal static partial class SequenceEnhancedLayoutStep
 		}
 
 		/// <summary>
-		/// A tint of the source's colour, so a text over it stays readable. A group with no colour, or with one that the
-		/// background hides, has a grey.
+		/// A tint of the source's colour, so a text over it stays readable. A pale colour keeps more of itself than a strong
+		/// one. A group with no colour, or with one that the background hides, has a grey.
 		/// </summary>
 		private static SchemeColor PanelFill(string color, SchemeColor background, SchemeColor ink, bool dark)
 		{
 			if (Khroma.TryRgba(color.Trim(), out var r, out var g, out var b, out var a) && a > 0)
 			{
-				var tint = SchemeColor.Mix(SchemeColor.FromRgb(r, g, b), background, Math.Clamp(a, 0.5, 1) * (dark ? 0.3 : 0.2));
-				if (SchemeColor.Contrast(tint, background) > 1.03)
+				var given = SchemeColor.FromRgb(r, g, b);
+				var weight = Math.Min(1, (dark ? 62d : 51d) / Math.Max(1, Distance(given, background)));
+				var tint = SchemeColor.Mix(given, background, Math.Clamp(a, 0.5, 1) * weight);
+				if (Shows(tint, background))
 				{
 					return tint;
 				}
@@ -676,12 +709,35 @@ internal static partial class SequenceEnhancedLayoutStep
 			return SchemeColor.Mix(ink, background, 0.06);
 		}
 
+		/// <summary>Whether a tint can be told from what is around it. A yellow on white differs in its colour and hardly in its contrast.</summary>
+		private static bool Shows(SchemeColor tint, SchemeColor around) =>
+			SchemeColor.Contrast(tint, around) > 1.03 || Distance(tint, around) >= 16;
+
+		/// <summary>The largest difference of two colours in one of their channels.</summary>
+		private static int Distance(SchemeColor a, SchemeColor b) =>
+			Math.Max(Math.Abs(a.R - b.R), Math.Max(Math.Abs(a.G - b.G), Math.Abs(a.B - b.B)));
+
+		private void ReadActivations()
+		{
+			var ended = SequenceAnimation.Activations(_db, out var unended);
+			for (var i = 0; i < ended.Count; i++)
+			{
+				_activations[ended[i].Start] = SequenceRenderer.ActivationId(i);
+			}
+
+			foreach (var activation in unended)
+			{
+				_activations[activation.Start] = AnimationFollowers.TextsId(SequenceAnimation.Owner(activation));
+			}
+		}
+
 		/// <summary>The messages, the notes and the blocks, with the activations and the lives that the statements between them change.</summary>
 		private void ReadItems()
 		{
 			var number = 1.0;
 			var step = 1.0;
 			var visible = false;
+			var (messages, notes) = (0, 0);
 			Branch? branch = null;
 			for (var i = 0; i < _db.Messages.Count; i++)
 			{
@@ -701,7 +757,7 @@ internal static partial class SequenceEnhancedLayoutStep
 						{
 							if (message.Type == SequenceLineType.ActiveStart)
 							{
-								Activate(column, last);
+								Activate(column, last, _activations[message.Id]);
 							}
 							else
 							{
@@ -729,21 +785,27 @@ internal static partial class SequenceEnhancedLayoutStep
 						branch = branch.Block.Parent;
 						break;
 					case SequenceLineType.Note:
-						_items.Add(new Item(message, _items.Count, _byName[message.From!], _byName[message.To!]) { Parts = Parts(message.Text) });
+						_items.Add(new Item(message, _items.Count, _byName[message.From!], _byName[message.To!])
+						{
+							Parts = Parts(message.Text),
+							Follower = Follower(message, SequenceRenderer.NoteId(notes++)),
+						});
 						break;
 					default:
 						StartPhase(message.Annotations);
 						var details = SequenceDetails.Of(message.Annotations);
+						var follower = Follower(message, SequenceRenderer.MessageId(messages++));
 						if (details?.Wait is { } wait)
 						{
 							var sender = _byName[message.From!];
-							_items.Add(new Item(message, _items.Count, sender, sender) { IsWait = true, Parts = PlainParts(wait) });
+							_items.Add(new Item(message, _items.Count, sender, sender) { IsWait = true, Parts = PlainParts(wait), Follower = follower });
 						}
 
 						var item = new Item(message, _items.Count, _byName[message.From!], _byName[message.To!])
 						{
 							Parts = Parts(message.Text),
 							Details = details,
+							Follower = follower,
 							Apart = IsApart(branch),
 						};
 						_items.Add(item);
@@ -762,6 +824,8 @@ internal static partial class SequenceEnhancedLayoutStep
 				}
 			}
 		}
+
+		private static string? Follower(SequenceDbMessage message, string id) => message.Annotations.Count > 0 ? AnimationFollowers.TextsId(id) : null;
 
 		private Branch StartBranch(Block block, SequenceDbMessage message)
 		{
@@ -814,14 +878,14 @@ internal static partial class SequenceEnhancedLayoutStep
 			}
 		}
 
-		private static void Activate(Column column, Item last)
+		private static void Activate(Column column, Item last, string element)
 		{
 			if (column.Destroyed)
 			{
 				return;
 			}
 
-			var bar = new Bar(column, column.Open.Count);
+			var bar = new Bar(column, column.Open.Count, element);
 			column.Open.Add(bar);
 			column.Levels = Math.Max(column.Levels, column.Open.Count);
 			column.Bars.Add(bar);
@@ -1578,7 +1642,7 @@ internal static partial class SequenceEnhancedLayoutStep
 				var middle = x + ((left + right - MarksWidth(group.Remarks)) / 2);
 				var line = y + TitlePadding + (LineHeight(SequenceLabelKind.Group) / 2);
 				var title = group.Lines.Count == 0 ? null : new SequenceLabel(SequenceLabelKind.Group, group.Lines, middle, line, 0, _colors.Text);
-				DrawMarks(drawing, group.Remarks, middle + (group.Lines.Count == 0 ? 0 : Width(group.Lines[0], SequenceLabelKind.Group) / 2), line);
+				DrawMarks(drawing, null, group.Remarks, middle + (group.Lines.Count == 0 ? 0 : Width(group.Lines[0], SequenceLabelKind.Group) / 2), line);
 				drawing.Panels.Add(new SequencePanel(SequenceRect.FromEdges(x + left, y, x + right, y + _bottom), group.Fill.Hex, title));
 			}
 
@@ -1673,7 +1737,7 @@ internal static partial class SequenceEnhancedLayoutStep
 				if (bar.Bottom > bar.Top)
 				{
 					var left = at - BarHalf + (bar.Level * BarStep);
-					drawing.Bars.Add(new SequenceActiveBar(name, new SequenceRect(left, y + bar.Top, 2 * BarHalf, bar.Bottom.Value - bar.Top)));
+					drawing.Bars.Add(new SequenceActiveBar(bar.Element, new SequenceRect(left, y + bar.Top, 2 * BarHalf, bar.Bottom.Value - bar.Top)));
 				}
 			}
 
@@ -1700,7 +1764,7 @@ internal static partial class SequenceEnhancedLayoutStep
 
 			// Beside a sign the texts start at one line, and without one each is centred.
 			var (textX, anchor) = signed ? (left + SequenceKinds.Size + SignGap, -1) : (middle - (marks / 2), 0);
-			DrawMarks(drawing, column.Remarks, left + content - marks, top + (_cardHeight / 2));
+			DrawMarks(drawing, AnimationFollowers.TextsId(column.Actor.Name), column.Remarks, left + content - marks, top + (_cardHeight / 2));
 			void Add(SequenceLabelKind kind, List<string> lines, string color)
 			{
 				if (lines.Count > 0)
@@ -1764,7 +1828,17 @@ internal static partial class SequenceEnhancedLayoutStep
 			}
 
 			drawing.Messages.Add(row);
+			item.Row = row;
 			AddCircles(row, item);
+			var body = new ShapeBounds(Math.Min(row.X1, row.X2), row.Y1, row.LoopX ?? Math.Max(row.X1, row.X2), row.Y2);
+			if (item.Width > 0)
+			{
+				body = body.Union(new ShapeBounds(x + item.Left, y + textTop, x + item.Left + item.Width, y + textTop + textHeight));
+			}
+
+			row.Body = body;
+			row.Extent = body.Union(_wait);
+			_wait = ShapeBounds.None;
 			if (item.Lines.Count == 0 && item.LeadWidth == 0)
 			{
 				return;
@@ -1829,9 +1903,9 @@ internal static partial class SequenceEnhancedLayoutStep
 				return parts;
 			}
 
-			foreach (var line in MermaidText.SplitBreaks(SequenceWriter.Encode(text)))
+			foreach (var line in MermaidText.SplitBreaks(text))
 			{
-				var part = FlowchartLabels.HtmlTextOf(SequenceDb.Restore(line.ToString()));
+				var part = FlowchartLabels.HtmlTextOf(line.ToString());
 				if (!string.IsNullOrWhiteSpace(part))
 				{
 					parts.Add(part.Trim());
@@ -1880,7 +1954,7 @@ internal static partial class SequenceEnhancedLayoutStep
 		/// <summary>The lines of a text within a width, as even as they are in no more lines, so no word is left alone at the end.</summary>
 		private List<string> Balanced(string part, double width, in FontSpec font)
 		{
-			var best = WrappedText.Lines(part, width, font, _measurer, _checkpoint);
+			var best = WrappedText.Lines(part, width, font, _measurer, _checkpoint, tags: false);
 			if (best.Count < 2)
 			{
 				return best;
@@ -1890,7 +1964,7 @@ internal static partial class SequenceEnhancedLayoutStep
 			for (var i = 0; i < 6; i++)
 			{
 				var middle = (low + high) / 2;
-				var lines = WrappedText.Lines(part, middle, font, _measurer, _checkpoint);
+				var lines = WrappedText.Lines(part, middle, font, _measurer, _checkpoint, tags: false);
 				if (lines.Count > best.Count || Broken(part, lines))
 				{
 					low = middle;

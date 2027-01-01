@@ -1,5 +1,6 @@
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Sequence;
 
@@ -50,8 +51,17 @@ internal sealed class SequenceEnhancedDrawing(FrameLayout frame, SequenceColors 
 	/// <summary>The messages in the source's order.</summary>
 	public List<SequenceArrowRow> Messages { get; } = [];
 
-	/// <summary>The times and the notes at the right of the rows, and the head over the times.</summary>
-	public List<SequenceLabel> Sides { get; } = [];
+	/// <summary>The times and the notes at the right of the rows, the head over the times, and the numbered marks.</summary>
+	public List<SequenceSide> Sides { get; } = [];
+}
+
+/// <summary>The texts and the numbered marks that belong together, over everything else.</summary>
+/// <param name="element">The animation id of the follower they are, or <c>null</c> for what no animation names.</param>
+internal sealed class SequenceSide(string? element)
+{
+	public string? Element { get; } = element;
+
+	public List<SequenceLabel> Labels { get; } = [];
 
 	/// <summary>The numbered marks, each by its middle.</summary>
 	public List<(int Number, double X, double Y)> Marks { get; } = [];
@@ -212,11 +222,11 @@ internal sealed class SequenceBand(SequenceRect box)
 	public List<SequenceLabel> Labels { get; } = [];
 }
 
-/// <summary>The hatched stretch of a wait before the message <paramref name="id"/>, with what the sender waits for.</summary>
-internal sealed class SequenceWait(int id, SequenceRect box, SequenceLabel text)
+/// <summary>The hatched stretch of a wait before a message, with what the sender waits for.</summary>
+/// <param name="element">The animation id of the follower that it is a part of.</param>
+internal sealed class SequenceWait(string element, SequenceRect box, SequenceLabel text)
 {
-	/// <summary>The db id of the message.</summary>
-	public int Id { get; } = id;
+	public string Element { get; } = element;
 
 	public SequenceRect Box { get; } = box;
 
@@ -276,9 +286,10 @@ internal readonly struct SequenceLifeEnd(string actor, double x, double y)
 }
 
 /// <summary>An activation on its participant's lifeline.</summary>
-internal readonly struct SequenceActiveBar(string actor, SequenceRect box)
+/// <param name="element">Its animation id, or the id of the follower of its message for one that never ends.</param>
+internal readonly struct SequenceActiveBar(string element, SequenceRect box)
 {
-	public string Actor { get; } = actor;
+	public string Element { get; } = element;
 
 	public SequenceRect Box { get; } = box;
 }
@@ -342,6 +353,15 @@ internal sealed class SequenceArrowRow(SequenceDbMessage message, double x1, dou
 
 	/// <summary>The line's colour.</summary>
 	public required string Color { get; init; }
+
+	/// <summary>All that is drawn of the message, with its wait and what stands at the right of its row.</summary>
+	public ShapeBounds Extent { get; set; }
+
+	/// <summary>The line and the text alone.</summary>
+	public ShapeBounds Body { get; set; }
+
+	/// <summary>The right end of what stands at the right of the row, or <c>null</c> for nothing.</summary>
+	public double? SidesRight { get; set; }
 
 	/// <summary>The signs of how the message went, each by its middle.</summary>
 	public List<(TonePaint Paint, double X, double Y)> Signs { get; } = [];
