@@ -1,0 +1,53 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 35505fb154a7fdc9
+box	entity	BUYER	1273.047	311.75	162.953	119.25
+box	entity	CRATE	1058.016	871.5	175.422	198.75
+box	entity	CREW	340.616	311.75	162.953	119.25
+box	entity	DELIVERY	1267.203	571.75	174.641	159
+box	entity	FIELD	1122.047	12	182.391	159
+box	entity	GRADE	1064.25	651.25	162.953	119.25
+box	entity	PICKER	284.125	532	219	159
+box	entity	ROOM	12	651.25	159.078	119.25
+box	entity	ROW_OF_TREES	792.254	272	172.297	159
+box	entity	SEASON	585.164	311.75	136.484	119.25
+box	entity	SHELF	12	911.25	159.078	119.25
+box	entity	SHIFT	543.125	532	220.563	238.5
+box	entity	SOIL_SAMPLE	1476	272	164.531	159
+box	entity	STAY	442.98	1171.25	178.5	198.75
+box	entity	TREE	803.687	532	220.563	159
+box	entity	WEIGHING	1091.695	1171.25	191.75	119.25
+box	relation	BUYER --> DELIVERY	1354.523	431	0	140.75
+box	relation	CRATE --> STAY	558.647	1070.25	561.176	101
+box	relation	CRATE --> WEIGHING	1171.63	1070.25	15.94	101
+box	relation	CREW --> PICKER	393.625	431	4.642	101
+box	relation	CREW --> SHIFT	445.918	431	157.348	101
+box	relation	DELIVERY --> CRATE	1184.582	730.75	169.941	140.75
+box	relation	FIELD --> ROW_OF_TREES	878.402	171	307.775	101
+box	relation	FIELD --> SOIL_SAMPLE	1240.307	171	317.958	101
+box	relation	GRADE --> CRATE	1145.727	770.5	0	101
+box	relation	PICKER --> PICKER	264.125	589	20	45
+box	relation	ROOM --> SHELF	91.539	770.5	0	140.75
+box	relation	ROW_OF_TREES --> SHIFT	703.547	431	149.473	101
+box	relation	ROW_OF_TREES --> TREE	903.785	431	10.184	101
+box	relation	SEASON --> SHIFT	653.406	431	0	101
+box	relation	SHELF --> STAY	91.539	1030.5	414.275	140.75
+box	relation	SHIFT --> CRATE	653.406	770.5	453.465	101
+box	relation-label	BUYER --> DELIVERY	1341.023	471	26.469	21
+box	relation-label	CRATE --> STAY	1022.872	1110.25	46.687	21
+box	relation-label	CRATE --> WEIGHING	1147.07	1110.25	80.937	21
+box	relation-label	CREW --> PICKER	382.125	471	22.578	21
+box	relation-label	CREW --> SHIFT	450.536	471	36.562	21
+box	relation-label	DELIVERY --> CRATE	1333.023	810.5	42.016	21
+box	relation-label	FIELD --> ROW_OF_TREES	866.902	211	22.578	21
+box	relation-label	FIELD --> SOIL_SAMPLE	1524.766	211	66.938	21
+box	relation-label	GRADE --> CRATE	1113.727	810.5	63.047	21
+box	relation-label	PICKER --> PICKER	211.078	601	49.047	21
+box	relation-label	ROOM --> SHELF	80.039	810.5	22.578	21
+box	relation-label	ROW_OF_TREES --> SHIFT	797.625	471	69.266	21
+box	relation-label	ROW_OF_TREES --> TREE	902.469	471	22.578	21
+box	relation-label	SEASON --> SHIFT	620.906	471	64.594	21
+box	relation-label	SHELF --> STAY	72.539	1110.25	37.359	21
+box	relation-label	SHIFT --> CRATE	642.906	810.5	20.234	21
+canvas	4	4	1644.531	1374
+font	Liberation Sans	1390

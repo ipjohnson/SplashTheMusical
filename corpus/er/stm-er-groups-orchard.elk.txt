@@ -1,0 +1,169 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 35505fb154a7fdc9
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	DOWN
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	entity-FIELD-0	root	182.390625	159
+node	entity-ROW_OF_TREES-1	root	172.296875	159
+node	entity-TREE-2	root	220.5625	159
+node	entity-SOIL_SAMPLE-3	root	164.53125	159
+node	entity-CREW-4	root	162.953125	119.25
+node	entity-PICKER-5	root	219	159
+node	entity-SHIFT-6	root	220.5625	238.5
+node	entity-CRATE-7	root	175.421875	198.75
+node	entity-WEIGHING-8	root	191.75	119.25
+node	entity-GRADE-9	root	162.953125	119.25
+node	entity-ROOM-10	root	159.078125	119.25
+node	entity-SHELF-11	root	159.078125	119.25
+node	entity-STAY-12	root	178.5	198.75
+node	entity-BUYER-13	root	162.953125	119.25
+node	entity-DELIVERY-14	root	174.640625	159
+node	entity-SEASON-15	root	136.484375	119.25
+edge	id_entity-FIELD-0_entity-ROW_OF_TREES-1_0	root	entity-FIELD-0	entity-ROW_OF_TREES-1
+label	edge	id_entity-FIELD-0_entity-ROW_OF_TREES-1_0	0	has	22.578125	21
+option	edge-label	id_entity-FIELD-0_entity-ROW_OF_TREES-1_0	0	edgeLabels.inline	true
+option	edge-label	id_entity-FIELD-0_entity-ROW_OF_TREES-1_0	0	edgeLabels.placement	CENTER
+edge	id_entity-ROW_OF_TREES-1_entity-TREE-2_1	root	entity-ROW_OF_TREES-1	entity-TREE-2
+label	edge	id_entity-ROW_OF_TREES-1_entity-TREE-2_1	0	has	22.578125	21
+option	edge-label	id_entity-ROW_OF_TREES-1_entity-TREE-2_1	0	edgeLabels.inline	true
+option	edge-label	id_entity-ROW_OF_TREES-1_entity-TREE-2_1	0	edgeLabels.placement	CENTER
+edge	id_entity-FIELD-0_entity-SOIL_SAMPLE-3_2	root	entity-FIELD-0	entity-SOIL_SAMPLE-3
+label	edge	id_entity-FIELD-0_entity-SOIL_SAMPLE-3_2	0	is tested in	66.9375	21
+option	edge-label	id_entity-FIELD-0_entity-SOIL_SAMPLE-3_2	0	edgeLabels.inline	true
+option	edge-label	id_entity-FIELD-0_entity-SOIL_SAMPLE-3_2	0	edgeLabels.placement	CENTER
+edge	id_entity-CREW-4_entity-PICKER-5_3	root	entity-CREW-4	entity-PICKER-5
+label	edge	id_entity-CREW-4_entity-PICKER-5_3	0	has	22.578125	21
+option	edge-label	id_entity-CREW-4_entity-PICKER-5_3	0	edgeLabels.inline	true
+option	edge-label	id_entity-CREW-4_entity-PICKER-5_3	0	edgeLabels.placement	CENTER
+edge	id_entity-CREW-4_entity-SHIFT-6_4	root	entity-CREW-4	entity-SHIFT-6
+label	edge	id_entity-CREW-4_entity-SHIFT-6_4	0	works	36.5625	21
+option	edge-label	id_entity-CREW-4_entity-SHIFT-6_4	0	edgeLabels.inline	true
+option	edge-label	id_entity-CREW-4_entity-SHIFT-6_4	0	edgeLabels.placement	CENTER
+edge	id_entity-ROW_OF_TREES-1_entity-SHIFT-6_5	root	entity-ROW_OF_TREES-1	entity-SHIFT-6
+label	edge	id_entity-ROW_OF_TREES-1_entity-SHIFT-6_5	0	is picked in	69.265625	21
+option	edge-label	id_entity-ROW_OF_TREES-1_entity-SHIFT-6_5	0	edgeLabels.inline	true
+option	edge-label	id_entity-ROW_OF_TREES-1_entity-SHIFT-6_5	0	edgeLabels.placement	CENTER
+edge	id_entity-SHIFT-6_entity-CRATE-7_6	root	entity-SHIFT-6	entity-CRATE-7
+label	edge	id_entity-SHIFT-6_entity-CRATE-7_6	0	fills	20.234375	21
+option	edge-label	id_entity-SHIFT-6_entity-CRATE-7_6	0	edgeLabels.inline	true
+option	edge-label	id_entity-SHIFT-6_entity-CRATE-7_6	0	edgeLabels.placement	CENTER
+edge	id_entity-CRATE-7_entity-WEIGHING-8_7	root	entity-CRATE-7	entity-WEIGHING-8
+label	edge	id_entity-CRATE-7_entity-WEIGHING-8_7	0	is weighed in	80.9375	21
+option	edge-label	id_entity-CRATE-7_entity-WEIGHING-8_7	0	edgeLabels.inline	true
+option	edge-label	id_entity-CRATE-7_entity-WEIGHING-8_7	0	edgeLabels.placement	CENTER
+edge	id_entity-GRADE-9_entity-CRATE-7_8	root	entity-GRADE-9	entity-CRATE-7
+label	edge	id_entity-GRADE-9_entity-CRATE-7_8	0	is given to	63.046875	21
+option	edge-label	id_entity-GRADE-9_entity-CRATE-7_8	0	edgeLabels.inline	true
+option	edge-label	id_entity-GRADE-9_entity-CRATE-7_8	0	edgeLabels.placement	CENTER
+edge	id_entity-ROOM-10_entity-SHELF-11_9	root	entity-ROOM-10	entity-SHELF-11
+label	edge	id_entity-ROOM-10_entity-SHELF-11_9	0	has	22.578125	21
+option	edge-label	id_entity-ROOM-10_entity-SHELF-11_9	0	edgeLabels.inline	true
+option	edge-label	id_entity-ROOM-10_entity-SHELF-11_9	0	edgeLabels.placement	CENTER
+edge	id_entity-SHELF-11_entity-STAY-12_10	root	entity-SHELF-11	entity-STAY-12
+label	edge	id_entity-SHELF-11_entity-STAY-12_10	0	keeps	37.359375	21
+option	edge-label	id_entity-SHELF-11_entity-STAY-12_10	0	edgeLabels.inline	true
+option	edge-label	id_entity-SHELF-11_entity-STAY-12_10	0	edgeLabels.placement	CENTER
+edge	id_entity-CRATE-7_entity-STAY-12_11	root	entity-CRATE-7	entity-STAY-12
+label	edge	id_entity-CRATE-7_entity-STAY-12_11	0	waits in	46.6875	21
+option	edge-label	id_entity-CRATE-7_entity-STAY-12_11	0	edgeLabels.inline	true
+option	edge-label	id_entity-CRATE-7_entity-STAY-12_11	0	edgeLabels.placement	CENTER
+edge	id_entity-BUYER-13_entity-DELIVERY-14_12	root	entity-BUYER-13	entity-DELIVERY-14
+label	edge	id_entity-BUYER-13_entity-DELIVERY-14_12	0	gets	26.46875	21
+option	edge-label	id_entity-BUYER-13_entity-DELIVERY-14_12	0	edgeLabels.inline	true
+option	edge-label	id_entity-BUYER-13_entity-DELIVERY-14_12	0	edgeLabels.placement	CENTER
+edge	id_entity-DELIVERY-14_entity-CRATE-7_13	root	entity-DELIVERY-14	entity-CRATE-7
+label	edge	id_entity-DELIVERY-14_entity-CRATE-7_13	0	carries	42.015625	21
+option	edge-label	id_entity-DELIVERY-14_entity-CRATE-7_13	0	edgeLabels.inline	true
+option	edge-label	id_entity-DELIVERY-14_entity-CRATE-7_13	0	edgeLabels.placement	CENTER
+edge	id_entity-SEASON-15_entity-SHIFT-6_14	root	entity-SEASON-15	entity-SHIFT-6
+label	edge	id_entity-SEASON-15_entity-SHIFT-6_14	0	is made of	64.59375	21
+option	edge-label	id_entity-SEASON-15_entity-SHIFT-6_14	0	edgeLabels.inline	true
+option	edge-label	id_entity-SEASON-15_entity-SHIFT-6_14	0	edgeLabels.placement	CENTER
+edge	id_entity-PICKER-5_entity-PICKER-5_15	root	entity-PICKER-5	entity-PICKER-5
+label	edge	id_entity-PICKER-5_entity-PICKER-5_15	0	teaches	49.046875	21
+option	edge-label	id_entity-PICKER-5_entity-PICKER-5_15	0	edgeLabels.inline	true
+option	edge-label	id_entity-PICKER-5_entity-PICKER-5_15	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	1652.53125	1382
+place	entity-FIELD-0	root	1122.046875	12	182.390625	159
+place	entity-ROW_OF_TREES-1	root	792.25390625	272	172.296875	159
+place	entity-TREE-2	root	803.6875	532	220.5625	159
+place	entity-SOIL_SAMPLE-3	root	1476	272	164.53125	159
+place	entity-CREW-4	root	340.61588541666663	311.75	162.953125	119.25
+place	entity-PICKER-5	root	284.125	532	219	159
+place	entity-SHIFT-6	root	543.125	532	220.5625	238.5
+place	entity-CRATE-7	root	1058.015625	871.5	175.421875	198.75
+place	entity-WEIGHING-8	root	1091.6953125	1171.25	191.75	119.25
+place	entity-GRADE-9	root	1064.25	651.25	162.953125	119.25
+place	entity-ROOM-10	root	12	651.25	159.078125	119.25
+place	entity-SHELF-11	root	12	911.25	159.078125	119.25
+place	entity-STAY-12	root	442.98046874999994	1171.25	178.5	198.75
+place	entity-BUYER-13	root	1273.046875	311.75	162.953125	119.25
+place	entity-DELIVERY-14	root	1267.203125	571.75	174.640625	159
+place	entity-SEASON-15	root	585.1640625	311.75	136.484375	119.25
+route	id_entity-FIELD-0_entity-ROW_OF_TREES-1_0	root	root
+section	id_entity-FIELD-0_entity-ROW_OF_TREES-1_0	id_entity-FIELD-0_entity-ROW_OF_TREES-1_0_s0	1186.1770833333333,171	878.40234375,272	1186.1770833333333,191 878.40234375,191	entity-FIELD-0	entity-ROW_OF_TREES-1
+place-label	edge	id_entity-FIELD-0_entity-ROW_OF_TREES-1_0	0	866.90234375	211	22.578125	21
+route	id_entity-ROW_OF_TREES-1_entity-TREE-2_1	root	root
+section	id_entity-ROW_OF_TREES-1_entity-TREE-2_1	id_entity-ROW_OF_TREES-1_entity-TREE-2_1_s0	903.78515625,431	913.96875,532	903.78515625,451 913.96875,451	entity-ROW_OF_TREES-1	entity-TREE-2
+place-label	edge	id_entity-ROW_OF_TREES-1_entity-TREE-2_1	0	902.46875	471	22.578125	21
+route	id_entity-FIELD-0_entity-SOIL_SAMPLE-3_2	root	root
+section	id_entity-FIELD-0_entity-SOIL_SAMPLE-3_2	id_entity-FIELD-0_entity-SOIL_SAMPLE-3_2_s0	1240.3072916666667,171	1558.265625,272	1240.3072916666667,191 1558.265625,191	entity-FIELD-0	entity-SOIL_SAMPLE-3
+place-label	edge	id_entity-FIELD-0_entity-SOIL_SAMPLE-3_2	0	1524.765625	211	66.9375	21
+route	id_entity-CREW-4_entity-PICKER-5_3	root	root
+section	id_entity-CREW-4_entity-PICKER-5_3	id_entity-CREW-4_entity-PICKER-5_3_s0	398.2669270833333,431	393.625,532	398.2669270833333,451 393.625,451	entity-CREW-4	entity-PICKER-5
+place-label	edge	id_entity-CREW-4_entity-PICKER-5_3	0	382.125	471	22.578125	21
+route	id_entity-CREW-4_entity-SHIFT-6_4	root	root
+section	id_entity-CREW-4_entity-SHIFT-6_4	id_entity-CREW-4_entity-SHIFT-6_4_s0	445.91796875,431	603.265625,532	445.91796875,451 469.03645833333337,451 469.03645833333337,512 603.265625,512	entity-CREW-4	entity-SHIFT-6
+place-label	edge	id_entity-CREW-4_entity-SHIFT-6_4	0	450.53645833333337	471	36.5625	21
+route	id_entity-ROW_OF_TREES-1_entity-SHIFT-6_5	root	root
+section	id_entity-ROW_OF_TREES-1_entity-SHIFT-6_5	id_entity-ROW_OF_TREES-1_entity-SHIFT-6_5_s0	853.01953125,431	703.546875,532	853.01953125,451 832.625,451 832.625,512 703.546875,512	entity-ROW_OF_TREES-1	entity-SHIFT-6
+place-label	edge	id_entity-ROW_OF_TREES-1_entity-SHIFT-6_5	0	797.625	471	69.265625	21
+route	id_entity-SHIFT-6_entity-CRATE-7_6	root	root
+section	id_entity-SHIFT-6_entity-CRATE-7_6	id_entity-SHIFT-6_entity-CRATE-7_6_s0	653.40625,770.5	1106.87109375,871.5	653.40625,851.5 1106.87109375,851.5	entity-SHIFT-6	entity-CRATE-7
+place-label	edge	id_entity-SHIFT-6_entity-CRATE-7_6	0	642.90625	810.5	20.234375	21
+route	id_entity-CRATE-7_entity-WEIGHING-8_7	root	root
+section	id_entity-CRATE-7_entity-WEIGHING-8_7	id_entity-CRATE-7_entity-WEIGHING-8_7_s0	1171.6302083333333,1070.25	1187.5703125,1171.25	1171.6302083333333,1090.25 1187.5703125,1090.25	entity-CRATE-7	entity-WEIGHING-8
+place-label	edge	id_entity-CRATE-7_entity-WEIGHING-8_7	0	1147.0703125	1110.25	80.9375	21
+route	id_entity-GRADE-9_entity-CRATE-7_8	root	root
+section	id_entity-GRADE-9_entity-CRATE-7_8	id_entity-GRADE-9_entity-CRATE-7_8_s0	1145.7265625,770.5	1145.7265625,871.5		entity-GRADE-9	entity-CRATE-7
+place-label	edge	id_entity-GRADE-9_entity-CRATE-7_8	0	1113.7265625	810.5	63.046875	21
+route	id_entity-ROOM-10_entity-SHELF-11_9	root	root
+section	id_entity-ROOM-10_entity-SHELF-11_9	id_entity-ROOM-10_entity-SHELF-11_9_s0	91.5390625,770.5	91.5390625,911.25		entity-ROOM-10	entity-SHELF-11
+place-label	edge	id_entity-ROOM-10_entity-SHELF-11_9	0	80.0390625	810.5	22.578125	21
+route	id_entity-SHELF-11_entity-STAY-12_10	root	root
+section	id_entity-SHELF-11_entity-STAY-12_10	id_entity-SHELF-11_entity-STAY-12_10_s0	91.5390625,1030.5	505.81380208333326,1171.25	91.5390625,1151.25 505.81380208333326,1151.25	entity-SHELF-11	entity-STAY-12
+place-label	edge	id_entity-SHELF-11_entity-STAY-12_10	0	72.5390625	1110.25	37.359375	21
+route	id_entity-CRATE-7_entity-STAY-12_11	root	root
+section	id_entity-CRATE-7_entity-STAY-12_11	id_entity-CRATE-7_entity-STAY-12_11_s0	1119.8229166666667,1070.25	558.6471354166666,1171.25	1119.8229166666667,1090.25 1046.3723958333335,1090.25 1046.3723958333335,1151.25 558.6471354166666,1151.25	entity-CRATE-7	entity-STAY-12
+place-label	edge	id_entity-CRATE-7_entity-STAY-12_11	0	1022.8723958333334	1110.25	46.6875	21
+route	id_entity-BUYER-13_entity-DELIVERY-14_12	root	root
+section	id_entity-BUYER-13_entity-DELIVERY-14_12	id_entity-BUYER-13_entity-DELIVERY-14_12_s0	1354.5234375,431	1354.5234375,571.75		entity-BUYER-13	entity-DELIVERY-14
+place-label	edge	id_entity-BUYER-13_entity-DELIVERY-14_12	0	1341.0234375	471	26.46875	21
+route	id_entity-DELIVERY-14_entity-CRATE-7_13	root	root
+section	id_entity-DELIVERY-14_entity-CRATE-7_13	id_entity-DELIVERY-14_entity-CRATE-7_13_s0	1354.5234375,730.75	1184.58203125,871.5	1354.5234375,851.5 1184.58203125,851.5	entity-DELIVERY-14	entity-CRATE-7
+place-label	edge	id_entity-DELIVERY-14_entity-CRATE-7_13	0	1333.0234375	810.5	42.015625	21
+route	id_entity-SEASON-15_entity-SHIFT-6_14	root	root
+section	id_entity-SEASON-15_entity-SHIFT-6_14	id_entity-SEASON-15_entity-SHIFT-6_14_s0	653.40625,431	653.40625,532		entity-SEASON-15	entity-SHIFT-6
+place-label	edge	id_entity-SEASON-15_entity-SHIFT-6_14	0	620.90625	471	64.59375	21
+route	id_entity-PICKER-5_entity-PICKER-5_15	root	root
+section	id_entity-PICKER-5_entity-PICKER-5_15	id_entity-PICKER-5_entity-PICKER-5_15_s0	284.125,589	284.125,634	264.125,589 264.125,634	entity-PICKER-5	entity-PICKER-5
+place-label	edge	id_entity-PICKER-5_entity-PICKER-5_15	0	211.078125	601	49.046875	21

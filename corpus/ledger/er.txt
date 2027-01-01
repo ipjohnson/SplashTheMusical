@@ -273,6 +273,10 @@ parser-subgraph-017	L3
 parser-subgraph-018	L3
 stm-er-bakery-dark	L3
 stm-er-garden-some	L3
+stm-er-groups-ferry	L3
+stm-er-groups-orchard	L3
+stm-er-groups-subgraph	L3
+stm-er-groups-theatre-dark	L3
 stm-er-library	L3
 stm-er-library-plain	L3
 stm-er-museum-long	L3

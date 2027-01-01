@@ -9,7 +9,8 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 /// <summary>
 /// The annotations of an ER diagram in the enhanced layout. Every diagram is drawn in both outputs, and
-/// <see cref="ErPicture.Problems"/> and <see cref="ErPicture.EndProblems"/> find no fault in either.
+/// <see cref="ErPicture.Problems"/>, <see cref="ErPicture.EndProblems"/> and <see cref="ErPicture.GroupProblems"/> find no
+/// fault in either.
 /// </summary>
 public class ErEnhancedAnnotationTests
 {
@@ -56,6 +57,7 @@ public class ErEnhancedAnnotationTests
 			picture = new ErPicture(host.RenderSvg(source, new RenderOptions { Output = output }));
 			var problems = picture.Problems();
 			problems.AddRange(picture.EndProblems((ErDocument)host.Parse(source)));
+			problems.AddRange(picture.GroupProblems((ErDocument)host.Parse(source)));
 			problems.Should().BeEmpty($"{source}\n{string.Join('\n', problems)}");
 		}
 
@@ -282,9 +284,9 @@ public class ErEnhancedAnnotationTests
 		picture["B"].Rows[1].Tags.Count.Should().BeGreaterThanOrEqualTo(11);
 	}
 
-	/// <summary>Three lines come through the top of a narrow group, so its title has no free place and interrupts one.</summary>
+	/// <summary>Three lines come through the top of a narrow group, which gets wider so that its title and its note stand beside them.</summary>
 	[VerifyTest]
-	public void ATitleWithoutAFreePlaceStandsOnABoxOfItsGroup()
+	public void TheTitleOfANarrowGroupStandsBesideItsLines()
 	{
 		var picture = Draw("""
 			erDiagram
@@ -297,9 +299,9 @@ public class ErEnhancedAnnotationTests
 			    end
 			""");
 
-		picture.TitleBoxes.Should().HaveCount(1);
-		picture.TitleBoxes[0].Holds(picture.Texts.Single(t => t.Name == "stm-er-group-title")).Should().BeTrue();
-		picture.TitleBoxes[0].Holds(picture.Numbers[0]).Should().BeTrue();
+		picture.TitleBoxes.Should().BeEmpty();
+		picture.Groups.Single().Holds(picture.Texts.Single(t => t.Name == "stm-er-group-title")).Should().BeTrue();
+		picture.Groups.Single().Holds(picture.Numbers[0]).Should().BeTrue();
 	}
 
 	[VerifyTest]
@@ -367,6 +369,7 @@ public class ErEnhancedAnnotationTests
 					var picture = new ErPicture(Host.RenderSvg(document, new RenderOptions { Output = output }));
 					var problems = picture.Problems();
 					problems.AddRange(picture.EndProblems(document));
+					problems.AddRange(picture.GroupProblems(document));
 					problems.Should().BeEmpty($"{string.Join('\n', problems)}\n{Mermaid.Default.Write(document)}");
 				}
 			},

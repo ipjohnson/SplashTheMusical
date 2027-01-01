@@ -173,6 +173,7 @@ plan.mmd:14:8: warning: '@note' has no statement under it.
 | The word stands twice | A word that may be given once has two values. The last one counts |
 | No look has the name | `@look` names a look that the host does not have |
 | The name is not in the source | `@group` names a table, or `@event` a category, that the source does not have |
+| The table stays in another place | `@group` names a table that an earlier `@group` or a `subgraph` has |
 
 An annotation whose value holds `%%{` gets a warning too, and a write leaves it out, because `%%{` starts a directive.
 
@@ -385,8 +386,14 @@ by its name, so it needs no words. The words are the same as a figure's `mark` l
 relationship names counts, and a `subgraph` is none. A `@note` may stand above a table, a column, a relationship, a
 `subgraph`, a `direction`, a `classDef`, a `class` or a `style`.
 
-[The ER diagram's layout](#the-er-diagrams-layout) says how each word is drawn. `@group` is read and written back, and
-not drawn yet.
+A table is in one group. Two `@group` lines with one name are one group. Each of these gets a warning:
+
+- **A table that two groups name** stays in the one that the source gives first.
+- **A table in a `subgraph`** stays there, wherever the `@group` stands, because a comment does not move what the source draws.
+  The rest of the group is drawn.
+- **A name that the source does not have** refuses its whole `@group` line, and none of its tables is grouped by it.
+
+[The ER diagram's layout](#the-er-diagrams-layout) says how each word is drawn.
 
 ### XY chart
 
@@ -786,7 +793,7 @@ a message or a note is not in the blocks and the branch that hold it in the sour
 
 `ErEnhancedLayoutStep`, `ErPlacement` and `ErEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Er` draw it from the same
 `ErDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `er`. It draws the words of
-[the comments](#er-diagram), apart from `@group`, and of the frame. The animations are not drawn in it yet. The tables of a
+[the comments](#er-diagram) and of the frame. The animations are not drawn in it yet. The tables of a
 [SQL file](sql.md) follow the option of `er`.
 
 - **A table is a card.** Its name or its alias stands in a head, and each column has a row with its keys, its name, its type
@@ -807,12 +814,16 @@ a message or a note is not in the blocks and the branch that hold it in the sour
 - **A name wraps** at 220 and a comment too, and a column's name and type at 180. One long word takes up to 360 in a head and
   300 in a row before it is broken. The label of a line wraps at 160.
 - **A `subgraph` is an area with its title** around its tables, and a line may end at it. The title stands where no line comes
-  through. Where there is no such place, a box under the title interrupts the line.
+  through. An area that is too narrow for that gets wider, and the diagram is laid out again. Where an engine still leaves no
+  such place, a box under the title interrupts the line.
 - **`classDef`, `class` and `style`** colour the card's head, its outline and its texts. The rows keep the theme's colour. A
   text colour that could not be read on what is under it is replaced by one that can.
 
-The comments add to it, in `ErDetails` and `ErEnhancedTexts`:
+The comments add to it, in `ErDetails`, `ErGroup` and `ErEnhancedTexts`:
 
+- **A `@group` is an area with its title**, drawn as a `subgraph` is. The engine gets it as a group, so its tables stand together,
+  and no other table stands in it. The title is the name as written, without Markdown, and wraps at 260. No relationship
+  ends at the area, because the source's relationships name tables.
 - **What a table holds stands in its head**, under its name. It wraps at the card's width, or at 220 in a narrower card. One of
   more than four lines gets up to 320.
 - **The number of rows stands at the right of the name**, as written and with the word, such as "8.4M rows" or "1 row".
@@ -849,13 +860,15 @@ none is picked, and the lines end at the cards. Two tables with the primary key 
 
 The engine is `layout: dread` where neither the diagram nor the host sets `layout`. `LayoutPorts` tells it where each end is
 held and how much room to keep beside a card. Another engine places the cards with that room around them, and `ErPlacement`
-takes each line from there to its row. The diagram reads `nodeSpacing`, `rankSpacing` and `useMaxWidth` of the `er`
+takes each line from there to its row. dagre places a group without its title, so `ErPlacement` keeps the title's width beside
+one of the group's cards. The diagram reads `nodeSpacing`, `rankSpacing` and `useMaxWidth` of the `er`
 config. The sizes, the paddings and the fonts are the layout's own, so the other keys, such as `entityPadding`,
 change nothing.
 
 `ErPicture` in the tests reads the cards, the rows, the lines and the texts from an SVG. `ErEnhancedTests` of the conformance
 project fails when a corpus case has a text or a mark over a line, a card, a sign or another text, a text past its head or row, a line through a card, a line that
-does not end at the row of its foreign key, or a line that ends at the row of any other column.
+does not end at the row of its foreign key, or a line that ends at the row of any other column. It fails too when a group's area
+does not hold its own tables, or meets another table or another area, and when a line goes through a title.
 
 ### The XY chart's layout
 

@@ -158,6 +158,19 @@ internal sealed class ErPlacement
 			Lay();
 		}
 
+		Draw();
+	}
+
+	/// <summary>Places everything again after a change of <see cref="ErArea.LabelWidth"/>. The lanes stay as they are.</summary>
+	public void RunAgain()
+	{
+		Lay();
+		Draw();
+	}
+
+	/// <summary>Runs each line from the engine's route to its card or its row.</summary>
+	private void Draw()
+	{
 		for (var i = 0; i < _cards.Count; i++)
 		{
 			_context.Checkpoint.Check();
@@ -215,8 +228,8 @@ internal sealed class ErPlacement
 	/// <summary>The card with its collar and its lanes.</summary>
 	private SequenceRect Outer(int card)
 	{
-		var (box, room) = (_cards[card].Box, _plans[card].Room);
-		return SequenceRect.FromEdges(box.X - room.Left, box.Y - room.Top, box.Right + room.Right, box.Bottom + room.Bottom);
+		var (box, room, aside) = (_cards[card].Box, _plans[card].Room, _plans[card].Aside);
+		return SequenceRect.FromEdges(box.X - room.Left - aside, box.Y - room.Top, box.Right + room.Right + aside, box.Bottom + room.Bottom);
 	}
 
 	private void Lay()
@@ -259,7 +272,7 @@ internal sealed class ErPlacement
 			{
 				Id = area.Id,
 				Group = area.Parent,
-				LabelWidth = area.TitleWidth,
+				LabelWidth = Math.Max(area.LabelWidth, area.TitleWidth),
 				LabelHeight = area.TitleHeight,
 				Padding = AreaPadding,
 				Direction = string.IsNullOrEmpty(area.Direction) ? null : FlowchartElk.HostDirection(area.Direction),
@@ -378,6 +391,7 @@ internal sealed class ErPlacement
 	private void LayWithPainter()
 	{
 		var (nodes, edges) = _data();
+		var titled = KeepTitleWidths();
 		var byId = new Dictionary<string, int>(StringComparer.Ordinal);
 		for (var i = 0; i < _cards.Count; i++)
 		{
@@ -386,6 +400,11 @@ internal sealed class ErPlacement
 
 		foreach (var node in nodes)
 		{
+			if (node.IsGroup && titled.Contains(node.Id))
+			{
+				node.Label = "";
+			}
+
 			if (!node.IsGroup && byId.TryGetValue(node.Id, out var index))
 			{
 				var box = Outer(index);
@@ -416,8 +435,8 @@ internal sealed class ErPlacement
 			{
 				Id = edge.Id,
 				Index = i,
-				Start = edge.Start,
-				End = edge.End,
+				Start = IdOf(line.From),
+				End = IdOf(line.To),
 				Label = edge.Label,
 				LabelType = edge.LabelType,
 				ArrowTypeStart = "none",
@@ -459,6 +478,33 @@ internal sealed class ErPlacement
 		Read(drawing, 0, 0, byId, areas);
 	}
 
+	/// <summary>
+	/// Keeps the width of each group's title beside one card of the group, because dagre places the groups without their
+	/// titles, and one that a title widens after that may come over another. Returns the ids of the groups with a card.
+	/// </summary>
+	private HashSet<string> KeepTitleWidths()
+	{
+		var titled = new HashSet<string>(StringComparer.Ordinal);
+		var seen = new bool[_areas.Count];
+		for (var i = 0; i < _cards.Count; i++)
+		{
+			var (width, room) = (0.0, _plans[i].Room);
+			for (var at = _cards[i].Area; at >= 0 && !seen[at]; at = _areas[at].Parent)
+			{
+				seen[at] = true;
+				_ = titled.Add(_areas[at].Id);
+				width = Math.Max(width, Math.Max(_areas[at].LabelWidth, _areas[at].TitleWidth) + AreaPadding);
+			}
+
+			_plans[i].Aside = Math.Max(0, width - _cards[i].Width - room.Left - room.Right) / 2;
+		}
+
+		return titled;
+	}
+
+	// An end that a later subgraph has the name of is at the subgraph, where the edge of the db still names the entity.
+	private string IdOf(ErEnd end) => end.Card >= 0 ? _cards[end.Card].Id : _areas[end.Area].Id;
+
 	private void Read(FlowchartDrawing drawing, double dx, double dy, Dictionary<string, int> cards, Dictionary<string, int> areas)
 	{
 		foreach (var cluster in drawing.Clusters)
@@ -479,7 +525,7 @@ internal sealed class ErPlacement
 			else if (!node.IsGroup && cards.TryGetValue(node.Id, out var index))
 			{
 				var (box, room) = (Outer(index), _plans[index].Room);
-				_cards[index].X = x - (box.Width / 2) + room.Left;
+				_cards[index].X = x - (box.Width / 2) + room.Left + _plans[index].Aside;
 				_cards[index].Y = y - (box.Height / 2) + room.Top;
 			}
 			else if (node.IsGroup && areas.TryGetValue(node.Id, out var area) && node.Geometry is { } geometry)
@@ -1153,6 +1199,9 @@ internal sealed class ErPlacement
 	private sealed class Plan(Inset room)
 	{
 		public Inset Room { get; set; } = room;
+
+		/// <summary>The room at each side past <see cref="Room"/>, for the title of a group around the card.</summary>
+		public double Aside { get; set; }
 
 		/// <summary>Whether the card's lines come from the left and the right.</summary>
 		public bool Sideways { get; private set; }

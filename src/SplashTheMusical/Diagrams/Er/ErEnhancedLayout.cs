@@ -337,6 +337,9 @@ internal sealed class ErArea(string id, int parent, ErPaint paint, ErText title)
 
 	public double TitleHeight => ErTagged.Height(Title, Tags);
 
+	/// <summary>The width that the engine keeps for the title. It is more than the title's where lines come through beside it.</summary>
+	public double LabelWidth { get; set; }
+
 	public string? Direction { get; init; }
 
 	public SequenceRect Box { get; set; }

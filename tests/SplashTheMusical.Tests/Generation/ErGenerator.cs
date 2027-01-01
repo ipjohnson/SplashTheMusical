@@ -129,6 +129,7 @@ public static class ErGenerator
 		if (tables.Count > 0)
 		{
 			whole.Add(new("group", $"{text}: {tables[0]}, \"{tables[^1]}\""));
+			whole.Add(new("group", $"\"G0, {text}\": \"{tables[random.Next(tables.Count)]}\""));
 		}
 
 		document.DiagramAnnotations = Pick(random, [.. whole]);

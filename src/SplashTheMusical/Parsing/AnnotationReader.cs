@@ -143,6 +143,10 @@ internal ref struct AnnotationReader
 	public static void RefuseValue(DiagramParseContext context, MermaidAnnotation annotation, string message) =>
 		Refuse(context, annotation, message, annotation.ValueColumn, annotation.Value?.Length ?? 0);
 
+	/// <summary>Adds the warning <paramref name="message"/> about a part of the value of <paramref name="annotation"/>. The rest is drawn.</summary>
+	public static void WarnOfValue(DiagramParseContext context, MermaidAnnotation annotation, string message) =>
+		Warn(context, annotation, message, annotation.ValueColumn, annotation.Value?.Length ?? 0);
+
 	/// <summary>Adds a warning about the word of <paramref name="annotation"/>, which nothing draws then.</summary>
 	public static void RefuseWord(DiagramParseContext context, MermaidAnnotation annotation, string message) =>
 		Refuse(context, annotation, message, annotation.Column, annotation.Word.Length + 1);
@@ -346,8 +350,11 @@ internal ref struct AnnotationReader
 	private static void Refuse(DiagramParseContext context, MermaidAnnotation annotation, string message, int column, int length)
 	{
 		annotation.Ignored = true;
-		context.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, message, annotation.Line, column) { Length = length });
+		Warn(context, annotation, message, column, length);
 	}
+
+	private static void Warn(DiagramParseContext context, MermaidAnnotation annotation, string message, int column, int length) =>
+		context.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, message, annotation.Line, column) { Length = length });
 
 	/// <summary>The length of the line at the start of <paramref name="text"/>. A line break inside a directive does not end it.</summary>
 	private static int LineLength(ReadOnlySpan<char> text, out bool hasDirective)

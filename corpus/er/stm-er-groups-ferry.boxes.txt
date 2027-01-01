@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 41d9ff269226a44c
+box	entity	BOOKING	12	291.875	205	159
+box	entity	PASSENGER	33.023	51.75	162.953	119.25
+box	entity	ROUTE	235.977	12	187.844	159
+box	entity	SAILING	347.352	272	180.875	198.75
+box	entity	SHIP	463.82	51.75	163.719	119.25
+box	entity	TICKET	218.855	571.75	195.656	198.75
+box	entity	WEATHER_REPORT	667.539	31.875	222.984	119.25
+box	relation	BOOKING --> TICKET	114.5	450.875	172.908	120.875
+box	relation	PASSENGER --> BOOKING	114.5	171	0	120.875
+box	relation	ROUTE --> SAILING	329.898	171	81.078	101
+box	relation	SAILING --> TICKET	345.96	470.75	91.829	101
+box	relation	SHIP --> SAILING	464.602	171	81.078	101
+box	relation-label	BOOKING --> TICKET	97.5	510.75	33.469	21
+box	relation-label	PASSENGER --> BOOKING	93.5	211	41.234	21
+box	relation-label	ROUTE --> SAILING	294.398	211	70.047	21
+box	relation-label	SAILING --> TICKET	390.289	510.75	94.172	21
+box	relation-label	SHIP --> SAILING	531.18	211	28.016	21
+canvas	4	4	894.523	774.5
+font	Liberation Sans	632

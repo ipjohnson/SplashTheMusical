@@ -1,0 +1,45 @@
+%% @subtitle The office sells the tickets, and the harbour knows only which ship sails.
+%% @group Passengers: PASSENGER
+%% @group Tickets: BOOKING, TICKET
+%% @group Harbour: SAILING, SHIP, ROUTE
+erDiagram
+    PASSENGER ||--o{ BOOKING : makes
+    BOOKING ||--|{ TICKET : holds
+    SAILING ||--o{ TICKET : "is boarded with"
+    ROUTE ||--o{ SAILING : "is sailed on"
+    SHIP ||--o{ SAILING : sails
+    PASSENGER {
+        int id PK
+        string name
+    }
+    %% @about One payment for one passenger or more.
+    BOOKING {
+        int id PK
+        int passenger_id FK
+        date paid_on
+    }
+    TICKET {
+        int id PK
+        int booking_id FK
+        int sailing_id FK
+        string seat
+    }
+    SAILING {
+        int id PK
+        int route_id FK
+        int ship_id FK
+        date leaves_at
+    }
+    SHIP {
+        int id PK
+        string name UK
+    }
+    ROUTE {
+        int id PK
+        string from_port
+        string to_port
+    }
+    WEATHER_REPORT {
+        date day PK
+        int wind "in knots"
+    }

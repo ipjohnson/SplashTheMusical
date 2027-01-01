@@ -1,0 +1,32 @@
+---
+config:
+  theme: dark
+---
+%% @group Everything the front desk of the theatre keeps about a visitor who came more than once: VISITOR
+%% @group What is on the stage: PLAY, EVENING
+erDiagram
+    direction LR
+    EVENING ||--o{ SEAT_TAKEN : "is seen from"
+    VISITOR ||--o{ SEAT_TAKEN : "sits for a whole evening on"
+    PLAY ||--o{ EVENING : "is played on"
+    PLAY |o--o{ PLAY : "is a new version of"
+    PLAY {
+        int id PK
+        string title
+        int earlier_play_id FK
+    }
+    EVENING {
+        int id PK
+        int play_id FK
+        date day
+    }
+    %% @about One chair on one evening, sold or given away.
+    SEAT_TAKEN {
+        int evening_id FK
+        int visitor_id FK
+        string chair
+    }
+    VISITOR {
+        int id PK
+        string name
+    }
