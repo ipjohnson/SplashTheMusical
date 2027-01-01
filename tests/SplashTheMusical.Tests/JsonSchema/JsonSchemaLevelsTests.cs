@@ -153,7 +153,7 @@ public class JsonSchemaLevelsTests
 			"additionalProperties type object drills",
 			"propertyNames type any preview ≤ 40 chars"]);
 		Rows(tree, "position").Should().Equal(["0 type number preview From the left", "1 type number preview From the floor", "items type never"]);
-		Rows(tree, "tags").Should().Equal(["items chips new sale last type string", "contains chips new"]);
+		Rows(tree, "tags").Should().Equal(["value type string[] preview unique", "items chips new sale last type string", "contains chips new"]);
 		Rows(tree, "shape").Should().Equal([
 			"or key or 1 type object preview kind = circle · A round table drills",
 			"or key or 2 type object preview kind = square · A square table drills"]);
@@ -206,7 +206,7 @@ public class JsonSchemaLevelsTests
 	[Row("minProperties: 1, maxProperties: 3", "a type any preview 1 to 3 fields")]
 	[Row("minItems: 2, maxItems: 2, uniqueItems: true", "a type any preview 2 items, unique")]
 	[Row("minLength: two, pattern: 3", "a type any")]
-	[Row("pattern: '0123456789012345678901234567890123456789'", "a type any preview /01234567890123456789012345678901…/")]
+	[Row("pattern: '0123456789012345678901234567890123456789'", "a type any preview /01234567890123456789012345678901…/ drills")]
 	[Row("title: The name", "a type any preview The name")]
 	[Row("oneOf: [{const: a, title: First}, {type: 'null'}]", "a chips a preview First nullable")]
 	[Row("anyOf: [{required: [b]}, {required: [c]}]", "a type anyOf drills")]

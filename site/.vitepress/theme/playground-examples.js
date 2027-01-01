@@ -20,6 +20,7 @@ export const examples = [
 	example('Block', 'block'),
 	example('Mockup', 'account-settings'),
 	example('AsyncAPI', 'asyncapi'),
+	example('JSON Schema', 'json-schema'),
 ]
 
 // One row per preset of docs/animation.md, each with the viewer's question and an example per diagram type.

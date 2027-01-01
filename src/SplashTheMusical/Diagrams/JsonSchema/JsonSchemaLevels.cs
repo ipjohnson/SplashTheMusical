@@ -10,9 +10,11 @@ namespace SplashTheMusical.Diagrams.JsonSchema;
 /// </summary>
 internal static class JsonSchemaLevels
 {
-	public static LevelTree Build(ResolvedSchema schema)
+	/// <param name="schema">The schema.</param>
+	/// <param name="frame">The frame the levels are drawn in, or <c>null</c> for <see cref="LevelFrame.Default"/>. A row that it has no room for opens a level.</param>
+	public static LevelTree Build(ResolvedSchema schema, LevelFrame? frame = null)
 	{
-		var levels = new SchemaLevels(schema.References, schema.Names, [SchemaFilter.Required(), SchemaFilter.All()], jsonSchema: true);
+		var levels = new SchemaLevels(schema.References, schema.Names, [SchemaFilter.Required(), SchemaFilter.All()], jsonSchema: true, frame);
 		var silent = levels.IsSilent(schema.Root);
 		var rows = new List<LevelRow>();
 		foreach (var place in ResolvedSchema.Places)

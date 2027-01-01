@@ -77,7 +77,7 @@ public abstract class MermaidDocument
 
 	/// <summary>
 	/// The annotations of the whole diagram, such as <c>%% @subtitle text</c>, in source order. A write puts them above the
-	/// keyword line. The parsers that read annotations set it, which is the gantt chart's so far.
+	/// keyword line. A parse sets it for each of Mermaid's types, and not for STM's own.
 	/// </summary>
 	public IReadOnlyList<MermaidAnnotation> DiagramAnnotations
 	{

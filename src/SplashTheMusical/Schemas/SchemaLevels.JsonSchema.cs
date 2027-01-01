@@ -30,7 +30,7 @@ internal sealed partial class SchemaLevels
 			Chips = Values(references.Deref(schema)),
 			Badges = badges,
 			Type = TypeOf(schema),
-			Preview = Join(null, SchemaKeywords.Constraints(schema), Description(schema)),
+			Preview = Join(null, Bounds(schema), Description(schema)),
 			Reference = name,
 		};
 	}
@@ -46,7 +46,7 @@ internal sealed partial class SchemaLevels
 	}
 
 	private string? MemberPreview(MermaidValue? member) =>
-		jsonSchema ? Join(SchemaKeywords.Condition(member), SchemaKeywords.Constraints(member), Description(member)) : Description(member);
+		jsonSchema ? Join(SchemaKeywords.Condition(member), Bounds(member), Description(member)) : Description(member);
 
 	private static string? Join(string? first, string? second, string? third)
 	{
@@ -79,14 +79,72 @@ internal sealed partial class SchemaLevels
 		}
 	}
 
-	private static string? NeedsOf(Parts parts, string name) =>
-		parts.Needs.TryGetValue(name, out var needs) ? "needs " + string.Join(", ", needs) : null;
+	private static string? NeedsText(List<string>? needs) => needs is null ? null : "needs " + string.Join(", ", needs);
+
+	/// <summary>A row for each field of <paramref name="needs"/>, for a row that has no room for them.</summary>
+	private static List<LevelRow>? NeedsRows(List<string>? needs)
+	{
+		if (needs is null)
+		{
+			return null;
+		}
+
+		var rows = new List<LevelRow>(needs.Count);
+		foreach (var name in needs)
+		{
+			rows.Add(new LevelRow { Name = "needs", Preview = name });
+		}
+
+		return rows;
+	}
+
+	/// <summary>
+	/// The constraints a row shows for a schema: its own, or those of the schema that it only wraps, and then, after
+	/// <c>each</c>, those of an array's items. A schema the row refers to shows its own on its level.
+	/// </summary>
+	/// <param name="whole">Whether a long pattern is whole, and not cut after <see cref="SchemaKeywords.MaxPattern"/> characters.</param>
+	private string? Bounds(MermaidValue? schema, bool whole = false, int depth = 0)
+	{
+		if (depth > SchemaReferences.MaxHops)
+		{
+			return null;
+		}
+
+		var core = Core(schema, out _);
+		var inner = SchemaOf(core) is null ? references.Deref(core) : null;
+		var own = SchemaKeywords.Constraints(schema, whole) ?? SchemaKeywords.Constraints(inner, whole);
+		var items = inner is { Kind: MermaidValueKind.Mapping } && SchemaKeywords.IsArray(inner) && SchemaKeywords.Prefix(inner).Count == 0
+			? Bounds(SchemaKeywords.Rest(inner), whole, depth + 1)
+			: null;
+		if (items is null)
+		{
+			return own;
+		}
+
+		var each = items.StartsWith("each ", StringComparison.Ordinal) ? items : "each " + items;
+		return own is null ? each : $"{own}, {each}";
+	}
+
+	/// <summary>
+	/// Whether <paramref name="row"/> opens nothing and cuts what it shows of the fields <paramref name="schema"/> needs
+	/// and of its constraints, so it opens a level that shows them whole.
+	/// </summary>
+	/// <param name="whole">Whether the row shows a long pattern whole.</param>
+	private bool IsCut(LevelRow row, List<string>? needs, MermaidValue? schema, bool whole = false)
+	{
+		if (!jsonSchema || row.Kind != LevelRowKind.Leaf || Join(NeedsText(needs), Bounds(schema, whole), null) is not { } shown)
+		{
+			return false;
+		}
+
+		return (!whole && Bounds(schema) != Bounds(schema, whole: true)) || !LevelRenderer.ShowsWhole(row, shown, _frame);
+	}
 
 	/// <summary>
 	/// Adds a row for each field that the schema requires, or that requires others, and does not describe, as a schema
 	/// that extends another may do.
 	/// </summary>
-	private static void AddUndescribed(Parts parts, List<LevelRow> rows, HashSet<LevelRow> fields)
+	private void AddUndescribed(string title, Parts parts, List<LevelRow> rows, HashSet<LevelRow> fields)
 	{
 		var names = new List<string>();
 		foreach (var name in parts.Required)
@@ -109,44 +167,101 @@ internal sealed partial class SchemaLevels
 				continue;
 			}
 
-			var row = new LevelRow
+			var needs = parts.Needs.GetValueOrDefault(name);
+			LevelRow Row(Func<Level>? child) => new()
 			{
 				Name = name,
-				Preview = NeedsOf(parts, name),
+				Preview = NeedsText(needs),
 				Flags = parts.Required.Contains(name) ? LevelRowFlags.Required : LevelRowFlags.None,
+				Child = child,
 			};
+
+			var row = Row(null);
+			if (IsCut(row, needs, null))
+			{
+				row = Row(() => new Level { Title = $"{title}.{name}", Crumb = name, Rows = NeedsRows(needs) ?? [] });
+			}
+
 			rows.Add(row);
 			fields.Add(row);
 		}
 	}
 
 	/// <summary>
-	/// Adds the row <c>value</c> of a schema that lists no fields and no items: its type and constraints, or a row per
-	/// value of its enum. A <c>$ref</c> out of the document adds the row with its badge.
+	/// Adds the row <c>value</c> of a schema that lists no fields: its type and constraints, or a row per value of its
+	/// enum. An array has the row before those of its items when it has constraints. A <c>$ref</c> out of the document adds
+	/// the row with its badge.
 	/// </summary>
 	private void AddValue(MermaidValue? schema, MermaidValue? resolved, Parts parts, List<LevelRow> rows)
 	{
-		if (parts.Fields.Count + parts.Others.Count + parts.Items.Count > 0)
-		{
-			return;
-		}
-
 		if (resolved is null)
 		{
 			var badges = new List<LevelMark>(1);
 			AddExternal(badges, schema);
-			rows.Add(new LevelRow { Name = "value", Type = TypeOf(schema), Badges = badges });
+			rows.Add(new LevelRow { Name = Value, Type = TypeOf(schema), Badges = badges });
 			return;
 		}
 
-		if (rows.Count == 0)
+		if (parts.Fields.Count + parts.Others.Count > 0 && SchemaKeywords.PatternOf(resolved) is null)
 		{
-			rows.AddRange(ValueRows(resolved));
+			return;
 		}
-		else if (IsScalar(resolved))
+
+		if (rows.Count > 0)
 		{
-			rows.Insert(0, new LevelRow { Name = "value", Type = TypeOf(resolved), Chips = Values(resolved), Preview = SchemaKeywords.Constraints(resolved) });
+			if (SchemaKeywords.Constraints(resolved) is not null || (parts.Items.Count == 0 && IsScalar(resolved)))
+			{
+				rows.InsertRange(0, BoundedRows(new LevelRow { Name = Value, Type = TypeOf(resolved), Chips = parts.Items.Count == 0 ? Values(resolved) : [] }, resolved));
+			}
+
+			return;
 		}
+
+		var values = ValueRows(resolved);
+		var bounded = SchemaKeywords.Constraints(resolved) is null ? references.Deref(Core(resolved, out _)) ?? resolved : resolved;
+		if (values.Count == 1 && values[0].Name == Value && values[0].Type is not null)
+		{
+			rows.AddRange(BoundedRows(values[0], bounded));
+			return;
+		}
+
+		if (SchemaKeywords.Constraints(bounded) is not null)
+		{
+			rows.AddRange(BoundedRows(new LevelRow { Name = Value, Type = TypeOf(resolved) }, bounded));
+		}
+
+		rows.AddRange(values);
+	}
+
+	/// <summary>
+	/// <paramref name="value"/> with the constraints of <paramref name="schema"/>, whole. When the row has no room for them,
+	/// it has none, and a row for each keyword follows it, with a long pattern over as many rows as it needs.
+	/// </summary>
+	private List<LevelRow> BoundedRows(LevelRow value, MermaidValue schema)
+	{
+		if (SchemaKeywords.Constraints(schema, whole: true) is not { } whole)
+		{
+			return [value];
+		}
+
+		var row = new LevelRow { Name = value.Name, Type = value.Type, Chips = value.Chips, Preview = whole };
+		if (LevelRenderer.ShowsWhole(row, whole, _frame))
+		{
+			return [row];
+		}
+
+		var rows = new List<LevelRow> { value };
+		foreach (var (keyword, text) in SchemaKeywords.EachConstraint(schema))
+		{
+			var name = keyword;
+			foreach (var line in LevelRenderer.Lines(keyword, text, _frame))
+			{
+				rows.Add(new LevelRow { Name = name, Preview = line });
+				name = "";
+			}
+		}
+
+		return rows;
 	}
 
 	private static bool IsScalar(MermaidValue schema)
@@ -162,14 +277,15 @@ internal sealed partial class SchemaLevels
 
 	/// <summary>
 	/// Gathers an array's items. The items' own fields are gathered in place of a row <c>items</c>, and it returns
-	/// <c>true</c>, when the array is a plain one of inline objects.
+	/// <c>true</c>, when the array is a plain one of inline objects. Objects with a pattern that a row cuts keep the row
+	/// <c>items</c>, which opens it.
 	/// </summary>
 	private bool CollectItems(MermaidValue array, string title, Parts parts, int depth)
 	{
 		var prefix = SchemaKeywords.Prefix(array);
 		var rest = SchemaKeywords.Rest(array);
 		var contains = array["contains"];
-		if (prefix.Count == 0 && contains is null && SchemaOf(rest) is null && IsStructured(rest))
+		if (prefix.Count == 0 && contains is null && SchemaOf(rest) is null && IsStructured(rest) && !SchemaKeywords.CutsPattern(rest))
 		{
 			Collect(rest, title, parts, depth + 1);
 			return true;
@@ -288,7 +404,7 @@ internal sealed partial class SchemaLevels
 		var named = SchemaOf(schema);
 		var badges = new List<LevelMark>(1);
 		AddExternal(badges, schema);
-		parts.Conditions.Add(new LevelRow
+		LevelRow Row(Func<Level>? child) => new()
 		{
 			Name = word,
 			Key = key,
@@ -297,8 +413,12 @@ internal sealed partial class SchemaLevels
 			Type = TypeOf(schema),
 			Preview = named is null ? MemberPreview(references.Deref(schema)) : null,
 			Reference = named,
-			Child = named is null && IsStructured(schema) ? () => Inline($"{title}.{key}", key, schema) : null,
-		});
+			Child = child,
+		};
+
+		Level Open() => Inline($"{title}.{key}", key, schema);
+		var made = Row(named is null && IsStructured(schema) ? Open : null);
+		parts.Conditions.Add(IsCut(made, null, schema) ? Row(Open) : made);
 	}
 
 	private string? JsonSchemaOf(MermaidValue? schema)

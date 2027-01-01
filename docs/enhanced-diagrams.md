@@ -1,9 +1,11 @@
 # Enhanced Mermaid diagrams
 
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
-Three parts are built: [the frame](#the-frame), [the tones](#the-tones), and a gantt chart's comments, which are read,
-checked and written back. No type draws any of them yet. This document also says when to write a Mermaid type and when to
-write a [figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks it.
+Three parts are built: [the frame](#the-frame), [the tones](#the-tones), and the reading of comments, which are checked
+and written back. No type draws any of them yet. A gantt chart takes all of its words, and every other type the words of
+the whole diagram, as [What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type
+and when to write a [figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks
+it.
 
 ## Summary
 
@@ -24,6 +26,7 @@ write a [figure](figure.md), and it gives the words the two share. ipjohnson/Spl
 - [The boundary](#the-boundary)
 - [The comments](#the-comments)
 - [The words of every type](#the-words-of-every-type)
+- [What is read now](#what-is-read-now)
 - [Each type's words](#each-types-words)
 - [The words shared with a figure](#the-words-shared-with-a-figure)
 - [The frame](#the-frame)
@@ -133,9 +136,12 @@ on the same line is not an annotation, and neither is a bare `%%` line. A direct
 6. Some statements set something of the whole diagram, such as a gantt chart's `title` and `dateFormat`. A `@note` above
    one is about the whole diagram, and a write puts it above the keyword line.
 
+These rules hold for a `@note` above a statement only in [a type that takes one there](#the-words-of-every-type).
+
 A write of the document, such as `stm format`, puts each annotation above the same statement, one word to a line where
-its value is a text. It keeps an annotation that has a problem too, apart from one with no statement under it. A plain
-comment is not an annotation, and this design does not change what a write does with it.
+its value is a text. It keeps an annotation that has a problem too, apart from one with no statement under it and one
+that [the type does not keep](#what-is-read-now). A plain comment is not an annotation, and this design does not change
+what a write does with it.
 
 ### Problems
 
@@ -156,13 +162,15 @@ plan.mmd:14:8: warning: '@note' has no statement under it.
 | The word stands twice | A word that may be given once has two values. The last one counts |
 | The name is not in the source | `@group` names a table, or `@event` a category, that the source does not have |
 
+An annotation whose value holds `%%{` gets a warning too, and a write leaves it out, because `%%{` starts a directive.
+
 A comment that was never meant for STM may start with `@`, such as `%% @lanes`. It gets a warning, and the drawing
 does not change.
 
 ## The words of every type
 
-Every Mermaid type takes these, apart from `@view`, which only a type with a second picture takes. The first six are
-always the whole diagram's.
+Every Mermaid type takes these above the keyword line, apart from `@view`, which only a type with a second picture
+takes. The first six are always the whole diagram's, wherever they stand.
 
 | Word | Value | It says | May repeat |
 |---|---|---|---|
@@ -172,7 +180,7 @@ always the whole diagram's.
 | `@leftout` | A text | What the subject has and the picture does not show | Yes |
 | `@look` | A look's name | The look this diagram draws in, as [The default and the way back](#the-default-and-the-way-back) gives | No |
 | `@view` | `matrix` or `bars` | Another picture of the same source. `matrix` is a flowchart's and `bars` a treemap's | No |
-| `@note` | A text | Something a reader should know about the statement under it. Above the keyword line it is about the whole picture | Yes |
+| `@note` | A text | Something a reader should know. Above the keyword line it is about the whole picture. Above a statement it is about the statement, in [the types that take it there](#what-is-read-now) | Yes |
 
 ```mermaid
 %% @title The bank's new format cost us six days
@@ -193,6 +201,27 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 
 **A note's heading.** What stands before the first colon of a note is its heading, as in the note above. A note with no
 colon has none.
+
+**A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. That is the
+gantt chart now. The sequence diagram, the ER diagram, the XY chart, the user journey and the git graph take it once
+their parsers read annotations. In every other type such a note gets a warning, and a write leaves it out, as
+[What is read now](#what-is-read-now) says.
+
+## What is read now
+
+A type reads the annotations above its statements once its parser does, which is the gantt chart's so far. For every
+other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
+
+| Annotation | In a type whose parser reads annotations | In every other Mermaid type |
+|---|---|---|
+| `@title`, `@subtitle`, `@source`, `@leftout` and `@look`, anywhere | Kept above the keyword line | Kept above the keyword line |
+| `@note` above the keyword line | Kept | Kept |
+| `@note` above a statement | Kept above the statement, or above the keyword line for a setting | A warning says that it is not kept, and a write leaves it out |
+| One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | Kept when it stands above the keyword line or is about the whole diagram, and its value is not checked. Above a statement, a warning says that it is not kept |
+| Any other word | A warning names the type's words. A write keeps the comment | A warning names the type's words. A write keeps the comment only when it stands above the keyword line |
+
+STM's own types, [mockup](mockup.md), [openapi](openapi.md), [jsonschema](json-schema.md) and the
+[data documents](data-documents.md), take no annotations.
 
 ## Each type's words
 
@@ -516,7 +545,7 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
   `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm` and every look of `StmLook.All` hold the
   types that are finished.
 - **A type turns on by itself.** Its last step adds it to the option, once every case of its corpus draws well.
-  Until then a comment of the type is read, checked and kept, and it is not drawn.
+  Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are kept.
 - **A module reads the option and never the look's name**, as
   [adding-a-diagram-type.md](adding-a-diagram-type.md) says.
 
@@ -531,8 +560,8 @@ The ways back to mermaid.js's drawing:
 `@look` takes the name of any look the host has. It names a whole design and not a colour. An author's `@look` wins
 over the host's look unless the host has locked it. A name that is no look of the host is a warning.
 
-In the look `mermaid`, only `@look` has an effect. The other annotations are read and kept and draw nothing, the
-frame's among them.
+In the look `mermaid`, only `@look` has an effect. The other annotations are read as in every look and draw nothing,
+the frame's among them.
 
 The conformance levels, the fuzzing, the L4 rasters and the budgets name the look `mermaid`. They go on comparing STM
 with mermaid.js.
@@ -590,13 +619,15 @@ them.
 | 7 | What Mermaid can say | It is written in Mermaid, and no word repeats it. `@title` is the exception | This document's |
 | 8 | The words shared with a figure | One meaning and one drawing for each, in [one table](#the-words-shared-with-a-figure) | This document's |
 | 9 | Colours | A closed set of tones that the looks draw | The plan's |
+| 10 | Where a `@note` above a statement is taken | Only in a type whose parser reads annotations | The owner's, Dec 31, 2026, chosen on a card. The card's words were "Limit it: a statement's @note is for the types that read annotations" |
 
 ## Open questions
 
 1. **A comment for a person.** `%% @ada please check` gets a warning. Is that right, or should a word that is close to
    no known one stay silent?
 2. **The other Mermaid types.** Nothing draws the frame's words of a flowchart, a state diagram or another type that has
-   no enhanced layout. The frame could stand around mermaid.js's own drawing of them.
+   no enhanced layout. The frame could stand around mermaid.js's own drawing of them. Whether these types keep a `@note`
+   above a statement is decided again when something draws it there.
 3. **A phase and a block.** Is a phase that starts inside an `alt` ever what an author means?
 4. **`@took` in a `par` block.** Is the longest branch the phase's time, or is no total better?
 5. **An owner of several tasks.** Does a gantt chart need a view by owner, or is the name beside each task enough?

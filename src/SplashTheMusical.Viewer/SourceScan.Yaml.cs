@@ -1,10 +1,11 @@
 namespace SplashTheMusical.Viewer;
 
 /// <summary>
-/// The YAML of the front matter and of a mockup's body, a line at a time: list dashes, keys, plain, quoted and block
+/// The YAML of the front matter, of a mockup's body and of a document such as a JSON Schema, a line at a time: list dashes, keys, plain, quoted and block
 /// scalars, flow collections over any number of lines, and <c>#</c> comments. In the front matter every key is
 /// <see cref="SourceKind.FrontMatterKey"/> and every scalar <see cref="SourceKind.FrontMatterValue"/>. In a mockup a
-/// key is a body key, a selector or a property, and a <c>style</c> block is CSS.
+/// key is a body key, a selector or a property, and a <c>style</c> block is CSS. In a document every key is a
+/// <see cref="SourceKind.Property"/>. JSON is read as the flow collection of YAML it is.
 /// </summary>
 internal sealed partial class SourceScan
 {
@@ -15,6 +16,9 @@ internal sealed partial class SourceScan
 	private bool _elements;
 
 	private bool _components;
+
+	// Whether the YAML is a mockup's, whose keys at the top, selectors and style blocks have a meaning.
+	private bool _mockup;
 
 	// Whether the front matter's line is inside its animation: block.
 	private bool _animation;
@@ -69,10 +73,67 @@ internal sealed partial class SourceScan
 	{
 		var lineEnd = LineEnd(at);
 		Lines(at, lineEnd, SourceTables.Fallback);
+		_mockup = true;
 		Yaml(lineEnd + 1, _text.Length, false);
 	}
 
-	/// <summary>The YAML from <paramref name="start"/> to <paramref name="end"/>, as the front matter or as a mockup's body.</summary>
+	/// <summary>A data document or a schema after its type keyword: the rest of the type line, and the document from the next line.</summary>
+	public void Data(int at)
+	{
+		var lineEnd = LineEnd(at);
+		Lines(at, lineEnd, SourceTables.Fallback);
+		Document(lineEnd + 1);
+	}
+
+	/// <summary>A YAML or JSON document from <paramref name="at"/> to the end of the source, with its marker <c>---</c> when it has one.</summary>
+	public void Document(int at)
+	{
+		_mockup = false;
+		if (IsMarker(at))
+		{
+			Add(SourceKind.Punctuation, at, at + 3);
+			at += 3;
+		}
+
+		Yaml(at, _text.Length, false);
+	}
+
+	/// <summary>
+	/// Whether the source starts a document at <paramref name="at"/>, where no type keyword stands: with a <c>{</c>, a
+	/// <c>#</c> comment, the marker <c>---</c>, or a key of one word.
+	/// </summary>
+	public bool StartsDocument(int at)
+	{
+		if (at >= _text.Length)
+		{
+			return false;
+		}
+
+		if (_text[at] is '{' or '#' || IsMarker(at))
+		{
+			return true;
+		}
+
+		var colon = KeyColon(at, LineEnd(at));
+		if (colon < 0 || _text[at] is '"' or '\'')
+		{
+			return colon >= 0;
+		}
+
+		for (var i = at; i < TrimEnd(at, colon); i++)
+		{
+			if (IsSpace(_text[i]))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	private bool IsMarker(int at) => Matches(at, "---") && (at + 3 >= _text.Length || _text[at + 3] == '\n' || IsSpace(_text[at + 3]));
+
+	/// <summary>The YAML from <paramref name="start"/> to <paramref name="end"/>, as the front matter, a mockup's body or a document.</summary>
 	public void Yaml(int start, int end, bool frontMatter)
 	{
 		_flow = 0;
@@ -104,7 +165,7 @@ internal sealed partial class SourceScan
 				continue;
 			}
 
-			if (!frontMatter && IsPercent(at))
+			if (_mockup && !frontMatter && IsPercent(at))
 			{
 				var after = Percent(at);
 				line = (after > lineEnd ? Math.Min(LineEnd(after), end) : lineEnd) + 1;
@@ -125,7 +186,7 @@ internal sealed partial class SourceScan
 			{
 				var keyEnd = TrimEnd(at, colon);
 				Key(at, keyEnd, indent, dashed, frontMatter);
-				style = !frontMatter && keyEnd - at == 5 && Matches(at, "style");
+				style = _mockup && !frontMatter && keyEnd - at == 5 && Matches(at, "style");
 				Add(SourceKind.Punctuation, colon, colon + 1);
 				at = SkipSpaces(colon + 1, lineEnd);
 			}
@@ -184,6 +245,10 @@ internal sealed partial class SourceScan
 			{
 				Add(FrontMatterKey(at, keyEnd), at, keyEnd);
 			}
+		}
+		else if (!_mockup)
+		{
+			Add(SourceKind.Property, at, keyEnd);
 		}
 		else if (indent == 0 && !dashed)
 		{
