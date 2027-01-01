@@ -1,0 +1,38 @@
+// A file without a syntax line is proto2.
+package library;
+
+import weak "library/old.proto";
+
+/* A book. */
+message Book {
+  required string isbn = 1;
+  optional int32 pages = 2 [default = -1]; // Unknown when -1
+  optional double weight = 3 [default = inf];
+  // Each copy.
+  repeated group Copy = 4 {
+    required int64 shelf = 1;
+    optional bool lent = 2;
+  }
+  oneof owner {
+    string member = 5;
+    group Branch = 6 { optional string name = 1; }
+  }
+  extensions 100 to 199, 500;
+  extensions 1000 to max [verification = UNVERIFIED];
+  extend Loan { optional Book book = 101; }
+}
+
+message Loan { extensions 100 to max; }
+
+// What the archive adds.
+extend .library.Book {
+  optional string archive_box = 100;
+  repeated group Scan = 101 { optional bytes image = 1; }
+}
+
+enum Genre {
+  option allow_alias = true;
+  NOVEL = 0;
+  ROMAN = 0;
+  POEMS = 010;
+}

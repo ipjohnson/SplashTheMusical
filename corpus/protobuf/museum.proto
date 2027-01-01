@@ -1,0 +1,18 @@
+edition = "2024"; // The newest one
+
+package museum;
+
+import "museum/rooms.proto";
+import option "museum/options.proto";
+
+option features.field_presence = EXPLICIT;
+
+// What the museum shows.
+export message Exhibit {
+  string title = 1 [features.field_presence = LEGACY_REQUIRED];
+  Maker maker = 2 [features.message_encoding = DELIMITED];
+  reserved colour, size;
+  reserved 7;
+  local message Maker { string name = 1; }
+  local enum Kind { KIND_UNSPECIFIED = 0; }
+}
