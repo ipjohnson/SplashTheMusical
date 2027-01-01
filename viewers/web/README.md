@@ -132,6 +132,22 @@ document.querySelector('stm-diagram')!.renderer = renderer;
 
 One renderer serves any number of elements.
 
+### Avro schemas
+
+The package's own worker does not draw an Avro schema, so that a page without one does not load the code. Add its module in a worker module of the page:
+
+```ts
+// avro-worker.ts
+import { avro } from 'splash-the-musical/schema-modules';
+import { serveRenders } from 'splash-the-musical-viewer/worker';
+
+serveRenders({ modules: [avro] });
+```
+
+`all` of the same subpath holds every module that a page adds this way. Give the element a `StmRenderer` of the worker,
+as above. A click on a row then opens its level. Without the module, `stm-render-error` carries an error that names the
+module to add.
+
 ## Collapse and expand
 
 ```html

@@ -92,7 +92,8 @@ public partial class CancellationTests
 
 	/// <summary>
 	/// A small diagram of each of STM's own types, which mermaid.js does not have, with the module that reads it. A type
-	/// that <see cref="Mermaid.CoreModules"/> lists, such as <c>openapi</c>, needs no entry in <see cref="Sources"/>.
+	/// that <see cref="Mermaid.CoreModules"/> or <see cref="SchemaModules.All"/> lists, such as <c>openapi</c> or
+	/// <c>avro</c>, needs no entry in <see cref="Sources"/>.
 	/// </summary>
 	internal static readonly List<(IDiagramModule Module, string Source)> OwnSources = BuildOwnSources();
 
@@ -103,6 +104,7 @@ public partial class CancellationTests
 		AddOpenApi(sources);
 		AddAsyncApi(sources);
 		AddJsonSchema(sources);
+		AddAvro(sources);
 		AddData(sources);
 		return sources;
 	}
@@ -110,6 +112,8 @@ public partial class CancellationTests
 	static partial void AddMockup(List<(IDiagramModule Module, string Source)> sources);
 
 	static partial void AddJsonSchema(List<(IDiagramModule Module, string Source)> sources);
+
+	static partial void AddAvro(List<(IDiagramModule Module, string Source)> sources);
 
 	static partial void AddOpenApi(List<(IDiagramModule Module, string Source)> sources);
 
@@ -120,10 +124,11 @@ public partial class CancellationTests
 	private static object? Sink;
 
 	[VerifyTest]
-	public void EveryCoreModuleHasASource()
+	public void EveryCoreModuleAndSchemaModuleHasASource()
 	{
-		var types = string.Join(',', Mermaid.CoreModules.Select(m => m.DiagramType).Order(StringComparer.Ordinal));
-		var own = OwnSources.Select(s => s.Module.DiagramType).Where(t => Mermaid.CoreModules.Any(m => m.DiagramType == t));
+		IDiagramModule[] modules = [.. Mermaid.CoreModules, .. SchemaModules.All];
+		var types = string.Join(',', modules.Select(m => m.DiagramType).Order(StringComparer.Ordinal));
+		var own = OwnSources.Select(s => s.Module.DiagramType).Where(t => modules.Any(m => m.DiagramType == t));
 		var sources = string.Join(',', Sources.Keys.Union(own).Order(StringComparer.Ordinal));
 
 		types.Should().Be(sources);

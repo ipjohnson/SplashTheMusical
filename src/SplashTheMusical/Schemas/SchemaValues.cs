@@ -17,9 +17,11 @@ internal static class SchemaValues
 	};
 
 	/// <summary>The first line of a text, trimmed, or <c>null</c> when it has none.</summary>
-	public static string? FirstLine(MermaidValue? value)
+	public static string? FirstLine(MermaidValue? value) => LineOf(Text(value));
+
+	/// <inheritdoc cref="FirstLine"/>
+	public static string? LineOf(string? text)
 	{
-		var text = Text(value);
 		if (text is null)
 		{
 			return null;

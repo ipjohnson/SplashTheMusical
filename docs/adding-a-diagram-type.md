@@ -71,13 +71,22 @@ Reuse what is shared rather than copy it:
   upstream, such
   as pie or gantt, port that arithmetic into their layout step and use no engine.
 
-A type of STM's own that draws its document one level at a time, as `openapi`, `asyncapi`, `jsonschema` and `data` do, derives its document from
+A type of STM's own that draws its document one level at a time, as `openapi`, `asyncapi`, `jsonschema`, `avro` and `data` do, derives its document from
 `LevelDocument` and its module from `LevelModule<TDocument>`, both in `src/SplashTheMusical/Diagrams`. It writes a reader,
 a writer and `Tree`, which maps the document onto a `LevelTree` of `src/SplashTheMusical/Levels`. The base gives it the
 layout, the drawing, the focus, the pages, the config block its `DiagramType` names, `Mermaid.Level`, `stm render --focus`
 and the `drill` steps of an animation. A file ending that `stm` reads as the type is a row of the table in
 `src/SplashTheMusical.Commands/FileKeywords.cs`. A type known by a key of its document uses `DocumentKey`,
 `SchemaSource` and `SchemaLevels` of `src/SplashTheMusical/Schemas`, as `openapi`, `asyncapi` and `jsonschema` do.
+
+A type that few hosts draw stays out of `Mermaid.CoreModules`, so that a page without it does not load it. `avro` is the
+example:
+
+- `SchemaModules` has a property for its module, and `SchemaModules.All` holds it. The tests that walk
+  `Mermaid.CoreModules` for a generator, a round trip and a cancellation walk `All` too.
+- `AddedTypes` in `src/SplashTheMusical/Diagrams` knows its keyword and says which module is missing. It names no module or
+  reader, because what `Mermaid` names is in every bundle.
+- `tools/packages/ts/schema-modules.ts` exports it. `tools/packages/ts/check.mjs` fails when an export is missing.
 
 ## Both SVG outputs and every look
 
@@ -226,7 +235,7 @@ box kind a role for L3's overlap check. Correct the type's row if its box kinds 
   flowchart tests there, such as `tests/SplashTheMusical.Tests/Diagrams/FlowchartParserTests.cs`. A test that writes SVG goes through
   `tests/SplashTheMusical.Tests/Rendering/SvgDocuments.cs`.
 - **Round trip.** `RoundTripTests` in `tests/SplashTheMusical.Conformance/RoundTripTests.cs` checks every module of
-  `Mermaid.CoreModules` with no code of the type's own: for every accepted case of the type it writes the parsed
+  `Mermaid.CoreModules` and `SchemaModules.All` with no code of the type's own: for every accepted case of the type it writes the parsed
   document, and the text must parse, write back to the same text, and give the same document preamble, the same
   `StmFactsProvider` facts and boxes and the same SVG. It fails when a module has no accepted case. A type may add a
   stricter test of its own model, as `tests/SplashTheMusical.Conformance/FlowchartRoundTripTests.cs` does.
@@ -236,7 +245,7 @@ box kind a role for L3's overlap check. Correct the type's row if its box kinds 
   `tests/SplashTheMusical.Tests/Generation/DocumentGenerators.<Type>.cs`. Then:
   - `RoundTripPropertyTests.RandomDocumentsRoundTrip` writes 10,000 of them in the default test run and parses each
     back. `DocumentDump` compares the documents by reflection, so the type needs no dump.
-  - `RoundTripPropertyTests.EveryCoreModuleHasAGenerator` fails until the type's documents come from a generator.
+  - `RoundTripPropertyTests.EveryCoreModuleAndSchemaModuleHasAGenerator` fails until the type's documents come from a generator.
   - `OracleSampleTests` writes 100 of them for the oracle round trip below, and mermaid.js must accept each.
 
   `FlowchartGenerator.cs` and `InfoGenerator.cs` are the examples. Use `GenText` for labels and titles: it has quotes,

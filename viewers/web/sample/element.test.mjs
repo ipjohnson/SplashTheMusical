@@ -8,7 +8,7 @@
 // and stm-dblclick, and the sources of an attribute and of text. Then the editor beside a diagram: its colours, a
 // redraw as it is typed into, and the lint mark of a refused token.
 // Then the animation's playback, a mockup's states, the ways a host gives a renderer icons, the groups of a
-// collapsible flowchart and the levels of an OpenAPI spec, with the time a click takes.
+// collapsible flowchart and the levels of an OpenAPI spec and of an Avro schema, with the time a click takes.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -36,6 +36,8 @@ const shopCase = 'viewers/web/sample/shop.mmd';
 const largeCase = 'collapse: 104 nodes in 8 groups';
 const plansCase = 'corpus/openapi/plans.yaml';
 const longListsCase = 'corpus/openapi/long-lists.yaml';
+const avroCase = 'level: an Avro schema';
+const avroWithoutModuleCase = 'level: an Avro schema without its module';
 
 let browser;
 let server;
@@ -1303,6 +1305,44 @@ test('a click on a row drills down two levels, a crumb and Escape go back up, an
 	const latencies = moves.map((m) => m.latency).sort((a, b) => a - b);
 	const median = latencies[Math.floor(latencies.length / 2)];
 	assert.ok(median <= 100, `the median first motion came after ${median} ms: ${latencies.map((l) => l.toFixed(1)).join(', ')}`);
+});
+
+test("with the module of avro in the page's worker, a click on a field opens its type, and each level is .NET's drawing", async () => {
+	const sample = cases.find((c) => c.id === avroCase);
+	const diagram = await atTop(avroCase);
+	await atRest(diagram);
+	assert.deepEqual((await diagram.evaluate((e) => e.controller.level)).crumbs.map((c) => c.text), ['Order']);
+	const click = async (focus) => {
+		const next = await levelChange(diagram);
+		const index = await diagram.evaluate((e, focus) => e.controller.level.rows.findIndex((r) => r.focus === focus), focus);
+		const at = await partCentre(diagram, `row-${index}`);
+		await page.mouse.click(at.x, at.y);
+		const detail = await next();
+		await atRest(diagram);
+		return detail;
+	};
+	const dotnet = (focus) => readFileSync(join(expected, sample.levels.find((l) => l.focus === focus).file + '.svg'), 'utf8');
+
+	let detail = await click('customer');
+	assert.deepEqual([detail.kind, detail.focus, detail.crumbs], ['down', 'customer', ['Order', 'Customer']]);
+	assert.equal(await diagram.evaluate((e) => e.svg), dotnet('customer'));
+
+	await atTop(avroCase);
+	await atRest(diagram);
+	detail = await click('payment');
+	assert.deepEqual([detail.kind, detail.focus, detail.crumbs], ['down', 'payment', ['Order', 'payment']]);
+	assert.equal(await diagram.evaluate((e) => e.svg), dotnet('payment'));
+
+	detail = await click('payment > Card');
+	assert.deepEqual([detail.kind, detail.focus, detail.crumbs], ['down', 'payment > Card', ['Order', 'payment', 'Card']]);
+	assert.equal(await diagram.evaluate((e) => e.svg), dotnet('payment > Card'));
+});
+
+test("in the package's own worker an Avro schema is an error that names the module to add", () => {
+	const result = results[avroWithoutModuleCase];
+	assert.equal(result.ok, false);
+	assert.match(result.message, /SchemaModules\.avro/);
+	assert.deepEqual([result.diagnostics[0].line, result.diagnostics[0].column], [1, 1]);
 });
 
 test('the pager\'s arrows, PageDown and PageUp turn the page, and going up from a row of the second page shows that page again', async () => {

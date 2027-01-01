@@ -17,7 +17,7 @@ const GraphTypes = { flowchart: 66, state: 28, class: 28, er: 24 }
 // Share of a graph type's cases per size, by drawn edges.
 const Sizes = [['2-4', 2, 4, 0.06], ['5-9', 5, 9, 0.26], ['10-19', 10, 19, 0.38], ['20-40', 20, 40, 0.24], ['41-90', 41, 90, 0.06]]
 const NotGraphPerType = 2
-const NotGraphSkip = new Set(['mockup', 'data', 'openapi', 'asyncapi', 'jsonschema', 'benchmarks', 'l4', 'ledger', 'third-party', 'tolerances'])
+const NotGraphSkip = new Set(['mockup', 'data', 'openapi', 'asyncapi', 'jsonschema', 'avro', 'benchmarks', 'l4', 'ledger', 'third-party', 'tolerances'])
 const HeldOutShare = 0.3
 const Features = ['groups', 'labels', 'cycle', 'fan', 'tree']
 

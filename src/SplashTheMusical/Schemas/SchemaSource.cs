@@ -185,6 +185,18 @@ internal sealed class SchemaSource
 
 	private static MermaidValue? ReadJson(ReadOnlySpan<char> text, DiagramParseContext context, in ResourceGuard guard, int line, int column, YamlSpans spans)
 	{
+		if (ReadJsonNode(text, context, guard, line, column) is not { } node)
+		{
+			return null;
+		}
+
+		spans.Root = Span(node);
+		return Convert(node, spans);
+	}
+
+	/// <summary>Reads <paramref name="text"/>, which starts at <paramref name="line"/> and <paramref name="column"/> of the source, as JSON, or gives <c>null</c> with an error. A key that repeats is a warning.</summary>
+	public static JsonNode? ReadJsonNode(ReadOnlySpan<char> text, DiagramParseContext context, in ResourceGuard guard, int line, int column)
+	{
 		var problems = new List<JsonProblem>();
 		var node = JsonReader.Read(text, problems, guard, line, column);
 		foreach (var problem in problems)
@@ -193,13 +205,7 @@ internal sealed class SchemaSource
 			context.Add(new MermaidDiagnostic(severity, problem.Message, problem.Line, problem.Column));
 		}
 
-		if (node is null)
-		{
-			return null;
-		}
-
-		spans.Root = Span(node);
-		return Convert(node, spans);
+		return node;
 	}
 
 	private static YamlSpan Span(JsonNode node) => new(node.Line, node.Column, node.Length);
