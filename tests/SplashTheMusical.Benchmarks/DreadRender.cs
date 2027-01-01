@@ -3,7 +3,7 @@ namespace SplashTheMusical.Benchmarks;
 /// <summary>
 /// STM drawing a source with <c>layout: dread</c> whatever layout the source sets: the benchmark stage
 /// <see cref="Stage"/> and the paired program's stage of the same name, which times it against
-/// <see cref="Mermaid.Default"/>'s render of the same source with the default layout. The paired program's
+/// <see cref="StmBenchmarks.Stm"/>'s render of the same source with the default layout. The paired program's
 /// <c>DreadPair</c> is the same.
 /// </summary>
 public static class DreadRender
@@ -20,6 +20,7 @@ public static class DreadRender
 	/// </summary>
 	public static MermaidOptions Options { get; } = new()
 	{
+		Look = Looks.MermaidJsLook.Default.Name,
 		SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["layout"] = MermaidValue.FromString("dread") }),
 		LockedKeys = [.. new Config.MermaidConfig().Secure ?? [], "layout"],
 	};

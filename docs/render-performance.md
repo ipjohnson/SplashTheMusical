@@ -966,13 +966,13 @@ ZenUML has no Mermaider row, so `mise run bench-compare` holds its rows to `docs
 
 The stage `render-dread` of `StmBenchmarks` renders `flowchart-small`, `flowchart-medium` and `flowchart-large` of the
 benchmark set with `layout: dread`. It renders through `DreadRender.Mermaid`, whose site config sets the layout and locks
-it. Its rows sit beside the `render` rows of the same cases in `docs/benchmarks/stm.md`. `Mermaid.Default` has no
+it. Its rows sit beside the `render` rows of the same cases in `docs/benchmarks/stm.md`. `StmBenchmarks.Stm` has no
 `IElkLayoutEngine`, so that engine lays out its `render` rows of the flowcharts too, as the stand-in for `elk`. The
 `render-dread` rows measure the engine whatever the default layout and the host's engines are.
 
 `docs/benchmarks/own-budget.txt` holds the `render-dread` rows. The paired program's stage `render-dread` times STM's
-render with `layout: dread` against `Mermaid.Default`'s render of the same source and counts the bytes of each. A row's
-time line is that ratio and its bytes line the bytes of one render, under the file's rules, and main's
+render with `layout: dread` against `MermaidLook.Mermaid`'s render of the same source and counts the bytes of each. A
+row's time line is that ratio and its bytes line the bytes of one render, under the file's rules, and main's
 `own-budget-bytes` job keeps the bytes lines. Each row starts with an `open` line under #824, because its numbers come
 from CI's `budget` job and not from a local run. That job prints the bytes and the ratio of each open row, and a later
 pull request sets the row's time and bytes lines from them.

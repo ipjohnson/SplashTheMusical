@@ -56,8 +56,8 @@ public static class StmCommand
 		.schema.json or .schema.yaml. Any other .json, .yaml, .yml or .toml file is a data document of its format, drawn
 		one level at a time, unless its first line is already json, yaml, toml or jsonschema. format writes it back
 		without the line stm gave it.
-		--look names a look: mermaid, the default, or calm, calm-dark, paper, paper-dark, soft, soft-dark,
-		lift, studio, midnight or neon.
+		--look names a look: stm, the default, mermaid, which draws as mermaid.js does, calm, calm-dark, paper,
+		paper-dark, soft, soft-dark, lift, studio, midnight or neon. It wins over a %% @look comment of the diagram.
 		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as
 		mermaid.initialize takes it. --theme overrides its theme. --attributes writes the styles as presentation
 		attributes instead of a stylesheet, for viewers without CSS, such as flutter_svg. animate --expand and
@@ -214,6 +214,7 @@ public static class StmCommand
 			{
 				SiteConfig = site,
 				Look = options.Look,
+				LockLook = options.Look is not null,
 				Output = options.Attributes || options.Animated || options.Bundle || options.Png ? SvgOutput.Attributes : SvgOutput.Stylesheet,
 				Animation = new AnimationOptions { Ending = options.Ending },
 			},

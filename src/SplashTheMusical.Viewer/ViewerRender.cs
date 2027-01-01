@@ -21,7 +21,10 @@ public sealed record ViewerRequest
 	/// <summary>The ending of an animation with endings to play, as <see cref="AnimationOptions.Ending"/>. <c>null</c> plays its first.</summary>
 	public string? Ending { get; init; }
 
-	/// <summary>The look to draw in, as <see cref="RenderOptions.Look"/>. <c>null</c> keeps the look of the options.</summary>
+	/// <summary>
+	/// The look to draw in, as <see cref="RenderOptions.Look"/>, such as <c>stm</c> or <c>mermaid</c>. <c>null</c> keeps the
+	/// look of the options.
+	/// </summary>
 	public string? Look { get; init; }
 
 	/// <summary>

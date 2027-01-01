@@ -124,7 +124,7 @@ internal static class ElkDrawing
 		RecordedModule<FlowchartDocument, FlowchartLayout> Flowchart(string type) =>
 			new(new FlowchartModule(type), (document, context) => new FlowchartModule(type).LayoutFromElk(document, context, recording.Result));
 		return new Mermaid(
-			new MermaidOptions { DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited },
+			new MermaidOptions { Look = StmFactsProvider.OracleLook, DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited },
 			[
 				Flowchart(FlowchartModule.FlowchartV2),
 				Flowchart(FlowchartModule.FlowchartElk),

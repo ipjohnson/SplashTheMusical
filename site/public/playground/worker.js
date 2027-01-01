@@ -15,14 +15,14 @@ onmessage = async ({ data }) => {
 	await ready
 	if (!stm) return
 	if (data.kind === 'frames') {
-		const [status, manifest, still, ...frames] = stm.Frames(data.source, data.theme, data.svgId, data.fps)
+		const [status, manifest, still, ...frames] = stm.Frames(data.source, data.theme, data.look, data.svgId, data.fps)
 		postMessage(status === 'ok'
 			? { kind: 'frames', id: data.id, ok: true, manifest, still, frames }
 			: { kind: 'frames', id: data.id, ok: false, message: manifest })
 		return
 	}
 	const started = performance.now()
-	const [status, type, parse, render, svg, ...diagnostics] = stm.Render(data.source, data.theme, data.svgId)
+	const [status, type, parse, render, svg, ...diagnostics] = stm.Render(data.source, data.theme, data.look, data.svgId)
 	postMessage({
 		kind: 'result',
 		id: data.id,

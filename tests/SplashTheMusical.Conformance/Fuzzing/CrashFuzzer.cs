@@ -38,7 +38,7 @@ public static class CrashFuzzer
 	/// </summary>
 	public static Action<string> Stm()
 	{
-		var stm = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default });
+		var stm = new Mermaid(new MermaidOptions { Look = StmFactsProvider.OracleLook, Limits = ResourceLimits.Default });
 		return source =>
 		{
 			if (!stm.TryParse(source, out var document, out _))

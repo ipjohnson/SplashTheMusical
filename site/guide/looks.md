@@ -1,8 +1,10 @@
 # Looks
 
 A look decides how STM draws every diagram: its colours, line weights, corners, spacing and the styles of a few class
-names. With no look named, STM draws mermaid.js's own look. Every `Mermaid` also knows ten looks of STM's own: three
-looks each in a light and a dark palette, and four that draw shadows, glows and sheens:
+names. With no look named, STM draws in the look `stm`, which has mermaid.js's colours and shapes.
+[The look `mermaid`](#the-default-and-mermaid-js-s-drawing) draws what mermaid.js draws. Every `Mermaid` also knows ten
+looks with a design of their own: three looks each in a light and a dark palette, and four that draw shadows, glows and
+sheens:
 
 ::: code-group
 
@@ -44,7 +46,56 @@ void main() {
 `StmLook.Background` behind it, such as `StmLook.CalmDark.Background`, which TypeScript and Dart spell
 `StmLook.calmDark.background`.
 
-## What every look gives
+## The default and mermaid.js's drawing
+
+| Look | What it draws |
+|---|---|
+| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one. No type has one yet, so it draws what `mermaid` draws |
+| `mermaid` | What mermaid.js draws, in every type |
+
+`MermaidOptions.Look = "mermaid"` and `stm render --look mermaid` ask for mermaid.js's drawing. So does an author, for
+one diagram, with a comment that mermaid.js ignores:
+
+```mermaid
+%% @look mermaid
+flowchart LR
+  a[Order] --> b[Ship]
+```
+
+`@look` takes the name of any look the host has, and it wins over the look the host names. A name the host does not have
+is a warning, and the diagram is drawn in the host's look. A host whose diagrams all keep its own look sets `LockLook`:
+
+::: code-group
+
+```csharp [C#]
+var mermaid = new Mermaid(new MermaidOptions { Look = "calm", LockLook = true });
+```
+
+```ts [TypeScript]
+import { MermaidOptions, createMermaid } from 'splash-the-musical';
+
+const options = new MermaidOptions();
+options.look = 'calm';
+options.lockLook = true;
+const mermaid = createMermaid({ options });
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final mermaid = createMermaid(
+    options: MermaidOptions()
+      ..look = 'calm'
+      ..lockLook = true,
+  );
+  print(renderSvg('pie\n  "a" : 1', mermaid: mermaid));
+}
+```
+
+:::
+
+## What every look of STM's own design gives
 
 - Calm colours, and text at a contrast of at least 4.5 to 1 with what it is drawn on, as WCAG AA asks of body text.
 - A clear order of weight: nodes are strongest, groups are lighter frames, edges are a muted line colour.
@@ -314,8 +365,8 @@ is the design.
 `LookOptions.CompactOutput` writes a smaller SVG that draws the same picture, in either output. It writes only the
 markers, filters and gradients the diagram names, coordinates to 2 decimals, each class name once and no empty groups.
 The large benchmark flowchart is 21% smaller in the stylesheet output and 30% smaller in the attribute output. STM's own
-looks turn it on, and mermaid.js's look leaves it off. A look that changes nothing else draws mermaid.js's diagrams
-smaller:
+looks turn it on, and the looks `stm` and `mermaid` leave it off. A look that changes nothing else draws mermaid.js's
+diagrams smaller:
 
 ::: code-group
 

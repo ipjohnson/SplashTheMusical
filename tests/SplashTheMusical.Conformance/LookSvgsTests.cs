@@ -48,12 +48,12 @@ public class LookSvgsTests
 	/// <summary>Each of <see cref="StmLook.All"/> with <see cref="LookOptions.CompactOutput"/> off, by the name of the look.</summary>
 	private static readonly Dictionary<string, PlainLook> PlainLooks = StmLook.All.ToDictionary(l => l.Name, l => new PlainLook(l), StringComparer.Ordinal);
 
-	private static readonly Mermaid MermaidJsLook = new(new MermaidOptions { DagreForElk = true }, [Mockup.Module]);
+	private static readonly Mermaid MermaidJsLook = new(new MermaidOptions { Look = StmFactsProvider.OracleLook, DagreForElk = true }, [Mockup.Module]);
 
-	private static readonly Mermaid Stylesheet = new(new MermaidOptions { DagreForElk = true, Limits = ResourceLimits.Unlimited }, [Mockup.Module], looks: [TestLook.Instance, TwoColours, .. PlainLooks.Values]);
+	private static readonly Mermaid Stylesheet = new(new MermaidOptions { Look = StmFactsProvider.OracleLook, DagreForElk = true, Limits = ResourceLimits.Unlimited }, [Mockup.Module], looks: [TestLook.Instance, TwoColours, .. PlainLooks.Values]);
 
 	private static readonly Mermaid Attributes = new(
-		new MermaidOptions { DagreForElk = true, Limits = ResourceLimits.Unlimited, Output = SvgOutput.Attributes },
+		new MermaidOptions { Look = StmFactsProvider.OracleLook, DagreForElk = true, Limits = ResourceLimits.Unlimited, Output = SvgOutput.Attributes },
 		[Mockup.Module],
 		looks: [TestLook.Instance, TwoColours, .. PlainLooks.Values]);
 

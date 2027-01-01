@@ -1,3 +1,4 @@
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Looks;
@@ -6,7 +7,8 @@ namespace SplashTheMusical.Looks;
 /// How diagrams are drawn: config defaults, a theme, styles for class names and options that a renderer or a layout
 /// reads. <see cref="MermaidOptions.Look"/> and <see cref="RenderOptions.Look"/> name one of the looks a
 /// <see cref="Mermaid"/> is given, and <see cref="MermaidOptions.DiagramLook"/> and <see cref="RenderOptions.DiagramLook"/>
-/// give any look. With none named or given, a diagram is drawn in <see cref="MermaidJsLook"/>.
+/// give any look. With none named or given, a diagram is drawn in <see cref="StmDefaultLook"/>. A diagram's own
+/// <c>%% @look</c> annotation names a look over the host's unless <see cref="MermaidOptions.LockLook"/> is set.
 /// </summary>
 /// <remarks>
 /// A diagram module reads the config, the theme variables and <see cref="DiagramRenderContext.Look"/>, and never the
@@ -63,6 +65,28 @@ public sealed record LookClass(string Name, IReadOnlyList<string> Styles)
 public sealed record LookOptions
 {
 	public static LookOptions Default { get; } = new();
+
+	/// <summary>
+	/// The diagram types drawn in STM's enhanced layout, each by its <see cref="IDiagramModule.DiagramType"/>, such as
+	/// <c>gantt</c>. A type that has no enhanced layout is drawn as without its entry. <see cref="StmDefaultLook"/>, the
+	/// looks of <see cref="StmLook.All"/> and every <see cref="ColorSchemeLook"/> hold the types that are finished.
+	/// Default: none, which keeps mermaid.js's layout of every type.
+	/// </summary>
+	public IReadOnlyList<string> EnhancedTypes { get; init; } = [];
+
+	/// <summary>Whether <see cref="EnhancedTypes"/> holds <paramref name="diagramType"/>, which a module asks of its own type.</summary>
+	public bool Enhances(string diagramType)
+	{
+		foreach (var type in EnhancedTypes)
+		{
+			if (string.Equals(type, diagramType, StringComparison.Ordinal))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/// <summary>
 	/// Whether every edge label of a flowchart, state, class, ER, requirement or block diagram, and the text of a C4

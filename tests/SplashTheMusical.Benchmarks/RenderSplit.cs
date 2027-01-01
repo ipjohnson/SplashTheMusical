@@ -27,9 +27,9 @@ internal static class RenderSplit
 			}
 
 			var source = c.Source;
-			var document = Mermaid.Default.Parse(source);
+			var document = StmBenchmarks.Stm.Parse(source);
 			var module = Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
-			var styles = Mermaid.Default.ResolveStyles(document);
+			var styles = StmBenchmarks.Stm.ResolveStyles(document);
 			var scratch = new RenderScratch();
 			DiagramRenderContext Context() =>
 				new(styles, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default)) { Scratch = scratch };
@@ -39,7 +39,7 @@ internal static class RenderSplit
 			var attributeScratch = new RenderScratch();
 			var sink = new ArrayBufferWriter<byte>(1 << 20);
 
-			var parse = Measure(() => Mermaid.Default.Parse(source));
+			var parse = Measure(() => StmBenchmarks.Stm.Parse(source));
 			var lay = Measure(() =>
 			{
 				module.LayoutDocument(document, Context());
@@ -48,11 +48,11 @@ internal static class RenderSplit
 			var context = Context();
 			var draw = Measure(() => Draw(SvgOutput.Stylesheet, null));
 			var drawAttributes = Measure(() => Draw(SvgOutput.Attributes, attributeScratch));
-			var render = Measure(() => Mermaid.Default.RenderSvg(source));
+			var render = Measure(() => StmBenchmarks.Stm.RenderSvg(source));
 			var toBuffer = Measure(() =>
 			{
 				sink.ResetWrittenCount();
-				Mermaid.Default.RenderSvg(Mermaid.Default.Parse(source), sink);
+				StmBenchmarks.Stm.RenderSvg(StmBenchmarks.Stm.Parse(source), sink);
 			});
 			output.WriteLine($"| {c.Id} | {parse.Ns:F0} | {parse.Bytes:F0} | {lay.Ns:F0} | {lay.Bytes:F0} | {draw.Ns:F0} | {draw.Bytes:F0} | {drawAttributes.Ns:F0} | {drawAttributes.Bytes:F0} | {render.Ns:F0} | {render.Bytes:F0} | {toBuffer.Ns:F0} | {toBuffer.Bytes:F0} |");
 
@@ -80,9 +80,9 @@ internal static class RenderSplit
 	public static int Types(TextWriter output, string id, string stage)
 	{
 		var c = BenchmarkSet.Selected().Single(c => c.Id == id);
-		var document = Mermaid.Default.Parse(c.Source);
+		var document = StmBenchmarks.Stm.Parse(c.Source);
 		var module = Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
-		var styles = Mermaid.Default.ResolveStyles(document);
+		var styles = StmBenchmarks.Stm.ResolveStyles(document);
 		var scratch = new RenderScratch();
 		DiagramRenderContext Context() =>
 			new(styles, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default)) { Scratch = scratch };
@@ -109,8 +109,8 @@ internal static class RenderSplit
 				svg.GiveStacks(attributeScratch);
 			}
 			,
-			"render" => () => Mermaid.Default.RenderSvg(c.Source),
-			_ => () => Mermaid.Default.Parse(c.Source),
+			"render" => () => StmBenchmarks.Stm.RenderSvg(c.Source),
+			_ => () => StmBenchmarks.Stm.Parse(c.Source),
 		};
 		return Ticks(output, $"{id} {stage}", action);
 	}
