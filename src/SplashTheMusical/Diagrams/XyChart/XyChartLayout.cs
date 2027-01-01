@@ -30,6 +30,20 @@ public sealed class XyChartLayout : DiagramLayout
 		Shapes = shapes;
 	}
 
+	/// <summary>A chart in the enhanced layout, whose <see cref="Shapes"/> are empty.</summary>
+	internal XyChartLayout(double width, double height, bool useMaxWidth, XyChartDrawing enhanced)
+		: base(width, useMaxWidth ? null : height)
+	{
+		ViewBox = new SvgViewBox(0, 0, width, height);
+		ChartWidth = width;
+		ChartHeight = height;
+		Shapes = [];
+		Enhanced = enhanced;
+	}
+
+	/// <summary>The chart in the enhanced layout, or <c>null</c> in mermaid.js's.</summary>
+	internal XyChartDrawing? Enhanced { get; }
+
 	internal double ChartWidth { get; }
 
 	internal double ChartHeight { get; }

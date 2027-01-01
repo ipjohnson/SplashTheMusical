@@ -176,6 +176,26 @@ public class FigureRoutesTests
 		places.Routes[1].Lines[0].Points[^1].Y.Should().Be(places.Blocks["r5"].Box.Bottom);
 	}
 
+	/// <summary>A block of the row that a net both leaves and leads to has a place for each, and each line that joins another ends on it.</summary>
+	[VerifyTest]
+	[Row("path:\n  a: A.\n  b: B.\nright:\n  join -> r2: try again\n    r2: no reply\n    b: refused\n", "the net's lane stands under the block")]
+	[Row("path:\n  a: Work on it all day and night.\nleft:\n  r2 <-> a\nright:\n  x: Done.\n  join -> r2\n    r2\n    r1\n  a -> r2 -> x\n  join -> r1\n    a\n    r2\n", "the lines of other edges stand where the ends want to be")]
+	[Row("path:\n  a: Work on it all day long.\nleft:\n  r2 <-> a\n  r1 <-> r2\nright:\n  x: Done.\n  join -> r2\n    r2\n    r1\n  a -> r2 -> x\n  join -> r1\n    a\n    r2\n", "the figure of the seed cznQBaBpGP28 with short texts")]
+	public void ABlockOfTheRowThatIsTwoEndsOfANetHasAPlaceForEach(string rest, string why)
+	{
+		var source = "figure\nrow:\n  r1: Ask.\n  r2: Wait.\n" + rest;
+		foreach (var way in new[] { source, Turned(source) })
+		{
+			var (document, places, warnings) = Route(way);
+
+			AssertDrawn(why, document, places, warnings);
+			var block = places.Blocks["r2"].Box;
+			var join = places.Routes.First(route => route.Edge is FigureJoin);
+			join.Lines.SelectMany(line => new[] { line.Points[0], line.Points[^1] }).Where(point => point.Y == block.Bottom && point.X > block.X && point.X < block.Right)
+				.Select(point => point.X).Distinct().Should().HaveCount(2, why);
+		}
+	}
+
 	[VerifyTest]
 	public void AStubIntoThePathHasADashedLine()
 	{
@@ -310,6 +330,12 @@ public class FigureRoutesTests
 			if (route.Lines.Count != net.Terms.Count - 1 || route.Dots.Count != net.Terms.Count - 2)
 			{
 				problems.Add($"the edge at {net.Edge.Line} has {route.Lines.Count} lines and {route.Dots.Count} dots for {net.Terms.Count} ends");
+			}
+
+			var ends = route.Lines.SelectMany(line => new[] { line.Points[0], line.Points[^1] }).Where(point => !route.Dots.Contains(point)).ToList();
+			if (ends.Distinct().Count() != net.Terms.Count)
+			{
+				problems.Add($"the edge at {net.Edge.Line} has {ends.Distinct().Count()} places for {net.Terms.Count} ends");
 			}
 
 			// Each line but the first has one end at a dot, and every dot is on another line of the route.
