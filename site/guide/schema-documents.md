@@ -348,12 +348,77 @@ type Query { version: String! }
 [docs/graphql.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/graphql.md) describes each row and the
 config's `graphql` block.
 
+## Protobuf
+
+STM draws a Protocol Buffers file, the text of a `.proto` file of proto2, proto3 or an edition. Save this one as
+`orders.proto`:
+
+```proto
+syntax = "proto3";
+
+package shop.orders.v1;
+
+// Takes orders and follows them.
+service OrderService {
+  rpc Place(PlaceRequest) returns (Order);
+  // Sends each change of an order.
+  rpc Watch(WatchRequest) returns (stream Order);
+}
+
+message PlaceRequest { Order order = 1; }
+message WatchRequest { string id = 1; }
+
+message Order {
+  string id = 1;
+  repeated Line lines = 2;
+  oneof payment {
+    string card = 3;
+    string voucher = 4;
+  }
+  State state = 5;
+  reserved 6, 7;
+
+  enum State { STATE_UNSPECIFIED = 0; STATE_OPEN = 1; STATE_SENT = 2; }
+  message Line { string sku = 1; int32 count = 2; }
+}
+```
+
+```console
+$ stm render orders.proto -o orders.svg
+$ stm render orders.proto --focus 'OrderService > Watch' -o watch.svg
+$ stm render orders.proto --focus Order -o order.svg
+```
+
+The top level lists the services, the messages and the enums of the package. A service lists its RPCs, each with its
+request after the name and its response at the right. A side that streams has the chip `stream`. An RPC opens a level
+whose rows `request` and `response` open the messages.
+
+A message lists its fields, with their numbers in a column. A line joins the fields of a `oneof` under its name, and the
+reserved numbers and names are one row. A field whose type is a message or an enum opens it. A name is looked up from the
+innermost message outwards, so `Line` inside `Order` is the `Line` that `Order` declares. A comment above a declaration,
+or after it on its line, is its description.
+
+STM reads the one file you give it. A type of an import, such as `google.protobuf.Timestamp`, shows its name and opens
+nothing.
+
+In a source that is no `.proto` file, the line `protobuf` stands before the file, as in a fence or after front matter:
+
+```
+protobuf
+message Day { int32 year = 1; }
+```
+
+The [playground](/playground)'s Protobuf example walks from a service to a message.
+[docs/protobuf.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/protobuf.md) describes each row and the
+config's `protobuf` block.
+
 ## Add the module to your app
 
-`stm` draws Avro and GraphQL schemas as it is. `Mermaid.Default` does not, so that an app that has none does not carry the
-code. Without the module, a source that starts with `avro` or `graphql` is an error that names the module to add. Add it
-to the `Mermaid` you draw with. This is Avro's. GraphQL's is `SchemaModules.GraphQL`, which is `graphQL` in TypeScript and
-`SchemaModules.graphQL` in Dart:
+`stm` draws Avro, GraphQL and Protobuf schemas as it is. `Mermaid.Default` does not, so that an app that has none does not
+carry the code. Without the module, a source that starts with `avro`, `graphql` or `protobuf` is an error that names the
+module to add. Add it to the `Mermaid` you draw with. This is Avro's. The others are `SchemaModules.GraphQL` and
+`SchemaModules.Protobuf`, which are `graphQL` and `protobuf` in TypeScript, and `SchemaModules.graphQL` and
+`SchemaModules.protobuf` in Dart:
 
 ::: code-group
 
@@ -397,5 +462,5 @@ services.AddSplashTheMusical();
 services.AddSingleton<IDiagramModule>(SchemaModules.Avro);
 ```
 
-`<stm-diagram>` takes the module in [a worker module of the page](/guide/hosting/typescript#avro-and-graphql-schemas), and
-`StmDiagram` in [its `StmRenderer`](/guide/hosting/dart#avro-and-graphql-schemas).
+`<stm-diagram>` takes the module in [a worker module of the page](/guide/hosting/typescript#avro-graphql-and-protobuf-schemas), and
+`StmDiagram` in [its `StmRenderer`](/guide/hosting/dart#avro-graphql-and-protobuf-schemas).

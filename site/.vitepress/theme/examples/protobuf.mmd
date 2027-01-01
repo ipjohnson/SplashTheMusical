@@ -1,0 +1,70 @@
+---
+# A .proto file draws as it is after the line protobuf. These steps drill into it, as a click on a row does in <stm-diagram>.
+animation:
+  steps:
+    - label: The package
+      drill: ""
+    - label: Each RPC with its request and response
+      drill: OrderService
+    - label: The server streams its answer
+      drill: OrderService > Watch
+    - label: The message it streams
+      drill: OrderService > Watch > response
+    - label: A type declared inside the message
+      drill: OrderService > Watch > response > state
+---
+protobuf
+syntax = "proto3";
+
+// The orders of a shop.
+package shop.orders.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Takes orders and follows them.
+service OrderService {
+  // Places an order.
+  rpc Place(PlaceRequest) returns (Order);
+  // Sends each change of an order.
+  rpc Watch(WatchRequest) returns (stream Order);
+  // Takes the lines of a long order one by one.
+  rpc AddLines(stream Line) returns (Order);
+}
+
+message PlaceRequest {
+  repeated Line lines = 1;
+  optional string note = 2;
+}
+
+message WatchRequest {
+  string id = 1;
+}
+
+// An order of one customer.
+message Order {
+  string id = 1;
+  repeated Line lines = 2;
+  google.protobuf.Timestamp placed_at = 3;
+  // How it is paid.
+  oneof payment {
+    string card = 4;
+    string voucher = 5;
+  }
+  State state = 6;
+  reserved 7, 8;
+  reserved "colour";
+
+  // Where the order is.
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    STATE_OPEN = 1;
+    STATE_PAID = 2;
+    STATE_SENT = 3;
+  }
+}
+
+message Line {
+  string sku = 1;
+  int32 count = 2;
+  map<string, string> labels = 3;
+}

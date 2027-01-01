@@ -12,7 +12,8 @@ namespace SplashTheMusical.Levels;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A row's cells read from left to right: its lead mark, its name with each <see cref="LevelRow.Pills"/> text drawn as a
+/// A row's cells read from left to right: its <see cref="LevelRow.Number"/>, which ends where the numbers of the level's
+/// other rows do, a line along the rows that are an <see cref="LevelRow.IsChoice"/>, its lead mark, its name with each <see cref="LevelRow.Pills"/> text drawn as a
 /// dark pill where the name holds it and after the name where it does not, a <c>*</c> when it is required, its chips,
 /// and its preview. Its badges, its type, with a bar and <c>null</c> when it is nullable, as <c>User┃null</c>, and its <c>R</c> and <c>W</c> flags
 /// sit at the right, before a <c>›</c> when the row opens a level below, or a <c>↑</c> when it refers to a level above on the
@@ -75,6 +76,8 @@ internal static class LevelRenderer
 	private const string NullText = "null";
 	private const double NullBar = 9;
 	private const double SeparatorRoom = 6;
+	private const double NumberGap = 10;
+	private const double ChoiceIndent = 14;
 
 	/// <summary>The room a preview needs to be drawn at all.</summary>
 	private const double LeastPreview = 24;
@@ -420,6 +423,16 @@ internal static class LevelRenderer
 			pen.Text(Padding, RowsTop + (height / 2), "No rows", RowSize, 400, pen.Style.Muted, "stm-level-empty");
 		}
 
+		// Every row of the level counts, so the names keep their place from page to page.
+		var numbers = 0.0;
+		foreach (var row in level.Rows)
+		{
+			if (row.Number is { } number)
+			{
+				numbers = Math.Max(numbers, pen.Width(number, RowSize, 400) + NumberGap);
+			}
+		}
+
 		for (var i = 0; i < shown.Count; i++)
 		{
 			var row = rows[shown.First + i];
@@ -435,7 +448,19 @@ internal static class LevelRenderer
 			});
 			svg.WriteAttribute("id", $"{svgId}-row-{IndexOf(level, row)}");
 			pen.Box(0.5, top, frame.Width - 1, height, 0, pen.Style.Background, null, null);
-			WriteRow(pen, row, opens, top + (height / 2), frame.Width);
+			var x = Padding + numbers;
+			if (row.Number is { } number)
+			{
+				pen.Text(x - NumberGap, top + (height / 2), number, RowSize, 400, pen.Style.Muted, "stm-level-number", anchorEnd: true);
+			}
+
+			if (row.IsChoice)
+			{
+				pen.Line("stm-level-choice", x + 3, top, x + 3, top + height, pen.Style.Muted, 2);
+				x += ChoiceIndent;
+			}
+
+			WriteRow(pen, row, opens, x, top + (height / 2), frame.Width);
 			pen.Line("stm-level-divider", 0.5, top + height, frame.Width - 0.5, top + height, pen.Style.Divider);
 			svg.EndElement();
 		}
@@ -456,7 +481,7 @@ internal static class LevelRenderer
 		return -1;
 	}
 
-	private static void WriteRow(Pen pen, LevelRow row, RowOpens opens, double middle, double frameWidth)
+	private static void WriteRow(Pen pen, LevelRow row, RowOpens opens, double x, double middle, double frameWidth)
 	{
 		var style = pen.Style;
 		var content = frameWidth - (2 * Padding);
@@ -508,7 +533,6 @@ internal static class LevelRenderer
 		var rightWidth = badgesWidth + typeWidth + (typeWidth > 0 && flagsWidth > 0 ? Gap : 0) + flagsWidth;
 		var rightStart = right - rightWidth;
 		var leftLimit = rightStart - Gap;
-		var x = Padding;
 		if (lead is { } leadMark)
 		{
 			x = pen.Mark(x, middle, leadMark, leadIsChip ? MarkShape.Chip : MarkShape.Badge) + Gap;

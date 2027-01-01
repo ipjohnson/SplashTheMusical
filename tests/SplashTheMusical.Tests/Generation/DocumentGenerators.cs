@@ -59,6 +59,7 @@ public static partial class DocumentGenerators
 		AddJsonSchema(all);
 		AddAvro(all);
 		AddGraphQL(all);
+		AddProtobuf(all);
 		AddData(all);
 		AddFigure(all);
 		return all;
@@ -99,6 +100,8 @@ public static partial class DocumentGenerators
 	static partial void AddAvro(List<DocumentGenerator> all);
 
 	static partial void AddGraphQL(List<DocumentGenerator> all);
+
+	static partial void AddProtobuf(List<DocumentGenerator> all);
 
 	static partial void AddData(List<DocumentGenerator> all);
 

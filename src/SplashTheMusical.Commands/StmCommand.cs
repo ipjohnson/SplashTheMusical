@@ -15,7 +15,7 @@ public static class StmCommand
 	public const string Usage = """
 		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name] [--data name=file]
 		       stm render [input] -o file.png [--png] [--scale n] [--font file]... [--look name] [--theme name] [--config file] [--ending name]
-		       stm render spec.yaml|schema.avsc|schema.graphql|data.toml [-o output] [--focus trail] [--look name] [--theme name] [--config file] [--attributes]
+		       stm render spec.yaml|schema.avsc|schema.graphql|orders.proto|data.toml [-o output] [--focus trail] [--look name] [--theme name] [--config file] [--attributes]
 		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
 		       stm render input.mockup [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
@@ -63,11 +63,11 @@ public static class StmCommand
 
 		input is a .mmd, .mockup or .figure file, or an OpenAPI 3.0 or 3.1 spec, an AsyncAPI 2.x or 3.x document or a JSON
 		Schema in a .yaml, .yml or .json file, or an Avro schema in an .avsc file, or a GraphQL schema in a .graphql,
-		.graphqls or .gql file, or stdin when it is missing or -. Output goes to stdout unless -o names a file. A JSON
-		Schema is a file whose $schema is an address of json-schema.org, or one with no $schema that ends in .schema.json
-		or .schema.yaml. Any other .json, .yaml, .yml or .toml file is a data document of its format, drawn one level at a
-		time, unless its first line is already json, yaml, toml, jsonschema, avro or graphql. format writes it back
-		without the line stm gave it.
+		.graphqls or .gql file, or a Protocol Buffers file that ends in .proto, or stdin when it is missing or -. Output
+		goes to stdout unless -o names a file. A JSON Schema is a file whose $schema is an address of json-schema.org, or
+		one with no $schema that ends in .schema.json or .schema.yaml. Any other .json, .yaml, .yml or .toml file is a data
+		document of its format, drawn one level at a time, unless its first line is already json, yaml, toml, jsonschema,
+		avro, graphql or protobuf. format writes it back without the line stm gave it.
 		--look names a look: stm, the default, mermaid, which draws as mermaid.js does, calm, calm-dark, paper,
 		paper-dark, soft, soft-dark, lift, studio, midnight or neon. It wins over a %% @look comment of the diagram.
 		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as
@@ -88,8 +88,8 @@ public static class StmCommand
 		--ending names the ending of the animation block that plays, instead of the first.
 		--state names the state of a .mockup file that render draws. Without it, render draws every state in a row.
 		--focus names the level that render draws of a diagram drawn one level at a time, such as an OpenAPI spec, an
-		AsyncAPI document, a JSON Schema, an Avro or a GraphQL schema or a data document, as a trail of rows with >
-		between them, such as '/plans/{id}/steps > POST > 201 > Step' or 'bin > 0'. Without it, render draws the focus of the type's config
+		AsyncAPI document, a JSON Schema, an Avro or a GraphQL schema, a .proto file or a data document, as a trail of
+		rows with > between them, such as '/plans/{id}/steps > POST > 201 > Step' or 'bin > 0'. Without it, render draws the focus of the type's config
 		block, such as openapi or data, or the top level. A trail that names no level is a warning, and the top level is
 		drawn.
 		--data gives the data set name of a .mockup file from a YAML or JSON file, in place of the source's set of that

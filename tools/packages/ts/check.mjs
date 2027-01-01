@@ -77,6 +77,13 @@ onOrder.focus = 'Query > order';
 const drawnOrder = stm.renderSvg(graphQLSource, onOrder, stm.createMermaid({ modules: [schemaModules.graphQL] }));
 check(drawnOrder.includes('>returns<'), 'a graphql source draws the arguments of a field with the module');
 
+const protobufSource = 'protobuf\nservice Orders { rpc Watch(Key) returns (stream Order); }\nmessage Key {}\nmessage Order { optional string id = 1; }';
+check(/the export protobuf of splash-the-musical\/schema-modules/.test(stm.tryParse(protobufSource).diagnostics[0]?.message ?? ''), 'a protobuf source without the module names the export protobuf');
+const onWatch = new stm.RenderOptions();
+onWatch.focus = 'Orders > Watch > response';
+const drawnWatch = stm.renderSvg(protobufSource, onWatch, stm.createMermaid({ modules: [schemaModules.protobuf] }));
+check(drawnWatch.includes('>optional string<'), 'a protobuf source draws the message of a response with the module');
+
 // A flowchart built from nothing has the type and keyword of C#'s new FlowchartDocument().
 const order = new stm.FlowchartDocument();
 check(order.diagramType === 'flowchart-v2', `new FlowchartDocument().diagramType is ${order.diagramType}`);

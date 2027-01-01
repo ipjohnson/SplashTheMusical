@@ -21,6 +21,7 @@ export const examples = [
 	example('Mockup', 'account-settings'),
 	example('AsyncAPI', 'asyncapi'),
 	example('JSON Schema', 'json-schema'),
+	example('Protobuf', 'protobuf'),
 ]
 
 // One row per preset of docs/animation.md, each with the viewer's question and an example per diagram type.

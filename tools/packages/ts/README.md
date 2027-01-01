@@ -48,7 +48,7 @@ const source = `avro
 const svg = renderSvg(source, undefined, createMermaid({ modules: [avro] }));
 ```
 
-`graphQL` of the same subpath draws a GraphQL schema after the line `graphql`.
+`graphQL` of the same subpath draws a GraphQL schema after the line `graphql`, and `protobuf` a `.proto` file after the line `protobuf`.
 
 `lookPaint(fill, stroke)`, `textMetrics(width, ascent, descent)` and `mermaidIcon(body, { width, height })` make the
 values a look, an `ITextMeasurer` and an `IIconProvider` give. `timeSpanFromSeconds` makes the `TimeSpan` of

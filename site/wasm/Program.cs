@@ -10,6 +10,8 @@ return 0;
 [SupportedOSPlatform("browser")]
 public static partial class Playground
 {
+	private static readonly Mermaid Stm = new(modules: SchemaModules.All);
+
 	/// <summary>
 	/// Draws a source. The result is the status <c>ok</c> or <c>error</c>, the diagram type, the milliseconds of the
 	/// parse and of the render, the SVG, and then one <c>severity:line:column:message</c> entry per diagnostic.
@@ -21,14 +23,14 @@ public static partial class Playground
 		var watch = Stopwatch.StartNew();
 		try
 		{
-			var document = Mockup.Default.Parse(source);
+			var document = Stm.Parse(source);
 			result[1] = document.DiagramType;
 			result[2] = Milliseconds(watch);
 
 			var warnings = new List<MermaidDiagnostic>();
 			var options = Options(theme, look, svgId, warnings);
 			watch.Restart();
-			result[4] = Mockup.Default.RenderSvg(document, options);
+			result[4] = Stm.RenderSvg(document, options);
 			result[3] = Milliseconds(watch);
 			result.AddRange(warnings.Select(Entry));
 		}
@@ -56,7 +58,7 @@ public static partial class Playground
 	{
 		try
 		{
-			var rendered = Mockup.Default.Render(source, Options(theme, look, svgId, null));
+			var rendered = Stm.Render(source, Options(theme, look, svgId, null));
 			if (!rendered.IsAnimated)
 			{
 				return ["error", "The diagram does not animate."];

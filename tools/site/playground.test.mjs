@@ -39,6 +39,14 @@ test('an AsyncAPI document and an OpenAPI spec use the STM preview', () => {
 	assert.equal(isStmSource('architecture-beta\n  group api(cloud)[API]'), false)
 })
 
+test('a schema after its keyword line uses the STM preview', () => {
+	assert.equal(isStmSource('protobuf\nmessage Order {}'), true)
+	assert.equal(isStmSource('---\n# A walk\nanimation: auto\n---\ngraphql\ntype Query { id: ID }'), true)
+	assert.equal(isStmSource('avro\r\n"int"'), true)
+	assert.equal(isStmSource('protobuffer\n'), false)
+	assert.equal(isStmSource('graph LR\n  protobuf --> graphql'), false)
+})
+
 test('the playground worker and loader URLs change with either asset', () => {
 	const worker = fs.readFileSync(new URL('../../site/public/playground/worker.js', import.meta.url), 'utf8')
 	const loader = Buffer.from('boot configuration for build one')

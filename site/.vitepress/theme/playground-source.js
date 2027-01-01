@@ -1,8 +1,11 @@
 // The first key of a document that STM draws as it is, after any comment lines.
 const documentKey = /^(?:#[^\n]*\n\s*)*(['"]?)(?:asyncapi|openapi)\1[ \t]*:(?:\s|$)/
 
-// Whether a source is a mockup, an AsyncAPI document or an OpenAPI spec, which mermaid.js has no type for. The preview
-// only needs the keyword or the key. The WASM parser handles validation and diagnostics.
+// The keyword lines of STM's own types.
+const keywords = ['mockup', 'avro', 'graphql', 'protobuf']
+
+// Whether a source is of a type of STM's own, such as a mockup or an OpenAPI spec, which mermaid.js has no type for. The
+// preview only needs the keyword or the key. The WASM parser handles validation and diagnostics.
 export function isStmSource(source) {
 	const text = source.replaceAll('\r\n', '\n').replaceAll('\r', '\n')
 	let body = text.trimStart()
@@ -27,7 +30,8 @@ export function isStmSource(source) {
 	}
 	// No type of mermaid.js starts with a brace, so this is a document in JSON.
 	if (body.startsWith('{') || documentKey.test(body)) return true
-	const keyword = 'mockup'
-	const rest = body.slice(keyword.length)
-	return body.startsWith(keyword) && (rest.length === 0 || rest[0].trim() === '')
+	return keywords.some(keyword => {
+		const rest = body.slice(keyword.length)
+		return body.startsWith(keyword) && (rest.length === 0 || rest[0].trim() === '')
+	})
 }

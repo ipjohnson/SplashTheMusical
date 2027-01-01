@@ -91,6 +91,15 @@ internal sealed class LevelRow
 	public string? Key { get; init; }
 
 	/// <summary>
+	/// The row's number, such as a protobuf field's. The numbers of a level stand in a column of their own before the names.
+	/// Default: none, and a level without a number has no column.
+	/// </summary>
+	public string? Number { get; init; }
+
+	/// <summary>Whether the row is one of the choices that a row above it names, such as a field of a protobuf <c>oneof</c>. A line joins them.</summary>
+	public bool IsChoice { get; init; }
+
+	/// <summary>
 	/// Whether the row's key continues the focus segment that named the row above it in the trail, as the segments of a
 	/// path do: <c>/plans</c>, then <c>/{id}</c>, are named by the one segment <c>/plans/{id}</c>.
 	/// </summary>

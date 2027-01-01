@@ -72,7 +72,8 @@ The Worker runs `serveRenders` of the subpath `splash-the-musical-viewer/worker`
 gives it the mockup type beside the core's types. A host that wants its own `IIconProvider`, layout engines or diagram
 types writes a worker module that calls `serveRenders` with those parts, and gives each element a `StmRenderer` of
 that `Worker`. A page that draws an [Avro schema](avro.md) adds its module, `avro` of `splash-the-musical/schema-modules`,
-the same way, and one that draws a [GraphQL schema](graphql.md) adds `graphQL`.
+the same way, and one that draws a [GraphQL schema](graphql.md) adds `graphQL`. One that draws a
+[`.proto` file](protobuf.md) adds `protobuf`.
 
 **Icons.** An `IIconProvider` cannot cross `postMessage`, but an Iconify JSON icon set can. Each `StmRenderer` has
 `icons`, an `StmIcons`, and `stmIcons` is the default renderer's.

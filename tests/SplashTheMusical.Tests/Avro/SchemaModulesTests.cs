@@ -1,6 +1,8 @@
 using SplashTheMusical.Diagrams.Avro;
 using SplashTheMusical.Diagrams.GraphQL;
+using SplashTheMusical.Diagrams.Protobuf;
 using SplashTheMusical.Tests.GraphQL;
+using SplashTheMusical.Tests.Protobuf;
 
 namespace SplashTheMusical.Tests.Avro;
 
@@ -11,12 +13,15 @@ public class SchemaModulesTests
 
 	private const string GraphQLMissing = "The module of the graphql diagram is missing. Add it to the modules of the Mermaid: SchemaModules.GraphQL in .NET, SchemaModules.graphQL in Dart, or the export graphQL of splash-the-musical/schema-modules in JavaScript.";
 
+	private const string ProtobufMissing = "The module of the protobuf diagram is missing. Add it to the modules of the Mermaid: SchemaModules.Protobuf in .NET, SchemaModules.protobuf in Dart, or the export protobuf of splash-the-musical/schema-modules in JavaScript.";
+
 	[VerifyTest]
 	public void AllHasEachModuleOnceAndTheCoreHasNone()
 	{
-		SchemaModules.All.Should().Equal([SchemaModules.Avro, SchemaModules.GraphQL]);
+		SchemaModules.All.Should().Equal([SchemaModules.Avro, SchemaModules.GraphQL, SchemaModules.Protobuf]);
 		ReferenceEquals(SchemaModules.Avro, SchemaModules.Avro).Should().BeTrue();
 		ReferenceEquals(SchemaModules.GraphQL, SchemaModules.GraphQL).Should().BeTrue();
+		ReferenceEquals(SchemaModules.Protobuf, SchemaModules.Protobuf).Should().BeTrue();
 		Mermaid.CoreModules.Select(m => m.DiagramType).Intersect(SchemaModules.All.Select(m => m.DiagramType)).Should().BeEmpty();
 	}
 
@@ -26,6 +31,7 @@ public class SchemaModulesTests
 	[Row("---\ntitle: Order\n---\navro\n\"string\"", 4, Missing)]
 	[Row("avro\n{\"type\": \"record\", \"name\": \"C4Context\", \"doc\": \"C4Container\", \"fields\": []}", 1, Missing)]
 	[Row("graphql\ntype C4Container { id: ID }", 1, GraphQLMissing)]
+	[Row("protobuf\nmessage C4Container {}", 1, ProtobufMissing)]
 	public void ASourceWithoutItsModuleNamesTheModuleToAdd(string source, int line, string message)
 	{
 		Mermaid.Default.TryParse(source, out var document, out var diagnostics).Should().BeFalse();
@@ -42,12 +48,15 @@ public class SchemaModulesTests
 
 		Throws<NotSupportedException>(() => Mermaid.Default.RenderSvg(document)).Message.Should().Be(Missing);
 		Throws<NotSupportedException>(() => Mermaid.Default.RenderSvg(GraphQLCorpus.Stm.Parse("graphql\nscalar Day"))).Message.Should().Be(GraphQLMissing);
+		Throws<NotSupportedException>(() => Mermaid.Default.RenderSvg(ProtobufCorpus.Stm.Parse("protobuf\nmessage Order {}"))).Message.Should().Be(ProtobufMissing);
 	}
 
 	[VerifyTest]
 	[Row("avrodite\n{}")]
 	[Row("avro-beta\n{}")]
 	[Row("type Query { id: ID }")]
+	[Row("protobuffer\nmessage Order {}")]
+	[Row("syntax = \"proto3\";")]
 	[Row("{\"type\": \"record\", \"name\": \"Order\", \"fields\": []}")]
 	public void OnlyTheKeywordLineIsTheType(string source)
 	{
@@ -65,5 +74,8 @@ public class SchemaModulesTests
 		SchemaModules.GraphQL.Detect("graphql\r\nscalar Day").Should().BeTrue();
 		SchemaModules.GraphQL.Detect("graphql-beta").Should().BeFalse();
 		GraphQLCorpus.Stm.Parse("graphql\nscalar Day").Should().BeOfType<GraphQLDocument>();
+		SchemaModules.Protobuf.Detect("protobuf\r\nmessage Order {}").Should().BeTrue();
+		SchemaModules.Protobuf.Detect("protobuf-beta").Should().BeFalse();
+		ProtobufCorpus.Stm.Parse("protobuf\nmessage Order {}").Should().BeOfType<ProtobufDocument>();
 	}
 }
