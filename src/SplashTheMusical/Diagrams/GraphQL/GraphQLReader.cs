@@ -30,6 +30,9 @@ internal ref struct GraphQLReader
 	private int _keyword;
 	private int _name;
 
+	/// <summary>The index of the <c>extend</c> that a description stands before, which GraphQL does not allow, or -1.</summary>
+	private int _describedExtend;
+
 	private GraphQLReader(ReadOnlySpan<char> source, ReadOnlySpan<GraphQLToken> tokens, DiagramParseContext context)
 	{
 		_source = source;
@@ -75,7 +78,9 @@ internal ref struct GraphQLReader
 			var (keyword, name) = (_keyword, _name);
 			_keyword = -1;
 			_name = -1;
-			if (ReadDefinition() is { } definition)
+			_describedExtend = -1;
+			var definition = ReadDefinition();
+			if (definition is not null && _describedExtend < 0)
 			{
 				definitions.Add(definition);
 				before = first;
@@ -89,9 +94,14 @@ internal ref struct GraphQLReader
 				_failedAt = -1;
 				_at = first - 1;
 			}
+			else if (definition is not null)
+			{
+				_failedAt = _at;
+				Recover(first, _at);
+			}
 			else if (_failedAt >= 0)
 			{
-				Recover(first);
+				Recover(first, Math.Max(first, Math.Max(_keyword, _name)) + 1);
 			}
 
 			before = -1;
@@ -127,7 +137,7 @@ internal ref struct GraphQLReader
 		{
 			if (description is not null)
 			{
-				Report(first, "An extension has no description. Only a definition has one.");
+				_describedExtend = _at;
 			}
 
 			_at++;
@@ -597,16 +607,20 @@ internal ref struct GraphQLReader
 
 	/// <summary>
 	/// Reports the problem of the definition whose first token is <paramref name="first"/>, and moves on to the next
-	/// definition.
+	/// definition, which is at <paramref name="from"/> or behind it.
 	/// </summary>
 	/// <remarks>
 	/// A keyword may also be a name, so a definition with no closing bracket takes the keyword after it for a field, and
 	/// fails only behind it. When a line before the failure looks like the start of a definition, the problem is there.
 	/// </remarks>
-	private void Recover(int first)
+	private void Recover(int first, int from)
 	{
-		var next = NextDefinition(first, Math.Max(first, Math.Max(_keyword, _name)) + 1);
-		if (next < _failedAt)
+		var next = NextDefinition(first, from);
+		if (_describedExtend >= 0)
+		{
+			Report(_describedExtend, "An extension has no description. Only a definition has one.");
+		}
+		else if (next < _failedAt)
 		{
 			ReportUnfinished(next);
 		}
@@ -616,7 +630,7 @@ internal ref struct GraphQLReader
 		}
 
 		_failedAt = -1;
-		_at = next;
+		_at = next > from && _tokens[next].Kind != GraphQLTokenKind.End ? WithDescription(next) : next;
 	}
 
 	/// <summary>Reports that the token starts a definition before the one being read ends.</summary>
@@ -633,24 +647,31 @@ internal ref struct GraphQLReader
 	private readonly int NextDefinition(int first, int from)
 	{
 		var depth = 0;
+		var closed = false;
 		var index = first;
 		for (; _tokens[index].Kind != GraphQLTokenKind.End; index++)
 		{
 			if (index >= from && StartsDefinition(index))
 			{
-				var startsLine = StartsLine(index);
-				if ((startsLine && _tokens[index].Column <= _tokens[first].Column)
-					|| (index >= _failedAt && depth == 0 && (startsLine || IsPunctuator(index - 1, '}'))))
+				var start = WithDescription(index);
+				var startsLine = StartsLine(start);
+				if ((startsLine && _tokens[start].Column <= _tokens[first].Column)
+					|| (index >= _failedAt && depth == 0 && (startsLine || closed)))
 				{
 					break;
 				}
 			}
 
+			closed = depth > 0 && IsPunctuator(index, '}');
 			depth = DepthAfter(index, depth);
 		}
 
 		return index;
 	}
+
+	/// <summary>The index of the description that starts the line before the keyword at <paramref name="index"/>, or of the keyword.</summary>
+	private readonly int WithDescription(int index) =>
+		index > 0 && _tokens[index - 1].IsString && StartsLine(index - 1) ? index - 1 : index;
 
 	/// <summary>The count of open braces after the token, when <paramref name="depth"/> are open before it.</summary>
 	private readonly int DepthAfter(int index, int depth) =>
@@ -688,6 +709,11 @@ internal ref struct GraphQLReader
 		}
 
 		var isExtension = Is(index, "extend");
+		if (isExtension && _tokens[index + 1].Line > _tokens[index].Line)
+		{
+			return false;
+		}
+
 		return KindOf(isExtension ? index + 1 : index) switch
 		{
 			null => false,

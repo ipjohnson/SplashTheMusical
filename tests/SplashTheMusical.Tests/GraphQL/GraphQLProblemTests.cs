@@ -26,7 +26,17 @@ public class GraphQLProblemTests
 	[Row("\"A.\" \"B.\" type A", "2:6", "Expected a definition, such as type or enum, and found a string.")]
 	[Row("type A { a: Int } }", "2:19", "Expected a definition, such as type or enum, and found '}'.")]
 	[Row("type A implements B, C { a: Int }", "2:22", "Expected a definition, such as type or enum, and found 'C'.")]
-	[Row("\"A.\" extend type A @b", "2:1", "An extension has no description. Only a definition has one.")]
+	[Row("\"A.\" extend type A @b", "2:6", "An extension has no description. Only a definition has one.")]
+	[Row("\"A.\" extend type A", "2:6", "An extension has no description. Only a definition has one.")]
+	[Row("\"A.\" extend A @b(c: 1)", "2:6", "An extension has no description. Only a definition has one.")]
+	[Row("\"A.\" extend type A { a(b: Int!!): Int }", "2:6", "An extension has no description. Only a definition has one.")]
+	[Row("\"A.\" extend type A { a: \"b }", "2:6", "An extension has no description. Only a definition has one.")]
+	[Row("\"A.\" extend directive @a(b: Int) on OBJECT", "2:6", "An extension has no description. Only a definition has one.")]
+	[Row("\"A.\" extend directive @a @b on OBJECT", "2:6", "An extension has no description. Only a definition has one.")]
+	[Row("\"A.\" extend enum A {\ntype B\n}", "2:6", "An extension has no description. Only a definition has one.")]
+	[Row("\"A.\" extend type A {\n  a: Int", "2:6", "An extension has no description. Only a definition has one.")]
+	[Row("extend } directive @a @b", "2:8", "Expected what to extend, such as type or enum, and found '}'.")]
+	[Row("} directive @a @b", "2:1", "Expected a definition, such as type or enum, and found '}'.")]
 	[Row("extend A", "2:8", "Expected what to extend, such as type or enum, and found 'A'.")]
 	[Row("schema @a", "3:1", "Expected '{', and found 'scalar'.")]
 	[Row("schema { }", "2:10", "Expected query, mutation or subscription, and found '}'.")]
@@ -76,7 +86,7 @@ public class GraphQLProblemTests
 	{
 		var problems = GraphQLSource.Problems(definition + "\nscalar Bad Worse");
 
-		problems.Should().Equal([$"{place}: error: {problem}", "3:12: error: Expected a definition, such as type or enum, and found 'Worse'."]);
+		problems.Should().Equal([$"{place}: error: {problem}", $"{3 + definition.Count(c => c == '\n')}:12: error: Expected a definition, such as type or enum, and found 'Worse'."]);
 	}
 
 	[VerifyTest]
@@ -203,6 +213,35 @@ public class GraphQLProblemTests
 		}
 	}
 
+	/// <summary>Each of these words in place of each token of the schema, and before it.</summary>
+	[VerifyTest]
+	public void AWrongWordAtAnyTokenIsAtMostOneProblem()
+	{
+		const string Shop = GraphQLReaderTests.Shop;
+		string[] words =
+		[
+			"extend", "schema", "scalar", "type", "interface", "union", "enum", "input", "directive", "implements", "repeatable", "on", "query",
+			"mutation", "fragment", "true", "Name", "{", "}", "(", ")", "[", "]", ":", "=", "@", "!", "|", "&", "$", "...", "1", "\"text\"", "\"\"\"text\"\"\"",
+		];
+		var wrong = new List<string>();
+		foreach (var token in Tokens(Shop))
+		{
+			foreach (var word in words)
+			{
+				foreach (var schema in new[] { Shop.Remove(token.Start, token.Length).Insert(token.Start, word + " "), Shop.Insert(token.Start, word + " ") })
+				{
+					var (document, problems) = GraphQLSource.Read("graphql\n" + schema);
+					if (problems.Count != (document is null ? 1 : 0))
+					{
+						wrong.Add($"'{word}' at {token.Line + 1}:{token.Column}, {(schema.Length > Shop.Length + word.Length ? "before" : "for")} '{Shop.Substring(token.Start, token.Length)}': {string.Join(" / ", problems)}");
+					}
+				}
+			}
+		}
+
+		wrong.Should().BeEmpty($"{string.Join('\n', wrong)}");
+	}
+
 	[VerifyTest]
 	public void EachDefinitionWithAMistakeIsAProblem() =>
 		GraphQLSource.Problems("type A {\n  a: Int!!\n  b Int\n}\n\"B.\"\nenum B { 1 }\n\ntype C { c: Int }\n\ninput D { d: }\n").Should().Equal(
@@ -210,6 +249,18 @@ public class GraphQLProblemTests
 			"3:10: error: Expected a field or '}', and found '!'.",
 			"7:10: error: Expected an enum value, and found '1'.",
 			"11:14: error: Expected a type, and found '}'.",
+		]);
+
+	/// <summary>The search for the next definition stops at its description, which may be wrong itself.</summary>
+	[VerifyTest]
+	public void ADescriptionBelongsToTheDefinitionAfterAProblem() =>
+		GraphQLSource.Problems("type A { a: }\n\"B.\" enum B { 1 }\n\"B.\"\nextend enum B { C }\ninput D { a: S = \"x\"\nextend type A @b\nenum E { 2 }").Should().Equal(
+		[
+			"2:13: error: Expected a type, and found '}'.",
+			"3:15: error: Expected an enum value, and found '1'.",
+			"5:1: error: An extension has no description. Only a definition has one.",
+			"7:1: error: 'extend' starts a definition, and the input 'D' before it is not finished.",
+			"8:10: error: Expected an enum value, and found '2'.",
 		]);
 
 	[VerifyTest]
