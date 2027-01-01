@@ -55,10 +55,10 @@ internal ref partial struct ProtobufReader
 				return true;
 			case "enum":
 				Next();
-				if (TakeName("the name of the enum", out token))
+				if (TakeName("the name of the enum", out var enumToken))
 				{
-					var type = new ProtobufEnum(TextOf(token), first.Line, first.Column) { Visibility = visibility, Description = description };
-					Declare(names, type.Name, token, where);
+					var type = new ProtobufEnum(TextOf(enumToken), first.Line, first.Column) { Visibility = visibility, Description = description };
+					Declare(names, type.Name, enumToken, where);
 					scope.Enums.Add(type);
 					read = ReadEnumBody(type, names);
 				}
