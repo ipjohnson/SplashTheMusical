@@ -4,9 +4,11 @@ Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with d
 Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
 drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
-comments and its animations, and which every look but `mermaid` draws. A gantt chart takes all of its words, and every
-other type the words of the whole diagram, as [What is read now](#what-is-read-now) says. This document also says when
-to write a Mermaid type and when to write a [figure](figure.md), and it gives the words the two share.
+comments and its animations, and which every look but `mermaid` draws.
+[The sequence diagram](#the-sequence-diagrams-layout) has one for a source without a block, which no look turns on yet.
+A gantt chart takes all of its words, and every other type the words of the whole diagram, as
+[What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type and when to write a
+[figure](figure.md), and it gives the words the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
@@ -662,6 +664,41 @@ A chart plays every animation that mermaid.js's layout plays, as
 The chart reads `useWidth`, `useMaxWidth`, `axisFormat`, `tickInterval`, `topAxis` and `displayMode` of the `gantt` config.
 `topAxis` repeats the clock under the rows, because the clock is always at the top. The sizes and the paddings are the
 layout's own, so the other keys, such as `barHeight` and `leftPadding`, change nothing.
+
+### The sequence diagram's layout
+
+`SequenceEnhancedLayoutStep` and `SequenceEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Sequence` draw it from the
+same `SequenceDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `sequence`.
+A source with a block, such as `loop`, `alt` or `rect`, draws in mermaid.js's layout also in a look that turns it on. The
+words of [the comments](#sequence-diagram) and the animations are not drawn in it yet. The title and the frame's words are.
+
+- **`SequenceColumns` places the lifelines.** A gap is as wide as the cards and the texts in it need. What stands over
+  several gaps widens them evenly, and only by what they lack. So one long text widens one column and not all of them.
+- **A participant is a card with its name.** An `actor` and each other type has its sign and its word, such as "Database".
+  The names of its links stand on the card. They cannot be clicked, because STM writes no link into an SVG.
+- **The cards are repeated under the rows** when those are taller than 620, unless `mirrorActors` is `false`.
+- **A `box` is a tint of its colour** behind its participants, with its text over them. A box without a colour is grey.
+- **A message's text stands over its line.** When the line passes other lifelines, the text stands in the gap nearest to the
+  line's middle that is wide enough. When none is, it stands across the lifelines, which it interrupts. It never stands on
+  an activation.
+- **A message wraps** at 220, or at the room between its columns up to 420. The lines of a wrapped text are about as long as
+  each other. One long word takes up to 420 before it is broken. A line break of the source stays.
+- **A message to its own sender** is a loop with its text at the right of it.
+- **Each arrow has its own head**, a path at the line's end. `->>` has a filled one, `-)` an open one, `-x` a cross and `->`
+  none. A half head stands on the side its name says, in both directions. A central connection has a circle on the lifeline.
+- **A number of `autonumber` stands in a ring** before the first line of its message's text.
+- **An activation starts at the line of the message before it.** A nested one stands beside the one around it. One that the
+  source does not end runs to the end of the lifeline.
+- **A created participant's card stands at the end of the message that creates it.** The lifeline of a destroyed one ends in a
+  cross under its last message.
+- **A note is a box beside its lifeline or over it.** One over several participants reaches past the outer two.
+
+The diagram reads `mirrorActors`, `hideUnusedParticipants`, `showSequenceNumbers`, `messageAlign`, `noteAlign` and
+`useMaxWidth` of the `sequence` config. The sizes, the margins and the fonts of messages, notes and actors are the layout's
+own, so the other keys, such as `actorMargin` and `messageFontSize`, change nothing.
+
+`SequencePicture` in the tests reads the texts, the boxes and the lines from an SVG. `SequenceEnhancedTests` of the
+conformance project fails when a text of a corpus case without a block is over a line, a card or another text.
 
 ## What was dropped, renamed and merged
 
