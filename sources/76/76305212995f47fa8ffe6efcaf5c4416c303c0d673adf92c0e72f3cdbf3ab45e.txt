@@ -1,0 +1,34 @@
+%% @group Field work: TRIP, FIND
+%% @group Words: LABEL
+erDiagram
+    TRIP ||--o{ FIND : "brings home"
+    FIND ||--o| SPECIMEN : "is kept as"
+    SPECIMEN ||--|{ LABEL : carries
+    DRAWER ||--o{ SPECIMEN : holds
+    subgraph house [The house]
+        subgraph cellar [The cellar]
+            %% @note Kept at 12 degrees.
+            DRAWER {
+                int id PK
+            }
+            SPECIMEN {
+                int id PK
+                int find_id FK
+                int drawer_id FK
+            }
+        end
+        READING_ROOM
+    end
+    house ||--o{ VISIT : "is open for"
+    TRIP {
+        int id PK
+        string place
+    }
+    FIND {
+        int id PK
+        int trip_id FK
+    }
+    LABEL {
+        int specimen_id FK
+        string text
+    }

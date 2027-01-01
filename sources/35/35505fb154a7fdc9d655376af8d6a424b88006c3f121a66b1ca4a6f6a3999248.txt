@@ -1,0 +1,100 @@
+%% @title What an orchard writes down in a year
+%% @group Land: FIELD, ROW_OF_TREES, TREE, SOIL_SAMPLE
+%% @group People: PICKER, CREW, SHIFT
+%% @group Harvest: CRATE, WEIGHING, GRADE
+%% @group "Store, cold and dry": ROOM, SHELF, STAY
+%% @group Sales: BUYER, DELIVERY
+erDiagram
+    FIELD ||--|{ ROW_OF_TREES : has
+    ROW_OF_TREES ||--|{ TREE : has
+    FIELD ||--o{ SOIL_SAMPLE : "is tested in"
+    CREW ||--|{ PICKER : has
+    CREW ||--o{ SHIFT : works
+    ROW_OF_TREES ||--o{ SHIFT : "is picked in"
+    SHIFT ||--o{ CRATE : fills
+    CRATE ||--|| WEIGHING : "is weighed in"
+    GRADE ||--o{ CRATE : "is given to"
+    ROOM ||--|{ SHELF : has
+    SHELF ||--o{ STAY : keeps
+    CRATE ||--o{ STAY : "waits in"
+    BUYER ||--o{ DELIVERY : gets
+    DELIVERY |o--o{ CRATE : carries
+    SEASON ||--o{ SHIFT : "is made of"
+    PICKER |o--o{ PICKER : teaches
+    FIELD {
+        int id PK
+        string name UK
+        int hectares
+    }
+    ROW_OF_TREES {
+        int id PK
+        int field_id FK
+        string kind
+    }
+    TREE {
+        int id PK
+        int row_of_trees_id FK
+        date planted_on
+    }
+    SOIL_SAMPLE {
+        int id PK
+        int field_id FK
+        float acidity
+    }
+    CREW {
+        int id PK
+        string name
+    }
+    PICKER {
+        int id PK
+        int crew_id FK
+        int teacher_picker_id FK
+    }
+    SHIFT {
+        int id PK
+        int crew_id FK
+        int row_of_trees_id FK
+        int season_id FK
+        date day
+    }
+    CRATE {
+        int id PK
+        int shift_id FK
+        int grade_id FK
+        int delivery_id FK
+    }
+    WEIGHING {
+        int crate_id PK, FK
+        float kilos
+    }
+    GRADE {
+        int id PK
+        string name
+    }
+    ROOM {
+        int id PK
+        int degrees
+    }
+    SHELF {
+        int id PK
+        int room_id FK
+    }
+    STAY {
+        int shelf_id FK
+        int crate_id FK
+        date from_day
+        date to_day
+    }
+    BUYER {
+        int id PK
+        string name
+    }
+    DELIVERY {
+        int id PK
+        int buyer_id FK
+        date day
+    }
+    SEASON {
+        int id PK
+        int year UK
+    }
