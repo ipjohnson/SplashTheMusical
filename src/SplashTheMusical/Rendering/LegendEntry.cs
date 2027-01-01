@@ -12,7 +12,8 @@ internal enum LegendSample
 	Mark,
 	Sign,
 	Diamond,
-	Drawn,
+	Drawing,
+	Series,
 }
 
 /// <summary>One sign of the picture with its words. The sample before the words is drawn as the picture draws the sign.</summary>
@@ -57,7 +58,13 @@ internal sealed class LegendEntry
 
 	/// <summary>A sign that only one diagram type has, such as a cardinality.</summary>
 	/// <param name="draw">Writes the sign with its left at the first number and its middle at the height of the second.</param>
-	public static LegendEntry Drawn(string text, double width, Action<SvgWriter, double, double> draw) => new(LegendSample.Drawn, text) { Width = width, Draw = draw };
+	public static LegendEntry Drawing(string text, double width, Action<SvgWriter, double, double> draw) => new(LegendSample.Drawing, text) { Width = width, Draw = draw };
+
+	/// <summary>The paint of a chart's series.</summary>
+	public SeriesPaint? Drawn { get; private init; }
+
+	/// <summary>A series of a chart, as a bar with its texture or a line with its marker.</summary>
+	public static LegendEntry Series(string text, SeriesPaint paint) => new(LegendSample.Series, text) { Drawn = paint };
 
 	/// <summary>A block of a tone, with the tone's sign on it.</summary>
 	public static LegendEntry Box(string text, TonePaint paint, bool isPill = false) => new(LegendSample.Box, text) { Paint = paint, IsPill = isPill };

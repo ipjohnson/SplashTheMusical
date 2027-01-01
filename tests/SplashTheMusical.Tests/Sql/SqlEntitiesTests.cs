@@ -192,6 +192,36 @@ public class SqlEntitiesTests
 		}
 	}
 
+	/// <summary>The label of a foreign key's line may wrap after a hyphen inside a word, and a character that is not the name's is still found.</summary>
+	[VerifyTest]
+	[Row("the name of a column fa:fa-carriage", "fa:fa-")]
+	[Row("the name of a column <!--everything", "<!--")]
+	public void ANameThatWrapsInsideAWordIsReadAsItIs(string name, string end)
+	{
+		var texts = Lines($"sql\nCREATE TABLE a (`{name}` int REFERENCES b);", html: true);
+
+		texts.Where(t => IsWrapOf(t, name)).Should().HaveCount(2, "the column and the line have the name");
+		var lines = Single(texts, t => t.Length > 1);
+		lines.Should().HaveCount(2);
+		lines[0].Should().EndWith(end);
+		for (var i = 0; i < lines.Length; i++)
+		{
+			for (var at = 0; at <= lines[i].Length; at++)
+			{
+				bool ReadsWith(string line) => IsWrapOf([.. lines[..i], line, .. lines[(i + 1)..]], name);
+				ReadsWith(lines[i].Insert(at, "q")).Should().BeFalse($"line {i} gains a character at {at}");
+				if (at < lines[i].Length)
+				{
+					ReadsWith(lines[i].Remove(at, 1)).Should().BeFalse($"line {i} loses its character at {at}");
+					ReadsWith(lines[i].Remove(at, 1).Insert(at, "q")).Should().BeFalse($"line {i} has another character at {at}");
+				}
+			}
+		}
+
+		IsWrapOf(lines[..1], name).Should().BeFalse("the last line is lost");
+		IsWrapOf([.. lines, lines[1]], name).Should().BeFalse("the last line is there twice");
+	}
+
 	/// <summary>Whether the lines are <paramref name="text"/> with breaks, each of which takes the place of a space or stands between two characters.</summary>
 	private static bool IsWrapOf(string[] lines, string text)
 	{
@@ -203,7 +233,7 @@ public class SqlEntitiesTests
 				at++;
 			}
 
-			if (!text.AsSpan(at).StartsWith(line, StringComparison.Ordinal))
+			if (line.Length == 0 || !text.AsSpan(at).StartsWith(line, StringComparison.Ordinal))
 			{
 				return false;
 			}
@@ -217,12 +247,21 @@ public class SqlEntitiesTests
 	/// <summary>The texts of the drawing of <paramref name="source"/>, each with its lines joined by a space.</summary>
 	private static List<string> Texts(string source, bool html) => [.. Lines(source, html).Select(t => string.Join(' ', t))];
 
-	/// <summary>The lines of each text of the drawing of <paramref name="source"/>.</summary>
+	/// <summary>The lines of each text of the drawing of <paramref name="source"/>. A line starts at a part with an <c>x</c>, and has a part for each word without HTML labels.</summary>
 	private static List<string[]> Lines(string source, bool html)
 	{
 		var options = new RenderOptions { SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["htmlLabels"] = MermaidValue.FromBoolean(html) }) };
 		var svg = XDocument.Parse(SqlCorpus.Stm.RenderSvg(source, options), LoadOptions.PreserveWhitespace);
 		return [.. svg.Descendants().Where(e => e.Name.LocalName == "text")
-			.Select(t => t.Elements().Select(l => l.Value.Trim(' ')).ToArray())];
+			.Select(t => t.Elements().Aggregate(new List<string>(), (lines, part) =>
+			{
+				if (lines.Count == 0 || part.Attribute("x") is not null)
+				{
+					lines.Add("");
+				}
+
+				lines[^1] += part.Value;
+				return lines;
+			}).Select(line => line.Trim(' ')).ToArray())];
 	}
 }

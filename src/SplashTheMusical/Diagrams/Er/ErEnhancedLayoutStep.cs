@@ -543,7 +543,7 @@ internal static class ErEnhancedLayoutStep
 			{
 				if (HasKey(key))
 				{
-					legend.Add(LegendEntry.Drawn(ErKeySign.Words(key), KeySignWidth, (svg, x, y) => ErKeySign.Write(svg, key, x + (KeySignWidth / 2), y, ink)));
+					legend.Add(LegendEntry.Drawing(ErKeySign.Words(key), KeySignWidth, (svg, x, y) => ErKeySign.Write(svg, key, x + (KeySignWidth / 2), y, ink)));
 				}
 			}
 
@@ -552,7 +552,7 @@ internal static class ErEnhancedLayoutStep
 			{
 				if (HasCardinality(cardinality))
 				{
-					legend.Add(LegendEntry.Drawn(Words(cardinality), 30, (svg, x, y) => ErEnhancedRenderer.WriteSample(svg, cardinality, x, x + 30, y, line, background)));
+					legend.Add(LegendEntry.Drawing(Words(cardinality), 30, (svg, x, y) => ErEnhancedRenderer.WriteSample(svg, cardinality, x, x + 30, y, line, background)));
 				}
 			}
 
