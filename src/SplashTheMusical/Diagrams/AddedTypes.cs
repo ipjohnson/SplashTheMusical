@@ -21,6 +21,7 @@ internal static class AddedTypes
 		_ => null,
 	};
 
+	// The npm package exports each module from a subpath and not the class, as tools/packages/ts/schema-modules.ts says.
 	private static string Problem(string type, string name, string camel) =>
-		$"The module of the {type} diagram is missing. Add SchemaModules.{name}, in JavaScript and Dart SchemaModules.{camel}, to the modules of the Mermaid.";
+		$"The module of the {type} diagram is missing. Add it to the modules of the Mermaid: SchemaModules.{name} in .NET, SchemaModules.{camel} in Dart, or the export {camel} of splash-the-musical/schema-modules in JavaScript.";
 }

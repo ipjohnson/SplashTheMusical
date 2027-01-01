@@ -1341,7 +1341,7 @@ test("with the module of avro in the page's worker, a click on a field opens its
 test("in the package's own worker an Avro schema is an error that names the module to add", () => {
 	const result = results[avroWithoutModuleCase];
 	assert.equal(result.ok, false);
-	assert.match(result.message, /SchemaModules\.avro/);
+	assert.match(result.message, /the export avro of splash-the-musical\/schema-modules in JavaScript/);
 	assert.deepEqual([result.diagnostics[0].line, result.diagnostics[0].column], [1, 1]);
 });
 

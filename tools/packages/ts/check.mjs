@@ -4,6 +4,7 @@
 // animation. It prints each problem and exits with 1 on any.
 //
 //   node tools/packages/ts/check.mjs <folder>
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -62,7 +63,11 @@ check(core.SchemaModules.all.length === schemaModules.all.length, 'schema-module
 check(core.SchemaModules.all.every((module, i) => module === schemaModules.all[i]), 'schema-modules.all has the modules of SchemaModules.all');
 check(stm.SchemaModules === undefined, 'the root does not export the class SchemaModules, which a bundler keeps whole');
 const avroSource = 'avro\n{"type": "record", "name": "Order", "fields": [{"name": "id", "type": "long"}]}';
-check(stm.tryParse(avroSource).diagnostics[0]?.message.includes('SchemaModules.avro'), 'an avro source without the module names it');
+const missing = stm.tryParse(avroSource).diagnostics[0]?.message ?? '';
+const [, missingExport, missingSubpath] = /the export (\w+) of splash-the-musical\/([\w-]+) in JavaScript/.exec(missing) ?? [];
+check(missingExport === 'avro' && missingExport in schemaModules, `an avro source without the module names an export of schema-modules, not: ${missing}`);
+const manifest = JSON.parse(readFileSync(resolve(folderArg, 'package.json'), 'utf8'));
+check(manifest.exports[`./${missingSubpath}`]?.default === './dist/schema-modules.js', `the subpath ${missingSubpath} that the problem names is the package's`);
 check(stm.renderSvg(avroSource, undefined, stm.createMermaid({ modules: [schemaModules.avro] })).includes('>Order<'), 'an avro source draws with the module');
 
 // A flowchart built from nothing has the type and keyword of C#'s new FlowchartDocument().

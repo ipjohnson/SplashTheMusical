@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Avro;
 /// <summary>The types a host adds from <see cref="SchemaModules"/>, and what a host without one gets.</summary>
 public class SchemaModulesTests
 {
-	private const string Missing = "The module of the avro diagram is missing. Add SchemaModules.Avro, in JavaScript and Dart SchemaModules.avro, to the modules of the Mermaid.";
+	private const string Missing = "The module of the avro diagram is missing. Add it to the modules of the Mermaid: SchemaModules.Avro in .NET, SchemaModules.avro in Dart, or the export avro of splash-the-musical/schema-modules in JavaScript.";
 
 	[VerifyTest]
 	public void AllHasEachModuleOnceAndTheCoreHasNone()
