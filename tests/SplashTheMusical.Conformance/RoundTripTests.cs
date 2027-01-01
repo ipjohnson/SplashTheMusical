@@ -3,7 +3,8 @@ using SplashTheMusical.Diagrams;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Section 7's round trip for every diagram module of <see cref="Mermaid.CoreModules"/> and <see cref="SchemaModules.All"/>, so a new module is checked
+/// Section 7's round trip for every diagram module of <see cref="Mermaid.CoreModules"/> and
+/// <see cref="SchemaModules.All"/>, so a new module is checked
 /// without test code: for every accepted corpus case of the module's type, STM writes the parsed document, and the
 /// written text must parse, write back to the same text, and give the same facts and boxes as the original.
 /// </summary>
@@ -83,7 +84,7 @@ public static class RoundTrip
 	public static Result Run(string corpus, IReadOnlyList<IDiagramModule> modules, Func<string, bool>? include = null)
 	{
 		var types = new HashSet<string>(modules.Select(m => m.DiagramType), StringComparer.Ordinal);
-		var mermaid = new Mermaid(new MermaidOptions { DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited }, modules);
+		var mermaid = new Mermaid(new MermaidOptions { Look = StmFactsProvider.OracleLook, DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited }, modules);
 		var provider = new StmFactsProvider(mermaid);
 		var counts = new Dictionary<string, int>(StringComparer.Ordinal);
 		var problems = new List<string>();

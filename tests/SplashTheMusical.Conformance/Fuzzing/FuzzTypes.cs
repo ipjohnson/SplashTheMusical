@@ -8,7 +8,7 @@ public static class FuzzTypes
 	/// <summary>The corpus folders with a case STM parses, which are those of the types of <see cref="Mermaid.CoreModules"/>.</summary>
 	public static IReadOnlyList<string> Folders(string corpus)
 	{
-		var stm = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited });
+		var stm = new Mermaid(new MermaidOptions { Look = StmFactsProvider.OracleLook, Limits = ResourceLimits.Unlimited });
 		var folders = new List<string>();
 		foreach (var directory in Directory.EnumerateDirectories(corpus).Order(StringComparer.Ordinal))
 		{

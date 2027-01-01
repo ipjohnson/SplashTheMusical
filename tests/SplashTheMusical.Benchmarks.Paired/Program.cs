@@ -59,24 +59,24 @@ foreach (var (parameter, file) in pairs)
 	switch (stage)
 	{
 		case "parse":
-			stm = () => Mermaid.Default.Parse(source);
+			stm = () => MermaidLook.Mermaid.Parse(source);
 			mermaider = () => LenientMermaider.Parse(source);
 			break;
 		case "render":
-			stm = () => Mermaid.Default.RenderSvg(source);
+			stm = () => MermaidLook.Mermaid.RenderSvg(source);
 			mermaider = () => LenientMermaider.RenderSvg(source);
 			break;
 		case "render-attributes":
-			stm = () => Mermaid.Default.RenderSvg(source, attributeOutput);
-			mermaider = () => Mermaid.Default.RenderSvg(source);
+			stm = () => MermaidLook.Mermaid.RenderSvg(source, attributeOutput);
+			mermaider = () => MermaidLook.Mermaid.RenderSvg(source);
 			break;
 		case ClassicLook.Stage:
-			stm = () => Mermaid.Default.RenderSvg(source);
+			stm = () => MermaidLook.Mermaid.RenderSvg(source);
 			mermaider = () => ClassicLook.Mermaid.RenderSvg(source);
 			break;
 		case DreadPair.Stage:
 			stm = () => DreadPair.Mermaid.RenderSvg(source);
-			mermaider = () => Mermaid.Default.RenderSvg(source);
+			mermaider = () => MermaidLook.Mermaid.RenderSvg(source);
 			break;
 		case OwnTypePair.Stage when reference is not null:
 			stm = () => OwnTypePair.Mermaid.RenderSvg(source);

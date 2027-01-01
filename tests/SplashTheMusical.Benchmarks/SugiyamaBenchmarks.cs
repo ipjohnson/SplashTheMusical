@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using BenchmarkDotNet.Attributes;
 using SplashTheMusical.Layout.Sugiyama;
+using SplashTheMusical.Looks;
 
 namespace SplashTheMusical.Benchmarks;
 
@@ -16,6 +17,7 @@ public class SugiyamaBenchmarks
 	private static readonly Mermaid Sugiyama = new(
 		new MermaidOptions
 		{
+			Look = MermaidJsLook.Default.Name,
 			SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["layout"] = MermaidValue.FromString(SugiyamaLayoutEngine.LayoutName) }),
 			LockedKeys = ["layout"],
 		},
@@ -39,7 +41,7 @@ public class SugiyamaBenchmarks
 	{
 		var slash = Row.IndexOf('/', StringComparison.Ordinal);
 		_source = BenchmarkSet.Find(Row[..slash]).Source;
-		_mermaid = Row[(slash + 1)..] == "elk" ? Mermaid.Default : Sugiyama;
+		_mermaid = Row[(slash + 1)..] == "elk" ? StmBenchmarks.Stm : Sugiyama;
 	}
 
 	[Benchmark(Description = "render")]

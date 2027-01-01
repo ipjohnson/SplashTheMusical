@@ -750,6 +750,8 @@ lists the files parallel types share.
    the `ipjohnson/mermaider` fork.
 2. **Look.** Settled on 2026-11-29 and shipped on 2026-12-02. mermaid's themes are the default, because the harness
    compares against mermaid.js, and a `Mermaid` that names no look draws every corpus case byte for byte as before.
+   On Dec 31, 2026 the look `stm` became the default, and the harness names the look `mermaid`, as
+   [enhanced-diagrams.md](enhanced-diagrams.md#the-default-and-the-way-back) says.
    Mermaider's colour scheme is the look `ColorSchemeLook`: every colour derived from a background, a foreground and an
    optional accent, line and muted colour, with its 15 palettes selectable by name as `scheme-zinc-light` to
    `scheme-one-dark`, and the classes `idle`, `active`, `done` and `blocked` in the scheme's colours. Its live switching

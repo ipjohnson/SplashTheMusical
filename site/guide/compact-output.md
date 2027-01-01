@@ -2,8 +2,8 @@
 
 `LookOptions.CompactOutput` writes a smaller SVG that draws the same picture, in the
 [stylesheet output](./stylesheet-output) and the [attribute output](./attribute-output) alike. It is an option of a
-look. Each of [STM's own looks](./looks) turns it on, and `MermaidJsLook`, the look with none named, leaves it off and
-writes what mermaid.js writes.
+look. Each of [STM's own looks](./looks) turns it on, and the looks `stm`, the default, and `mermaid` leave
+it off and write what mermaid.js writes.
 
 A look that turns it on and changes nothing else draws mermaid.js's diagrams smaller:
 

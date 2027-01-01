@@ -108,7 +108,7 @@ public class GrammarTests
 			return;
 		}
 
-		var stm = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default });
+		var stm = new Mermaid(new MermaidOptions { Look = StmFactsProvider.OracleLook, Limits = ResourceLimits.Default });
 		foreach (var type in FuzzTypes.Folders(CorpusCheck.CorpusRoot))
 		{
 			if (FuzzTypes.GrammarPath(CorpusCheck.RepositoryRoot, type) is not { } path)

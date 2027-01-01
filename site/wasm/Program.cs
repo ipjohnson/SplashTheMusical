@@ -15,7 +15,7 @@ public static partial class Playground
 	/// parse and of the render, the SVG, and then one <c>severity:line:column:message</c> entry per diagnostic.
 	/// </summary>
 	[JSExport]
-	public static string[] Render(string source, string theme, string svgId)
+	public static string[] Render(string source, string theme, string look, string svgId)
 	{
 		var result = new List<string> { "ok", "", "0", "0", "" };
 		var watch = Stopwatch.StartNew();
@@ -26,7 +26,7 @@ public static partial class Playground
 			result[2] = Milliseconds(watch);
 
 			var warnings = new List<MermaidDiagnostic>();
-			var options = Options(theme, svgId, warnings);
+			var options = Options(theme, look, svgId, warnings);
 			watch.Restart();
 			result[4] = Mockup.Default.RenderSvg(document, options);
 			result[3] = Milliseconds(watch);
@@ -52,11 +52,11 @@ public static partial class Playground
 	/// until the end of the cycle. Of an error, or a source that does not animate, the second entry is the message.
 	/// </summary>
 	[JSExport]
-	public static string[] Frames(string source, string theme, string svgId, int fps)
+	public static string[] Frames(string source, string theme, string look, string svgId, int fps)
 	{
 		try
 		{
-			var rendered = Mockup.Default.Render(source, Options(theme, svgId, null));
+			var rendered = Mockup.Default.Render(source, Options(theme, look, svgId, null));
 			if (!rendered.IsAnimated)
 			{
 				return ["error", "The diagram does not animate."];
@@ -79,8 +79,9 @@ public static partial class Playground
 		}
 	}
 
-	private static RenderOptions Options(string theme, string svgId, List<MermaidDiagnostic>? warnings) => new()
+	private static RenderOptions Options(string theme, string look, string svgId, List<MermaidDiagnostic>? warnings) => new()
 	{
+		Look = look,
 		SvgId = svgId,
 		Diagnostics = warnings,
 		SiteConfig = theme.Length == 0

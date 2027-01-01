@@ -18,14 +18,14 @@ public static class SvgSizes
 		output.WriteLine("|---|---:|---:|---:|---:|---:|---:|---:|");
 		foreach (var benchmark in BenchmarkSet.Selected())
 		{
-			if (!Mermaid.Default.TryParse(benchmark.Source, out var document, out _))
+			if (!StmBenchmarks.Stm.TryParse(benchmark.Source, out var document, out _))
 			{
 				continue;
 			}
 
-			var stylesheet = Mermaid.Default.RenderSvg(document!).Length;
+			var stylesheet = StmBenchmarks.Stm.RenderSvg(document!).Length;
 			var compact = Compact.RenderSvg(document!).Length;
-			var attributes = Mermaid.Default.RenderSvg(document!, new RenderOptions { Output = SvgOutput.Attributes }).Length;
+			var attributes = StmBenchmarks.Stm.RenderSvg(document!, new RenderOptions { Output = SvgOutput.Attributes }).Length;
 			var compactAttributes = Compact.RenderSvg(document!, new RenderOptions { Output = SvgOutput.Attributes }).Length;
 			output.WriteLine($"| {benchmark.Id} | {stylesheet:N0} | {compact:N0} | {Saved(stylesheet, compact)} | {attributes:N0} | {compactAttributes:N0} | {Saved(attributes, compactAttributes)} | {Mermaider(benchmark.Source)} |");
 		}

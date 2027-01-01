@@ -239,7 +239,7 @@ viewers be aligned: "I'd like you to align them on what's the best solution".
 | `State` | Names the state of a mockup to draw. Without it, a mockup with states and no animation is drawn in its first state, because a viewer flips between them. An animated mockup is given no state, because its animation moves through them |
 | `AllStates` | Draws every state side by side, as a render without `RenderOptions.State` does |
 | `Ending` | Sets `AnimationOptions.Ending` |
-| `Look` | Sets `RenderOptions.Look` |
+| `Look` | Sets `RenderOptions.Look`, such as `stm`, the default, or `mermaid`, mermaid.js's drawing. A source's `%% @look` wins over it unless the viewer's `Mermaid` has `MermaidOptions.LockLook` |
 | `Collapsible` | For a flowchart with subgraphs, sets the layout `dread.levels` in the site config unless that config or the source names a layout, and gives the drawing's `Groups` from `Mermaid.Groups` |
 | `CollapsedGroups` | With `Collapsible`, sets `RenderOptions.CollapsedGroups` |
 | `Focus` | Sets `RenderOptions.Focus`, the level a diagram drawn one level at a time shows |

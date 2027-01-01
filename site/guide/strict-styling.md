@@ -8,8 +8,9 @@ With `StrictStyling` set on `MermaidOptions` or `RenderOptions`, a render drops:
 - Each class a `:::`, `class` or `cssClass` gives an element, unless it is in `AllowedClasses`.
 - The config keys `theme`, `themeVariables`, `themeCSS`, `look` and `fontFamily` of the front matter and the
   directives, at every depth.
+- The annotation `%% @look`, which names a [look](/guide/looks). `MermaidOptions.LockLook` stops it alone.
 
-The site config, the look and its classes still apply. A class on the allowlist keeps its place on the element and
+The site config, the host's look and its classes still apply. A class on the allowlist keeps its place on the element and
 takes the look's styles, because the diagram's `classDef` of the same name is dropped. A `linkStyle … interpolate` is
 dropped with the rest of the `linkStyle`, and a flowchart edge keeps the curve of its own `@{ curve }`.
 

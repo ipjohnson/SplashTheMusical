@@ -12,8 +12,8 @@ namespace SplashTheMusical.Looks;
 /// The look's theme has the look's name and is mermaid's <c>base</c> theme with every colour of
 /// <see cref="Palette"/>. Its config defaults name that theme, mermaid's <c>classic</c> look and the spacing of
 /// <see cref="LookShape.Spacing"/>. It colours the classes <c>idle</c>, <c>active</c>, <c>done</c> and
-/// <c>blocked</c>, and turns on <see cref="LookOptions.OpaqueEdgeLabels"/>, <see cref="LookOptions.SeparateEdgeLabels"/>
-/// and <see cref="LookOptions.CompactOutput"/>.
+/// <c>blocked</c>, and turns on <see cref="LookOptions.OpaqueEdgeLabels"/>, <see cref="LookOptions.SeparateEdgeLabels"/>,
+/// <see cref="LookOptions.CompactOutput"/> and the <see cref="LookOptions.EnhancedTypes"/> of <see cref="StmDefaultLook"/>.
 /// </remarks>
 /// <param name="Name">The look's name, which <see cref="MermaidOptions.Look"/> gives and its theme answers to.</param>
 /// <param name="Palette">The look's colours.</param>

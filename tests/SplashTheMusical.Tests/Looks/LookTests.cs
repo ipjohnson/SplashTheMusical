@@ -15,13 +15,29 @@ public class LookTests
 	private static readonly Mermaid WithTestLook = new(new MermaidOptions { Look = TestLook.LookName }, looks: [TestLook.Instance]);
 
 	[VerifyTest]
-	public void NoLookNamedDrawsTheMermaidJsLook()
+	public void NoLookNamedDrawsTheLookStm()
 	{
-		var mermaid = new Mermaid(looks: [TestLook.Instance]);
+		var module = new ContextModule();
+		var mermaid = new Mermaid(modules: [module], looks: [TestLook.Instance]);
 
-		mermaid.RenderSvg(Flowchart).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
-		new Mermaid(new MermaidOptions { Look = MermaidJsLook.Default.Name }).RenderSvg(Flowchart).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
-		mermaid.RenderSvg(Flowchart, new RenderOptions { Look = MermaidJsLook.Default.Name }).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
+		mermaid.RenderSvg("box");
+		var unnamed = module.Context!.Look;
+		mermaid.RenderSvg("box", new RenderOptions { Look = "stm" });
+		var named = module.Context!.Look;
+		mermaid.RenderSvg("box", new RenderOptions { Look = "mermaid" });
+
+		unnamed.Should().BeSameAs(StmDefaultLook.Instance.Options);
+		named.Should().BeSameAs(StmDefaultLook.Instance.Options);
+		module.Context!.Look.Should().BeSameAs(LookOptions.Default);
+	}
+
+	[VerifyTest]
+	public void TheLookStmHasTheConfigTheThemeAndTheStylesheetOfTheLookMermaid()
+	{
+		var mermaid = Mermaid.Default.ResolveStyles("flowchart-v2", new RenderOptions { Look = "mermaid" });
+
+		Mermaid.Default.ResolveStyles("flowchart-v2").Key.Should().Be(mermaid.Key);
+		(StmDefaultLook.Instance.Options with { EnhancedTypes = [] }).Should().Be(LookOptions.Default with { EnhancedTypes = [] });
 	}
 
 	[VerifyTest]
@@ -134,7 +150,7 @@ public class LookTests
 		var module = new ContextModule();
 		var mermaid = new Mermaid(modules: [module], looks: [new OptionsLook(options)]);
 
-		mermaid.RenderSvg("box");
+		mermaid.RenderSvg("box", new RenderOptions { Look = "mermaid" });
 		var mermaidJs = module.Context!.Look;
 		mermaid.RenderSvg("box", new RenderOptions { Look = "options" });
 

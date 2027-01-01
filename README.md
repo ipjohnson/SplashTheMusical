@@ -85,7 +85,9 @@ with its front matter, directives, themes and config.
 
 ### Ten looks
 
-With no look named, STM draws mermaid.js's own look. `RenderOptions.Look` or `stm render --look` names one of STM's:
+With no look named, STM draws in the look `stm`, which has mermaid.js's colours and shapes. The look `mermaid` draws
+what mermaid.js draws, also in a type STM has a layout of its own for. `RenderOptions.Look`, `stm render --look` or the
+comment `%% @look calm` at the top of a source names one of these:
 `calm`, `paper` and `soft`, each in a light and a dark palette, and `lift`, `studio`, `midnight` and `neon`, which add
 shadows, glows and sheens. Every look holds text to a contrast of at least 4.5 to 1, and gives the classes `done`,
 `active`, `idle` and `blocked` their own colours. A host adds its own look or colour scheme.

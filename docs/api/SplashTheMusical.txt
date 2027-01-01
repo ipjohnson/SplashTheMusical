@@ -227,6 +227,7 @@ public sealed record MermaidOptions : IEquatable<MermaidOptions>
   public StrictStyling? StrictStyling { get; init; }
   public SvgOutput Output { get; init; }
   public bool AllowRemoteImages { get; init; }
+  public bool LockLook { get; init; }
   public static MermaidOptions Default { get; }
   public string? Look { get; init; }
 public class MermaidParseException : Exception
@@ -3793,10 +3794,12 @@ public sealed record LookDesign : IEquatable<LookDesign>
   public string Name { get; init; }
 public sealed record LookOptions : IEquatable<LookOptions>
   public HandDrawnDetail HandDrawnDetail { get; init; }
+  public IReadOnlyList<string> EnhancedTypes { get; init; }
   public LookOptions()
   public LookShadow? Shadow { get; init; }
   public LookSheen? Sheen { get; init; }
   public bool CompactOutput { get; init; }
+  public bool Enhances(string diagramType)
   public bool OpaqueEdgeLabels { get; init; }
   public bool SeparateEdgeLabels { get; init; }
   public double LayeredSpacing { get; init; }
@@ -3851,6 +3854,11 @@ public sealed record LookSheen : IEquatable<LookSheen>
 public sealed class MermaidJsLook : IDiagramLook
   public MermaidValue? ConfigDefaults { get; }
   public static MermaidJsLook Default { get; }
+  public string Name { get; }
+public sealed class StmDefaultLook : IDiagramLook
+  public LookOptions Options { get; }
+  public MermaidValue? ConfigDefaults { get; }
+  public static StmDefaultLook Instance { get; }
   public string Name { get; }
 public sealed class StmLook : IDiagramLook
   public IReadOnlyList<LookClass> Classes { get; }

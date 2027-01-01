@@ -565,7 +565,7 @@ export class StmDiagramElement extends HTMLElement {
 		this.#queueRender();
 	}
 
-	/** The look to draw in, by its name, such as midnight: the property when set, else the look attribute. */
+	/** The look to draw in, by its name, such as midnight, stm or mermaid: the property when set, else the look attribute. */
 	get look(): string | null {
 		return this.#lookProperty !== undefined ? this.#lookProperty : this.getAttribute('look');
 	}
