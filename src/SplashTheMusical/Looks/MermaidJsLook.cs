@@ -5,7 +5,8 @@ namespace SplashTheMusical.Looks;
 
 /// <summary>
 /// mermaid.js's look: mermaid's default config and themes, and the stylesheet of mermaid's <c>createUserStyles</c>.
-/// Every <see cref="Mermaid"/> knows it, and draws in it when no look is named.
+/// Every <see cref="Mermaid"/> knows it, and it is the way back from STM's enhanced layouts to mermaid.js's drawing: a
+/// host names it in <see cref="MermaidOptions.Look"/>, and a diagram with <c>%% @look mermaid</c>.
 /// </summary>
 public sealed class MermaidJsLook : IDiagramLook
 {

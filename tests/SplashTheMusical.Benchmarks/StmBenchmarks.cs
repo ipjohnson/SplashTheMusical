@@ -3,6 +3,7 @@ using BenchmarkDotNet.Attributes;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
 
@@ -106,6 +107,12 @@ public partial class StmBenchmarks
 
 	static partial void AddMockup(List<BenchmarkCase> cases, List<StmStage> stages);
 
+	/// <summary>
+	/// What the stages parse and draw with: <see cref="Mermaid.Default"/> in the look <c>mermaid</c>, so the budgets hold
+	/// mermaid.js's drawing whatever the look of a host that names none draws.
+	/// </summary>
+	internal static Mermaid Stm { get; } = new(new MermaidOptions { Look = MermaidJsLook.Default.Name });
+
 	private static readonly RenderOptions AttributeOutput = new() { Output = SvgOutput.Attributes };
 
 	/// <summary>
@@ -119,12 +126,12 @@ public partial class StmBenchmarks
 	public static readonly StmStage[] Stages =
 	[
 		.. OwnTypes.Stages,
-		new("parse", Measured, source => source, source => Mermaid.Default.Parse((string)source)),
+		new("parse", Measured, source => source, source => Stm.Parse((string)source)),
 		new("layout", Measured, PrepareLayout, layout => ((Func<DiagramLayout>)layout)()),
-		new("render", Measured, source => source, source => Mermaid.Default.RenderSvg((string)source)),
-		new("render-attributes", Measured, source => source, source => Mermaid.Default.RenderSvg((string)source, AttributeOutput)),
+		new("render", Measured, source => source, source => Stm.RenderSvg((string)source)),
+		new("render-attributes", Measured, source => source, source => Stm.RenderSvg((string)source, AttributeOutput)),
 		new(DreadRender.Stage, DreadRender.Types, source => source, source => DreadRender.Mermaid.RenderSvg((string)source)),
-		new("write", Measured, source => Mermaid.Default.Parse(source), document => Mermaid.Default.Write((MermaidDocument)document)),
+		new("write", Measured, source => Stm.Parse(source), document => Stm.Write((MermaidDocument)document)),
 		new("write-svg", Measured, source => PrepareSvg(source, SvgOutput.Stylesheet), write => ((Func<int>)write)()),
 		new("write-svg-attributes", Measured, source => PrepareSvg(source, SvgOutput.Attributes), write => ((Func<int>)write)()),
 	];
@@ -133,7 +140,7 @@ public partial class StmBenchmarks
 	/// Parses the source and resolves its config, as <c>Mermaid.RenderSvg</c> does before it calls the module's layout.
 	/// Each layout gets a context of its own, as each render does, because the context starts the render's deadline.
 	/// </summary>
-	private static Func<DiagramLayout> PrepareLayout(string source) => PrepareLayout(Mermaid.Default, source);
+	private static Func<DiagramLayout> PrepareLayout(string source) => PrepareLayout(Stm, source);
 
 	/// <inheritdoc cref="PrepareLayout(string)"/>
 	internal static Func<DiagramLayout> PrepareLayout(Mermaid mermaid, string source)
@@ -151,9 +158,9 @@ public partial class StmBenchmarks
 	/// </summary>
 	private static Func<int> PrepareSvg(string source, SvgOutput output)
 	{
-		var document = Mermaid.Default.Parse(source);
+		var document = Stm.Parse(source);
 		var module = Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
-		var styles = Mermaid.Default.ResolveStyles(document);
+		var styles = Stm.ResolveStyles(document);
 		var context = new DiagramRenderContext(styles, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
 		var layout = module.LayoutDocument(document, context);
 		var own = MermaidStylesheet.Own(styles.Config, layout.Classes, layout.ElementRules);

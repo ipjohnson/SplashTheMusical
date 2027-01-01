@@ -202,7 +202,8 @@ final class StmRenderRequest {
     this.levelFilter,
   });
 
-  /// The look to draw in, such as `calm`, or the default.
+  /// The look to draw in, such as `calm`, or `mermaid`, which draws as mermaid.js
+  /// does. Without one, the renderer's default, which is `stm`.
   final String? look;
 
   /// The state of a mockup to draw. Null draws the first state of a mockup with states, or all of them with

@@ -100,12 +100,12 @@ public static class MermaiderDrawing
 	/// </summary>
 	public static string? Unlike(string source)
 	{
-		if (!Mermaid.Default.TryParse(source, out var document, out _) || document is null)
+		if (!StmBenchmarks.Stm.TryParse(source, out var document, out _) || document is null)
 		{
 			return null;
 		}
 
-		var config = Mermaid.Default.ResolveStyles(document).Config;
+		var config = StmBenchmarks.Stm.ResolveStyles(document).Config;
 		return UnlikeReasons.FirstOrDefault(r => r.Holds(config)).Reason;
 	}
 
@@ -121,7 +121,7 @@ public static class MermaiderDrawing
 	/// </summary>
 	public static IReadOnlyList<string>? Labels(string source)
 	{
-		if (!Mermaid.Default.TryParse(source, out var document, out _))
+		if (!StmBenchmarks.Stm.TryParse(source, out var document, out _))
 		{
 			return null;
 		}

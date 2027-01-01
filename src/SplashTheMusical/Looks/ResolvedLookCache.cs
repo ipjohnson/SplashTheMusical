@@ -122,7 +122,7 @@ internal static class LookKey
 
 		if (x is ColorSchemeLook c && y is ColorSchemeLook d)
 		{
-			return string.Equals(c.Name, d.Name, StringComparison.Ordinal) && c.Colors.Equals(d.Colors) && c.Options.Equals(d.Options);
+			return string.Equals(c.Name, d.Name, StringComparison.Ordinal) && c.Colors.Equals(d.Colors) && SameOptions(c.Options, d.Options);
 		}
 
 		return false;
@@ -131,9 +131,33 @@ internal static class LookKey
 	public static int Hash(IDiagramLook look) => look switch
 	{
 		StmLook stm => stm.DesignHash,
-		ColorSchemeLook scheme => HashCode.Combine(StringComparer.Ordinal.GetHashCode(scheme.Name), scheme.Colors, scheme.Options),
+		ColorSchemeLook scheme => HashCode.Combine(StringComparer.Ordinal.GetHashCode(scheme.Name), scheme.Colors),
 		_ => RuntimeHelpers.GetHashCode(look),
 	};
+
+	/// <summary>Whether the options are equal, with their <see cref="LookOptions.EnhancedTypes"/> compared by what they hold.</summary>
+	private static bool SameOptions(LookOptions a, LookOptions b)
+	{
+		if (ReferenceEquals(a, b))
+		{
+			return true;
+		}
+
+		if (a.EnhancedTypes.Count != b.EnhancedTypes.Count)
+		{
+			return false;
+		}
+
+		for (var i = 0; i < a.EnhancedTypes.Count; i++)
+		{
+			if (!string.Equals(a.EnhancedTypes[i], b.EnhancedTypes[i], StringComparison.Ordinal))
+			{
+				return false;
+			}
+		}
+
+		return a.Equals(b with { EnhancedTypes = a.EnhancedTypes });
+	}
 
 	private sealed class LookComparer : IEqualityComparer<IDiagramLook>
 	{

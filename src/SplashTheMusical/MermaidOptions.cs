@@ -35,10 +35,19 @@ public sealed record MermaidOptions
 
 	/// <summary>
 	/// The <see cref="Looks.IDiagramLook.Name"/> of the look diagrams are drawn in, one of the looks the
-	/// <see cref="Mermaid"/> is given or <see cref="Looks.MermaidJsLook"/>'s. Default: <c>null</c>, mermaid.js's look.
-	/// It and <see cref="DiagramLook"/> are not both set.
+	/// <see cref="Mermaid"/> is given or knows, as <see cref="Mermaid.CoreLooks"/> lists them. <c>mermaid</c> draws every
+	/// type as mermaid.js does. Default: <c>null</c>, <see cref="Looks.StmDefaultLook"/>'s. It and
+	/// <see cref="DiagramLook"/> are not both set. A diagram's <c>%% @look</c> annotation wins over it, unless
+	/// <see cref="LockLook"/> is set.
 	/// </summary>
 	public string? Look { get; init; }
+
+	/// <summary>
+	/// Whether a diagram cannot change its look: a <c>%% @look</c> annotation of its source is not followed, whether the
+	/// instance or the render gives the look. <see cref="StrictStyling"/> does not follow one either. Default:
+	/// <c>false</c>, so a diagram with <c>%% @look mermaid</c> is drawn in the look <c>mermaid</c>.
+	/// </summary>
+	public bool LockLook { get; init; }
 
 	/// <summary>
 	/// The look diagrams are drawn in, which the <see cref="Mermaid"/> need not be given, such as one
@@ -102,9 +111,9 @@ public sealed record RenderOptions
 
 	/// <summary>
 	/// The <see cref="Looks.IDiagramLook.Name"/> of the look the diagram is drawn in, one of the looks the
-	/// <see cref="Mermaid"/> is given or <see cref="Looks.MermaidJsLook"/>'s. It and <see cref="DiagramLook"/> are not
-	/// both set. When either is set, it overrides <see cref="MermaidOptions.Look"/> and
-	/// <see cref="MermaidOptions.DiagramLook"/>.
+	/// <see cref="Mermaid"/> is given or knows. It and <see cref="DiagramLook"/> are not both set. When either is set, it
+	/// overrides <see cref="MermaidOptions.Look"/> and <see cref="MermaidOptions.DiagramLook"/>. A diagram's
+	/// <c>%% @look</c> annotation wins over both, unless <see cref="MermaidOptions.LockLook"/> is set.
 	/// </summary>
 	public string? Look { get; init; }
 
@@ -191,7 +200,7 @@ public sealed record RenderOptions
 
 	/// <summary>
 	/// The collection the render adds its warnings to, such as an icon no pack has, an image it does not draw, an item
-	/// <see cref="StrictStyling"/> drops or a problem of the animation block.
+	/// <see cref="StrictStyling"/> drops, a <c>%% @look</c> that names no look or a problem of the animation block.
 	/// Default: none, and the warnings are dropped.
 	/// </summary>
 	public ICollection<MermaidDiagnostic>? Diagnostics { get; init; }

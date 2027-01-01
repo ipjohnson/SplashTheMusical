@@ -60,8 +60,11 @@ public sealed class ColorSchemeLook : IDiagramLook
 	/// <summary><c>idle</c>, <c>active</c>, <c>done</c> and <c>blocked</c>.</summary>
 	public IReadOnlyList<LookClass> Classes { get; }
 
-	/// <summary>Default: <see cref="LookOptions.Default"/>, every option off.</summary>
-	public LookOptions Options { get; init; } = LookOptions.Default;
+	/// <summary>
+	/// Default: the options of <see cref="StmDefaultLook"/>, whose <see cref="LookOptions.EnhancedTypes"/> are the types
+	/// STM enhances, with every other option off. <see cref="LookOptions.Default"/> keeps mermaid.js's layout of every type.
+	/// </summary>
+	public LookOptions Options { get; init; } = StmDefaultLook.Instance.Options;
 
 	/// <summary>
 	/// The 15 palettes of Mermaider, each a look named <see cref="BuiltInPrefix"/> and the palette's name:

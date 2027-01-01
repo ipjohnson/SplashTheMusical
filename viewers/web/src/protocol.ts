@@ -20,7 +20,10 @@ export interface StmRenderOptions {
 	allStates?: boolean;
 	/** The ending of an animation with endings to play. Left out, its first. */
 	ending?: string;
-	/** The look to draw in, by its name, such as midnight. Left out, the renderer's default look. */
+	/**
+	 * The look to draw in, by its name, such as midnight, stm or mermaid, which draws as mermaid.js does. Left out, the
+	 * renderer's default look, which is stm unless its options name another.
+	 */
 	look?: string;
 	/**
 	 * Draws a flowchart for collapse and expand: with the layout dread.levels unless its source names a layout, and with

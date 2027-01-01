@@ -64,7 +64,7 @@ public static class StmSvgs
 				SiteConfig = StmFactsProvider.OracleSite,
 				Limits = ResourceLimits.Unlimited,
 				Output = output,
-				Look = compact ? CompactLook.LookName : null,
+				Look = compact ? CompactLook.LookName : StmFactsProvider.OracleLook,
 			},
 			looks: [CompactLook.Instance]);
 

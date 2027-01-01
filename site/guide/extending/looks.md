@@ -2,7 +2,8 @@
 
 A look decides how STM draws every diagram: config defaults such as the theme, the font and the spacing, themes of its
 own, styles for class names a diagram uses without a `classDef`, and drawing options. An `IDiagramLook` is one look.
-With none named, STM draws in `MermaidJsLook`, mermaid.js's own look.
+With none named, STM draws in `StmDefaultLook`, named `stm`. `MermaidJsLook`, named `mermaid`, draws what mermaid.js
+draws.
 
 Every `Mermaid` knows STM's ten looks, such as `calm`, and its 15 colour schemes, such as `scheme-nord`. A host gives
 `Mermaid` looks of its own, and names one in `MermaidOptions.Look` or `RenderOptions.Look`, or passes the object in

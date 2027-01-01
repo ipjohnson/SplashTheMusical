@@ -69,7 +69,7 @@ public class PassedLookTests
 
 		given.RenderSvg(Flowchart).Should().Be(named.RenderSvg(Flowchart));
 		given.RenderSvg(Flowchart, new RenderOptions { Look = "calm" }).Should().Be(named.RenderSvg(Flowchart, new RenderOptions { Look = "calm" }));
-		given.RenderSvg(Flowchart, new RenderOptions { DiagramLook = MermaidJsLook.Default }).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
+		given.RenderSvg(Flowchart, new RenderOptions { DiagramLook = MermaidJsLook.Default }).Should().Be(Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { Look = "mermaid" }));
 		given.PassedLooks.Count.Should().Be(0);
 	}
 
@@ -112,6 +112,22 @@ public class PassedLookTests
 
 		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = new ColorSchemeLook("host", scheme) { Options = new LookOptions { CompactOutput = true } } });
 		mermaid.PassedLooks.Count.Should().Be(2);
+	}
+
+	[VerifyTest]
+	public void ColourSchemeLooksAreComparedByTheTypesTheyEnhance()
+	{
+		var mermaid = new Mermaid();
+		ColorSchemeLook Scheme(params string[] types) =>
+			new("host", new ColorScheme("#101418", "#e6edf3")) { Options = new LookOptions { EnhancedTypes = [.. types] } };
+
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = Scheme("pie", "gantt") });
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = Scheme("pie", "gantt") });
+		mermaid.PassedLooks.Count.Should().Be(1);
+
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = Scheme("pie") });
+		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = Scheme("pie", "er") });
+		mermaid.PassedLooks.Count.Should().Be(3);
 	}
 
 	[VerifyTest]

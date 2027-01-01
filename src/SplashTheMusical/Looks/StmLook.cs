@@ -48,6 +48,7 @@ public sealed class StmLook : IDiagramLook
 		];
 		Options = new LookOptions
 		{
+			EnhancedTypes = EnhancedDiagrams.Types,
 			OpaqueEdgeLabels = true,
 			SeparateEdgeLabels = true,
 			CornerRadius = shape.CornerRadius,

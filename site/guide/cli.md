@@ -50,7 +50,7 @@ is refused, and 2 on a usage error, after which it prints its usage. `stm help` 
 
 | Option | What it does |
 |---|---|
-| `--look <name>` | Draws in one of STM's [looks](/guide/looks): `calm`, `calm-dark`, `paper`, `paper-dark`, `soft`, `soft-dark`, `lift`, `studio`, `midnight` or `neon`. Without it the diagram is drawn in mermaid.js's look |
+| `--look <name>` | Draws in one of STM's [looks](/guide/looks): `stm`, the default, `mermaid`, which draws what mermaid.js draws, `calm`, `calm-dark`, `paper`, `paper-dark`, `soft`, `soft-dark`, `lift`, `studio`, `midnight` or `neon`. It wins over a `%% @look` comment of the source |
 | `--theme <name>` | Names a mermaid theme, such as `dark` or `forest` |
 | `--config <file>` | Reads a JSON file of mermaid's site config, as `mermaid.initialize` takes it. `--theme` overrides its theme |
 | `--attributes` | Writes the [attribute output](/guide/attribute-output) for viewers without CSS, such as flutter_svg |

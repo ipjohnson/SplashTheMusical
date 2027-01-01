@@ -11,6 +11,9 @@ import { loadFont } from './fonts.js'
 import { animatedPng } from './animation/animated-png.js'
 
 const themes = ['default', 'neutral', 'dark', 'forest', 'base']
+// The looks that draw in the theme picked: STM's default, and mermaid.js's drawing. STM's other looks have themes of
+// their own.
+const looks = ['stm', 'mermaid']
 const views = [
 	{ id: 'split', text: 'Side by side' },
 	{ id: 'overlay', text: 'Overlay' },
@@ -21,6 +24,7 @@ const deadline = 10_000
 
 const source = ref(examples[0].source)
 const theme = ref('default')
+const look = ref('stm')
 const view = ref('split')
 const stmOnly = computed(() => isStmSource(source.value))
 const previewView = computed(() => stmOnly.value ? 'stm' : view.value)
@@ -140,7 +144,7 @@ const drawStm = latestOnly(async request => {
 			stm.busy = false
 			resolve()
 		}
-		worker.postMessage({ id: ++requests, source: request.source, theme: request.theme, svgId: 'stm-playground' })
+		worker.postMessage({ id: ++requests, source: request.source, theme: request.theme, look: request.look, svgId: 'stm-playground' })
 	})
 })
 
@@ -180,7 +184,7 @@ const drawMermaid = latestOnly(async request => {
 })
 
 function draw() {
-	const request = { source: source.value, theme: theme.value }
+	const request = { source: source.value, theme: theme.value, look: look.value }
 	drawStm(request)
 	if (!stmOnly.value) drawMermaid(request)
 }
@@ -195,12 +199,13 @@ async function writeAddress() {
 	const packed = typeof CompressionStream === 'undefined'
 		? 's=' + base64(bytes)
 		: 'z=' + base64(await through(bytes, new CompressionStream('deflate-raw')))
-	history.replaceState(null, '', `#${packed}${theme.value === 'default' ? '' : '&theme=' + theme.value}`)
+	history.replaceState(null, '', `#${packed}${theme.value === 'default' ? '' : '&theme=' + theme.value}${look.value === 'stm' ? '' : '&look=' + look.value}`)
 }
 
 async function readAddress() {
 	const params = new URLSearchParams(window.location.hash.slice(1))
 	if (themes.includes(params.get('theme'))) theme.value = params.get('theme')
+	if (looks.includes(params.get('look'))) look.value = params.get('look')
 	try {
 		let text
 		if (params.has('z')) text = new TextDecoder().decode(await through(bytesOf(params.get('z')), new DecompressionStream('deflate-raw')))
@@ -225,7 +230,7 @@ watch(source, () => {
 		writeAddress()
 	}, 200)
 })
-watch(theme, () => {
+watch([theme, look], () => {
 	draw()
 	writeAddress()
 })
@@ -289,7 +294,7 @@ async function downloadApng() {
 	if (exporting.busy) return
 	Object.assign(exporting, { busy: true, text: 'Drawing the frames' })
 	try {
-		const result = await frames({ source: source.value, theme: theme.value })
+		const result = await frames({ source: source.value, theme: theme.value, look: look.value })
 		if (!result.ok) throw new Error(result.message)
 		const bytes = await animatedPng({
 			...result,
@@ -381,6 +386,12 @@ onBeforeUnmount(() => {
 					Theme
 					<select v-model="theme">
 						<option v-for="name in themes" :key="name">{{ name }}</option>
+					</select>
+				</label>
+				<label>
+					STM's look
+					<select v-model="look">
+						<option v-for="name in looks" :key="name">{{ name }}</option>
 					</select>
 				</label>
 				<div v-if="!stmOnly" class="pg-segments" role="group" aria-label="View">

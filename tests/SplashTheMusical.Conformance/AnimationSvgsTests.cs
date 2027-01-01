@@ -13,7 +13,7 @@ public class AnimationSvgsTests
 	/// <summary>The environment variable that names the folder <c>mise run same-picture-animation</c> writes to.</summary>
 	public const string FolderVariable = "STM_ANIMATION_SVG_DIR";
 
-	private static readonly Mermaid Stm = new(new MermaidOptions { DagreForElk = true });
+	private static readonly Mermaid Stm = new(new MermaidOptions { Look = StmFactsProvider.OracleLook, DagreForElk = true });
 
 	private static readonly RenderOptions Refusing = new() { Animation = AnimationOptions.Default with { OnProblem = AnimationProblemMode.Refuse } };
 
