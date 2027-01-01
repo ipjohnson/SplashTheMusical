@@ -105,9 +105,10 @@ loader together, and VitePress embeds that worker's URL in `Playground.vue`.
 The page's `Mermaid`, `Playground.Stm` of `wasm/Program.cs`, has every module of `SchemaModules.All`, so a type added
 there draws in the playground with no more code than its keyword in `isStmSource`. No other page loads that assembly.
 
-A click or Enter on a row, a crumb, a filter or an arrow of a diagram drawn one level at a time opens that level.
+A click or Enter on a row, a crumb, a filter or an arrow of a diagram drawn one level at a time opens that level. In the
+outline of a data document a row with the mark `+` opens in place and one with `–` closes, without a motion.
 `Playground.Render` takes the id of the part, and `wasm/PlaygroundLevel.cs` gives the move with `DrillState` of
-`src/SplashTheMusical.Viewer`, as the viewers do. The result's `parts` are the ids that open a level, which
+`src/SplashTheMusical.Viewer`, as the viewers do. The result's `parts` are the ids that a click moves by, which
 `PlaygroundSvg.vue` makes buttons. An animation has none, because its steps move through the levels.
 `PlaygroundLevelTests` in `tests/SplashTheMusical.Tests/Site` tests the moves.
 

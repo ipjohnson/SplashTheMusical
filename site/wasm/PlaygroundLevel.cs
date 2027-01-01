@@ -13,14 +13,15 @@ internal sealed class PlaygroundLevel
 	private bool _moved;
 
 	/// <summary>
-	/// The ids of the drawing's parts that open another level, apart by spaces. A part of a page that is not drawn is
-	/// among them. Empty for a diagram of another type, and for an animation, whose steps move through the levels.
+	/// The ids of the drawing's parts that open another level, or open or close a row in place, apart by spaces. A part of a
+	/// page that is not drawn is among them. Empty for a diagram of another type, and for an animation, whose steps move through the levels.
 	/// </summary>
 	public string Parts { get; private set; } = "";
 
 	/// <summary>
-	/// The options that draw the level <paramref name="part"/> opens, or the level on the page again when it opens none. A
-	/// source other than the one on the page is drawn as the options say.
+	/// The options that draw what a click on <paramref name="part"/> gives: the level it opens, or the rows a data document's
+	/// outline then has open. A part that moves nothing draws the level on the page again. A source other than the one on
+	/// the page is drawn as the options say.
 	/// </summary>
 	public RenderOptions Options(string source, string part, RenderOptions options)
 	{
@@ -36,12 +37,12 @@ internal sealed class PlaygroundLevel
 		_move = _state.Click(part);
 		if (_move is { } move)
 		{
-			return options with { Focus = move.Focus, LevelPage = move.Page, LevelFilter = move.Filter };
+			return options with { Focus = move.Focus, LevelPage = move.Page, LevelFilter = move.Filter, OpenRows = move.OpenRows ?? options.OpenRows };
 		}
 
 		// Before a click the options stay as they are, so a render warns again of a focus in the source that names no level.
 		return _moved
-			? options with { Focus = _state.Level.Focus, LevelPage = _state.Level.Page, LevelFilter = _state.Filter }
+			? options with { Focus = _state.Level.Focus, LevelPage = _state.Level.Page, LevelFilter = _state.Filter, OpenRows = _state.OpenRows ?? options.OpenRows }
 			: options;
 	}
 

@@ -225,7 +225,18 @@ const _moves = {
   DrillMoveKind.NextPage: 'next',
   DrillMoveKind.PreviousPage: 'prev',
   DrillMoveKind.Switch: 'switch',
+  DrillMoveKind.OpenRow: 'open',
+  DrillMoveKind.CloseRow: 'close',
 };
+
+const _bands = {OutlineBandKind.Leave: 'leave', OutlineBandKind.Appear: 'appear', OutlineBandKind.Move: 'move'};
+
+String _bandsText(OutlinePlan plan) => [
+      '${_n(plan.fromHeight)} ${_n(plan.toHeight)}',
+      for (final box in plan.still) 'still ${_rect(box)}',
+      for (final b in plan.bands)
+        '${_bands[b.kind]} ${_rect(b.from)} ${_rect(b.to)} ${_n(b.fromOpacity)} ${_n(b.toOpacity)} ${_n(b.begin)} ${_n(b.end)}',
+    ].join(', ');
 
 String _drillState(DrillState state) {
   final level = state.level;
@@ -235,7 +246,8 @@ String _drillState(DrillState state) {
       opening++;
     }
   }
-  return '[${level.focus}] ${state.depth} ${level.page}/${level.pages} ${state.filter ?? '-'} $opening/${level.rows.length}';
+  final open = state.openRows;
+  return '[${level.focus}] ${state.depth} ${level.page}/${level.pages} ${state.filter ?? '-'} $opening/${level.rows.length}${open == null ? '' : ' {${open.join(', ')}}'}';
 }
 
 List<String> _drillCase(String script, List<String> head, List<String> segments) {
@@ -263,6 +275,21 @@ List<String> _drillCase(String script, List<String> head, List<String> segments)
         }
         outputs.add(parts.join(', '));
         continue;
+      case 'bands':
+        outputs.add(_bandsText(OutlineTransition.plan(before!, state.level)));
+        continue;
+      case 'rows':
+        outputs.add(state.level.outline!.rows.map((r) => '${r.indent} ${r.mark} ${r.trail}').join(', '));
+        continue;
+      case 'frame':
+        outputs.add(_rect(state.frame));
+        continue;
+      case 'close':
+        move = state.close(int.parse(t[1]));
+      case 'openrow':
+        move = state.openInPlace(segment.substring('openrow '.length));
+      case 'closerow':
+        move = state.closeInPlace(segment.substring('closerow '.length));
       case 'click':
         move = state.click('${state.level.svgId}-${t[1]}');
       case 'row':
