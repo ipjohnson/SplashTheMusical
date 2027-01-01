@@ -1,0 +1,48 @@
+# A form with choices: one told apart by a field of one value, one with names of its schemas, and one of plain values.
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Place an order
+type: object
+required: [delivery, reference]
+properties:
+  delivery:
+    description: How the order gets to you
+    oneOf:
+      - $ref: '#/$defs/HomeDelivery'
+      - $ref: '#/$defs/StorePickup'
+  reference:
+    description: Your own number for the order
+    oneOf:
+      - { type: integer }
+      - { type: string }
+  gift:
+    anyOf:
+      - { type: object, title: A card, required: [message], properties: { message: { type: string, maxLength: 200 } } }
+      - { type: object, title: A bow, properties: { colour: { type: string } } }
+      - { type: 'null' }
+oneOf:
+  - title: By card
+    required: [payment, number]
+    properties:
+      payment: { const: card }
+      number: { type: string, description: The long number on the front }
+      expires: { type: string, examples: [04/29] }
+  - title: By invoice
+    required: [payment, vatNumber]
+    properties:
+      payment: { const: invoice }
+      vatNumber: { type: string }
+default: { payment: invoice }
+$defs:
+  HomeDelivery:
+    type: object
+    required: [method, street]
+    properties:
+      method: { const: home }
+      street: { type: string }
+      evening: { type: boolean, description: Between six and nine }
+  StorePickup:
+    type: object
+    required: [method, store]
+    properties:
+      method: { const: store }
+      store: { enum: [Harbour, Station] }

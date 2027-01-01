@@ -137,7 +137,7 @@ public class JsonSchemaLevelsTests
 	{
 		var tree = JsonSchemaCorpus.Tree(
 			JsonSchemaCorpus.Source("draft-2020-12.yaml"),
-			"30:21: warning: The $ref 'https://supplier.example/schemas/supplier.json' refers to 'https://supplier.example/schemas/supplier.json', which is not in this document, so its row opens nothing.");
+			"30:21: warning: The $ref 'https://supplier.example/schemas/supplier.json' refers to 'https://supplier.example/schemas/supplier.json', which is not in this document, so it opens nothing.");
 
 		LevelRowText.Describe(tree.Root.Rows).Should().Equal([
 			"position type [number, number] drills",
