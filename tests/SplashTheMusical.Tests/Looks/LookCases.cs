@@ -46,6 +46,7 @@ public static partial class LookCases
 		AddEventModeling(cases);
 		AddMockup(cases);
 		AddData(cases);
+		AddJsonSchema(cases);
 		return [.. cases];
 	}
 
@@ -106,4 +107,6 @@ public static partial class LookCases
 	static partial void AddMockup(List<(string Name, string Source)> cases);
 
 	static partial void AddData(List<(string Name, string Source)> cases);
+
+	static partial void AddJsonSchema(List<(string Name, string Source)> cases);
 }

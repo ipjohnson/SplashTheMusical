@@ -38,8 +38,8 @@ stm render plans.json --focus '/plans/{id}/steps > POST > 201 > Step' -o step.sv
 stm render plans.yaml --focus '/plans/{id}/steps > POST > 201 > Step > plan' -o plan.png
 ```
 
-`stm render` of a `.json`, `.yaml` or `.yml` file with no keyword line draws an OpenAPI spec. A file of other content
-is not a spec, and is drawn as a data document, which [data-documents.md](data-documents.md) describes. `--focus`
+`stm render` of a `.json`, `.yaml` or `.yml` file with no keyword line draws an OpenAPI spec. A JSON Schema is drawn
+as [json-schema.md](json-schema.md) says. A file of other content is drawn as a data document, which [data-documents.md](data-documents.md) describes. `--focus`
 applies to every type drawn one level at a time, a spec and a data document, and `stm render` exits with 1 when it is given for another diagram. Each warning of the render, such as a focus that names no level, is
 printed to stderr.
 
@@ -239,14 +239,16 @@ change any of them.
   `RenderOptions.LevelPage` and `RenderOptions.LevelFilter` show the first page and the filter a level shows first.
 - Swagger 2.0, a `$ref` to another file, which is an error that names the file, the top-level `webhooks` of 3.1,
   callbacks, links, security schemes and examples.
-- JSON, YAML and TOML documents that are not specs, which #1055 draws.
+- JSON, YAML and TOML documents that are not specs, which #1055 draws, and JSON Schemas, which
+  [json-schema.md](json-schema.md) describes.
 
 ## Where the code is
 
 | File | What it does |
 |---|---|
-| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiDetector.cs` | Knows a spec by its first key |
-| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiReader.cs` | Reads YAML or JSON into an `OpenApiDocument`, and checks the version, the paths and every `$ref` |
+| `src/SplashTheMusical/Schemas/DocumentKey.cs` | Knows a spec by its first key, and writes it back |
+| `src/SplashTheMusical/Schemas/SchemaSource.cs` | Reads YAML or JSON with the place of each value, and checks each `$ref` |
+| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiReader.cs` | Reads a spec into an `OpenApiDocument`, and checks the version and the paths |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSpec.cs` | Says that the named schemas are those of `components.schemas`, and gives the switch its four filters |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiLevels.cs` | Maps the paths, operations, parameters, bodies and responses onto levels |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiModule.cs` | The module: detects, reads and writes a spec, and gives its levels |

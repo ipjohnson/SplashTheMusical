@@ -1,0 +1,28 @@
+---
+animation:
+  steps:
+    - drill: loans
+    - drill: "loans > book"
+    - label: Back to the member
+      drill: ""
+---
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Member
+type: object
+required: [name]
+properties:
+  name: { type: string }
+  joined: { type: string, format: date }
+  loans: { type: array, items: { $ref: '#/$defs/Loan' }, maxItems: 10 }
+$defs:
+  Loan:
+    type: object
+    required: [book, due]
+    properties:
+      book: { $ref: '#/$defs/Book' }
+      due: { type: string, format: date }
+  Book:
+    type: object
+    properties:
+      title: { type: string }
+      pages: { type: integer, minimum: 1 }

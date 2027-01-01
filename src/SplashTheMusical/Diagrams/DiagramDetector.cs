@@ -14,7 +14,8 @@ namespace SplashTheMusical.Diagrams;
 /// <c>docs/upstream-map.md</c> lists the detectors. Most are prefix matches with no word boundary, so <c>graphs</c> is a
 /// flowchart. The <c>c4</c> detector is <c>/^\s*C4Context|C4Container|C4Component|C4Dynamic|C4Deployment/</c>, so the last
 /// four keywords match anywhere in the text, ahead of every detector registered after <c>c4</c>. The keywords
-/// <c>json</c>, <c>yaml</c> and <c>toml</c> are STM's own data documents, which no detector of mermaid.js claims.
+/// <c>json</c>, <c>yaml</c> and <c>toml</c> are STM's own data documents, and <c>jsonschema</c> its JSON Schemas, which no
+/// detector of mermaid.js claims.
 /// </remarks>
 internal static class DiagramDetector
 {
@@ -40,9 +41,16 @@ internal static class DiagramDetector
 
 		// STM's own type, which no detector of mermaid.js matches but c4's, which finds its keywords anywhere.
 		if (text.Length > 0 && text[0] is 'o' or '{' or '#' or '"' or '\'' or '-' or '﻿'
-			&& OpenApi.OpenApiDetector.IsSpec(text, OpenApi.OpenApiDetector.HasFrontMatter(source[..keyword])))
+			&& Schemas.DocumentKey.IsFirst(text, OpenApi.OpenApiDocument.Type, Schemas.DocumentKey.HasFrontMatter(source[..keyword])))
 		{
 			return OpenApi.OpenApiDocument.Type;
+		}
+
+		// STM's own type, whose schema may start with any key.
+		if (JsonSchema.JsonSchemaDocument.StartsWithType(text)
+			|| JsonSchema.JsonSchemaDetector.IsSchema(text, Schemas.DocumentKey.HasFrontMatter(source[..keyword])))
+		{
+			return JsonSchema.JsonSchemaDocument.Type;
 		}
 
 		// STM's own type, ahead of c4's detector for the same reason.

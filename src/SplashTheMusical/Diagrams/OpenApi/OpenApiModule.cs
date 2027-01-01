@@ -1,5 +1,6 @@
 using System.Text;
 using SplashTheMusical.Levels;
+using SplashTheMusical.Schemas;
 
 namespace SplashTheMusical.Diagrams.OpenApi;
 
@@ -14,27 +15,16 @@ internal sealed class OpenApiModule : LevelModule<OpenApiDocument>
 
 	public override string DiagramType => OpenApiDocument.Type;
 
-	public override bool Detect(ReadOnlySpan<char> text) => OpenApiDetector.IsSpec(text, allowMarker: false);
+	public override bool Detect(ReadOnlySpan<char> text) => DocumentKey.IsFirst(text, OpenApiDocument.Type, allowMarker: false);
 
 	protected override OpenApiDocument? AsDocument(MermaidDocument document) => document as OpenApiDocument;
 
 	public override OpenApiDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => OpenApiReader.Read(source, context);
 
-	/// <summary>
-	/// Writes the spec as it is. A spec that starts with the YAML document marker gets the front matter <c>{}</c> before
-	/// it when the preamble wrote none, so the marker is not read as the start of front matter. Front matter with nothing
-	/// between its fences is not front matter.
-	/// </summary>
 	public override void Write(OpenApiDocument document, StringBuilder output)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		ArgumentNullException.ThrowIfNull(output);
-		if (OpenApiDetector.StartsWithMarker(document.Spec) && !OpenApiDetector.HasFrontMatter(output.ToString()))
-		{
-			output.Insert(0, "---\n{}\n---\n");
-		}
-
-		output.Append(document.Spec);
+		DocumentKey.Write(document.Spec, OpenApiDocument.Type, output);
 	}
 
 	protected override LevelTree Tree(OpenApiDocument document, ResourceLimits limits, Checkpoint checkpoint) => OpenApiLevels.Build(document);

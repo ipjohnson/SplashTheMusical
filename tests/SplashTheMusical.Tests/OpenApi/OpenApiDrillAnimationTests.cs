@@ -84,11 +84,11 @@ public class OpenApiDrillAnimationTests
 	{
 		var flowchart = Animate("steps:\n  - drill: /plans", "flowchart LR\n  A --> B").Problems.Single();
 		flowchart.Code.Should().Be(AnimationProblemCode.PropertyNotApplicable);
-		flowchart.Message.Should().StartWith("drill walks the levels of an OpenAPI spec or a data document, and a flowchart has none: write show, hide,");
+		flowchart.Message.Should().StartWith("drill walks the levels of a diagram drawn one level at a time, such as an OpenAPI spec, and a flowchart has none: write show, hide,");
 
 		var mockup = Animate("steps:\n  - drill: /plans", "mockup\nbody:\n  - h1: Plans", Mockup.Default).Problems.Single();
 		mockup.Code.Should().Be(AnimationProblemCode.PropertyNotApplicable);
-		mockup.Message.Should().Be("drill walks the levels of an OpenAPI spec or a data document, and a mockup has none: write show, hide, highlight, focus, callout, badge, mark, clear, type or press");
+		mockup.Message.Should().Be("drill walks the levels of a diagram drawn one level at a time, such as an OpenAPI spec, and a mockup has none: write show, hide, highlight, focus, callout, badge, mark, clear, type or press");
 	}
 
 	[VerifyTest]

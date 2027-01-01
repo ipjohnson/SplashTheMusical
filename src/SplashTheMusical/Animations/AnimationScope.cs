@@ -936,7 +936,7 @@ internal sealed class AnimationScope
 	}
 
 	/// <summary>
-	/// The scope of a tree drawn one level at a time, an OpenAPI spec or a data document, whose only targets are the
+	/// The scope of a tree drawn one level at a time, such as an OpenAPI spec, whose only targets are the
 	/// levels of <paramref name="drill"/>, named by their animation ids.
 	/// </summary>
 	public static AnimationScope Drilled(string typeName, LevelDrill drill) =>

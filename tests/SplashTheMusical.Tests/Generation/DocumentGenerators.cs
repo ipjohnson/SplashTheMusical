@@ -55,6 +55,7 @@ public static partial class DocumentGenerators
 		AddEventModeling(all);
 		AddMockup(all);
 		AddOpenApi(all);
+		AddJsonSchema(all);
 		AddData(all);
 		return all;
 	}
@@ -86,6 +87,8 @@ public static partial class DocumentGenerators
 	static partial void AddMockup(List<DocumentGenerator> all);
 
 	static partial void AddOpenApi(List<DocumentGenerator> all);
+
+	static partial void AddJsonSchema(List<DocumentGenerator> all);
 
 	static partial void AddData(List<DocumentGenerator> all);
 
