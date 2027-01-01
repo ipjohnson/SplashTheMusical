@@ -27,16 +27,16 @@ internal ref partial struct ProtobufReader
 		if (_lexer.Text is "export" or "local" && (_isEdition2024 || scope is ProtobufFile || IsVisibility()))
 		{
 			visibility = TextOf(first);
-			if (!_isEdition2024)
-			{
-				WarnOfSyntax($"'{visibility}' needs edition 2024 or later.", first);
-			}
-
 			Next();
 			if (!At("message") && !At("enum"))
 			{
 				Expected($"'message' or 'enum' after '{visibility}'");
 				return true;
+			}
+
+			if (!_isEdition2024)
+			{
+				WarnOfSyntax($"'{visibility}' needs edition 2024 or later.", first);
 			}
 		}
 
@@ -47,9 +47,12 @@ internal ref partial struct ProtobufReader
 				if (TakeName("the name of the message", out var token))
 				{
 					var message = new ProtobufMessage(TextOf(token), first.Line, first.Column) { Visibility = visibility, Description = description };
-					Declare(names, message.Name, token, where);
 					scope.Messages.Add(message);
 					read = ReadMessageBody(message, depth + 1);
+					if (read)
+					{
+						Declare(names, message.Name, token, where);
+					}
 				}
 
 				return true;
@@ -58,9 +61,8 @@ internal ref partial struct ProtobufReader
 				if (TakeName("the name of the enum", out var enumToken))
 				{
 					var type = new ProtobufEnum(TextOf(enumToken), first.Line, first.Column) { Visibility = visibility, Description = description };
-					Declare(names, type.Name, enumToken, where);
 					scope.Enums.Add(type);
-					read = ReadEnumBody(type, names);
+					read = ReadEnumBody(type, enumToken, names, where);
 				}
 
 				return true;
@@ -99,14 +101,14 @@ internal ref partial struct ProtobufReader
 	private bool ReadMessageBody(ProtobufMessage message, int depth)
 	{
 		_guard.Depth(depth, _lexer.Cursor);
-		if (!Open(message, out var assumed))
+		if (!Open(message))
 		{
 			return false;
 		}
 
 		var names = new Dictionary<string, bool>(StringComparer.Ordinal);
 		var where = $"The message '{message.Name}'";
-		while (!Close(message, "message", assumed))
+		while (!Close(message, "message"))
 		{
 			EndStatement(ReadMessageStatement(message, names, where, depth));
 		}
@@ -162,14 +164,15 @@ internal ref partial struct ProtobufReader
 		}
 
 		var oneof = new ProtobufOneof(TextOf(token), first.Line, first.Column) { Description = description };
-		Declare(names, oneof.Name, token, where);
 		message.Oneofs.Add(oneof);
-		if (!Open(oneof, out var assumed))
+		if (!Open(oneof))
 		{
 			return false;
 		}
 
-		while (!Close(oneof, "oneof", assumed))
+		Declare(names, oneof.Name, token, where);
+
+		while (!Close(oneof, "oneof"))
 		{
 			if (At(';'))
 			{
@@ -187,12 +190,12 @@ internal ref partial struct ProtobufReader
 
 	private bool ReadExtendBody(ProtobufExtend extend, ProtobufScope scope, Dictionary<string, bool> names, string where, int depth)
 	{
-		if (!Open(extend, out var assumed))
+		if (!Open(extend))
 		{
 			return false;
 		}
 
-		while (!Close(extend, "extend", assumed))
+		while (!Close(extend, "extend"))
 		{
 			if (At(';'))
 			{
@@ -258,11 +261,6 @@ internal ref partial struct ProtobufReader
 		var name = TextOf(nameToken);
 		if (isGroup)
 		{
-			if (!char.IsAsciiLetterUpper(name[0]))
-			{
-				Warn($"The name of the group '{name}' does not start with a capital letter.", nameToken);
-			}
-
 			type = new ProtobufType(name, nameToken.Line, nameToken.Column);
 		}
 
@@ -273,14 +271,48 @@ internal ref partial struct ProtobufReader
 			Oneof = oneof,
 			Description = description,
 		};
-		Declare(names, field.Name, nameToken, where);
 		if (!Take('=', $"'=' and the number of the field '{name}'")
 			|| !TakeNumber($"the number of the field '{name}'", 1, largest, out var number))
 		{
 			return false;
 		}
 
+		Declare(names, field.Name, nameToken, where);
+		field.Number = number;
+		fields.Add(field);
+		if (!(isGroup && At('[') && IsBeforeStatement()) && !ReadOptionList(field.Options))
+		{
+			return false;
+		}
+
+		if (isGroup)
+		{
+			var group = new ProtobufMessage(name, first.Line, first.Column) { Description = description };
+			field.Group = group;
+			scope.Messages.Add(group);
+			if (!ReadMessageBody(group, depth + 1))
+			{
+				return false;
+			}
+
+			if (group.Name != field.Name)
+			{
+				Declare(names, group.Name, nameToken, where);
+			}
+
+			field.Description = group.Description;
+		}
+		else if (!End(field))
+		{
+			return false;
+		}
+
 		WarnOfLabel(label, first, key is not null, oneof is not null);
+		if (isGroup && !char.IsAsciiLetterUpper(name[0]))
+		{
+			Warn($"The name of the group '{name}' does not start with a capital letter.", nameToken);
+		}
+
 		if (isGroup && _file.Syntax != ProtobufSyntax.Proto2)
 		{
 			WarnOfSyntax($"{(_file.Syntax == ProtobufSyntax.Proto3 ? "Proto3 has" : "Editions have")} no groups. A message declared beside the field takes the place of one.", typeToken);
@@ -291,29 +323,7 @@ internal ref partial struct ProtobufReader
 			Warn($"A map may not be a field of {(oneof is null ? "an 'extend' block" : "a oneof")}.", typeToken);
 		}
 
-		field.Number = number;
-		fields.Add(field);
-		if (!ReadOptionList(field.Options))
-		{
-			return false;
-		}
-
-		if (!isGroup)
-		{
-			return End(field);
-		}
-
-		var group = new ProtobufMessage(name, first.Line, first.Column) { Description = description };
-		field.Group = group;
-		if (group.Name != field.Name)
-		{
-			Declare(names, group.Name, nameToken, where);
-		}
-
-		scope.Messages.Add(group);
-		var read = ReadMessageBody(group, depth + 1);
-		field.Description = group.Description;
-		return read;
+		return true;
 	}
 
 	private readonly ProtobufLabel Label() => Current.Kind != Kind.Name ? ProtobufLabel.None : _lexer.Text switch
@@ -356,6 +366,7 @@ internal ref partial struct ProtobufReader
 	{
 		value = null;
 		Next();
+		var keyToken = Current;
 		if (!TakeType("the type of the map's keys", isMessage: false, out key))
 		{
 			return false;
@@ -363,14 +374,11 @@ internal ref partial struct ProtobufReader
 
 		if (!key!.IsScalar || key.Name is "double" or "float" or "bytes")
 		{
-			Add(DiagnosticSeverity.Warning, "The keys of a map are strings, integers or bools.", key);
+			Warn("The keys of a map are strings, integers or bools.", keyToken);
 		}
 
 		return Take(',', "','") && TakeType("the type of the map's values", isMessage: false, out value) && Take('>', "'>'");
 	}
-
-	private readonly void Add(DiagnosticSeverity severity, string message, ProtobufType type) =>
-		_problems.Add(new MermaidDiagnostic(severity, message, type.Line, type.Column) { Length = type.Name.Length });
 
 	private bool TakeType(string what, bool isMessage, out ProtobufType? type)
 	{
@@ -389,7 +397,7 @@ internal ref partial struct ProtobufReader
 		}
 
 		_name.Clear();
-		if (!TakeFullName(what, dotFirst: true))
+		if (!TakeFullName(what, dotFirst: true, isBeforeBlock: isMessage))
 		{
 			return false;
 		}
@@ -404,7 +412,7 @@ internal ref partial struct ProtobufReader
 		type = null;
 		_name.Clear();
 		_name.Append(name);
-		if (!TakeNameParts())
+		if (!TakeNameParts(isBeforeBlock: false))
 		{
 			return false;
 		}
@@ -559,16 +567,18 @@ internal ref partial struct ProtobufReader
 		return true;
 	}
 
-	private bool ReadEnumBody(ProtobufEnum type, Dictionary<string, bool> around)
+	private bool ReadEnumBody(ProtobufEnum type, ProtobufToken token, Dictionary<string, bool> around, string where)
 	{
-		if (!Open(type, out var assumed))
+		if (!Open(type))
 		{
 			return false;
 		}
 
+		Declare(around, type.Name, token, where);
+
 		var names = new HashSet<string>(StringComparer.Ordinal);
 		_inEnum = true;
-		while (!Close(type, "enum", assumed))
+		while (!Close(type, "enum"))
 		{
 			EndStatement(ReadEnumStatement(type, names, around));
 		}
@@ -635,15 +645,16 @@ internal ref partial struct ProtobufReader
 		}
 
 		var service = new ProtobufService(TextOf(token), first.Line, first.Column) { Description = description };
-		Declare(around, service.Name, token, "The file");
 		_file.Services.Add(service);
-		if (!Open(service, out var assumed))
+		if (!Open(service))
 		{
 			return false;
 		}
 
+		Declare(around, service.Name, token, "The file");
+
 		var names = new Dictionary<string, bool>(StringComparer.Ordinal);
-		while (!Close(service, "service", assumed))
+		while (!Close(service, "service"))
 		{
 			EndStatement(ReadServiceStatement(service, names));
 		}
@@ -678,7 +689,6 @@ internal ref partial struct ProtobufReader
 		}
 
 		var name = TextOf(token);
-		Declare(names, name, token, $"The service '{service.Name}'");
 		if (!ReadRpcType("the message of the request", out var request, out var streamsRequest))
 		{
 			return false;
@@ -695,6 +705,7 @@ internal ref partial struct ProtobufReader
 			return false;
 		}
 
+		Declare(names, name, token, $"The service '{service.Name}'");
 		var rpc = new ProtobufRpc(name, request!, response!, first.Line, first.Column)
 		{
 			StreamsRequest = streamsRequest,
@@ -702,13 +713,13 @@ internal ref partial struct ProtobufReader
 			Description = description,
 		};
 		service.Rpcs.Add(rpc);
-		if (!At('{') && (At(';') || !IsInPlaceOfBrace(rpc, isRpc: true)))
+		if (!At('{') && !IsInPlaceOfRpcBrace())
 		{
 			return End(rpc);
 		}
 
-		Open(rpc, out var assumed);
-		while (!Close(rpc, "rpc", assumed))
+		Open(rpc);
+		while (!Close(rpc, "rpc"))
 		{
 			if (At(';'))
 			{
@@ -722,6 +733,38 @@ internal ref partial struct ProtobufReader
 		}
 
 		return true;
+	}
+
+	/// <summary>
+	/// Whether the options of an rpc follow and the current token stands in place of the <c>{</c> before them. A
+	/// <c>;</c> may be right there, and is not when the service goes on after the <c>}</c>.
+	/// </summary>
+	private bool IsInPlaceOfRpcBrace()
+	{
+		var ahead = _lexer;
+		if (!At("option"))
+		{
+			ahead.Next();
+		}
+
+		if (ahead.Text is not ("option" or "}") || EndsLeftOver() <= (At('}') ? 1 : 0))
+		{
+			return false;
+		}
+
+		if (!At(';'))
+		{
+			return true;
+		}
+
+		var braces = 1;
+		while (braces > 0 && ahead.Current.Kind != Kind.End && ahead.Text is not "rpc")
+		{
+			braces += ahead.Text is "{" ? 1 : ahead.Text is "}" ? -1 : 0;
+			ahead.Next();
+		}
+
+		return braces == 0 && ahead.Text is "rpc" or "}";
 	}
 
 	/// <summary>Reads the message of one side of an rpc in its parentheses. The word <c>stream</c> first in them is the keyword, as it is in <c>protoc</c>.</summary>

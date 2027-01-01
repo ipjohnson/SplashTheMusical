@@ -45,12 +45,19 @@ internal ref partial struct ProtobufReader
 	// The offset of the last token with an error, so a wrong token has one.
 	private int _wrongAt = -1;
 
+	// The offset of the last name with a wrong character, whose statement gives no other problem.
+	private int _wrongNameAt = -1;
+
 	// The offset of the first token of the statement that is read.
 	private int _statement;
 
-	// The blocks with no '{' that are not read, and so leave a '}' over.
-	private int _unopened;
-	private bool _mayLeaveEnd;
+	// The blocks that are open, and the braces before the current token.
+	private int _depth;
+	private int _braces;
+
+	// How many more '}' than '{' the source reaches from each brace on, and the number of the first brace.
+	private int[]? _ends;
+	private int _firstBrace;
 
 	// The blocks whose '}' is inside a string with no end.
 	private int _closed;
@@ -115,26 +122,39 @@ internal ref partial struct ProtobufReader
 
 	private readonly bool At(string word) => Current.Kind == Kind.Name && _lexer.Text.SequenceEqual(word);
 
+	private readonly bool AtBrace => At('{') || At('}');
+
 	private void Next()
 	{
+		_braces += AtBrace ? 1 : 0;
 		_lexer.Next();
 		if (_lexer.Problem is { } problem && !_skipping)
 		{
 			_wrongAt = Current.Start;
+			_wrongNameAt = Current.Kind == Kind.Name ? Current.Start : _wrongNameAt;
 			_problems.Add(new MermaidDiagnostic(DiagnosticSeverity.Error, problem, _lexer.ProblemLine, _lexer.ProblemColumn) { Length = _lexer.ProblemLength });
 		}
 	}
 
-	private readonly void Warn(string message, ProtobufToken token) => Add(DiagnosticSeverity.Warning, message, token);
+	private readonly void Warn(string message, ProtobufToken token)
+	{
+		if (!IsOfWrongName(token))
+		{
+			Add(DiagnosticSeverity.Warning, message, token);
+		}
+	}
 
 	/// <summary>Warns of what the file's syntax does not allow and another one does.</summary>
 	private readonly void WarnOfSyntax(string message, ProtobufToken token)
 	{
-		if (!_isSyntaxUnclear)
+		if (!_isSyntaxUnclear && !IsOfWrongName(token))
 		{
 			_syntaxWarnings.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, message, token.Line, token.Column) { Length = token.Length });
 		}
 	}
+
+	/// <summary>Whether <paramref name="token"/>, or the statement that is read, has a name with a wrong character.</summary>
+	private readonly bool IsOfWrongName(ProtobufToken token) => token.Start == _wrongNameAt || _statement <= _wrongNameAt;
 
 	private void Error(string message, ProtobufToken token)
 	{
@@ -154,7 +174,7 @@ internal ref partial struct ProtobufReader
 	/// <summary>Adds an error at the current token, which is not <paramref name="what"/>, and gives <c>false</c>.</summary>
 	private bool Expected(string what)
 	{
-		if (!IsAfterOpenString)
+		if (!IsAfterOpenString && _wrongNameAt < _statement)
 		{
 			Error($"Expected {what}, not {Found()}.", Current);
 		}
@@ -235,143 +255,154 @@ internal ref partial struct ProtobufReader
 	}
 
 	/// <summary>
-	/// Reads the <c>{</c> of a declaration. Without one it gives <c>false</c>, or it reads on as if it were there when the
-	/// next line starts with a word or a wrong token stands in its place, and then <paramref name="assumed"/> is
-	/// <c>true</c>.
+	/// Reads the <c>{</c> of a declaration. When another token or none stands there and a later <c>}</c> needs the
+	/// <c>{</c>, it reads on as if it were there. It gives whether the block is open.
 	/// </summary>
-	private bool Open(ProtobufDeclaration declaration, out bool assumed)
+	private bool Open(ProtobufDeclaration declaration)
 	{
-		assumed = false;
 		if (At('{'))
 		{
 			Next();
 			DescribeAfter(declaration);
-			return true;
-		}
-
-		Expected("'{'");
-		if (Current.Line > _lexer.Previous.Line)
-		{
-			assumed = Current.Kind == Kind.Name;
-		}
-		else if (IsInPlaceOfBrace(declaration, isRpc: false))
-		{
-			assumed = true;
-			Next();
 		}
 		else
 		{
-			_mayLeaveEnd = At('}') || !(At(';') || IsLastOfLine());
+			Expected("'{'");
+			var ends = EndsLeftOver();
+			if (ends <= 0)
+			{
+				if (!Current.Unterminated)
+				{
+					return false;
+				}
+
+				Next();
+				if (!EndsInString(out var inString) || inString == 0)
+				{
+					return false;
+				}
+
+				_closed += inString;
+			}
+
+			// Without a '{' the current token is the first of the block.
+			else if (At('}') ? ends > 1 : !IsStatement(_lexer, declaration is ProtobufEnum))
+			{
+				Next();
+			}
 		}
 
-		return assumed;
-	}
-
-	private readonly bool IsLastOfLine()
-	{
-		var rest = _source[Current.End..];
-		var end = rest.IndexOfAny('\r', '\n');
-		rest = (end < 0 ? rest : rest[..end]).Trim();
-		return rest.IsEmpty || rest.StartsWith("//");
+		_depth++;
+		return true;
 	}
 
 	/// <summary>
-	/// Whether the wrong token after <paramref name="declaration"/> stands where its <c>{</c> should, because what follows
-	/// belongs in the block.
+	/// How many <c>}</c> from the current token on have no <c>{</c>, beside those of the open blocks. It is below zero at
+	/// a <c>{</c> that has no <c>}</c>, or whose <c>}</c> an open block needs.
 	/// </summary>
-	/// <remarks>
-	/// A <c>;</c> or a <c>}</c> may also be right where it is, and so may a declaration on the next line that a block and
-	/// what is around it both hold. Then the next line is in the block when it is indented more than the declaration.
-	/// </remarks>
-	/// <param name="isRpc">Whether the block holds only options and may be left out.</param>
-	private readonly bool IsInPlaceOfBrace(ProtobufDeclaration declaration, bool isRpc)
+	private int EndsLeftOver()
 	{
-		if (Current.Kind == Kind.End || Current.Line > _lexer.Previous.Line)
+		if (_ends is null)
 		{
-			return false;
+			_firstBrace = _braces;
+			var steps = new List<int>();
+			var ahead = _lexer;
+			while (ahead.Current.Kind != Kind.End)
+			{
+				if (ahead.Current.Kind == Kind.Symbol && ahead.Text is "{" or "}")
+				{
+					steps.Add(ahead.Text is "}" ? 1 : -1);
+				}
+
+				ahead.Next();
+			}
+
+			_ends = new int[steps.Count + 1];
+			for (var i = steps.Count - 1; i >= 0; i--)
+			{
+				_ends[i] = steps[i] + Math.Max(0, _ends[i + 1]);
+			}
 		}
 
+		return _ends[_braces - _firstBrace] - _depth;
+	}
+
+	/// <summary>Whether the current token is in place of the <c>{</c> of a block, because what follows belongs in one.</summary>
+	private bool IsBeforeStatement()
+	{
 		var ahead = _lexer;
 		ahead.Next();
-		var next = ahead.Current;
-		var isEnd = next.Kind == Kind.Symbol && _source[next.Start] == '}';
-		var isBracket = At('(') || At('[') || At('<');
-		if (next.Line > Current.Line)
-		{
-			if (isEnd)
-			{
-				return !At(';') && next.Column >= declaration.Column;
-			}
-
-			if (isRpc ? !(next.Kind == Kind.Name && ahead.Text is "option") : next.Kind != Kind.Name && ahead.Text is not ".")
-			{
-				return false;
-			}
-
-			return next.Column > declaration.Column || isBracket || (!isRpc && !At(';') && !At('}') && !IsFileDeclaration(ahead.Text));
-		}
-
-		if (At('}') || (At(';') && IsFileDeclaration(ahead.Text)))
-		{
-			return false;
-		}
-
-		// The '}' of the line is the declaration's own when nothing stands before the declaration on the line.
-		if ((isEnd || At(';')) && !_source.Slice(_statement - declaration.Column + 1, declaration.Column - 1).Trim().IsEmpty)
-		{
-			return false;
-		}
-
-		return isEnd || (next.Kind == Kind.Name && (isRpc ? ahead.Text is "option" : IsStatementOfLine(ahead, declaration is ProtobufEnum)));
+		return (ahead.Text is "}" || IsStatement(ahead, inEnum: false)) && EndsLeftOver() > 0;
 	}
 
 	/// <summary>
-	/// Whether the rest of the line, from <paramref name="ahead"/> on, starts with a declaration, or with a field or a
-	/// value and its number.
+	/// Whether <paramref name="ahead"/> stands at a declaration of a block: a keyword and what follows it, or a field or
+	/// a value to its <c>=</c>.
 	/// </summary>
-	private readonly bool IsStatementOfLine(ProtobufLexer ahead, bool inEnum)
+	private static bool IsStatement(ProtobufLexer ahead, bool inEnum)
 	{
-		if (IsDeclaration(ahead.Text))
+		var word = ahead.Text;
+		if (inEnum ? word is "option" or "reserved" : IsDeclaration(word))
 		{
-			return true;
-		}
-
-		var line = ahead.Current.Line;
-		ahead.Next();
-
-		// The current word is then the type of a field, and the '{' before it is missing.
-		if (Current.Kind == Kind.Name && !inEnum && ahead.Text is "=")
-		{
-			return false;
-		}
-
-		while (ahead.Current.Kind != Kind.End && ahead.Current.Line == line && ahead.Text is not (";" or "{" or "}"))
-		{
-			if (ahead.Text is "=")
+			ahead.Next();
+			if (ahead.Current.Kind is Kind.Integer or Kind.String || ahead.Text is "-" || (word is "option" && ahead.Text is "(") || (word is "extend" && ahead.Text is "."))
 			{
 				return true;
 			}
 
 			ahead.Next();
+			return ahead.Text switch
+			{
+				"{" => true,
+				"(" => word is "rpc",
+				"=" => word is "option",
+				"." => word is "option" or "extend",
+				"," or ";" => word is "reserved",
+				_ => false,
+			};
 		}
 
-		return false;
+		// A field has the words of its label, its type and its name before the '='. The names of one type count as one.
+		if (IsLabel(word))
+		{
+			ahead.Next();
+		}
+
+		var words = 0;
+		var isAfterDot = false;
+		while (ahead.Current.Kind == Kind.Name || ahead.Text is "." or "<" or "," or ">")
+		{
+			var isName = ahead.Current.Kind == Kind.Name;
+			if (words == 0 && IsLabel(ahead.Text))
+			{
+				return false;
+			}
+
+			words += isName && !isAfterDot ? 1 : 0;
+			isAfterDot = !isName && ahead.Text is not ">";
+			ahead.Next();
+		}
+
+		return ahead.Text is "=" && words == (inEnum ? 1 : 2);
 	}
 
+	private static bool IsLabel(ReadOnlySpan<char> word) => word is "optional" or "required" or "repeated";
+
 	/// <summary>Whether the block of <paramref name="declaration"/> ends here, at its <c>}</c> or at the end of the file.</summary>
-	private bool Close(ProtobufDeclaration declaration, string what, bool assumed)
+	private bool Close(ProtobufDeclaration declaration, string what)
 	{
 		if (_closed > 0)
 		{
 			_closed--;
+			_depth--;
 			return true;
 		}
 
-		SkipUnopenedEnds();
 		_statement = Current.Start;
 		if (At('}'))
 		{
 			Next();
+			_depth--;
 			if (_lexer.Previous.Line == declaration.Line)
 			{
 				DescribeAfter(declaration);
@@ -385,23 +416,9 @@ internal ref partial struct ProtobufReader
 			return false;
 		}
 
-		if (assumed || _unopened > 0)
-		{
-			_wrongAt = Current.Start;
-		}
-
+		_depth--;
 		Error($"The {what} '{declaration.Name}' of line {declaration.Line} has no '}}' at its end.", Current);
 		return true;
-	}
-
-	/// <summary>Takes each <c>}</c> of a block whose missing <c>{</c> is an error already.</summary>
-	private void SkipUnopenedEnds()
-	{
-		while (_unopened > 0 && At('}'))
-		{
-			_unopened--;
-			Next();
-		}
 	}
 
 	/// <summary>Ends one statement of a block or of the file, and skips the rest of one that was not read.</summary>
@@ -409,10 +426,9 @@ internal ref partial struct ProtobufReader
 	{
 		if (!read)
 		{
-			_unopened += !SkipStatement() && _mayLeaveEnd ? 1 : 0;
+			SkipStatement();
 		}
 
-		_mayLeaveEnd = false;
 		_mayResume = false;
 		_aggregate = 0;
 		_guard.Statement(_lexer.Cursor);
@@ -420,24 +436,34 @@ internal ref partial struct ProtobufReader
 
 	/// <summary>
 	/// Skips to the next declaration: after the <c>;</c> or the block that ends this one, or to the <c>}</c> around it or
-	/// a line that starts with the keyword of a declaration. It gives whether it skipped a block.
+	/// a line that starts with the keyword of a declaration.
 	/// </summary>
 	/// <remarks>It takes a token when the statement has none yet, unless that is the <c>}</c> around it.</remarks>
-	private bool SkipStatement()
+	private void SkipStatement()
 	{
-		if (IsAfterOpenString && EndsInString(out var ends))
+		if (Current.Unterminated)
 		{
-			_closed += ends;
-			return false;
+			Next();
 		}
 
-		if (_mayResume && Current.Start > _statement && IsNextStatement())
-		{
-			return false;
-		}
-
-		var block = false;
 		var braces = 0;
+		if (IsAfterOpenString)
+		{
+			if (EndsInString(out var ends))
+			{
+				_closed += ends;
+				return;
+			}
+
+			// The string holds the '{' of the statement's block.
+			braces = EndsLeftOver() > 0 && _source[.._lexer.Previous.End].TrimEnd().EndsWith("{") ? 1 : 0;
+		}
+
+		if (braces == 0 && _mayResume && Current.Start > _statement && IsNextStatement())
+		{
+			return;
+		}
+
 		_skipping = true;
 		while (Current.Kind != Kind.End)
 		{
@@ -448,9 +474,10 @@ internal ref partial struct ProtobufReader
 
 			if (At('{'))
 			{
-				braces++;
+				// A wrong '{' that leaves a block without its '}' opens none.
+				braces += Current.Start == _wrongAt && EndsLeftOver() < 0 ? 0 : 1;
 			}
-			else if (At('}'))
+			else if (At('}') && !(braces == 0 && IsInsideStatement() && EndsLeftOver() > 0))
 			{
 				if (braces == 0)
 				{
@@ -460,7 +487,6 @@ internal ref partial struct ProtobufReader
 				braces--;
 				if (braces == 0)
 				{
-					block = true;
 					_skipping = false;
 					Next();
 
@@ -485,11 +511,10 @@ internal ref partial struct ProtobufReader
 		}
 
 		_skipping = false;
-		return block;
 	}
 
 	/// <summary>
-	/// Whether the current <c>;</c> is the wrong token and the rest of its line goes on with the statement, as in
+	/// Whether the current <c>;</c> or <c>}</c> is the wrong token and the rest of its line goes on with the statement, as in
 	/// <c>string id ; 1;</c>.
 	/// </summary>
 	private readonly bool IsInsideStatement()
@@ -502,7 +527,12 @@ internal ref partial struct ProtobufReader
 		var ahead = _lexer;
 		ahead.Next();
 		var next = ahead.Current;
-		if (next.Line > Current.Line || next.Kind == Kind.End || ahead.Text is ";" or "}")
+		if (ahead.Text is "{")
+		{
+			return true;
+		}
+
+		if (next.Line > Current.Line || next.Kind == Kind.End || ahead.Text is "}" || (At(';') && ahead.Text is ";"))
 		{
 			return false;
 		}
@@ -531,8 +561,8 @@ internal ref partial struct ProtobufReader
 	/// without its second quote.
 	/// </summary>
 	/// <param name="ends">
-	/// The <c>}</c> at the string's end that have no <c>{</c> in it. They end blocks when the statement ends in the
-	/// string, and otherwise braces of the option value around it.
+	/// When the statement ends in the string, the <c>}</c> at the string's end that have no <c>{</c> in it and end
+	/// blocks. Otherwise how many more <c>}</c> than <c>{</c> the string has.
 	/// </param>
 	private readonly bool EndsInString(out int ends)
 	{
@@ -571,6 +601,7 @@ internal ref partial struct ProtobufReader
 			return true;
 		}
 
+		ends = open;
 		return false;
 	}
 
@@ -605,9 +636,9 @@ internal ref partial struct ProtobufReader
 			scope[name] = false;
 			Warn($"A value of an enum has the name '{name}' already, and protobuf puts the names of an enum's values around the enum.", token);
 		}
-		else
+		else if (token.Start != _wrongNameAt)
 		{
-			Error($"{where} declares '{name}' twice.", token);
+			Add(DiagnosticSeverity.Error, $"{where} declares '{name}' twice.", token);
 		}
 	}
 
@@ -638,7 +669,6 @@ internal ref partial struct ProtobufReader
 			}
 
 			_closed = 0;
-			SkipUnopenedEnds();
 		}
 	}
 
@@ -690,7 +720,7 @@ internal ref partial struct ProtobufReader
 
 		if (!SetSyntax(name) || isEdition != (_file.Syntax == ProtobufSyntax.Edition))
 		{
-			if (!value.Unterminated)
+			if (!_lexer.Previous.Unterminated)
 			{
 				Error(
 					isEdition
@@ -736,7 +766,14 @@ internal ref partial struct ProtobufReader
 	/// <param name="line">The lexer at the statement's first token.</param>
 	private void TakeSyntaxOf(ProtobufLexer line)
 	{
-		var mayNameSyntax = !IsDeclaration(line.Text);
+		var second = line;
+		second.Next();
+		var mayNameSyntax = !IsDeclaration(line.Text) || second.Text is "=";
+		if (line.Text is "{")
+		{
+			line = second;
+		}
+
 		while (line.Current.Kind != Kind.End && line.Current.Start < Current.Start && line.Text is not "{")
 		{
 			if (line.Text is "syntax" or "edition")
@@ -761,24 +798,25 @@ internal ref partial struct ProtobufReader
 		var description = _lexer.CommentAbove();
 		Next();
 		string? modifier = null;
+		var modifierToken = Current;
 		if (Current.Kind == Kind.Name && _lexer.Text is "public" or "weak" or "option")
 		{
 			modifier = TextOf(Current);
-			if (modifier == "option" && !_isEdition2024)
-			{
-				WarnOfSyntax("'import option' needs edition 2024 or later.", Current);
-			}
-			else if (modifier == "weak" && _isEdition2024)
-			{
-				WarnOfSyntax("Edition 2024 and later have no 'import weak'. They have 'import option'.", Current);
-			}
-
 			Next();
 		}
 
 		if (!TakeString("the path of a file in quotes", out var path))
 		{
 			return false;
+		}
+
+		if (modifier == "option" && !_isEdition2024)
+		{
+			WarnOfSyntax("'import option' needs edition 2024 or later.", modifierToken);
+		}
+		else if (modifier == "weak" && _isEdition2024)
+		{
+			WarnOfSyntax("Edition 2024 and later have no 'import weak'. They have 'import option'.", modifierToken);
 		}
 
 		var import = new ProtobufImport(path, first.Line, first.Column) { Modifier = modifier, Description = description };
@@ -809,9 +847,9 @@ internal ref partial struct ProtobufReader
 
 	/// <summary>
 	/// Adds names with dots between them, such as <c>shop.orders</c>, to <see cref="_name"/>. <paramref name="dotFirst"/>
-	/// lets a dot stand before them.
+	/// lets a dot stand before them, and <paramref name="isBeforeBlock"/> is whether a block may follow them.
 	/// </summary>
-	private bool TakeFullName(string what, bool dotFirst)
+	private bool TakeFullName(string what, bool dotFirst, bool isBeforeBlock = false)
 	{
 		if (dotFirst && At('.'))
 		{
@@ -819,13 +857,13 @@ internal ref partial struct ProtobufReader
 			Next();
 		}
 
-		return TakeNamePart(what) && TakeNameParts();
+		return TakeNamePart(what) && TakeNameParts(isBeforeBlock);
 	}
 
 	/// <summary>Adds each dot and the name after it to <see cref="_name"/>.</summary>
-	private bool TakeNameParts()
+	private bool TakeNameParts(bool isBeforeBlock)
 	{
-		while (At('.'))
+		while (At('.') && !(isBeforeBlock && IsBeforeStatement()))
 		{
 			_name.Append('.');
 			Next();
@@ -990,18 +1028,22 @@ internal ref partial struct ProtobufReader
 		}
 	}
 
-	/// <summary>Whether the current token is not the <c>{</c> of a value and a field of the value follows, such as <c>level: 1</c>.</summary>
-	private readonly bool IsInPlaceOfAggregate()
+	/// <summary>
+	/// Whether the current token is not the <c>{</c> of a value and a field of the value follows, such as <c>level: 1</c>,
+	/// or the <c>}</c> of a value with no field.
+	/// </summary>
+	private bool IsInPlaceOfAggregate()
 	{
 		var ahead = _lexer;
 		ahead.Next();
-		if (ahead.Current.Kind != Kind.Name || IsDeclaration(ahead.Text))
+		var isEmpty = ahead.Text is "}";
+		if (!isEmpty && (ahead.Current.Kind != Kind.Name || IsDeclaration(ahead.Text)))
 		{
 			return false;
 		}
 
 		ahead.Next();
-		return ahead.Text is ":" or "{";
+		return (isEmpty ? ahead.Text is ";" or "," or "]" : ahead.Text is ":" or "{") && EndsLeftOver() > 0;
 	}
 
 	/// <summary>
@@ -1011,9 +1053,9 @@ internal ref partial struct ProtobufReader
 	private bool ReadAggregate(string name)
 	{
 		var line = Current.Line;
-		var assumed = !At('{');
 		var braces = 0;
-		if (assumed)
+		var hasOpenString = false;
+		if (!At('{'))
 		{
 			Expected("'{'");
 			braces = 1;
@@ -1024,7 +1066,6 @@ internal ref partial struct ProtobufReader
 		{
 			if (Current.Kind == Kind.End)
 			{
-				_wrongAt = assumed ? Current.Start : _wrongAt;
 				Error($"The value of the option '{name}' of line {line} has no '}}' at its end.", Current);
 				return false;
 			}
@@ -1033,6 +1074,7 @@ internal ref partial struct ProtobufReader
 			TakeValue();
 			if (_lexer.Previous.Unterminated)
 			{
+				hasOpenString = true;
 				_aggregate = braces;
 				if (EndsInString(out var ends))
 				{
@@ -1041,10 +1083,41 @@ internal ref partial struct ProtobufReader
 
 				braces -= ends;
 			}
+
+			// The '{' of a part of the value is missing when the value goes on after its last '}'.
+			if (braces <= 0 && !IsAfterValue() && EndsLeftOver() > 0)
+			{
+				_ = hasOpenString || Expected("the end of the value");
+				braces = 1;
+			}
 		}
 		while (braces > 0);
 
 		return true;
+	}
+
+	/// <summary>Whether the current token stands after the value of an option, and not in a value in braces.</summary>
+	private readonly bool IsAfterValue()
+	{
+		if (!At(',') && !At(']'))
+		{
+			return At(';') || IsStatement(_lexer, _inEnum);
+		}
+
+		var ahead = _lexer;
+		ahead.Next();
+		if (At(']'))
+		{
+			return ahead.Text is ";" or "{";
+		}
+
+		if (ahead.Current.Kind != Kind.Name)
+		{
+			return ahead.Text is "(";
+		}
+
+		ahead.Next();
+		return ahead.Text is not (":" or "{");
 	}
 
 	private void TakeValue()

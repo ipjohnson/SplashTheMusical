@@ -298,7 +298,7 @@ public class ProtobufProblemTests
 	[Row("option a = (\n  b: 1\n  c { d: 2 }\n};\nmessage A {}", "3:12: error: Expected '{', not '('.")]
 	[Row("option a = ;\n  b: 1\n};\nmessage A {}", "3:12: error: Expected '{', not ';'.")]
 	[Row("option a = 5 b: 1 };\nmessage A {}", "3:12: error: Expected '{', not '5'.")]
-	[Row("option a = (\n  b: 1\n", "3:12: error: Expected '{', not '('.")]
+	[Row("option a = (\n  b: 1\n", "3:12: error: Expected the value of the option 'a', not '('.")]
 	[Row("message A {\n  string b = 1 [c = ( d: 1 }];\n  string e = 2;\n}", "4:21: error: Expected '{', not '('.")]
 	[Row("message A ; string id = 1; string b = 2; }", "3:11: error: Expected '{', not ';'.")]
 	[Row("message A (\n}", "3:11: error: Expected '{', not '('.")]
@@ -318,9 +318,73 @@ public class ProtobufProblemTests
 	[Row("service A {\n  rpc B(C) returns (D) (\n    option deprecated = true;\n  }\n  rpc E(C) returns (D);\n}", "4:24: error: Expected '{', not '('.")]
 	[Row("service A {\n  rpc B(C) returns (D) (\n  }\n  rpc E(C) returns (D);\n}", "4:24: error: Expected '{', not '('.")]
 	[Row("service A {\n  rpc B(C) returns (D) (}\n  rpc E(C) returns (D);\n}", "4:24: error: Expected '{', not '('.")]
+	[Row("message A\n(\n  string id = 1;\n  string b = 2;\n}", "4:1: error: Expected '{', not '('.")]
+	[Row("message A\n5\n  string id = 1;\n  string b = 2;\n}", "4:1: error: Expected '{', not '5'.")]
+	[Row("message A\n\"b\"\n  string id = 1;\n  string b = 2;\n}", "4:1: error: Expected '{', not '\"b\"'.")]
+	[Row("message A\nfoo\n  string id = 1;\n  string b = 2;\n}", "4:1: error: Expected '{', not 'foo'.")]
+	[Row("message A\n;\n  string id = 1;\n  string b = 2;\n}", "4:1: error: Expected '{', not ';'.")]
+	[Row("message A\n  string id = 1;\n  string b = 2;\n}", "4:3: error: Expected '{', not 'string'.")]
+	[Row("message A\n  map<string, .c.D> id = 1;\n  string b = 2;\n}", "4:3: error: Expected '{', not 'map'.")]
+	[Row("message A\n  option c = 1;\n  string b = 2;\n}", "4:3: error: Expected '{', not 'option'.")]
+	[Row("message A string id = 1; string b = 2; }", "3:11: error: Expected '{', not 'string'.")]
+	[Row("enum E\n(\n  A = 0;\n  B = 1;\n}", "4:1: error: Expected '{', not '('.")]
+	[Row("enum E\nfoo\n  A = 0;\n  B = 1;\n}", "4:1: error: Expected '{', not 'foo'.")]
+	[Row("enum E\n  A = 0;\n  B = 1;\n}", "4:3: error: Expected '{', not 'A'.")]
+	[Row("service S\n(\n  rpc B(C) returns (D);\n  rpc E(C) returns (D);\n}", "4:1: error: Expected '{', not '('.")]
+	[Row("service S\n{\n  rpc B(C) returns (D)\n  (\n    option deprecated = true;\n  }\n  rpc E(C) returns (D);\n}", "6:3: error: Expected '{', not '('.")]
+	[Row("service S {\n  rpc B(C) returns (D) ;\n    option deprecated = true;\n  }\n  rpc E(C) returns (D);\n}", "4:24: error: Expected '{', not ';'.")]
+	[Row("message A\n{\n  oneof b\n  (\n    string c = 1;\n    string d = 2;\n  }\n  string e = 3;\n}", "6:3: error: Expected '{', not '('.")]
+	[Row("message A\n{\n  message B\n  foo\n    string c = 1;\n  }\n  string e = 3;\n}", "6:3: error: Expected '{', not 'foo'.")]
+	[Row("message A (\n  string id = 1;\n}\nmessage B\n(\n  string id = 1;\n}", "3:11: error: Expected '{', not '('.\n7:1: error: Expected '{', not '('.")]
+	[Row("option a = {\n  b ( c: 1 }\n  d: 2\n};\nmessage A {}", "5:3: error: Expected the end of the value, not 'd'.")]
 	[Row("service A {\n  rpc B(C) returns (D) :\n  option deprecated = true;\n  rpc E(C) returns (D);\n}", "4:24: error: Expected ';', not ':'.")]
 	public void AWrongTokenInPlaceOfABraceIsTheOnlyProblem(string text, string error) =>
-		Refuses("protobuf\nsyntax = \"proto3\";\n" + text, error);
+		Refuses("protobuf\nsyntax = \"proto3\";\n" + text, error.Split('\n'));
+
+	[VerifyTest]
+	[Row("[")]
+	[Row("(")]
+	[Row(";")]
+	[Row("foo")]
+	public void AWrongTokenInPlaceOfTheBraceOfAGroupIsTheOnlyProblem(string wrong)
+	{
+		Refuses(
+			$"protobuf\nmessage A {{\n  repeated group B = 1 {wrong}\n    optional string c = 1;\n    optional string d = 2;\n  }}\n  oneof e {{ string f = 3; }}\n}}",
+			$"3:24: error: Expected '{{', not '{wrong}'.");
+		Refuses($"protobuf\nmessage A {{\n  repeated group B = 1 {wrong} }}\n  optional string c = 2;\n}}", $"3:24: error: Expected '{{', not '{wrong}'.");
+	}
+
+	/// <summary>A statement that ends at its own <c>;</c> leaves no <c>}</c> over, whatever word it starts with.</summary>
+	[VerifyTest]
+	[Row("message id = 1;", "4:14: error: Expected '{', not '='.")]
+	[Row("enum id = 1;", "4:11: error: Expected '{', not '='.")]
+	[Row("oneof id = 1;", "4:12: error: Expected '{', not '='.")]
+	[Row("extend id = 1;", "4:13: error: Expected '{', not '='.")]
+	[Row("message string id = 1;", "4:18: error: Expected '{', not 'id'.")]
+	public void AWrongKeywordTakesNoBraceOfAnotherBlock(string field, string error) =>
+		Refuses(
+			$"protobuf\nsyntax = \"proto3\";\nmessage A {{\n  {field}\n  oneof b {{\n    string c = 2;\n  }}\n  string d = 3;\n}}\nmessage B {{}}",
+			error);
+
+	/// <summary>A later <c>{</c> that is wrong does not make an rpc's <c>;</c> wrong.</summary>
+	[VerifyTest]
+	[Row("rpc B(C) returns (D);\n}")]
+	[Row("rpc B(C) returns (D); }")]
+	[Row("rpc B(C) returns (D);\noption deprecated = true;\n}")]
+	public void TheEndOfAnRpcBeforeAWrongBraceIsRight(string rpc) =>
+		Refuses($"protobuf\nsyntax = \"proto3\";\nservice S {{\n{rpc}\nmessage A (\nstring id = 1;\n}}", $"{5 + rpc.Count(c => c == '\n')}:11: error: Expected '{{', not '('.");
+
+	/// <summary>A wrong <c>{</c> opens no block, and a wrong <c>}</c> that the statement goes on after ends none.</summary>
+	[VerifyTest]
+	[Row("string { = 1;", "4:8: error: Expected the name of the field, not '{'.")]
+	[Row("string id { 1;", "4:11: error: Expected '=' and the number of the field 'id', not '{'.")]
+	[Row("string id = {;", "4:13: error: Expected the number of the field 'id', not '{'.")]
+	[Row("{ id = 1;", "4:1: error: Expected a field or another declaration of the message 'A', not '{'.")]
+	[Row("string } = 1;", "4:8: error: Expected the name of the field, not '}'.")]
+	[Row("string id } 1;", "4:11: error: Expected '=' and the number of the field 'id', not '}'.")]
+	[Row("string id = };", "4:13: error: Expected the number of the field 'id', not '}'.")]
+	public void AWrongBraceInAStatementIsTheOnlyProblem(string field, string error) =>
+		Refuses($"protobuf\nsyntax = \"proto3\";\nmessage A {{\n{field}\n  string b = 2;\n}}\nmessage B {{ string c = 1; }}", error);
 
 	[VerifyTest]
 	[Row("string id ; 1;", "4:11: error: Expected '=' and the number of the field 'id', not ';'.")]
@@ -339,34 +403,49 @@ public class ProtobufProblemTests
 		Refuses($"protobuf\nmessage A {{\n{field}\n}}", error);
 
 	/// <summary>
-	/// A wrong token in place of any one token is at most one problem. Left out are a <c>}</c>, whose block goes on then,
-	/// and a <c>;</c> for the <c>{</c> of an rpc, which ends the rpc rightly.
+	/// A wrong token in place of any one token is at most one problem, however the file breaks its lines. Left out are a
+	/// <c>}</c>, whose block goes on then, and a <c>;</c> for the <c>{</c> of an rpc where the indentation does not show
+	/// that its options follow.
 	/// </summary>
 	[VerifyTest]
-	[Row("orders.proto")]
-	[Row("library.proto")]
-	[Row("museum.proto")]
-	public void AWrongTokenInPlaceOfAnyOtherIsOneProblem(string name)
+	[Row("orders.proto", "as written")]
+	[Row("library.proto", "as written")]
+	[Row("museum.proto", "as written")]
+	[Row("options", "as written")]
+	[Row("orders.proto", "braces on their own lines")]
+	[Row("library.proto", "braces on their own lines")]
+	[Row("museum.proto", "braces on their own lines")]
+	[Row("options", "braces on their own lines")]
+	[Row("library.proto", "no indentation")]
+	[Row("museum.proto", "no indentation")]
+	[Row("options", "no indentation")]
+	[Row("library.proto", "one line")]
+	[Row("museum.proto", "one line")]
+	[Row("options", "one line")]
+	public void AWrongTokenInPlaceOfAnyOtherIsOneProblem(string name, string layout)
 	{
-		var source = ProtobufText.Corpus(name);
+		var source = LaidOut(name == "options" ? Options : ProtobufText.Corpus(name), layout);
+		NotNull(ProtobufText.Read(source, out _));
 		var failures = new List<string>();
-		var lexer = new SplashTheMusical.Diagrams.Protobuf.ProtobufLexer(source, "protobuf\n".Length);
-		lexer.Next();
-		while (lexer.Current.Kind != SplashTheMusical.Diagrams.Protobuf.ProtobufTokenKind.End)
+		foreach (var token in TokensOf(source))
 		{
-			var token = lexer.Current;
 			var text = source.Substring(token.Start, token.Length);
-			var isRpc = text == "{" && source[..token.Start].Split('\n')[^1].TrimStart().StartsWith("rpc ", StringComparison.Ordinal);
-			lexer.Next();
 			if (text == "}")
 			{
 				continue;
 			}
 
-			foreach (var wrong in (string[])["?", "(", ":", "5", "\"x\"", "foo", "=", ";"])
+			var isRpc = text == "{" && source[..token.Start].Split('\n', ';', '{', '}')[^1].TrimStart().StartsWith("rpc ", StringComparison.Ordinal);
+			foreach (var wrong in (string[])["?", "(", ")", "[", "]", "<", ">", ",", ".", ":", "=", ";", "5", "\"x\"", "foo", "message", "é", "\"x"])
 			{
+				// A block with the keyword of another one holds statements that are each wrong.
+				if ((wrong == "message" && text is "enum" or "service" or "oneof") || (wrong == "\"x" && (isRpc || layout == "one line")))
+				{
+					continue;
+				}
+
 				ProtobufText.Read(source.Remove(token.Start, token.Length).Insert(token.Start, $" {wrong} "), out var problems);
-				if (problems.Length > 1 && !(isRpc && wrong == ";"))
+				if (problems.Length > 1)
 				{
 					failures.Add($"{token.Line}:{token.Column} '{text}' -> '{wrong}':\n    {string.Join("\n    ", problems)}");
 				}
@@ -374,6 +453,81 @@ public class ProtobufProblemTests
 		}
 
 		failures.Should().BeEmpty($"{string.Join('\n', failures)}");
+	}
+
+	/// <summary>Values in braces within values, and blocks within blocks.</summary>
+	private const string Options =
+		"""
+		protobuf
+		message Shelf {
+		  option (shop.view) = {
+		    title { text: "Shelf" }
+		    parts: [{ id: 1 }, { id: 2 }]
+		    footer {
+		      link { url: "/shelves/{id}" }
+		      note: "end"
+		    }
+		    last: true
+		  };
+		  option (shop.none) = {};
+		  optional string id = 1 [(shop.rule) = { length { max: 8 } }, deprecated = true];
+		  optional group Size = 2 [deprecated = true] {
+		    optional group Depth = 1 {
+		      required int32 cm = 1;
+		    }
+		    optional int32 rows = 2;
+		  }
+		  message Row {
+		    message Slot {}
+		    extend Shelf {
+		      optional Slot slot = 100;
+		    }
+		    oneof kind {
+		      Slot one = 1;
+		    }
+		    optional bool full = 3;
+		  }
+		  optional Row row = 3;
+		}
+		service Shelves {
+		  option (shop.auth) = { scope: "read" };
+		  rpc Get(Shelf) returns (Shelf) {
+		    option (shop.http) = {
+		      get: "/shelves/{id}"
+		      also { get: "/rows/{id}" }
+		    };
+		  }
+		  rpc Put(Shelf) returns (Shelf) {
+		    option deprecated = true;
+		  }
+		  rpc Drop(Shelf) returns (Shelf);
+		}
+		""";
+
+	private static string LaidOut(string source, string layout)
+	{
+		var lines = source.Split('\n');
+		return layout switch
+		{
+			"braces on their own lines" => string.Join('\n', lines.Select(l => l.EndsWith(" {", StringComparison.Ordinal) ? $"{l[..^2]}\n{l[..^l.TrimStart().Length]}{{" : l)),
+			"no indentation" => string.Join('\n', lines.Select(l => l.TrimStart())),
+			"one line" => "protobuf\n" + string.Join(' ', TokensOf(source).Select(t => source.Substring(t.Start, t.Length))),
+			_ => source,
+		};
+	}
+
+	private static List<SplashTheMusical.Diagrams.Protobuf.ProtobufToken> TokensOf(string source)
+	{
+		var tokens = new List<SplashTheMusical.Diagrams.Protobuf.ProtobufToken>();
+		var lexer = new SplashTheMusical.Diagrams.Protobuf.ProtobufLexer(source, "protobuf\n".Length);
+		lexer.Next();
+		while (lexer.Current.Kind != SplashTheMusical.Diagrams.Protobuf.ProtobufTokenKind.End)
+		{
+			tokens.Add(lexer.Current);
+			lexer.Next();
+		}
+
+		return tokens;
 	}
 
 	[VerifyTest]

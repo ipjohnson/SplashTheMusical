@@ -271,4 +271,26 @@ public class ProtobufReaderTests
 
 	private static void Holds(string name, string declarations) =>
 		ProtobufText.Describe(ProtobufText.FileOf(ProtobufText.Corpus(name))).Should().Equal(declarations.ReplaceLineEndings("\n").Split('\n'));
+
+	[VerifyTest]
+	public void AKeywordMayBeAPartOfATypeBeforeABlock()
+	{
+		var file = ProtobufText.FileOf(
+			"""
+			protobuf
+			syntax = "proto3";
+			extend a.extend.message.B {
+			  string c = 1;
+			}
+			service S {
+			  rpc Get(a.message.B) returns (stream a.extend.B) {
+			    option (a.option.b) = { c {} d: [{}, {}] };
+			  }
+			  rpc Put(a.rpc.B) returns (a.option.B);
+			}
+			""".ReplaceLineEndings("\n"));
+
+		file.Extends[0].Name.Should().Be("a.extend.message.B");
+		file.Services[0].Rpcs.Select(r => $"{r.Request.Name} {r.Response.Name}").Should().Equal(["a.message.B a.extend.B", "a.rpc.B a.option.B"]);
+	}
 }
