@@ -621,7 +621,7 @@ public class MockupFromSchemaTests
 	}
 
 	/// <summary>The problems of a mockup in the default look and in a dark one.</summary>
-	private static List<string> Problems(string mockup)
+	internal static List<string> Problems(string mockup)
 	{
 		if (!Mockup.Default.TryParse(mockup, out var document, out var problems))
 		{
