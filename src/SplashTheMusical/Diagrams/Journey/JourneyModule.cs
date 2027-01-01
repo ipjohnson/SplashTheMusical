@@ -7,7 +7,8 @@ namespace SplashTheMusical.Diagrams.Journey;
 /// <summary>
 /// The user journey of <c>packages/mermaid/src/diagrams/user-journey</c>: the detector <c>/^\s*journey/</c> of
 /// <c>journeyDetector.ts</c>, the parser of <see cref="JourneyParser"/>, the writer of <see cref="JourneyWriter"/>, the
-/// layout of <see cref="JourneyLayoutStep"/> and the renderer of <see cref="JourneyRenderer"/>.
+/// layout of <see cref="JourneyLayoutStep"/> and the renderer of <see cref="JourneyRenderer"/>. In a look that enhances
+/// the type, <see cref="JourneyEnhancedLayoutStep"/> and <see cref="JourneyEnhancedRenderer"/> draw it.
 /// </summary>
 public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout>
 {
@@ -65,12 +66,22 @@ public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout
 
 	public override void Write(JourneyDocument document, StringBuilder output) => JourneyWriter.Write(document, output);
 
-	public override JourneyLayout Layout(JourneyDocument document, DiagramRenderContext context) => JourneyLayoutStep.Run(document, context);
+	public override JourneyLayout Layout(JourneyDocument document, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		return context.Look.Enhances(DiagramType) ? JourneyEnhancedLayoutStep.Run(document, context) : JourneyLayoutStep.Run(document, context);
+	}
 
 	public override void Render(JourneyDocument document, JourneyLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(context);
+		if (layout.Enhanced is { } enhanced)
+		{
+			JourneyEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			return;
+		}
+
 		JourneyRenderer.Render(layout, svg, layout.Sections, context.Animation, context.States);
 	}
 }

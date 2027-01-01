@@ -15,7 +15,20 @@ public sealed class JourneyLayout : DiagramLayout
 		Drawing = drawing;
 	}
 
+	/// <summary>A journey in the enhanced layout, whose <see cref="Drawing"/> is empty.</summary>
+	/// <param name="height">The height of the root element, or <c>null</c> to leave it to the browser.</param>
+	internal JourneyLayout(double width, double? height, SvgViewBox viewBox, JourneyCurveDrawing enhanced)
+		: base(width, height)
+	{
+		ViewBox = viewBox;
+		Drawing = new JourneyDrawing("", JourneyTextPlacement.ForeignObject, null, null, [], [], null, default);
+		Enhanced = enhanced;
+	}
+
 	internal JourneyDrawing Drawing { get; }
+
+	/// <summary>The journey in the enhanced layout, or <c>null</c> in mermaid.js's.</summary>
+	internal JourneyCurveDrawing? Enhanced { get; }
 
 	/// <summary>The sections' names, each once, which number the sections an animation names.</summary>
 	internal IReadOnlyList<string> Sections { get; set; } = [];
