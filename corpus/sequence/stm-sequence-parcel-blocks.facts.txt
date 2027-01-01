@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 09ef9cdcda18d98c
+accept	yes
+actor	C	Customer	participant
+actor	D	Driver	actor
+actor	P	Corner shop	participant
+actor	V	Van of the north round	queue
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	P	actor-bottom
+actor-rect	P	actor-top
+block	alt	Someone opens
+block	loop	Every stop
+block	par	By mail
+block	rect
+box	On the road	D,V
+config	look	"neo"
+config	theme	"redux-color"
+divider	Nobody opens
+divider	On paper
+drawn	yes
+message	C	D	dashed	filled	Sign for it
+message	C	P	solid	filled	Fetch it
+message	D	C	solid	cross	Ring again
+message	D	C	solid	filled	A card in the box
+message	D	C	solid	filled	Ring the bell
+message	D	P	solid	filled	Leave it on the shelf
+message	D	V	solid	filled	Load 80 parcels
+message	P	C	solid	filled	It is here
+message	V	D	dashed	filled	The list of stops
+note	over	C,P	With the card or the mail
+type	sequence

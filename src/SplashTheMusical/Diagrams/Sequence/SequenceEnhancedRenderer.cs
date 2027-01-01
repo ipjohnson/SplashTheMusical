@@ -1,4 +1,5 @@
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
 
@@ -40,6 +41,21 @@ internal static class SequenceEnhancedRenderer
 			svg.EndElement();
 		}
 
+		if (drawing.Bands.Count > 0)
+		{
+			Start(svg, "stm-seq-phases");
+			foreach (var band in drawing.Bands)
+			{
+				Box(svg, band.Box, drawing.CornerRadius, colors.BandTint, null, "stm-seq-phase", SequenceEnhancedLayoutStep.BandTint);
+				foreach (var label in band.Labels)
+				{
+					texts.Write(svg, label);
+				}
+			}
+
+			svg.EndElement();
+		}
+
 		if (drawing.Frames.Count > 0)
 		{
 			Start(svg, "stm-seq-areas");
@@ -71,6 +87,20 @@ internal static class SequenceEnhancedRenderer
 			{
 				checkpoint.Check();
 				Box(svg, bar.Box, 2, colors.BarFill, colors.BarOutline, "stm-seq-activation");
+			}
+
+			svg.EndElement();
+		}
+
+		if (drawing.Waits.Count > 0)
+		{
+			Start(svg, "stm-seq-waits");
+			foreach (var wait in drawing.Waits)
+			{
+				var box = wait.Box;
+				Box(svg, box, 2, colors.Wait.Fill, colors.Wait.Outline, "stm-seq-wait");
+				ToneDrawing.WriteHatch(svg, colors.Wait, Round(box.X + 0.5), Round(box.Y + 0.5), Round(box.Width - 1), Round(box.Height - 1), 1.5);
+				texts.Write(svg, wait.Text);
 			}
 
 			svg.EndElement();
@@ -141,6 +171,22 @@ internal static class SequenceEnhancedRenderer
 		}
 
 		svg.EndElement();
+		if (drawing.Sides.Count > 0)
+		{
+			Start(svg, "stm-seq-sides");
+			foreach (var label in drawing.Sides)
+			{
+				texts.Write(svg, label);
+			}
+
+			svg.EndElement();
+		}
+
+		foreach (var (number, x, y) in drawing.Marks)
+		{
+			NumberedMark.Write(svg, colors.Tones, number, x, y, fontFamily, measurer);
+		}
+
 		drawing.Frame.Write(svg);
 	}
 
@@ -169,7 +215,7 @@ internal static class SequenceEnhancedRenderer
 		}
 	}
 
-	private static void Box(SvgWriter svg, SequenceRect box, double radius, string fill, string? outline, string @class)
+	private static void Box(SvgWriter svg, SequenceRect box, double radius, string fill, string? outline, string @class, double opacity = 1)
 	{
 		svg.StartElement(SvgName.Rect);
 		svg.WriteAttribute(SvgName.Class, @class);
@@ -184,6 +230,11 @@ internal static class SequenceEnhancedRenderer
 		}
 
 		svg.WriteAttribute(SvgName.Fill, fill);
+		if (opacity < 1)
+		{
+			svg.WriteAttribute("fill-opacity", opacity);
+		}
+
 		if (outline is not null)
 		{
 			svg.WriteAttribute(SvgName.Stroke, outline);
@@ -288,18 +339,18 @@ internal static class SequenceEnhancedRenderer
 			Stroke(
 				svg,
 				$"M{Round(x1)},{Round(message.Y1)}L{Round(loop - LoopRadius)},{Round(message.Y1)}Q{Round(loop)},{Round(message.Y1)},{Round(loop)},{Round(message.Y1 + LoopRadius)}L{Round(loop)},{Round(message.Y2 - LoopRadius)}Q{Round(loop)},{Round(message.Y2)},{Round(loop - LoopRadius)},{Round(message.Y2)}L{Round(x2)},{Round(message.Y2)}",
-				colors.Line,
+				message.Color,
 				1.5,
 				Line,
 				dash);
 		}
 		else
 		{
-			Stroke(svg, $"M{Round(x1)},{Round(message.Y1)}L{Round(x2)},{Round(message.Y2)}", colors.Line, 1.5, Line, dash);
+			Stroke(svg, $"M{Round(x1)},{Round(message.Y1)}L{Round(x2)},{Round(message.Y2)}", message.Color, 1.5, Line, dash);
 		}
 
-		WriteHead(svg, from, message.X1, message.Y1, -leaves, colors.Line);
-		WriteHead(svg, to, message.X2, message.Y2, arrives, colors.Line);
+		WriteHead(svg, from, message.X1, message.Y1, -leaves, message.Color);
+		WriteHead(svg, to, message.X2, message.Y2, arrives, message.Color);
 		foreach (var (x, y) in message.Circles)
 		{
 			svg.StartElement("circle");
@@ -308,15 +359,20 @@ internal static class SequenceEnhancedRenderer
 			svg.WriteAttribute("cy", Round(y));
 			svg.WriteAttribute("r", SequenceEnhancedLayoutStep.CircleRadius - 0.5);
 			svg.WriteAttribute(SvgName.Fill, colors.Background);
-			svg.WriteAttribute(SvgName.Stroke, colors.Line);
+			svg.WriteAttribute(SvgName.Stroke, message.Color);
 			svg.WriteAttribute(SvgName.StrokeWidth, 1.5);
 			svg.EndElement();
 		}
 
 		if (message.Number is { } number)
 		{
-			Box(svg, message.NumberBox, SequenceEnhancedLayoutStep.NumberHeight / 2, "none", colors.Line, "stm-seq-pill");
+			Box(svg, message.NumberBox, SequenceEnhancedLayoutStep.NumberHeight / 2, "none", message.Color, "stm-seq-pill");
 			texts.Write(svg, number);
+		}
+
+		foreach (var (paint, x, y) in message.Signs)
+		{
+			ToneDrawing.WriteSign(svg, paint, Round(x), Round(y), SequenceEnhancedLayoutStep.SignRadius);
 		}
 
 		texts.Write(svg, message.Text);
@@ -434,6 +490,14 @@ internal static class SequenceEnhancedRenderer
 		SequenceLabelKind.Note => "stm-seq-note-text",
 		SequenceLabelKind.Block => "stm-seq-block-word",
 		SequenceLabelKind.BlockTitle => "stm-seq-block-title",
+		SequenceLabelKind.About => "stm-seq-about",
+		SequenceLabelKind.Phase => "stm-seq-phase-name",
+		SequenceLabelKind.PhaseTime or SequenceLabelKind.LongestPhaseTime => "stm-seq-phase-time",
+		SequenceLabelKind.Time or SequenceLabelKind.LongestTime => "stm-seq-time",
+		SequenceLabelKind.TimeWord => "stm-seq-time-word",
+		SequenceLabelKind.Wait => "stm-seq-wait-text",
+		SequenceLabelKind.RemarkHeading => "stm-seq-remark-heading",
+		SequenceLabelKind.Remark => "stm-seq-remark",
 		_ => "stm-seq-text",
 	};
 

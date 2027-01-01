@@ -3006,6 +3006,7 @@ public enum SequenceBlockKind : int
   ParOver = 5
   Rect = 1
 public sealed class SequenceBlockSection
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public List<SequenceStatement> Statements { get; init; }
   public SequenceBlockSection()
   public bool? Wrap { get; init; }
@@ -3083,6 +3084,7 @@ public enum SequenceParticipantKind : int
   Participant = 0
 public abstract class SequenceStatement
   protected SequenceStatement()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
 
 namespace SplashTheMusical.Diagrams.State
 public sealed class StateBlock : StateStatement

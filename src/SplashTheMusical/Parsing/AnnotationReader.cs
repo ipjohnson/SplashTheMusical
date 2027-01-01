@@ -109,6 +109,12 @@ internal ref struct AnnotationReader
 		return _above is { } above ? above : [];
 	}
 
+	/// <summary>
+	/// Reads the annotations before a token that ends a block at <paramref name="offset"/> of the text. It is no statement,
+	/// so each of them gets a warning, except the ones about the whole diagram.
+	/// </summary>
+	public void AboveEnd(int offset) => _ = Above(offset, Nowhere);
+
 	/// <summary>Reads the annotations after the last statement and gives <paramref name="document"/> its own.</summary>
 	public void Finish(MermaidDocument document)
 	{

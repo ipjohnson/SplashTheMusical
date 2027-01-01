@@ -1,0 +1,37 @@
+%% @title A loan between two libraries takes a week, and most of it is the van
+%% @subtitle The book itself is found in seconds. What the reader waits for is the van, which drives on Thursdays, and the desk, which opens at ten.
+%% @source The loan register of March
+%% @source The timetable of the van
+%% @leftout Loans from abroad, which go by post and take three weeks or more.
+%% @note Days: A day is a working day of both libraries.
+sequenceDiagram
+    %% @about Wants one book that the library of the town does not have.
+    actor R as Reader with a card of the town library
+    %% @about Keeps the register of every loan, in and out.
+    %% @note The register is a book with paper pages. A copy of it goes to the town hall at the end of the year.
+    participant D as Desk of the town library
+    participant N@{ "type": "database" } as Catalogue of every library in the north
+    %% @about Has a copy of nearly everything.
+    participant U as University library
+    %% @phase Find a copy that may leave its shelf
+    %% @took 5 min
+    R->>D: Ask for the third edition of the atlas of harbours and lighthouses
+    %% @took 1.4 s
+    D->>N: Which libraries have it, and is one of their copies free this week?
+    %% @took 0.2 s
+    N-->>D: Two copies, and one is free
+    %% @phase Borrow it
+    %% @took 2 h @fail
+    %% @note The form had no number of the card: The desk left the number out because the card was a new one, so the university could not tell who would pay for a lost book, and it sent the form back.
+    %% @note The form is from 1998.
+    D->>U: Send the form for a loan between libraries
+    %% @wait The desk asks the reader for the number of the new card, and the reader is at work until five.
+    %% @took 1 h @retry @ok
+    D->>U: Send the form with the number of the card
+    %% @took 4 d
+    %% @note The van drives on Thursdays.
+    U-->>D: The atlas, in the grey box of the van
+    %% @phase Hand it over
+    %% @took 1 d
+    %% @note A mail was sent on the same day, and the reader came on the next one.
+    D-->>R: The atlas, for four weeks

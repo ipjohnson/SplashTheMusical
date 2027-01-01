@@ -46,6 +46,7 @@ internal ref struct SequenceParser
 	private readonly DiagramParseContext _context;
 	private ResourceGuard _guard;
 	private SourceCursor _cursor;
+	private AnnotationReader _annotations;
 	private int _at;
 	private int _depth;
 	private string? _expected;
@@ -65,7 +66,7 @@ internal ref struct SequenceParser
 	private int _lastDestroyed;
 	private string? _dbError;
 
-	private SequenceParser(ReadOnlySpan<char> text, ReadOnlySpan<SequenceToken> tokens, DiagramParseContext context, SequenceDocument document)
+	private SequenceParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<SequenceToken> tokens, DiagramParseContext context, SequenceDocument document)
 	{
 		_text = text;
 		_tokens = tokens;
@@ -73,6 +74,7 @@ internal ref struct SequenceParser
 		_context = context;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, SequenceAnnotations.Words);
 		_currentBox = -1;
 		_lastCreated = -1;
 		_lastDestroyed = -1;
@@ -88,7 +90,7 @@ internal ref struct SequenceParser
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			SequenceLexer.Lex(text.AsSpan(), ref tokens);
 			var document = new SequenceDocument();
-			var parser = new SequenceParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			var parser = new SequenceParser(source, text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				if (!parser.ParseStart())
@@ -105,6 +107,8 @@ internal ref struct SequenceParser
 				}
 
 				document.Statements.AddRange(parser._statements.AsSpan());
+				parser._annotations.Finish(document);
+				SequenceAnnotations.Check(document, context);
 			}
 			finally
 			{
@@ -129,6 +133,7 @@ internal ref struct SequenceParser
 		_actorBox.Dispose();
 		_activations.Dispose();
 		_boxTitles.Dispose();
+		_annotations.Dispose();
 	}
 
 	private readonly SequenceToken Current => _tokens[Math.Min(_at, _tokens.Length - 1)];
@@ -156,6 +161,7 @@ internal ref struct SequenceParser
 			return Fail("'SD'");
 		}
 
+		_annotations.ReadPreamble();
 		_ = Take();
 		if (!ParseDocument())
 		{
@@ -179,9 +185,15 @@ internal ref struct SequenceParser
 					or Kind.Autonumber or Kind.Activate or Kind.Deactivate or Kind.Note or Kind.Links or Kind.Properties or Kind.Details
 					or Kind.Title or Kind.LegacyTitle or Kind.AccTitle or Kind.AccDescr or Kind.AccDescrMultilineValue
 					or Kind.Loop or Kind.Rect or Kind.Opt or Kind.Alt or Kind.Par or Kind.ParOver or Kind.Critical or Kind.Break:
+					var above = _annotations.Above(Current.Start, SequenceAnnotations.PlaceOf(Peek, PeekAt(1)));
 					if (!ParseStatement())
 					{
 						return false;
+					}
+
+					if (above.Count > 0)
+					{
+						_statements[_statements.Count - 1].Annotations = above;
 					}
 
 					_cursor.Advance(Math.Min(Current.Start, _text.Length) - _cursor.Position);
@@ -394,9 +406,15 @@ internal ref struct SequenceParser
 			}
 			else if (Peek is Kind.Participant or Kind.ParticipantActor or Kind.Destroy)
 			{
+				var above = _annotations.Above(Current.Start, SequenceAnnotations.PlaceOf(Peek, PeekAt(1)));
 				if (!ParseParticipant(created: false))
 				{
 					return false;
+				}
+
+				if (above.Count > 0)
+				{
+					_statements[_statements.Count - 1].Annotations = above;
 				}
 			}
 			else
@@ -410,6 +428,7 @@ internal ref struct SequenceParser
 			return Fail("'end'");
 		}
 
+		_annotations.AboveEnd(Current.Start);
 		_ = Take();
 		_currentBox = -1;
 		_statements.Add(new SequenceBox { Color = color, Title = title, Wrap = wrap, Statements = Statements(from) });
@@ -659,6 +678,7 @@ internal ref struct SequenceParser
 		var sectionsFrom = _sections.Count;
 		while (separator != Kind.End && Peek == separator)
 		{
+			var above = _annotations.Above(Current.Start, SequenceAnnotations.Branch);
 			_ = Take();
 			if (Peek != Kind.RestOfLine)
 			{
@@ -672,7 +692,7 @@ internal ref struct SequenceParser
 				return false;
 			}
 
-			_sections.Add(new SequenceBlockSection { Text = sectionText, Wrap = sectionWrap, Statements = Statements(sectionFrom) });
+			_sections.Add(new SequenceBlockSection { Text = sectionText, Wrap = sectionWrap, Statements = Statements(sectionFrom), Annotations = above });
 		}
 
 		if (Peek != Kind.EndKeyword)
@@ -680,6 +700,7 @@ internal ref struct SequenceParser
 			return Fail("'end'");
 		}
 
+		_annotations.AboveEnd(Current.Start);
 		_ = Take();
 		_depth--;
 		SequenceBlock block;

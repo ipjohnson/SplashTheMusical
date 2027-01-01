@@ -114,6 +114,8 @@ internal sealed class SequenceDbBox(string? name, bool wrap, string fill)
 
 	/// <summary>The ids added inside the box, in order, with an id once for each statement that added it.</summary>
 	public List<string> ActorKeys { get; } = [];
+
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; init; } = [];
 }
 
 /// <summary>A message of the db: a signal, a note, an activation, a block's start, divider or end, or <c>autonumber</c>.</summary>
@@ -147,6 +149,9 @@ internal sealed class SequenceDbMessage
 
 	/// <summary>Whether an <c>autonumber</c> shows the numbers.</summary>
 	public bool Visible { get; init; }
+
+	/// <summary>The annotations above the message, the note, or the start or a branch of the block.</summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; init; } = [];
 }
 
 /// <summary>
@@ -177,6 +182,12 @@ internal sealed class SequenceDb
 	/// <summary>The destroyed participants, each with the number of messages before its <c>destroy</c>.</summary>
 	public Dictionary<string, int> DestroyedActors { get; } = new(StringComparer.Ordinal);
 
+	/// <summary>
+	/// The annotations above each statement about one participant that is no message and no note, such as
+	/// <c>participant</c> and <c>activate</c>, by its id. The id of an activation may be no participant.
+	/// </summary>
+	public List<(string Actor, IReadOnlyList<MermaidAnnotation> Annotations)> ActorAnnotations { get; } = [];
+
 	/// <summary>The db of <paramref name="document"/>. <paramref name="autoWrap"/> is the db's <c>autoWrap</c>, from <c>sequence.wrap</c>.</summary>
 	public static SequenceDb From(SequenceDocument document, bool autoWrap = false)
 	{
@@ -192,6 +203,11 @@ internal sealed class SequenceDb
 	{
 		foreach (var statement in statements)
 		{
+			if (statement.Annotations.Count > 0 && AboutActor(statement) is { } about)
+			{
+				ActorAnnotations.Add((about, statement.Annotations));
+			}
+
 			switch (statement)
 			{
 				case SequenceParticipant participant:
@@ -210,7 +226,7 @@ internal sealed class SequenceDb
 					DestroyedActors[destroy.Id] = Messages.Count;
 					break;
 				case SequenceBox box:
-					_currentBox = new SequenceDbBox(box.Title, box.Wrap ?? _autoWrap, box.Color);
+					_currentBox = new SequenceDbBox(box.Title, box.Wrap ?? _autoWrap, box.Color) { Annotations = box.Annotations };
 					Boxes.Add(_currentBox);
 					Apply(box.Statements);
 					_currentBox = null;
@@ -226,7 +242,7 @@ internal sealed class SequenceDb
 						AddActor(second);
 					}
 
-					Add(note.Actor, note.Placement == SequenceNotePlacement.Over ? second : note.Actor, note.Text, note.Wrap, SequenceLineType.Note, placement: note.Placement);
+					Add(note.Actor, note.Placement == SequenceNotePlacement.Over ? second : note.Actor, note.Text, note.Wrap, SequenceLineType.Note, placement: note.Placement, annotations: note.Annotations);
 					break;
 				case SequenceActivation activation:
 					Add(activation.Id, null, "", null, activation.Active ? SequenceLineType.ActiveStart : SequenceLineType.ActiveEnd);
@@ -252,6 +268,15 @@ internal sealed class SequenceDb
 		}
 	}
 
+	private static string? AboutActor(SequenceStatement statement) => statement switch
+	{
+		SequenceParticipant participant => participant.Id,
+		SequenceDestroy destroy => destroy.Id,
+		SequenceActivation activation => activation.Id,
+		SequenceActorData data => data.Actor,
+		_ => null,
+	};
+
 	private void ApplyMessage(SequenceMessage message)
 	{
 		AddActor(message.From);
@@ -264,7 +289,7 @@ internal sealed class SequenceDb
 			SequenceMessageModifier.CentralConnectionDual => (true, SequenceLineType.CentralConnectionDual),
 			_ => (false, 0),
 		};
-		Add(message.From, message.To, message.Text, message.Wrap, (int)message.Arrow, activate, central);
+		Add(message.From, message.To, message.Text, message.Wrap, (int)message.Arrow, activate, central, annotations: message.Annotations);
 		switch (message.Modifier)
 		{
 			case SequenceMessageModifier.Activate:
@@ -299,18 +324,18 @@ internal sealed class SequenceDb
 			SequenceBlockKind.Critical => (SequenceLineType.CriticalStart, SequenceLineType.CriticalOption, SequenceLineType.CriticalEnd),
 			_ => (SequenceLineType.BreakStart, 0, SequenceLineType.BreakEnd),
 		};
-		Add(null, null, block.Text, block.Wrap, start);
+		Add(null, null, block.Text, block.Wrap, start, annotations: block.Annotations);
 		Apply(block.Statements);
 		foreach (var section in block.Sections)
 		{
-			Add(null, null, section.Text, section.Wrap, divider);
+			Add(null, null, section.Text, section.Wrap, divider, annotations: section.Annotations);
 			Apply(section.Statements);
 		}
 
 		Add(null, null, "", null, end);
 	}
 
-	private void Add(string? from, string? to, string text, bool? wrap, int type, bool activate = false, int central = 0, SequenceNotePlacement? placement = null) =>
+	private void Add(string? from, string? to, string text, bool? wrap, int type, bool activate = false, int central = 0, SequenceNotePlacement? placement = null, IReadOnlyList<MermaidAnnotation>? annotations = null) =>
 		Messages.Add(new SequenceDbMessage
 		{
 			Id = Messages.Count,
@@ -322,6 +347,7 @@ internal sealed class SequenceDb
 			Activate = activate,
 			CentralConnection = central,
 			Placement = placement,
+			Annotations = annotations ?? [],
 		});
 
 	/// <summary>
