@@ -119,3 +119,11 @@ drill corpus/openapi/cycle.yaml; row 0; row 0; row 1; row 0; click filter-0; row
 drill corpus/asyncapi/shop.yaml; state; row 0; slide; row 0; row 0; state; row 0; click filter-0; filter 1; row 4; row 2; slide; back; back
 # The cycle of cycle.json: down to Book and its author, whose favourite goes back up to the root and whose books go up to Book.
 drill corpus/jsonschema/cycle.json; row 0; row 1; slide; click row-1; row 0; row 1; click row-2; row 2; back
+# The outline of json-orders.data, whose frame is full: a row closed and opened again by its trail, a click on the mark of each kind, and back up to the rows that were open.
+drill corpus/data/json-orders.data; frame; state; rows; click row-2; rows; bands; openrow staff; openrow address; rows; bands; click row-0; click row-9; rows; click row-1; bands; back; rows; click row-11; click row-0; bands; click crumb-0; rows; closerow orders; bands; click row-6; rows
+# The outline of yaml-alias.data, whose rows open through the aliases of one block, with moves by index and by trail that move nothing.
+drill corpus/data/yaml-alias.data; state; rows; close 0; bands; row 0; bands; close 1; closerow services > web; rows; openrow services > web; rows; openrow nowhere; closerow nowhere; close 99; row 99; bands
+# The pages of json-paging.data: a row of the last page opens in place, and the pager moves with the foot of the frame.
+drill corpus/data/json-paging.data; state; next; rows; row 7; rows; bands; prev; next; closerow items > 19; bands; back
+# A data document drawn one level at a time has no outline.
+drill corpus/data/toml-levels.data; frame; state; row 0; row 2; slide; close 0; openrow till; back; closerow till

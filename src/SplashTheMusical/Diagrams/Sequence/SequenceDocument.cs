@@ -18,7 +18,14 @@ public sealed class SequenceDocument : MermaidDocument
 }
 
 /// <summary>One statement of a sequence diagram's body.</summary>
-public abstract class SequenceStatement;
+public abstract class SequenceStatement
+{
+	/// <summary>
+	/// The annotations above the statement, such as <c>%% @took 24 ms</c>, in source order. A write puts them above it
+	/// again. An <c>autonumber</c> has none, because one above it is about the whole diagram.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+}
 
 /// <summary>The keyword that declares a participant, which sets the type it is drawn as.</summary>
 public enum SequenceParticipantKind
@@ -376,6 +383,9 @@ public sealed class SequenceBlock : SequenceStatement
 /// <summary>An <c>else</c>, <c>and</c> or <c>option</c> section of a <see cref="SequenceBlock"/>.</summary>
 public sealed class SequenceBlockSection
 {
+	/// <summary>The annotations above the section's <c>else</c>, <c>and</c> or <c>option</c>, in source order.</summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+
 	public string Text { get; init; } = "";
 
 	/// <summary><c>true</c> for <c>wrap:</c> before <see cref="Text"/>, <c>false</c> for <c>nowrap:</c>.</summary>

@@ -8,8 +8,8 @@ namespace SplashTheMusical.Tests.Generation;
 /// descriptions, wrap settings and <c>@{ }</c> types, <c>create</c> and <c>destroy</c>, boxes with named and
 /// functional colours, messages of every arrow with every modifier, notes of each placement, activations,
 /// <c>autonumber</c> in each form, the <c>links</c>, <c>link</c>, <c>properties</c> and <c>details</c> statements, and
-/// every block with its sections, nested two deep. Ids hold spaces, <c>-</c>, digits and non-ASCII letters. Text holds
-/// entity codes, quotes, brackets and HTML line breaks.
+/// every block with its sections, nested two deep, and annotations on every second diagram. Ids hold spaces, <c>-</c>,
+/// digits and non-ASCII letters. Text holds entity codes, quotes, brackets and HTML line breaks.
 /// </summary>
 /// <remarks>
 /// <see cref="Repaired"/> changes what mermaid.js's db refuses: a <c>create</c> of a participant that exists, a
@@ -20,6 +20,9 @@ namespace SplashTheMusical.Tests.Generation;
 /// </remarks>
 public static class SequenceGenerator
 {
+	/// <summary>The texts of the annotations, which a comment holds as they are.</summary>
+	private static readonly string[] Texts = ["Ask @ada first", "Two people: one at the desk", "one<br/>two", "a style: x:#1; of its own", "日本語 \"quoted\""];
+
 	private static readonly string[] Ids = ["Alice", "Bob", "a1", "x_y", "A-B", "api.v2", "1", "Ünïcödé", "日本語", "John Doe"];
 
 	/// <summary>Ids that the <c>ID</c> rules read before <c>as</c> and <c>@{</c>, which take no space.</summary>
@@ -155,13 +158,63 @@ public static class SequenceGenerator
 			GenText.Line.OrNull(),
 			GenText.Lines.OrNull(),
 			Statement.List[0, 10],
-			(title, accTitle, accDescr, statements) => new SequenceDocument
+			Gen.UInt,
+			Gen.OneOf(Texts),
+			(title, accTitle, accDescr, statements, seed, text) => Annotated(
+				new SequenceDocument
+				{
+					DiagramTitle = title,
+					AccessibilityTitle = accTitle,
+					AccessibilityDescription = accDescr,
+					Statements = Repaired(statements),
+				},
+				seed,
+				text));
+
+	/// <summary>The diagram with annotations above some statements and above the keyword line, on every second seed.</summary>
+	private static SequenceDocument Annotated(SequenceDocument document, uint seed, string text)
+	{
+		if (seed % 2 == 0)
+		{
+			return document;
+		}
+
+		var random = new Random((int)(seed >> 1));
+		document.DiagramAnnotations = Pick(random, new("subtitle", text), new("look", "mermaid"), new("note", text), new("source", text), new("leftout", text));
+		Annotate(document.Statements, random, text, inBlock: false);
+		return document;
+	}
+
+	private static void Annotate(List<SequenceStatement> statements, Random random, string text, bool inBlock)
+	{
+		MermaidAnnotation phase = inBlock ? new("note", "No phase starts in a block") : new("phase", text);
+		foreach (var statement in statements)
+		{
+			statement.Annotations = statement switch
 			{
-				DiagramTitle = title,
-				AccessibilityTitle = accTitle,
-				AccessibilityDescription = accDescr,
-				Statements = Repaired(statements),
-			});
+				SequenceParticipant => Pick(random, new("about", text), new("note", text)),
+				SequenceMessage => Pick(random, phase, new("took", random.Next(5000) + " ms"), new("retry"), new(random.Next(2) == 0 ? "fail" : "ok"), new("wait", text), new("note", text), new("note", text)),
+				SequenceBlock => Pick(random, phase, new("note", text)),
+				SequenceAutonumber => [],
+				_ => Pick(random, new MermaidAnnotation("note", text)),
+			};
+			if (statement is SequenceBox box)
+			{
+				Annotate(box.Statements, random, text, inBlock);
+			}
+			else if (statement is SequenceBlock block)
+			{
+				Annotate(block.Statements, random, text, inBlock: true);
+				foreach (var section in block.Sections)
+				{
+					section.Annotations = Pick(random, new MermaidAnnotation("note", text));
+					Annotate(section.Statements, random, text, inBlock: true);
+				}
+			}
+		}
+	}
+
+	private static MermaidAnnotation[] Pick(Random random, params MermaidAnnotation[] annotations) => [.. annotations.Where(_ => random.Next(3) == 0)];
 
 	/// <summary>Statements with blocks nested up to <paramref name="depth"/> deep.</summary>
 	private static Gen<SequenceStatement> Statements(int depth)

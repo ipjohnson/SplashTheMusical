@@ -44,6 +44,12 @@ public sealed record ViewerRequest
 
 	/// <summary>The filter of the level's switch to draw, as <see cref="RenderOptions.LevelFilter"/>. <c>null</c> keeps the filter of the options.</summary>
 	public string? LevelFilter { get; init; }
+
+	/// <summary>
+	/// The ordered list of the rows open in place in a data document's outline, as <see cref="RenderOptions.OpenRows"/>.
+	/// <c>null</c> keeps the list of the options, and without one opens the rows that fit. An empty list opens none.
+	/// </summary>
+	public IReadOnlyList<string>? OpenRows { get; init; }
 }
 
 /// <summary>What <see cref="ViewerRender.Draw"/> drew for a <see cref="ViewerRequest"/>.</summary>
@@ -159,6 +165,11 @@ public static class ViewerRender
 		if (request.LevelFilter is not null)
 		{
 			drawn = drawn with { LevelFilter = request.LevelFilter };
+		}
+
+		if (request.OpenRows is not null)
+		{
+			drawn = drawn with { OpenRows = request.OpenRows };
 		}
 
 		if (collapsible)

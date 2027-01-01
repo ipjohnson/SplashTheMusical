@@ -5,10 +5,9 @@ Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the read
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
 drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
 comments and its animations, and which every look but `mermaid` draws.
-[The sequence diagram](#the-sequence-diagrams-layout) has one too, which no look turns on yet.
-A gantt chart and an ER diagram take all of their words, and every other type the words of the whole diagram, as
-[What is read now](#what-is-read-now) says. An ER diagram's are not drawn yet. This document also says when to write a
-Mermaid type and when to write a [figure](figure.md), and it gives the words the two share.
+The section of each other type's layout says what it draws and whether a look turns it on, and
+[What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
+and when to write a [figure](figure.md), and it gives the words the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
@@ -214,15 +213,16 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 **A note's heading.** What stands before the first colon of a note is its heading, as in the note above. A note with no
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
-**A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. That is the
-gantt chart and the ER diagram now. The sequence diagram, the XY chart, the user journey and the git graph take it once
+**A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. These are the
+gantt chart, the sequence diagram and the ER diagram now. The XY chart, the user journey and the git graph take it once
 their parsers read annotations. In every other type such a note gets a warning, and a write leaves it out, as
 [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-A type reads the annotations above its statements once its parser does, which is the gantt chart's and the ER diagram's so
-far. For every other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
+A type reads the annotations above its statements once its parser does, which the gantt chart's, the sequence diagram's
+and the ER diagram's do so far. For every other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads
+the words of the whole diagram:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
 |---|---|---|
@@ -320,9 +320,14 @@ sequenceDiagram
 ```
 
 - **A phase's total time** is drawn when every message of the phase has a `@took` and none of them stands in a `par`
-  block. In any other case a sum would be wrong, so none is drawn.
-- **A phase starts outside every block.** A `@phase` inside a `loop` or an `alt` is a warning.
-- **`@retry` may stand with `@fail` or `@ok`.** `@fail` and `@ok` do not stand together.
+  block, or in an `else` or an `option` branch. In any other case a sum would be wrong, so none is drawn.
+- **A phase starts outside every block.** A `@phase` inside a `loop` or an `alt` would cut it, so it is a warning that names
+  the block, and the phase is not drawn.
+- **`@retry` may stand with `@fail` or `@ok`.** `@fail` and `@ok` do not stand together. A message with both gets a warning,
+  and the last one counts.
+- **A time is a number, one unit and nothing else**, such as `1.5 s`. An hour and 12 minutes are `72 min`.
+- **A `@note` stands above any statement** but an `autonumber`, and above an `else`, an `and` or an `option` too. An annotation
+  above an `end` has no statement, so it gets a warning.
 
 ### ER diagram
 
@@ -378,6 +383,8 @@ by its name, so it needs no words. The words are the same as a figure's `mark` l
 `@group` names a table as the source's relationships do, by its name and not by the alias in brackets. A table that only a
 relationship names counts, and a `subgraph` is none. A `@note` may stand above a table, a column, a relationship, a
 `subgraph`, a `direction`, a `classDef`, a `class` or a `style`.
+
+These words are read and written back, and not drawn yet.
 
 ### XY chart
 
@@ -676,7 +683,7 @@ layout's own, so the other keys, such as `barHeight` and `leftPadding`, change n
 
 `SequenceEnhancedLayoutStep` and `SequenceEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Sequence` draw it from the
 same `SequenceDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `sequence`.
-The words of [the comments](#sequence-diagram) and the animations are not drawn in it yet. The title and the frame's words are.
+It draws the words of [the comments](#sequence-diagram) and of the frame. The animations are not drawn in it yet.
 
 - **`SequenceColumns` places the lifelines.** A gap is as wide as the cards and the texts in it need. What stands over
   several gaps widens them evenly, and only by what they lack. So one long text widens one column and not all of them.
@@ -710,6 +717,27 @@ The words of [the comments](#sequence-diagram) and the animations are not drawn 
   around it. Without a colour, or with one that could not be told from what is around it, the area is a little darker than
   that, or lighter in a dark theme.
 
+The comments add to it, in `SequenceDetails` and `SequenceEnhancedSides`:
+
+- **A phase is a band behind its rows**, with its name and its total at the left. The band of a phase runs from its first row
+  to the next phase, and the rows before the first `@phase` have none.
+- **A total is written with two units at most**, such as "1.11 s" or "2 min 52 s". A phase that holds a `@wait` has the words
+  "without the wait" under its total, because a wait is a text and no number.
+- **The times stand in a column** at the right of the participants, under the word "Time", each beside the last line of its
+  message's text. A time is written as the source writes it.
+- **The longest time is bold with the word "longest"**, and so is the longest phase. Nothing is the longest when no time is
+  shorter, and no phase is while a phase has no total.
+- **`@fail`, `@retry` and `@ok` are a sign before the message's text** and the colour of its line: a cross, a round arrow and a
+  check. With `@retry` and another one the message has both signs, and the line has the other one's colour. The arrow and the
+  dashes stay the source's.
+- **A wait is a hatched stretch on its sender's lifeline**, in a row of its own above the message, with its text beside it.
+- **What a participant is stands on its card**, under its name.
+- **A note stands beside its row**, at the right of the times, in at most 4 lines. A longer one is a numbered mark there, with
+  its text under the picture. A note about a participant or a `box`, or above a statement that draws no row, such as
+  `activate` or `link`, is a numbered mark on the card or beside the title of the `box`. One about nothing that is drawn stands
+  under the picture without a number.
+- **The legend names each sign that the picture has**: failed, tried again, worked and waiting.
+
 The diagram reads `mirrorActors`, `hideUnusedParticipants`, `showSequenceNumbers`, `messageAlign`, `noteAlign` and
 `useMaxWidth` of the `sequence` config. The sizes, the margins and the fonts of messages, notes and actors are the layout's
 own, so the other keys, such as `actorMargin` and `messageFontSize`, change nothing.
@@ -717,6 +745,111 @@ own, so the other keys, such as `actorMargin` and `messageFontSize`, change noth
 `SequencePicture` in the tests reads the texts, the boxes and the lines from an SVG. `SequenceEnhancedTests` of the
 conformance project fails when a text of a corpus case is over a line, a card or another text, when two frames touch, and when
 a message or a note is not in the blocks and the branch that hold it in the source.
+
+### The ER diagram's layout
+
+`ErEnhancedLayoutStep`, `ErPlacement` and `ErEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Er` draw it from the same
+`ErDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `er`. The words of
+[the comments](#er-diagram) and the animations are not drawn in it yet. The title and the frame's words are. The tables of a
+[SQL file](sql.md) follow the option of `er`.
+
+- **A table is a card.** Its name or its alias stands in a head, and each column has a row with its keys, its name, its type
+  and its comment. A part that no column of the table has takes no room. A table without columns is its head alone.
+- **A key has a sign and its letters**: a key for `PK`, an arrow for `FK` and a diamond for `UK`. The name of a primary key
+  column is bold. The legend says the words.
+- **A line ends at the row of a foreign key** where `ErForeignKeys` finds the one column that the relationship is about, and
+  else at the card. It never ends at the row of another column. The end at the other table is at its card, because the
+  source does not say which column a foreign key refers to.
+- **The line comes in from a side** to reach its row. In a diagram that flows down or up it runs beside the card to the row,
+  in a lane of its own, and the cards keep that room clear.
+- **A cardinality is the sign of crow's foot notation** at its end of the line, outside the card. The legend gives each that
+  the picture has its words, such as "Zero or more". A non-identifying relationship is dashed.
+- **Lines that end at one row stand apart**, and so do the lines at one side of a card. A card grows when its ends need more
+  room than it has.
+- **A relationship of a table with itself** is a loop beside the card, with its label at the loop. It goes to the row of the
+  foreign key, such as `manager_employee_id`, where there is one.
+- **A name wraps** at 220 and a comment too, and a column's name and type at 180. One long word takes up to 360 in a head and
+  300 in a row before it is broken. The label of a line wraps at 160.
+- **A `subgraph` is an area with its title** around its tables, and a line may end at it.
+- **`classDef`, `class` and `style`** colour the card's head, its outline and its texts. The rows keep the theme's colour. A
+  text colour that could not be read on what is under it is replaced by one that can.
+
+A foreign key belongs to a relationship when its column has the key `FK` and its name says the other table:
+
+| The column | The table | Why |
+|---|---|---|
+| `customer_id`, `customerId`, `fk_customer`, `customer` | `CUSTOMER` | The table's name, with or without a word for a key |
+| `sku` | A table whose primary key is `sku` | The primary key's name, unless it is one many tables have, such as `id` |
+| `billing_address_id` | `ADDRESS` | The table's name after other words. When `BILLING_ADDRESS` is a table too, the column names that one, also in `old_billing_address_id` |
+
+Case, separators and a plural do not count.
+
+The column must be able to hold the relationship. So it is in the table at the end with many rows, or in either table of a
+relationship of one to one. A relationship of many to many has no column, and its line ends at the cards.
+
+When two columns fit, the label picks one only if it is the column's name or the words before the table's, such as
+`billing`. A label that is a column's whole name picks it in every case. When two columns or two relationships are left,
+none is picked, and the lines end at the cards. Two tables with the primary key `sku` are such a case for a column `sku`.
+
+The engine is `layout: dread` where neither the diagram nor the host sets `layout`. `LayoutPorts` tells it where each end is
+held and how much room to keep beside a card. Another engine places the cards with that room around them, and `ErPlacement`
+takes each line from there to its row. The diagram reads `nodeSpacing`, `rankSpacing` and `useMaxWidth` of the `er`
+config. The sizes, the paddings and the fonts are the layout's own, so the other keys, such as `entityPadding`,
+change nothing.
+
+`ErPicture` in the tests reads the cards, the rows, the lines and the texts from an SVG. `ErEnhancedTests` of the conformance
+project fails when a corpus case has a text over a line, a card, a sign or another text, a line through a card, a line that
+does not end at the row of its foreign key, or a line that ends at the row of any other column.
+
+### The XY chart's layout
+
+`XyChartEnhancedLayoutStep` and `XyChartEnhancedRenderer` in `src/SplashTheMusical/Diagrams/XyChart` draw it. No look turns
+it on yet, so `EnhancedDiagrams.Types` does not hold `xychart`. The words of [the comments](#xy-chart) and the animations are
+not drawn in it yet. The title and the frame's words are.
+
+- **An axis has round steps** of 1, 2, 2.5 or 5 times a power of ten, which `XyChartSteps` finds. Each step has a quiet grid
+  line. Numbers from 10,000 have commas.
+- **The value axis keeps the source's range**, and a side of it grows when a value is outside. A range from high to low turns
+  the axis round. Without a range, the axis starts at zero when the chart has a bar, or when the lowest value is half of the
+  highest or less.
+- **A bar stands on zero**, or on the end of the axis that is nearest to it. It is 1.5 long at least, so a zero can be told
+  from a missing value.
+- **The bars of several series stand side by side.** mermaid.js draws them over each other.
+- **An x axis that the source does not give counts the values** from 1. A number axis puts the values of each series at even
+  places from its start to its end, as mermaid.js does.
+- **A series has its colour from [the tones](#the-tones)**, or from the source's `plotColorPalette`. A colour that is too close
+  to the background is made darker or lighter.
+- **A series is told from the others without its colour.** `SeriesDrawing` gives each line its marker. Bars are full, pale with
+  an outline, hatched or striped. A line over bars has an edge in the background's colour. The markers of a long line stand
+  24 apart or more.
+- **A line's name stands at its end**, in its colour. Names that would meet move apart, and a dotted line leads to each. In a
+  horizontal chart they stand under the rows. A line that ends before the others, or whose name has no room there, is in the
+  legend.
+- **Bars have a legend** when the chart has another series. The name of the only bar series stands over the plot.
+- **The names of the categories wrap** to three lines, and very long ones to six. Names that do not fit turn by 45 degrees and
+  then by 90, and the last resort is to leave names out at even steps. `XyChartNames` decides it. A horizontal chart has its
+  names at the left, wrapped at 180, and grows for up to 80 of them.
+- **The text of a point stands in the nearest free place**, which `XyChartRoom` finds. It covers no line, no bar and no other
+  text. A dotted line leads to one that is further away. A text without a free place has a numbered mark, and stands under the
+  chart.
+- **A bar's value** is in the bar when it fits, and past its end when it does not or when `showDataLabelOutsideBar` is set. Each
+  series has its own values. A value that no place is free for is left out.
+- **The chart has the size of `width` and `height`**, its frame included. It grows when its bars, its rows or its texts need
+  more. The value axis is repeated over the rows when those are taller than 620.
+- **A chart without a word is a sparkline** when the config hides the numbers of both axes, or when it is less than 100 high and
+  the source names no category. It has only its bars and its lines.
+
+The chart reads `width`, `height`, `useMaxWidth`, `showTitle`, `showLegend`, `showDataLabel`, `showDataLabelOutsideBar` and
+`chartOrientation` of the `xyChart` config. Of an axis it reads `showLabel` and `showTitle`, and of `xAxis` also `showTick`,
+`showAxisLine` and `labelRotation`. Of the theme's `xyChart` it reads `backgroundColor`, `plotColorPalette` and the colours of
+the labels and the titles of both axes, which it makes readable. The sizes of the texts and the paddings are the layout's own,
+so the other keys, such as `titleFontSize` and `plotReservedSpacePercent`, change nothing. Nor do `titleColor`,
+`dataLabelColor` and the colours of the ticks and the axis lines.
+
+`XyChartPicture` in the tests reads the texts, the bars and the lines from an SVG. `XyChartEnhancedTests` of the conformance
+project draws the corpus in every look. It fails when a text is cut, when one covers another text, a line or the end of a bar,
+when two bars touch, when a text or a series has too little contrast, and when a bar or a point is not at its value. The unit
+tests do the same for random charts.
 
 ## What was dropped, renamed and merged
 

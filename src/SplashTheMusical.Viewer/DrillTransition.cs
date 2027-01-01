@@ -49,7 +49,7 @@ public static class DrillTransition
 	/// <paramref name="after"/>. A move down or to the next page slides the old body out to the left and the new one in
 	/// from the right, and a move up or to the previous page the other way. A switch of filter fades the bodies in place.
 	/// The bar fades from the old crumbs to the new when the level changed. A move that drew the same level, page and
-	/// filter has no slides.
+	/// filter has no slides, and <see cref="OutlineTransition.Plan"/> gives the motion of one that opened or closed a row.
 	/// </summary>
 	public static DrillPlan Plan(DrillMoveKind kind, DiagramLevel before, DiagramLevel after)
 	{

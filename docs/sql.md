@@ -175,6 +175,9 @@ CREATE TABLE orders (id int PRIMARY KEY, customer_id int REFERENCES customer);
 
 `auto` plays `build`, as on an `erDiagram`.
 
+A look that turns on [the ER diagram's enhanced layout](enhanced-diagrams.md#the-er-diagrams-layout) draws these tables in it
+too. A line's label is its foreign key's column, so each line of one column ends at that column's row.
+
 ## What is not drawn
 
 - Views, triggers, procedures and functions.

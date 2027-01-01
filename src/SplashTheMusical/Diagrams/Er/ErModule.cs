@@ -8,7 +8,8 @@ namespace SplashTheMusical.Diagrams.Er;
 /// The entity relationship diagram of <c>packages/mermaid/src/diagrams/er</c>: the detector <c>/^\s*erDiagram/</c> of
 /// <c>erDetector.ts</c>, the parser of <see cref="ErParser"/> and the writer of <see cref="ErWriter"/>. <see cref="ErLayoutStep"/>
 /// lays it out with the engine <see cref="GraphLayoutChoice"/> picks, as flowchart does, and
-/// <see cref="Flowchart.FlowchartRenderer"/> draws it.
+/// <see cref="Flowchart.FlowchartRenderer"/> draws it. In a look that enhances the type, <see cref="ErEnhancedLayoutStep"/>
+/// and <see cref="ErEnhancedRenderer"/> draw it.
 /// </summary>
 public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 {
@@ -70,7 +71,9 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return ErLayoutStep.Run(document, context);
+		return context.Look.Enhances(DiagramType)
+			? ErEnhancedLayoutStep.Run(document, context)
+			: ErLayoutStep.Run(document, context);
 	}
 
 	public override void Render(ErDocument document, ErLayout layout, SvgWriter svg, DiagramRenderContext context)
@@ -78,6 +81,12 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
+		if (layout.Enhanced is { } enhanced)
+		{
+			ErEnhancedRenderer.Render(enhanced, svg, context.SvgId, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			return;
+		}
+
 		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, Flowchart.EdgeLabelBackground.InLook(layout.Style, context, layout.Root), svg, context.SvgId, context.Checkpoint, styles: context.Styles, animation: context.Animation, states: context.States, messages: context.Messages);
 	}
 }

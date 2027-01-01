@@ -286,3 +286,23 @@ internal sealed class DreadDiagram
 
 	public double Height { get; set; }
 }
+
+/// <summary>
+/// The ends of edges that the caller holds at a place of their node, and the room beside each node that is kept clear
+/// for them. Each is measured across the flow round the node.
+/// </summary>
+/// <remarks>It stands in for the port an author names for an end in mermaid 13, and the room beside a node is ours.</remarks>
+internal sealed class DreadHeldEnds(double[] roomBefore, double[] roomAfter, double[] sourceAt, double[] targetAt)
+{
+	/// <summary>The room to the left of each node, or above it where the ranks run across.</summary>
+	public double[] RoomBefore { get; } = roomBefore;
+
+	/// <summary>The room to the right of each node, or below it.</summary>
+	public double[] RoomAfter { get; } = roomAfter;
+
+	/// <summary>How far from the middle of its source each edge leaves, or NaN for a place the layout chooses.</summary>
+	public double[] SourceAt { get; } = sourceAt;
+
+	/// <summary>How far from the middle of its target each edge enters, or NaN.</summary>
+	public double[] TargetAt { get; } = targetAt;
+}

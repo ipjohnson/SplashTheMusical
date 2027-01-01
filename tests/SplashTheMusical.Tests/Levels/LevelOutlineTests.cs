@@ -319,6 +319,11 @@ public class LevelOutlineTests
 		outline.OpenRows.Should().Equal(["a\\>b", "web", "a\\>b > c\\\\d"]);
 		Shows(Outline(tree, outline.OpenRows, 20), Text(outline));
 		Shows(Outline(tree, [" a\\>b>c\\\\d ", " a\\>b", "&base"], 20), Text(outline));
+
+		// The list of an outline writes the trail of a row shown as the row does, and leaves any other as it was.
+		Outline(tree, [" a\\>b>c\\\\d ", " a\\>b", "&base", "&base", "nowhere "], 20).OpenRows.Should().Equal(["a\\>b > c\\\\d", "a\\>b", "web", "web", "nowhere "]);
+		Outline(tree, ["&base", " a\\>b>c\\\\d "], 20).OpenRows.Should().Equal(["web", " a\\>b>c\\\\d "]);
+		Outline(tree, ["&base", " a\\>b "], 3).OpenRows.Should().Equal(["web", "a\\>b"]);
 	}
 
 	[VerifyTest]

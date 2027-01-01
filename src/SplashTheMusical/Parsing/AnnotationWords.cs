@@ -28,6 +28,9 @@ internal enum AnnotationValue : byte
 
 	/// <summary>A number from 0 to 100 and <c>%</c>.</summary>
 	Percentage,
+
+	/// <summary>A number and a unit of time, as <see cref="AnnotationWords.Duration"/> reads it.</summary>
+	Duration,
 }
 
 /// <summary>A word a diagram type takes.</summary>
@@ -214,6 +217,7 @@ internal sealed class AnnotationWords
 		AnnotationValue.Unchecked => null,
 		_ when value is null => $"'@{word.Name}' takes {word.Takes}, and none is given.",
 		AnnotationValue.Percentage when Percentage(value) is null => Unreadable(word, value),
+		AnnotationValue.Duration when Duration(value) is null => Unreadable(word, value),
 		_ => null,
 	};
 
@@ -227,7 +231,42 @@ internal sealed class AnnotationWords
 			return null;
 		}
 
-		var number = value.AsSpan(0, value.Length - 1);
+		return Number(value.AsSpan(0, value.Length - 1)) is { } percent && percent <= 100 ? percent : null;
+	}
+
+	/// <summary>
+	/// The milliseconds of a number with <c>ms</c>, <c>s</c>, <c>min</c>, <c>h</c> or <c>d</c> after it, such as
+	/// <c>24 ms</c> or <c>1.5s</c>, or <c>null</c>.
+	/// </summary>
+	public static double? Duration(string value)
+	{
+		ArgumentNullException.ThrowIfNull(value);
+		var end = value.Length;
+		while (end > 0 && char.IsAsciiLetterLower(value[end - 1]))
+		{
+			end--;
+		}
+
+		double? unit = value.AsSpan(end) switch
+		{
+			"ms" => 1,
+			"s" => 1000,
+			"min" => 60_000,
+			"h" => 3_600_000,
+			"d" => 86_400_000,
+			_ => null,
+		};
+		while (end > 0 && PreambleParser.IsSpace(value[end - 1]))
+		{
+			end--;
+		}
+
+		return unit is { } size && Number(value.AsSpan(0, end)) is { } number && double.IsFinite(number * size) ? number * size : null;
+	}
+
+	/// <summary>A number in digits, with a point and more digits after them or without, or <c>null</c>.</summary>
+	private static double? Number(ReadOnlySpan<char> number)
+	{
 		var points = 0;
 		for (var i = 0; i < number.Length; i++)
 		{
@@ -241,9 +280,7 @@ internal sealed class AnnotationWords
 			}
 		}
 
-		return points < 2 && double.TryParse(number, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var percent) && percent <= 100
-			? percent
-			: null;
+		return points < 2 && double.TryParse(number, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var read) ? read : null;
 	}
 
 	/// <summary>The type's word that <paramref name="word"/> most likely stands for, one wrong letter in three at most, or <c>null</c>.</summary>

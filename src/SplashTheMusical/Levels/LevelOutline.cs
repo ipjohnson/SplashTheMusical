@@ -82,8 +82,9 @@ internal sealed class LevelOutline
 	public LevelPage Page { get; }
 
 	/// <summary>
-	/// The list of open rows the outline was made with. For an outline made without one, the rows it opened, which give
-	/// the same outline as a list.
+	/// The list of open rows the outline was made with, where a trail that names a row shown is that row's
+	/// <see cref="LevelOutlineRow.Trail"/>, however the list wrote it. For an outline made without one, the rows it
+	/// opened. Either gives the same outline as a list.
 	/// </summary>
 	public IReadOnlyList<string> OpenRows { get; }
 
@@ -106,11 +107,7 @@ internal sealed class LevelOutline
 	{
 		var shown = LevelPage.Of(top.Level.Rows.Count, limit, page);
 		var builder = new Builder(top, shown, limit - shown.Count);
-		var opened = openRows ?? builder.OpenAll();
-		if (openRows is not null)
-		{
-			builder.Open(openRows, checkpoint);
-		}
+		var opened = openRows is null ? builder.OpenAll() : builder.Open(openRows, checkpoint);
 		return new LevelOutline(top, shown, opened, builder.Rows());
 	}
 
@@ -146,8 +143,11 @@ internal sealed class LevelOutline
 	/// A trail of the list, read as far as the open rows lead: to the row at <see cref="Index"/> of <see cref="At"/>, or to
 	/// the level <see cref="At"/>, when <see cref="Index"/> is -1.
 	/// </summary>
-	private sealed class Waiting(LevelFocusReader reader, Branch at)
+	private sealed class Waiting(int place, LevelFocusReader reader, Branch at)
 	{
+		/// <summary>The index of the trail in the list.</summary>
+		public int Place { get; } = place;
+
 		public LevelFocusReader Reader { get; } = reader;
 
 		public Branch At { get; set; } = at;
@@ -191,18 +191,21 @@ internal sealed class LevelOutline
 
 		/// <summary>
 		/// Opens the rows of <paramref name="openRows"/>. After each, it starts again at the first, because a row earlier in
-		/// the list may be under the row that opened.
+		/// the list may be under the row that opened. It gives the list, with each trail that names a row shown as that row
+		/// writes it, so a caller finds an open row in it by its trail.
 		/// </summary>
-		public void Open(IReadOnlyList<string> openRows, Checkpoint checkpoint)
+		public IReadOnlyList<string> Open(IReadOnlyList<string> openRows, Checkpoint checkpoint)
 		{
+			var written = new string[openRows.Count];
 			var waiting = new List<Waiting>();
 			for (var i = 0; i < openRows.Count; i++)
 			{
 				checkpoint.Check();
+				written[i] = openRows[i];
 				var reader = new LevelFocusReader(openRows[i]);
 				if (Passes(reader, _top.Trail))
 				{
-					waiting.Add(new Waiting(reader, _top));
+					waiting.Add(new Waiting(i, reader, _top));
 				}
 			}
 
@@ -212,6 +215,17 @@ internal sealed class LevelOutline
 				checkpoint.Check();
 				at = !waiting[at].Done && Advance(waiting[at]) ? 0 : at + 1;
 			}
+
+			for (var i = 0; i < waiting.Count; i++)
+			{
+				if (Reaches(waiting[i]))
+				{
+					var branch = waiting[i].At;
+					written[waiting[i].Place] = branch.Trail.FocusThrough(branch.RowAt(waiting[i].Index));
+				}
+			}
+
+			return written;
 		}
 
 		public List<LevelOutlineRow> Rows()
@@ -237,10 +251,27 @@ internal sealed class LevelOutline
 		/// <summary>Reads the trail on through the open rows, and opens the row it names. Whether the row opened.</summary>
 		private bool Advance(Waiting waiting)
 		{
+			if (!Reaches(waiting))
+			{
+				return false;
+			}
+
+			waiting.Done = true;
+			return waiting.At.Opened[waiting.Index] is null && TryOpen(waiting.At, waiting.Index);
+		}
+
+		/// <summary>Reads the trail on through the open rows. Whether it ends at a row shown, the one it names.</summary>
+		private static bool Reaches(Waiting waiting)
+		{
 			while (true)
 			{
 				if (waiting.Index < 0)
 				{
+					if (waiting.Done)
+					{
+						return false;
+					}
+
 					waiting.Index = waiting.Reader.Next(waiting.At.Trail.Level) is { } row ? waiting.At.IndexOf(row) : -1;
 					if (waiting.Index < 0)
 					{
@@ -251,8 +282,7 @@ internal sealed class LevelOutline
 
 				if (waiting.Reader.AtEnd)
 				{
-					waiting.Done = true;
-					return waiting.At.Opened[waiting.Index] is null && TryOpen(waiting.At, waiting.Index);
+					return true;
 				}
 
 				if (waiting.At.Opened[waiting.Index] is not { } below)

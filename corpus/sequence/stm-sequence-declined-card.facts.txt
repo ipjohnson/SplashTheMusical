@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4f0971f589e04e43
+accept	yes
+actor	B	Bank	participant
+actor	S	Shop	participant
+actor	W	Web page	participant
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
+actor-rect	W	actor-bottom
+actor-rect	W	actor-top
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	B	S	dashed	filled	Declined
+message	B	S	dashed	filled	Paid
+message	S	B	solid	filled	Charge the first card
+message	S	B	solid	filled	Charge the second card
+message	S	W	dashed	filled	The order is placed
+message	W	S	solid	filled	Order the basket
+type	sequence
