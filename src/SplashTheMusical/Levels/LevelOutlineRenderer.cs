@@ -86,6 +86,17 @@ internal static class LevelOutlineRenderer
 		svg.EndElement();
 	}
 
+	/// <summary>The box of the head of <paramref name="outline"/>, whose bottom is the top of the first row.</summary>
+	public static DiagramBox HeadBox(LevelOutline outline, LevelFrame frame) =>
+		new(0, HeadTop(outline), frame.Width, LevelRenderer.HeadHeight);
+
+	/// <summary>The band that the row at <paramref name="index"/> of <see cref="LevelOutline.Rows"/> is drawn in.</summary>
+	public static DiagramBox RowBox(LevelOutline outline, LevelFrame frame, int index) =>
+		new(0, RowTop(outline, frame, index), frame.Width, LevelRenderer.RowHeight(frame));
+
+	private static double RowTop(LevelOutline outline, LevelFrame frame, int index) =>
+		RowsTop(outline) + (index * LevelRenderer.RowHeight(frame));
+
 	private static double HeadTop(LevelOutline outline) => outline.Top.Depth > 0 ? LevelRenderer.CrumbHeight : 0;
 
 	private static double RowsTop(LevelOutline outline) => HeadTop(outline) + LevelRenderer.HeadHeight;
@@ -115,18 +126,18 @@ internal static class LevelOutlineRenderer
 	{
 		var svg = pen.Svg;
 		var height = LevelRenderer.RowHeight(frame);
-		var top = RowsTop(outline);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "stm-level-rows");
 		if (outline.Rows.Count == 0)
 		{
-			pen.Text(LevelRenderer.Padding, top + (height / 2), "No rows", LevelRenderer.RowSize, 400, pen.Style.Muted, "stm-level-empty");
+			pen.Text(LevelRenderer.Padding, RowTop(outline, frame, 0) + (height / 2), "No rows", LevelRenderer.RowSize, 400, pen.Style.Muted, "stm-level-empty");
 		}
 
 		var cells = Cells(pen, outline, frame);
 		for (var i = 0; i < cells.Count; i++)
 		{
 			var mark = outline.Rows[i].Mark;
+			var top = RowTop(outline, frame, i);
 			svg.StartElement("g");
 			svg.WriteAttribute("class", mark switch
 			{
@@ -138,8 +149,8 @@ internal static class LevelOutlineRenderer
 
 			// The last row's fill keeps inside the frame's round corners.
 			var radius = i == cells.Count - 1 ? pen.Style.CornerRadius : 0;
-			pen.Box(1, top + (i * height) + 0.5, frame.Width - 2, height - 1, radius, pen.Style.Background, null, null);
-			WriteRow(pen, cells[i], mark, top + (i * height) + (height / 2));
+			pen.Box(1, top + 0.5, frame.Width - 2, height - 1, radius, pen.Style.Background, null, null);
+			WriteRow(pen, cells[i], mark, top + (height / 2));
 			svg.EndElement();
 		}
 
