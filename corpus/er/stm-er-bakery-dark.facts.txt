@@ -1,0 +1,52 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d56b182dab02458d
+accept	yes
+attribute	BATCH	int	id	PK
+attribute	BATCH	int	pieces
+attribute	BATCH	int	recipe_id	FK
+attribute	RECIPE	int	id	PK
+attribute	RECIPE	string	allergen
+attribute	RECIPE	string	name	UK
+attribute	SALE	int	batch_id	FK
+attribute	SALE	int	id	PK
+attribute	SALE	int	paid		in cents
+attribute	SALE	int	pieces
+config	er.theme	"dark"
+config	look	"neo"
+config	theme	"dark"
+drawn	yes
+entity	BATCH	BATCH
+entity	RECIPE	RECIPE
+entity	SALE	SALE
+label	BATCH
+label	RECIPE
+label	SALE
+label	allergen
+label	batch_id
+label	id
+label	id
+label	id
+label	in cents
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	is baked as
+label	is taken from
+label	name
+label	paid
+label	pieces
+label	pieces
+label	recipe_id
+label	string
+label	string
+preamble-config	theme	"dark"
+preamble-title	A bakery sells what it baked the same night
+relation	RECIPE	BATCH	one	zero-or-more	identifying	is baked as
+relation	SALE	BATCH	zero-or-more	one	identifying	is taken from
+type	er

@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a3aaae601765419
+box	entity	BED	122.441	12	148.938	119.25
+box	entity	PLANT	12	232.25	169.969	159
+box	entity	WATERING	221.969	232.25	149.734	119.25
+box	relation	BED --> PLANT	96.984	131.25	78.436	101
+box	relation	BED --> WATERING	218.4	131.25	78.436	101
+box	relation-label	BED --> PLANT	77.984	171.25	37.359	21
+box	relation-label	BED --> WATERING	283.336	171.25	26.469	21
+canvas	4	4	375.703	395.25
+font	Liberation Sans	182

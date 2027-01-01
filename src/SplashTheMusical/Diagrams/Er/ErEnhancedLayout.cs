@@ -9,11 +9,14 @@ namespace SplashTheMusical.Diagrams.Er;
 /// An entity relationship diagram in the enhanced layout: a card for each table with a row for each column, and a line for
 /// each relationship. Every place is on the canvas.
 /// </summary>
-internal sealed class ErEnhancedDrawing(FrameLayout frame, ErColors colors)
+internal sealed class ErEnhancedDrawing(FrameLayout frame, ErColors colors, DiagramTones tones)
 {
 	public FrameLayout Frame { get; } = frame;
 
 	public ErColors Colors { get; } = colors;
+
+	/// <summary>What the pills of the marks and the numbered marks are drawn in.</summary>
+	public DiagramTones Tones { get; } = tones;
 
 	/// <summary>The radius of a card and of a group's area.</summary>
 	public double CornerRadius { get; init; }
@@ -64,10 +67,13 @@ internal sealed class ErPaint
 	/// <summary>The name of a table or a group.</summary>
 	public required string Name { get; init; }
 
-	/// <summary>A column's name and the signs of its keys.</summary>
+	/// <summary>A table's sentence and its number of rows, on the head.</summary>
+	public string About { get; init; } = "";
+
+	/// <summary>A column's name, its values and the signs of its keys.</summary>
 	public string Text { get; init; } = "";
 
-	/// <summary>A column's type and comment, and the letters of its keys.</summary>
+	/// <summary>A column's type and comment, the notes, and the letters of the keys.</summary>
 	public string Quiet { get; init; } = "";
 
 	/// <summary>The line between two rows.</summary>
@@ -86,6 +92,95 @@ internal sealed class ErText(List<string> lines, double width, double height)
 	public double Height { get; } = height;
 }
 
+/// <summary>A text that stands over or under others.</summary>
+internal sealed class ErPart(ErTextKind kind, ErText text)
+{
+	public ErTextKind Kind { get; } = kind;
+
+	public ErText Text { get; } = text;
+
+	/// <summary>The top of the text, from the top of the first.</summary>
+	public double Top { get; set; }
+}
+
+/// <summary>Texts under each other, such as the comment, the values and the notes of a column.</summary>
+internal sealed class ErParts
+{
+	private const double Gap = 2;
+
+	public List<ErPart> Parts { get; } = [];
+
+	public double Width { get; private set; }
+
+	public double Height { get; private set; }
+
+	public void Add(ErTextKind kind, ErText text, double gap = Gap)
+	{
+		if (text.Lines.Count == 0)
+		{
+			return;
+		}
+
+		var part = new ErPart(kind, text) { Top = Parts.Count == 0 ? 0 : Height + gap };
+		Parts.Add(part);
+		Width = Math.Max(Width, text.Width);
+		Height = part.Top + text.Height;
+	}
+}
+
+/// <summary>A mark by its name, which stands in a pill, or the number of a note whose text is under the picture.</summary>
+internal sealed class ErTag(ErText name, FrameNote? note, double width, double height)
+{
+	/// <summary>The name, or <see cref="ErText.None"/> for a number.</summary>
+	public ErText Name { get; } = name;
+
+	public FrameNote? Note { get; } = note;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	/// <summary>The note's number, once every place is known.</summary>
+	public int Number { get; set; }
+
+	/// <summary>The left and the top, from those of <see cref="ErTags"/>.</summary>
+	public double X { get; set; }
+
+	/// <inheritdoc cref="X"/>
+	public double Y { get; set; }
+}
+
+/// <summary>The marks and the numbers of a table, a column, a relationship or a group, in rows that wrap.</summary>
+internal sealed class ErTags
+{
+	private const double GapX = 5;
+	private const double GapY = 3;
+
+	private double _left;
+	private double _top;
+
+	public List<ErTag> Items { get; } = [];
+
+	public double Width { get; private set; }
+
+	public double Height { get; private set; }
+
+	/// <summary>Places the tag after the last one, or in a row under it when it would pass <paramref name="most"/>.</summary>
+	public void Add(ErTag tag, double most)
+	{
+		if (_left > 0 && _left + tag.Width > most)
+		{
+			(_left, _top) = (0, Height + GapY);
+		}
+
+		(tag.X, tag.Y) = (_left, _top);
+		Items.Add(tag);
+		Width = Math.Max(Width, _left + tag.Width);
+		Height = Math.Max(Height, _top + tag.Height);
+		_left += tag.Width + GapX;
+	}
+}
+
 /// <summary>The key of a column. <see cref="ErKeySign"/> draws each with a shape of its own.</summary>
 internal enum ErKey
 {
@@ -95,7 +190,7 @@ internal enum ErKey
 }
 
 /// <summary>A table.</summary>
-internal sealed class ErCard(string id, string name, ErPaint paint, ErText title, List<ErRow> rows)
+internal sealed class ErCard(string id, string name, ErPaint paint, ErHead head, List<ErRow> rows)
 {
 	/// <summary>The entity's id in the db.</summary>
 	public string Id { get; } = id;
@@ -105,7 +200,7 @@ internal sealed class ErCard(string id, string name, ErPaint paint, ErText title
 
 	public ErPaint Paint { get; } = paint;
 
-	public ErText Title { get; } = title;
+	public ErHead Head { get; } = head;
 
 	public List<ErRow> Rows { get; } = rows;
 
@@ -123,6 +218,12 @@ internal sealed class ErCard(string id, string name, ErPaint paint, ErText title
 	/// <summary>The height of the part with the table's name, at least. It is the whole card of a table with no columns.</summary>
 	public double HeadHeight { get; set; }
 
+	/// <summary>The notes about the table, under its rows.</summary>
+	public ErParts Foot { get; init; } = new();
+
+	/// <summary>The top of the part with the notes, from the card's top.</summary>
+	public double FootTop { get; private set; }
+
 	/// <summary>The left of each part of a row, from the card's left.</summary>
 	public double KeysX { get; init; }
 
@@ -130,7 +231,9 @@ internal sealed class ErCard(string id, string name, ErPaint paint, ErText title
 
 	public double TypeX { get; init; }
 
-	public double CommentX { get; init; }
+	public double TagsX { get; init; }
+
+	public double DetailsX { get; init; }
 
 	public double Right => X + Width;
 
@@ -138,7 +241,10 @@ internal sealed class ErCard(string id, string name, ErPaint paint, ErText title
 
 	public SequenceRect Box => new(X, Y, Width, Height);
 
-	/// <summary>Places the rows under each other and sets the card's height from them.</summary>
+	/// <summary>The room over and under the notes in the card's foot.</summary>
+	public const double FootPad = 6;
+
+	/// <summary>Places the rows and the notes under each other and sets the card's height from them.</summary>
 	public void Stack()
 	{
 		var top = HeadHeight;
@@ -148,12 +254,44 @@ internal sealed class ErCard(string id, string name, ErPaint paint, ErText title
 			top += row.Height;
 		}
 
-		Height = top;
+		FootTop = top;
+		Height = top + (Foot.Parts.Count == 0 ? 0 : Foot.Height + (2 * FootPad));
 	}
 }
 
+/// <summary>
+/// What stands in a card's head: the table's name with its number of rows at the right, its marks and its sentence. In a
+/// diagram that says none of these of any table, the name stands in the middle.
+/// </summary>
+internal sealed class ErHead(ErText title)
+{
+	public ErText Title { get; } = title;
+
+	public bool IsCentred { get; init; }
+
+	/// <summary>The number of rows, such as <c>8.4M rows</c>.</summary>
+	public ErText Count { get; init; } = ErText.None;
+
+	public ErTags Tags { get; init; } = new();
+
+	public ErText About { get; init; } = ErText.None;
+
+	/// <summary>The left and the top of the marks, from those of the name.</summary>
+	public double TagsX { get; set; }
+
+	/// <inheritdoc cref="TagsX"/>
+	public double TagsY { get; set; }
+
+	/// <summary>The top of the sentence, from that of the name.</summary>
+	public double AboutY { get; set; }
+
+	public double Width { get; set; }
+
+	public double Height { get; set; }
+}
+
 /// <summary>A column of a table.</summary>
-internal sealed class ErRow(ErAttribute column, List<ErKey> keys, ErText name, ErText type, ErText comment)
+internal sealed class ErRow(ErAttribute column, List<ErKey> keys, ErText name, ErText type, ErTags tags, ErParts details)
 {
 	public ErAttribute Column { get; } = column;
 
@@ -163,7 +301,13 @@ internal sealed class ErRow(ErAttribute column, List<ErKey> keys, ErText name, E
 
 	public ErText Type { get; } = type;
 
-	public ErText Comment { get; } = comment;
+	public ErTags Tags { get; } = tags;
+
+	/// <summary>The names of the marks in <see cref="Tags"/>.</summary>
+	public List<string> Marks { get; init; } = [];
+
+	/// <summary>The comment, the values and the notes.</summary>
+	public ErParts Details { get; } = details;
 
 	/// <summary>The top of the row, from the card's top.</summary>
 	public double Top { get; set; }
@@ -185,6 +329,14 @@ internal sealed class ErArea(string id, int parent, ErPaint paint, ErText title)
 
 	public ErText Title { get; } = title;
 
+	/// <summary>The numbers of the notes about the group, after its title.</summary>
+	public ErTags Tags { get; init; } = new();
+
+	/// <summary>The width of the title with the numbers after it.</summary>
+	public double TitleWidth => ErTagged.Width(Title, Tags);
+
+	public double TitleHeight => ErTagged.Height(Title, Tags);
+
 	public string? Direction { get; init; }
 
 	public SequenceRect Box { get; set; }
@@ -194,6 +346,9 @@ internal sealed class ErArea(string id, int parent, ErPaint paint, ErText title)
 
 	/// <inheritdoc cref="TitleX"/>
 	public double TitleY { get; set; }
+
+	/// <summary>Whether a line goes through the title's place, so a box of the group's fill stands under the title.</summary>
+	public bool IsCrossed { get; set; }
 }
 
 /// <summary>A side of a card or a group.</summary>
@@ -244,6 +399,16 @@ internal sealed class ErLine(string id, int index, ErEnd from, ErEnd to, ErText 
 
 	public ErText Label { get; } = label;
 
+	/// <summary>The numbers of the notes about the relationship, after its label.</summary>
+	public ErTags Tags { get; init; } = new();
+
+	public bool HasLabel => Label.Lines.Count > 0 || Tags.Items.Count > 0;
+
+	/// <summary>The width of the label with the numbers after it.</summary>
+	public double LabelWidth => ErTagged.Width(Label, Tags);
+
+	public double LabelHeight => ErTagged.Height(Label, Tags);
+
 	/// <summary>Whether the relationship is not an identifying one.</summary>
 	public bool IsDashed { get; } = isDashed;
 
@@ -253,7 +418,7 @@ internal sealed class ErLine(string id, int index, ErEnd from, ErEnd to, ErText 
 	/// <summary>The line from its first end to its second.</summary>
 	public List<PathPoint> Points { get; set; } = [];
 
-	/// <summary>The middle of the label.</summary>
+	/// <summary>The middle of the label with its numbers.</summary>
 	public double LabelX { get; set; }
 
 	/// <inheritdoc cref="LabelX"/>
@@ -269,8 +434,21 @@ internal sealed class ErLine(string id, int index, ErEnd from, ErEnd to, ErText 
 	public const double LabelPadY = 2;
 
 	public SequenceRect LabelBox => new(
-		LabelX - (Label.Width / 2) - LabelPadX,
-		LabelY - (Label.Height / 2) - LabelPadY,
-		Label.Width + (2 * LabelPadX),
-		Label.Height + (2 * LabelPadY));
+		LabelX - (LabelWidth / 2) - LabelPadX,
+		LabelY - (LabelHeight / 2) - LabelPadY,
+		LabelWidth + (2 * LabelPadX),
+		LabelHeight + (2 * LabelPadY));
+}
+
+/// <summary>A text with the numbers of its notes after it, each in the middle of the other's height.</summary>
+internal static class ErTagged
+{
+	private const double Gap = 5;
+
+	/// <summary>The left of the numbers, from that of the text.</summary>
+	public static double Left(ErText text) => text.Lines.Count == 0 ? 0 : text.Width + Gap;
+
+	public static double Width(ErText text, ErTags tags) => tags.Items.Count == 0 ? text.Width : Left(text) + tags.Width;
+
+	public static double Height(ErText text, ErTags tags) => Math.Max(text.Height, tags.Height);
 }

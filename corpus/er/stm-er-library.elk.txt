@@ -1,0 +1,88 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7e14daac0a2090ba
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	DOWN
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	entity-READER-0	root	163.71875	198.75
+node	entity-CARD-1	root	187.078125	159
+node	entity-LOAN-2	root	298.46875	238.5
+node	entity-COPY-3	root	191.75	198.75
+node	entity-BOOK-4	root	201.09375	198.75
+node	entity-BRANCH-5	root	157.5	119.25
+node	entity-FINE-6	root	176.96875	119.25
+edge	id_entity-READER-0_entity-CARD-1_0	root	entity-READER-0	entity-CARD-1
+label	edge	id_entity-READER-0_entity-CARD-1_0	0	holds	33.46875	21
+option	edge-label	id_entity-READER-0_entity-CARD-1_0	0	edgeLabels.inline	true
+option	edge-label	id_entity-READER-0_entity-CARD-1_0	0	edgeLabels.placement	CENTER
+edge	id_entity-CARD-1_entity-LOAN-2_1	root	entity-CARD-1	entity-LOAN-2
+label	edge	id_entity-CARD-1_entity-LOAN-2_1	0	is shown for	74.703125	21
+option	edge-label	id_entity-CARD-1_entity-LOAN-2_1	0	edgeLabels.inline	true
+option	edge-label	id_entity-CARD-1_entity-LOAN-2_1	0	edgeLabels.placement	CENTER
+edge	id_entity-COPY-3_entity-LOAN-2_2	root	entity-COPY-3	entity-LOAN-2
+label	edge	id_entity-COPY-3_entity-LOAN-2_2	0	goes out in	68.5	21
+option	edge-label	id_entity-COPY-3_entity-LOAN-2_2	0	edgeLabels.inline	true
+option	edge-label	id_entity-COPY-3_entity-LOAN-2_2	0	edgeLabels.placement	CENTER
+edge	id_entity-BOOK-4_entity-COPY-3_3	root	entity-BOOK-4	entity-COPY-3
+label	edge	id_entity-BOOK-4_entity-COPY-3_3	0	is on the shelf as	105.0625	21
+option	edge-label	id_entity-BOOK-4_entity-COPY-3_3	0	edgeLabels.inline	true
+option	edge-label	id_entity-BOOK-4_entity-COPY-3_3	0	edgeLabels.placement	CENTER
+edge	id_entity-BRANCH-5_entity-COPY-3_4	root	entity-BRANCH-5	entity-COPY-3
+label	edge	id_entity-BRANCH-5_entity-COPY-3_4	0	keeps	37.359375	21
+option	edge-label	id_entity-BRANCH-5_entity-COPY-3_4	0	edgeLabels.inline	true
+option	edge-label	id_entity-BRANCH-5_entity-COPY-3_4	0	edgeLabels.placement	CENTER
+edge	id_entity-BOOK-4_entity-BOOK-4_5	root	entity-BOOK-4	entity-BOOK-4
+label	edge	id_entity-BOOK-4_entity-BOOK-4_5	0	is a new edition of	112.078125	21
+option	edge-label	id_entity-BOOK-4_entity-BOOK-4_5	0	edgeLabels.inline	true
+option	edge-label	id_entity-BOOK-4_entity-BOOK-4_5	0	edgeLabels.placement	CENTER
+edge	id_entity-LOAN-2_entity-FINE-6_6	root	entity-LOAN-2	entity-FINE-6
+label	edge	id_entity-LOAN-2_entity-FINE-6_6	0	may end in	68.484375	21
+option	edge-label	id_entity-LOAN-2_entity-FINE-6_6	0	edgeLabels.inline	true
+option	edge-label	id_entity-LOAN-2_entity-FINE-6_6	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	774.0703125	1082.25
+place	entity-READER-0	root	23.6796875	12	163.71875	198.75
+place	entity-CARD-1	root	12	331.625	187.078125	159
+place	entity-LOAN-2	root	230.88281249999994	611.5	298.46875	238.5
+place	entity-COPY-3	root	477.79687499999994	311.75	191.75	198.75
+place	entity-BOOK-4	root	363.47656249999994	12	201.09375	198.75
+place	entity-BRANCH-5	root	604.5703125	91.5	157.5	119.25
+place	entity-FINE-6	root	291.63281249999994	951	176.96875	119.25
+route	id_entity-READER-0_entity-CARD-1_0	root	root
+section	id_entity-READER-0_entity-CARD-1_0	id_entity-READER-0_entity-CARD-1_0_s0	105.5390625,210.75	105.5390625,331.625		entity-READER-0	entity-CARD-1
+place-label	edge	id_entity-READER-0_entity-CARD-1_0	0	88.5390625	250.75	33.46875	21
+route	id_entity-CARD-1_entity-LOAN-2_1	root	root
+section	id_entity-CARD-1_entity-LOAN-2_1	id_entity-CARD-1_entity-LOAN-2_1_s0	105.5390625,490.625	333.70572916666663,611.5	105.5390625,591.5 333.70572916666663,591.5	entity-CARD-1	entity-LOAN-2
+place-label	edge	id_entity-CARD-1_entity-LOAN-2_1	0	68.0390625	550.5	74.703125	21
+route	id_entity-COPY-3_entity-LOAN-2_2	root	root
+section	id_entity-COPY-3_entity-LOAN-2_2	id_entity-COPY-3_entity-LOAN-2_2_s0	573.671875,510.5	426.52864583333326,611.5	573.671875,591.5 426.52864583333326,591.5	entity-COPY-3	entity-LOAN-2
+place-label	edge	id_entity-COPY-3_entity-LOAN-2_2	0	539.171875	550.5	68.5	21
+route	id_entity-BOOK-4_entity-COPY-3_3	root	root
+section	id_entity-BOOK-4_entity-COPY-3_3	id_entity-BOOK-4_entity-COPY-3_3_s0	464.02343749999994,210.75	545.046875,311.75	464.02343749999994,291.75 545.046875,291.75	entity-BOOK-4	entity-COPY-3
+place-label	edge	id_entity-BOOK-4_entity-COPY-3_3	0	411.02343749999994	250.75	105.0625	21
+route	id_entity-BRANCH-5_entity-COPY-3_4	root	root
+section	id_entity-BRANCH-5_entity-COPY-3_4	id_entity-BRANCH-5_entity-COPY-3_4_s0	683.3203125,210.75	602.296875,311.75	683.3203125,291.75 602.296875,291.75	entity-BRANCH-5	entity-COPY-3
+place-label	edge	id_entity-BRANCH-5_entity-COPY-3_4	0	664.3203125	250.75	37.359375	21
+route	id_entity-BOOK-4_entity-BOOK-4_5	root	root
+section	id_entity-BOOK-4_entity-BOOK-4_5	id_entity-BOOK-4_entity-BOOK-4_5_s0	363.47656249999994,82.25	363.47656249999994,140.5	343.47656249999994,82.25 343.47656249999994,140.5	entity-BOOK-4	entity-BOOK-4
+place-label	edge	id_entity-BOOK-4_entity-BOOK-4_5	0	227.39843749999994	100.875	112.078125	21
+route	id_entity-LOAN-2_entity-FINE-6_6	root	root
+section	id_entity-LOAN-2_entity-FINE-6_6	id_entity-LOAN-2_entity-FINE-6_6_s0	380.11718749999994,850	380.11718749999994,951		entity-LOAN-2	entity-FINE-6
+place-label	edge	id_entity-LOAN-2_entity-FINE-6_6	0	345.61718749999994	890	68.484375	21

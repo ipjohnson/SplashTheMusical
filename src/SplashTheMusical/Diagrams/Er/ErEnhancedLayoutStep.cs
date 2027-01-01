@@ -32,6 +32,24 @@ internal enum ErTextKind
 	/// <summary>The comment of a column.</summary>
 	Comment,
 
+	/// <summary>What one row of a table is.</summary>
+	About,
+
+	/// <summary>How many rows a table holds.</summary>
+	Count,
+
+	/// <summary>The name of a mark.</summary>
+	Mark,
+
+	/// <summary>The values a column may have.</summary>
+	Values,
+
+	/// <summary>A note on a card.</summary>
+	Note,
+
+	/// <summary>What stands before the first colon of a note.</summary>
+	NoteHeading,
+
 	/// <summary>The letters of a key, such as <c>PK</c>.</summary>
 	Key,
 
@@ -44,7 +62,7 @@ internal enum ErTextKind
 /// the engine the diagram names, or STM's own where it names none, and frames the picture with its title and the legend
 /// of its signs.
 /// </summary>
-internal static class ErEnhancedLayoutStep
+internal static partial class ErEnhancedLayoutStep
 {
 	/// <summary>The room a key's sign and its letters take in a row.</summary>
 	public const double KeyWidth = 35;
@@ -87,7 +105,8 @@ internal static class ErEnhancedLayoutStep
 		ErTextKind.Table => new FontSpec(family, 14, 700),
 		ErTextKind.Group => new FontSpec(family, 13, 600),
 		ErTextKind.PrimaryKey => new FontSpec(family, 12, 600),
-		ErTextKind.Type or ErTextKind.Comment => new FontSpec(family, 11),
+		ErTextKind.NoteHeading => new FontSpec(family, 11, 600),
+		ErTextKind.Type or ErTextKind.Comment or ErTextKind.Count or ErTextKind.Mark or ErTextKind.Values or ErTextKind.Note => new FontSpec(family, 11),
 		ErTextKind.Key => new FontSpec(family, 9, 600),
 		_ => new FontSpec(family, 12),
 	};
@@ -96,7 +115,7 @@ internal static class ErEnhancedLayoutStep
 	{
 		ErTextKind.Table => 18,
 		ErTextKind.Group => 17,
-		ErTextKind.Type or ErTextKind.Comment => 14,
+		ErTextKind.Type or ErTextKind.Comment or ErTextKind.Count or ErTextKind.Mark or ErTextKind.Values or ErTextKind.Note or ErTextKind.NoteHeading => 14,
 		_ => 15,
 	};
 
@@ -107,11 +126,13 @@ internal static class ErEnhancedLayoutStep
 		return new Step(document, context).Run();
 	}
 
-	private sealed class Step
+	private sealed partial class Step
 	{
 		private readonly ErDocument _document;
 		private readonly DiagramRenderContext _context;
 		private readonly ErDb _db;
+		private readonly ErDetails _details;
+		private readonly DiagramTones _tones;
 		private readonly string _family;
 		private readonly bool _autoWrap;
 		private readonly Paints _paints;
@@ -126,13 +147,16 @@ internal static class ErEnhancedLayoutStep
 			_document = document;
 			_context = context;
 			_db = ErDb.From(document);
+			_details = ErDetails.Of(document, _db);
+			_tones = DiagramTones.Of(context);
 			_family = Mermaid.FontFamily(context.Config);
 			_autoWrap = context.Config.MarkdownAutoWrap ?? true;
-			_paints = new Paints(context);
+			_paints = new Paints(context, _tones);
 		}
 
 		public ErLayout Run()
 		{
+			ReadDetails();
 			var (nodes, _) = ErData.Get(_db);
 			var isCyclic = GraphDrawing.HasParentCycle(nodes);
 			AddAreas(nodes, isCyclic);
@@ -197,7 +221,11 @@ internal static class ErEnhancedLayoutStep
 
 					_areaOf.Add(node.Id, _areas.Count);
 					var paint = _paints.Group(node, parent >= 0 ? _areas[parent].Paint.Fill : _paints.Background.Hex);
-					_areas.Add(new ErArea(node.Id, Math.Max(parent, -1), paint, Measure(node.Label, GroupWidth, GroupWidth, ErTextKind.Group)) { Direction = node.Dir });
+					_areas.Add(new ErArea(node.Id, Math.Max(parent, -1), paint, Measure(node.Label, GroupWidth, GroupWidth, ErTextKind.Group))
+					{
+						Tags = Tags([], _details.Group(node.Id), GroupWidth),
+						Direction = node.Dir,
+					});
 				}
 
 				left = waiting;
@@ -233,7 +261,7 @@ internal static class ErEnhancedLayoutStep
 		private ErCard Card(FlowNode node, string name, int ends)
 		{
 			var rows = new List<ErRow>();
-			var (keys, names, types, comments) = (0, 0.0, 0.0, 0.0);
+			var (keys, names, types, tags, details) = (0, 0.0, 0.0, 0.0, 0.0);
 			foreach (var column in node.Attributes ?? [])
 			{
 				_context.Checkpoint.Check();
@@ -242,23 +270,31 @@ internal static class ErEnhancedLayoutStep
 				keys = Math.Max(keys, row.Keys.Count);
 				names = Math.Max(names, row.Name.Width);
 				types = Math.Max(types, row.Type.Width);
-				comments = Math.Max(comments, row.Comment.Width);
+				tags = Math.Max(tags, row.Tags.Width);
+				details = Math.Max(details, row.Details.Width);
 			}
 
 			var nameX = PadX + (keys * KeyWidth);
 			var typeX = nameX + names + PartGap;
-			var commentX = typeX + types + (comments > 0 ? PartGap : 0);
-			var width = rows.Count == 0 ? 0 : commentX + comments + PadX;
-			var title = Measure(node.Label, Math.Max(TitleWidth, width - (2 * PadX)), TitleMost, ErTextKind.Table);
-			var card = new ErCard(node.Id, name, _paints.Card(node, rows.Count > 0), title, rows)
+			var tagsX = typeX + types + (tags > 0 ? PartGap : 0);
+			var detailsX = tagsX + tags + (details > 0 ? PartGap : 0);
+			var width = rows.Count == 0 ? 0 : detailsX + details + PadX;
+			var table = _details.Table(name);
+			var numbered = new List<string>();
+			var foot = Foot(table.Notes, width - (2 * PadX), numbered);
+			var head = Head(node.Label, table, numbered, Math.Max(width - (2 * PadX), foot.Width));
+			var inside = Math.Max(head.Width, foot.Width) + (2 * PadX);
+			var card = new ErCard(node.Id, name, _paints.Card(node, rows.Count > 0), head, rows)
 			{
 				Area = node.ParentId is { } parent ? _areaOf.GetValueOrDefault(parent, -1) : -1,
-				Width = Math.Ceiling(Math.Max(Math.Max(width, LeastWidth), Math.Max(title.Width + (2 * PadX), (ends + 1) * EndRoom))),
-				HeadHeight = Math.Max(LeastHead, title.Height + 14),
+				Width = Math.Ceiling(Math.Max(Math.Max(width, LeastWidth), Math.Max(inside, (ends + 1) * EndRoom))),
+				HeadHeight = Math.Max(LeastHead, head.Height + (2 * HeadPad)),
+				Foot = foot,
 				KeysX = PadX,
 				NameX = nameX,
 				TypeX = typeX,
-				CommentX = commentX,
+				TagsX = tagsX,
+				DetailsX = detailsX,
 			};
 			card.Stack();
 			return card;
@@ -277,9 +313,12 @@ internal static class ErEnhancedLayoutStep
 
 			var name = Measure(column.Name, CellWidth, CellMost, NameKind(keys));
 			var type = Measure(column.Type, CellWidth, CellMost, ErTextKind.Type);
-			var comment = Measure(column.Comment ?? "", CommentWidth, CellMost, ErTextKind.Comment);
-			var height = Math.Max(Math.Max(name.Height, type.Height), comment.Height);
-			return new ErRow(column, keys, name, type, comment) { Height = Math.Max(LeastRow, height + (2 * RowPad)) };
+			var said = new ErColumnDetails(column.Annotations);
+			var numbered = new List<string>();
+			var details = Beside(column, said, numbered);
+			var tags = Tags(said.Marks, numbered, CellWidth);
+			var height = Math.Max(Math.Max(name.Height, type.Height), Math.Max(tags.Height, details.Height));
+			return new ErRow(column, keys, name, type, tags, details) { Marks = said.Marks, Height = Math.Max(LeastRow, height + (2 * RowPad)) };
 		}
 
 		private void AddLines()
@@ -291,13 +330,18 @@ internal static class ErEnhancedLayoutStep
 				var relationship = _db.Relationships[i];
 				var source = relationship.Source;
 				var column = columns[i];
+				var notes = new List<string>();
+				ErDetails.AddNotes(notes, source.Annotations);
 				_lines.Add(new ErLine(
 					ErData.EdgeId(relationship, i),
 					i,
 					End(relationship.EntityA, source.CardinalityA, column is { AtA: true } a ? a.Column : -1),
 					End(relationship.EntityB, source.CardinalityB, column is { AtA: false } b ? b.Column : -1),
 					Measure(source.Role, LabelWidth, LabelMost, ErTextKind.Label),
-					!source.Identifying));
+					!source.Identifying)
+				{
+					Tags = Tags([], notes, LabelWidth),
+				});
 			}
 		}
 
@@ -324,24 +368,8 @@ internal static class ErEnhancedLayoutStep
 		}
 
 		/// <summary>The text as the source means it, without its Markdown, in lines.</summary>
-		private ErText Measure(string text, double width, double most, ErTextKind kind)
-		{
-			if (string.IsNullOrWhiteSpace(text))
-			{
-				return ErText.None;
-			}
-
-			var font = Font(kind, _family);
-			var plain = Plain(text);
-			var widest = 0.0;
-			foreach (var word in plain.Replace("<br/>", " ", StringComparison.Ordinal).Split(' '))
-			{
-				widest = Math.Max(widest, _context.TextMeasurer.Measure(word, font).Width);
-			}
-
-			var lines = WrappedText.Lines(plain, Math.Clamp(Math.Ceiling(widest), width, Math.Max(width, most)), font, _context.TextMeasurer, _context.Checkpoint);
-			return new ErText(lines, WrappedText.Widest(lines, font, _context.TextMeasurer), lines.Count * LineHeight(kind));
-		}
+		private ErText Measure(string text, double width, double most, ErTextKind kind) =>
+			string.IsNullOrWhiteSpace(text) ? ErText.None : Fit(Plain(text), width, most, kind);
 
 		private string Plain(string text)
 		{
@@ -368,13 +396,13 @@ internal static class ErEnhancedLayoutStep
 			return plain.ToString();
 		}
 
-		/// <summary>Puts a group's title at the left of its top, past any line that comes through there.</summary>
+		/// <summary>Puts a group's title at the left of its top, past any line that comes through there. One with no free place stands over a line.</summary>
 		private void PlaceTitle(ErArea area)
 		{
-			var (width, height) = (area.Title.Width, area.Title.Height);
+			var (width, height) = (area.TitleWidth, area.TitleHeight);
 			var (left, right) = (area.Box.X + PadX, area.Box.Right - PadX - width);
 			area.TitleY = area.Box.Y + 8;
-			area.TitleX = left;
+			(area.TitleX, area.IsCrossed) = (left, true);
 			var (top, bottom) = (area.TitleY - 2, area.TitleY + height + 2);
 			for (var x = left; x <= right;)
 			{
@@ -390,7 +418,7 @@ internal static class ErEnhancedLayoutStep
 						}
 					}
 
-					if (line.Label.Lines.Count > 0 && line.LabelBox is var box && box.Y < bottom && box.Bottom > top && box.X < x + width && box.Right > x)
+					if (line.HasLabel && line.LabelBox is var box && box.Y < bottom && box.Bottom > top && box.X < x + width && box.Right > x)
 					{
 						next = Math.Max(next, box.Right + 0.5);
 					}
@@ -398,7 +426,7 @@ internal static class ErEnhancedLayoutStep
 
 				if (next == x)
 				{
-					area.TitleX = x;
+					(area.TitleX, area.IsCrossed) = (x, false);
 					return;
 				}
 
@@ -418,7 +446,7 @@ internal static class ErEnhancedLayoutStep
 			foreach (var area in _areas)
 			{
 				Take(area.Box);
-				Take(new SequenceRect(area.TitleX, area.TitleY, area.Title.Width, area.Title.Height));
+				Take(new SequenceRect(area.TitleX, area.TitleY, area.TitleWidth, area.TitleHeight));
 			}
 
 			foreach (var card in _cards)
@@ -433,7 +461,7 @@ internal static class ErEnhancedLayoutStep
 					Take(new SequenceRect(point.X - 1, point.Y - 1, 2, 2));
 				}
 
-				if (line.Label.Lines.Count > 0)
+				if (line.HasLabel)
 				{
 					Take(line.LabelBox);
 				}
@@ -441,7 +469,13 @@ internal static class ErEnhancedLayoutStep
 
 			var (width, height) = right >= left ? (right - left, bottom - top) : (0, 0);
 			var title = _document.Title;
-			var words = DiagramFrame.Of(_document.DiagramAnnotations, string.IsNullOrWhiteSpace(title) ? null : EntityCodes.Decode(title), Legend(), [], []);
+			var stray = new List<FrameNote>();
+			foreach (var note in _details.Stray)
+			{
+				stray.Add(FrameNote.Of(note));
+			}
+
+			var words = DiagramFrame.Of(_document.DiagramAnnotations, string.IsNullOrWhiteSpace(title) ? null : EntityCodes.Decode(title), Legend(), Number(), stray);
 			var margin = 0.0;
 			var frame = FrameLayout.Of(words, width, height, _context);
 			if (frame.PictureX == 0)
@@ -462,7 +496,7 @@ internal static class ErEnhancedLayoutStep
 				line.LabelFill = Behind(line);
 			}
 
-			var drawing = new ErEnhancedDrawing(frame, _paints.Colors(_areas))
+			var drawing = new ErEnhancedDrawing(frame, _paints.Colors(_areas), _tones)
 			{
 				CornerRadius = _context.Look.CornerRadius ?? 6,
 				Shadow = _context.Look.Shadow,
@@ -547,6 +581,7 @@ internal static class ErEnhancedLayoutStep
 				}
 			}
 
+			AddMarks(legend);
 			var (line, background) = (_paints.Colors(_areas).Line, _paints.Background.Hex);
 			foreach (var cardinality in (ReadOnlySpan<ErCardinality>)[ErCardinality.OnlyOne, ErCardinality.ZeroOrOne, ErCardinality.OneOrMore, ErCardinality.ZeroOrMore])
 			{
@@ -629,10 +664,10 @@ internal static class ErEnhancedLayoutStep
 		private readonly SchemeColor _groupOutline;
 		private ErColors? _colors;
 
-		public Paints(DiagramRenderContext context)
+		public Paints(DiagramRenderContext context, DiagramTones tones)
 		{
 			_variables = context.Config.ThemeVariables;
-			var plain = DiagramTones.Of(context)[DiagramTone.Plain];
+			var plain = tones[DiagramTone.Plain];
 			Background = Of("background", SchemeColor.White);
 			Ink = SchemeColor.FromKhroma(plain.Text);
 			_line = Of("lineColor", Ink);
@@ -690,6 +725,7 @@ internal static class ErEnhancedLayoutStep
 				OutlineWidth = OutlineWidth(node),
 				OutlineDash = OutlineDash(node),
 				Name = SchemeColor.Readable(ink, [fill], DiagramTones.TextContrast).Hex,
+				About = SchemeColor.Readable(SchemeColor.Mix(ink, fill, QuietStrength), [fill], DiagramTones.TextContrast).Hex,
 				Text = text.Hex,
 				Quiet = SchemeColor.Readable(SchemeColor.Mix(text, body, QuietStrength), [body], DiagramTones.TextContrast).Hex,
 				Rule = SchemeColor.Mix(text, body, RuleStrength).Hex,

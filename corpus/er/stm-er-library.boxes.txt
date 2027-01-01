@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7e14daac0a2090ba
+box	entity	BOOK	363.477	12	201.094	198.75
+box	entity	BRANCH	604.57	91.5	157.5	119.25
+box	entity	CARD	12	331.625	187.078	159
+box	entity	COPY	477.797	311.75	191.75	198.75
+box	entity	FINE	291.633	951	176.969	119.25
+box	entity	LOAN	230.883	611.5	298.469	238.5
+box	entity	READER	23.68	12	163.719	198.75
+box	relation	BOOK --> BOOK	343.477	82.25	20	58.25
+box	relation	BOOK --> COPY	464.023	210.75	81.023	101
+box	relation	BRANCH --> COPY	602.297	210.75	81.023	101
+box	relation	CARD --> LOAN	105.539	490.625	228.167	120.875
+box	relation	COPY --> LOAN	426.529	510.5	147.143	101
+box	relation	LOAN --> FINE	380.117	850	0	101
+box	relation	READER --> CARD	105.539	210.75	0	120.875
+box	relation-label	BOOK --> BOOK	227.398	100.875	112.078	21
+box	relation-label	BOOK --> COPY	411.023	250.75	105.062	21
+box	relation-label	BRANCH --> COPY	664.32	250.75	37.359	21
+box	relation-label	CARD --> LOAN	68.039	550.5	74.703	21
+box	relation-label	COPY --> LOAN	539.172	550.5	68.5	21
+box	relation-label	LOAN --> FINE	345.617	890	68.484	21
+box	relation-label	READER --> CARD	88.539	250.75	33.469	21
+canvas	4	4	766.07	1074.25
+font	Liberation Sans	824

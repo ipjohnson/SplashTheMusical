@@ -271,3 +271,8 @@ parser-subgraph-015	L3
 parser-subgraph-016	L3
 parser-subgraph-017	L3
 parser-subgraph-018	L3
+stm-er-bakery-dark	L3
+stm-er-garden-some	L3
+stm-er-library	L3
+stm-er-library-plain	L3
+stm-er-museum-long	L3

@@ -383,7 +383,8 @@ by its name, so it needs no words. The words are the same as a figure's `mark` l
 relationship names counts, and a `subgraph` is none. A `@note` may stand above a table, a column, a relationship, a
 `subgraph`, a `direction`, a `classDef`, a `class` or a `style`.
 
-These words are read and written back, and not drawn yet.
+[The ER diagram's layout](#the-er-diagrams-layout) says how each word is drawn. `@group` is read and written back, and
+not drawn yet.
 
 ### XY chart
 
@@ -748,8 +749,8 @@ a message or a note is not in the blocks and the branch that hold it in the sour
 ### The ER diagram's layout
 
 `ErEnhancedLayoutStep`, `ErPlacement` and `ErEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Er` draw it from the same
-`ErDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `er`. The words of
-[the comments](#er-diagram) and the animations are not drawn in it yet. The title and the frame's words are. The tables of a
+`ErDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `er`. It draws the words of
+[the comments](#er-diagram), apart from `@group`, and of the frame. The animations are not drawn in it yet. The tables of a
 [SQL file](sql.md) follow the option of `er`.
 
 - **A table is a card.** Its name or its alias stands in a head, and each column has a row with its keys, its name, its type
@@ -769,9 +770,29 @@ a message or a note is not in the blocks and the branch that hold it in the sour
   foreign key, such as `manager_employee_id`, where there is one.
 - **A name wraps** at 220 and a comment too, and a column's name and type at 180. One long word takes up to 360 in a head and
   300 in a row before it is broken. The label of a line wraps at 160.
-- **A `subgraph` is an area with its title** around its tables, and a line may end at it.
+- **A `subgraph` is an area with its title** around its tables, and a line may end at it. The title stands where no line comes
+  through. Where there is no such place, a box under the title interrupts the line.
 - **`classDef`, `class` and `style`** colour the card's head, its outline and its texts. The rows keep the theme's colour. A
   text colour that could not be read on what is under it is replaced by one that can.
+
+The comments add to it, in `ErDetails` and `ErEnhancedTexts`:
+
+- **What a table holds stands in its head**, under its name. It wraps at the card's width, or at 220 in a narrower card. One of
+  more than four lines gets up to 320.
+- **The number of rows stands at the right of the name**, as written and with the word, such as "8.4M rows" or "1 row".
+- **The names of all tables stand at the left** once one table has a sentence, a number of rows or a mark, or a card has a number
+  in its head. Else they stand in the middle of their heads.
+- **A mark is its name in a pill**, beside the table's name where there is room and else under it, and in a column's row after the
+  type. The pills of a table's columns stand under each other.
+- **The legend has each mark of the picture that the source gives words.** One without words is not in it.
+- **The values of a column stand in its row** with a dot between two, as "placed · paid · sent". A line ends after a dot and
+  not in a value.
+- **A note of up to three lines stands on the card**: a table's under its rows, and a column's in its row under the comment and the
+  values. A longer one is a numbered mark after the pills, with its text under the picture.
+- **A note about a relationship or a `subgraph` is a numbered mark** after the label or the title. A note above the `direction` of a
+  `subgraph` is about that `subgraph`, and one above a `class` or a `style` about the first table or `subgraph` it names. One
+  about nothing that is drawn, such as a `classDef`, stands under the picture without a number.
+- **A table that two statements give** has the last sentence and the last number of rows, and the marks and the notes of both.
 
 A foreign key belongs to a relationship when its column has the key `FK` and its name says the other table:
 
@@ -797,7 +818,7 @@ config. The sizes, the paddings and the fonts are the layout's own, so the other
 change nothing.
 
 `ErPicture` in the tests reads the cards, the rows, the lines and the texts from an SVG. `ErEnhancedTests` of the conformance
-project fails when a corpus case has a text over a line, a card, a sign or another text, a line through a card, a line that
+project fails when a corpus case has a text or a mark over a line, a card, a sign or another text, a text past its head or row, a line through a card, a line that
 does not end at the row of its foreign key, or a line that ends at the row of any other column.
 
 ### The XY chart's layout
