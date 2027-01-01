@@ -215,14 +215,14 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. These are the
-gantt chart, the sequence diagram, the ER diagram and the XY chart now. The user journey and the git graph take it once
-their parsers read annotations. In every other type such a note gets a warning, and a write leaves it out, as
+gantt chart, the sequence diagram, the ER diagram, the XY chart and the user journey now. The git graph takes it once its
+parser reads annotations. In every other type such a note gets a warning, and a write leaves it out, as
 [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
 A type reads the annotations above its statements once its parser does, which the gantt chart's, the sequence diagram's,
-the ER diagram's and the XY chart's do so far. For every other Mermaid type
+the ER diagram's, the XY chart's and the user journey's do so far. For every other Mermaid type
 `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
@@ -425,6 +425,8 @@ Each may be given several times. A category that holds a comma or a colon is quo
 
 ### User journey
 
+These words are read and written back, and not drawn yet.
+
 | Word | Above | Value | It says |
 |---|---|---|---|
 | `@quote` | A task | A text, without quotation marks | What the person said |
@@ -450,6 +452,13 @@ journey
 
 A lane has one cell for each task, and a task with no `@lane` of that name leaves its cell empty. Lanes with several
 names stand under each other in the order the source names them.
+
+- **A task takes one `@quote`, one `@fix` and one `@lane` of each name.** When one is given again above the same task, a
+  warning says so, and the last one counts.
+- **A `@quote` in quotation marks is a warning**, because the drawing adds its own. Marks around a part of the text are
+  fine.
+- **A lane's name that holds a comma or a colon is quoted**, as in `%% @lane "Where, and how": By phone`.
+- **A `@note` stands above a section or a task.** One above `title`, `accTitle` or `accDescr` is about the whole journey.
 
 ### Git graph
 

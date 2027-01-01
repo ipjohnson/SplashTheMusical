@@ -6,7 +6,8 @@ namespace SplashTheMusical.Diagrams.Journey;
 /// <summary>
 /// Writes a <see cref="JourneyDocument"/> as <c>journey.jison</c> reads it: <c>journey</c>, the title, the
 /// accessibility statements, then the sections and tasks in order, each on its own line indented four spaces. A task
-/// is written as <c>name: score</c>, with <c>: people</c> after it, separated by <c>, </c>, when it has people.
+/// is written as <c>name: score</c>, with <c>: people</c> after it, separated by <c>, </c>, when it has people. The
+/// annotations of a statement stand above it.
 /// </summary>
 /// <remarks>
 /// The grammar has no quotes, and a value can read as something else where it is written: a name that starts with a
@@ -33,6 +34,11 @@ internal static class JourneyWriter
 		PreambleWriter.WriteAccessibility(output, document, Indent);
 		foreach (var statement in document.Statements)
 		{
+			if (statement is not null)
+			{
+				AnnotationWriter.Write(output, statement.Annotations, Indent);
+			}
+
 			output.Append(Indent);
 			switch (statement)
 			{
@@ -105,9 +111,15 @@ internal static class JourneyWriter
 			{
 				same = writtenTask.Name == readTask.Name && writtenTask.Score == readTask.Score && SamePeople(writtenTask.People, readTask.People);
 			}
+
 			if (!same)
 			{
 				return $"statement {i + 1} reads as another";
+			}
+
+			if (!SameAnnotations(written.Annotations, readBack.Annotations))
+			{
+				return $"the annotations of statement {i + 1} read as others";
 			}
 		}
 
@@ -115,6 +127,24 @@ internal static class JourneyWriter
 	}
 
 	private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.Ordinal);
+
+	private static bool SameAnnotations(IReadOnlyList<MermaidAnnotation> a, IReadOnlyList<MermaidAnnotation> b)
+	{
+		if (a.Count != b.Count)
+		{
+			return false;
+		}
+
+		for (var i = 0; i < a.Count; i++)
+		{
+			if (a[i].Word != b[i].Word || !Same(a[i].Value, b[i].Value))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 
 	private static bool SamePeople(List<string> a, List<string> b)
 	{

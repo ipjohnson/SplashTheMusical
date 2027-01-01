@@ -30,6 +30,7 @@ internal ref struct JourneyParser
 	private readonly JourneyDocument _document;
 	private ResourceGuard _guard;
 	private SourceCursor _cursor;
+	private AnnotationReader _annotations;
 	private int _at;
 	private string? _expected;
 	private int _errorAt;
@@ -44,13 +45,14 @@ internal ref struct JourneyParser
 	private JourneyToken _accTitle;
 	private JourneyToken _accDescr;
 
-	private JourneyParser(ReadOnlySpan<char> text, ReadOnlySpan<JourneyToken> tokens, DiagramParseContext context, JourneyDocument document)
+	private JourneyParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<JourneyToken> tokens, DiagramParseContext context, JourneyDocument document)
 	{
 		_text = text;
 		_tokens = tokens;
 		_document = document;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, JourneyAnnotations.Words);
 	}
 
 	public static JourneyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -63,7 +65,7 @@ internal ref struct JourneyParser
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			JourneyLexer.Lex(text.AsSpan(), ref tokens);
 			var document = new JourneyDocument();
-			var parser = new JourneyParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			var parser = new JourneyParser(source, text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				if (!parser.ParseStart())
@@ -73,6 +75,7 @@ internal ref struct JourneyParser
 				}
 
 				parser.Finish();
+				JourneyAnnotations.Check(document, context);
 			}
 			finally
 			{
@@ -94,6 +97,7 @@ internal ref struct JourneyParser
 		_statements.Dispose();
 		_people.Dispose();
 		_scratch.Dispose();
+		_annotations.Dispose();
 	}
 
 	private readonly JourneyToken Current => _tokens[Math.Min(_at, _tokens.Length - 1)];
@@ -114,6 +118,7 @@ internal ref struct JourneyParser
 			return Fail("'journey'");
 		}
 
+		_annotations.ReadPreamble();
 		_ = Take();
 		while (true)
 		{
@@ -126,9 +131,15 @@ internal ref struct JourneyParser
 					_ = Take();
 					return Peek == Kind.End || Fail("$end");
 				default:
+					var above = _annotations.Above(Current.Start, JourneyAnnotations.PlaceOf(Peek));
 					if (!ParseStatement())
 					{
 						return false;
+					}
+
+					if (above.Count > 0)
+					{
+						_statements[_statements.Count - 1].Annotations = above;
 					}
 
 					_cursor.Advance(Math.Min(Current.Start, _text.Length) - _cursor.Position);
@@ -226,7 +237,7 @@ internal ref struct JourneyParser
 	/// <summary>The text after a statement's keyword and the one character the rule reads after it.</summary>
 	private readonly ReadOnlySpan<char> Value(JourneyToken token, string keyword) => token.Text(_text)[(keyword.Length + 1)..];
 
-	/// <summary>Gives the document the text of the last title and accessibility statements, and the statements.</summary>
+	/// <summary>Gives the document the text of the last title and accessibility statements, the statements and its annotations.</summary>
 	private void Finish()
 	{
 		if (_title.Kind == Kind.Title)
@@ -245,6 +256,7 @@ internal ref struct JourneyParser
 		}
 
 		_document.Statements.AddRange(_statements.AsSpan());
+		_annotations.Finish(_document);
 	}
 
 	/// <summary>Text, with mermaid.js's entity placeholders turned back into the source's text.</summary>
