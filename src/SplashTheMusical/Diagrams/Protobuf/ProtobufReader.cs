@@ -368,9 +368,10 @@ internal ref partial struct ProtobufReader
 			ahead.Next();
 		}
 
+		var most = inEnum ? 1 : 2;
 		var words = 0;
 		var isAfterDot = false;
-		while (ahead.Current.Kind == Kind.Name || ahead.Text is "." or "<" or "," or ">")
+		while (words <= most && (ahead.Current.Kind == Kind.Name || ahead.Text is "." or "<" or "," or ">"))
 		{
 			var isName = ahead.Current.Kind == Kind.Name;
 			if (words == 0 && IsLabel(ahead.Text))
@@ -383,7 +384,7 @@ internal ref partial struct ProtobufReader
 			ahead.Next();
 		}
 
-		return ahead.Text is "=" && words == (inEnum ? 1 : 2);
+		return ahead.Text is "=" && words == most;
 	}
 
 	private static bool IsLabel(ReadOnlySpan<char> word) => word is "optional" or "required" or "repeated";
