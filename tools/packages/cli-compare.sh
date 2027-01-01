@@ -266,6 +266,9 @@ run "$cli_folder" avro-format -- format "$repo/corpus/avro/order.avsc"
 run "$cli_folder" graphql -- render "$repo/corpus/graphql/shop.graphql" --focus 'Query > orders'
 run "$cli_folder" graphql-format -- format "$repo/corpus/graphql/shop.graphql"
 run "$cli_folder" graphql-warnings -- parse "$repo/corpus/graphql/split.graphql"
+run "$cli_folder" sql -- render "$repo/corpus/sql/ends.sql"
+run "$cli_folder" sql-words -- render "$repo/corpus/sql/words.sql"
+run "$cli_folder" sql-format -- format "$repo/corpus/sql/museum.sql"
 flow="$repo/tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd"
 stated="$repo/corpus/mockup/$(cd "$repo/corpus/mockup" && grep -l '^states:' -- *.mockup | sort | sed -n 1p)"
 # The block of AnimationEndingTests, with two endings.

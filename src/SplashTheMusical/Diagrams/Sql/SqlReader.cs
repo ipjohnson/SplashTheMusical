@@ -13,7 +13,7 @@ namespace SplashTheMusical.Diagrams.Sql;
 /// A statement ends at its <c>;</c>, at a line <c>GO</c>, at the delimiter of MySQL's <c>DELIMITER</c>, or at a line that
 /// starts the next statement, because SQL Server needs no <c>;</c>. The body of a routine holds semicolons, so
 /// <see cref="SkipRoutine"/> finds its end. A <c>CREATE TABLE</c> that cannot be read is a warning at its place, and the
-/// other tables stay. Two names are the same in upper and lower case.
+/// other tables stay. A file that gives no table is an error. Two names are the same in upper and lower case.
 /// </remarks>
 internal ref partial struct SqlReader
 {
@@ -35,6 +35,9 @@ internal ref partial struct SqlReader
 	// Whether a CREATE TABLE or an ALTER TABLE is read, and why it cannot be.
 	private bool _isReading;
 	private string? _failure;
+
+	// The line the current statement starts on. A problem counts its lines from there, because stm gives a file one more line.
+	private int _firstLine;
 
 	// Whether the current token is in parentheses, where a line that starts with a word such as 'end' is a column.
 	private bool _inParentheses;
@@ -64,7 +67,9 @@ internal ref partial struct SqlReader
 
 		var reader = new SqlReader(source, start, context);
 		reader.ReadFile();
-		return new SqlDocument { Text = source[start..].ToString(), Tables = reader._tables };
+		return reader._tables.Count == 0
+			? null
+			: new SqlDocument { Text = source[start..].ToString(), Tables = reader._tables, Entities = SqlEntities.Build(reader._tables, context.Checkpoint) };
 	}
 
 	private void ReadFile()
@@ -86,9 +91,10 @@ internal ref partial struct SqlReader
 			_guard.Statement(_lexer.Cursor);
 		}
 
-		if (_tables.Count == 0 && !_hasWarned)
+		if (_tables.Count == 0)
 		{
-			Warn("The file has no CREATE TABLE statement, so it has no table to draw.", first);
+			var problem = _hasWarned ? "No table of the file could be read, so there is no table to draw." : "The file has no CREATE TABLE statement, so there is no table to draw.";
+			_context.AddError(problem, first.Line, first.Column, first.Length);
 		}
 
 		foreach (var table in _tables)
@@ -104,6 +110,7 @@ internal ref partial struct SqlReader
 	private void ReadStatement()
 	{
 		var start = Current;
+		_firstLine = start.Line;
 		var word = Keyword;
 		Next();
 		switch (word)
@@ -467,7 +474,7 @@ internal ref partial struct SqlReader
 		var what = end is "*/" ? "comment" : Current.Kind == Kind.QuotedName ? "name" : "string";
 		if (_isReading)
 		{
-			_failure ??= $"the {what} at line {Current.Line}, column {Current.Column} has no {end} at its end";
+			_failure ??= $"the {what} {Place()} has no {end} at its end";
 		}
 		else
 		{
@@ -484,9 +491,12 @@ internal ref partial struct SqlReader
 	/// <summary>Says why the statement cannot be read, unless an earlier token did, and gives <c>false</c>.</summary>
 	private bool Expected(string what)
 	{
-		_failure ??= $"expected {what} at line {Current.Line}, column {Current.Column}, not {Found()}";
+		_failure ??= $"expected {what} {Place()}, not {Found()}";
 		return false;
 	}
+
+	private readonly string Place() =>
+		Current.Line == _firstLine ? $"at column {Current.Column}" : $"at column {Current.Column} of the statement's line {Current.Line - _firstLine + 1}";
 
 	private readonly string Found()
 	{

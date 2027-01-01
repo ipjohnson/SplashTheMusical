@@ -79,8 +79,11 @@ and the `drill` steps of an animation. A file ending that `stm` reads as the typ
 `src/SplashTheMusical.Commands/FileKeywords.cs`. A type known by a key of its document uses `DocumentKey`,
 `SchemaSource` and `SchemaLevels` of `src/SplashTheMusical/Schemas`, as `openapi`, `asyncapi` and `jsonschema` do.
 
-A type that few hosts draw stays out of `Mermaid.CoreModules`, so that a page without it does not load it. `avro` and
-`graphql` are the examples:
+A type of STM's own whose document maps onto a Mermaid type draws with that type's module, as `sql` does with `ErModule`.
+`SqlModule` is the example, and `ConfigMerge.DiagramConfigKey` gives it the other type's config block.
+
+A type that few hosts draw stays out of `Mermaid.CoreModules`, so that a page without it does not load it. `avro`,
+`graphql` and `sql` are the examples:
 
 - `SchemaModules` has a property for its module, and `SchemaModules.All` holds it. The tests that walk
   `Mermaid.CoreModules` for a generator, a round trip and a cancellation walk `All` too.

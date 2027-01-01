@@ -358,7 +358,7 @@ diagram with one word and gets the story that fits it. Anything `auto` plays can
 | State | `walk` |
 | Gantt, git graph | `walk` |
 | Timeline | `walk` |
-| Class, ER, requirement | `build` |
+| Class, ER, requirement, the tables of a SQL file | `build` |
 | Mindmap, tree view | `build` |
 | Ishikawa, Cynefin, railroad, event modeling | `build` |
 | Pie, XY, radar, quadrant, treemap, Venn, packet, kanban, journey | `point` |

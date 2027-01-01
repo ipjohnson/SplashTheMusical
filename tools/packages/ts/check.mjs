@@ -77,6 +77,11 @@ onOrder.focus = 'Query > order';
 const drawnOrder = stm.renderSvg(graphQLSource, onOrder, stm.createMermaid({ modules: [schemaModules.graphQL] }));
 check(drawnOrder.includes('>returns<'), 'a graphql source draws the arguments of a field with the module');
 
+const sqlSource = 'sql\nCREATE TABLE a (id int PRIMARY KEY);\nCREATE TABLE b ("_a_" int REFERENCES a);';
+check(/the export sql of splash-the-musical\/schema-modules/.test(stm.tryParse(sqlSource).diagnostics[0]?.message ?? ''), 'a sql source without the module names the export sql');
+const drawnTables = stm.renderSvg(sqlSource, undefined, stm.createMermaid({ modules: [schemaModules.sql] }));
+check(drawnTables.includes('>_a_<') && drawnTables.includes('id_entity-a-0_entity-b-1_0'), 'a sql source draws its tables and their foreign key with the module');
+
 // A flowchart built from nothing has the type and keyword of C#'s new FlowchartDocument().
 const order = new stm.FlowchartDocument();
 check(order.diagramType === 'flowchart-v2', `new FlowchartDocument().diagramType is ${order.diagramType}`);
