@@ -22,6 +22,7 @@ export const examples = [
 	example('AsyncAPI', 'asyncapi'),
 	example('JSON Schema', 'json-schema'),
 	example('GraphQL', 'graphql'),
+	example('Protobuf', 'protobuf'),
 	example('SQL', 'sql'),
 ]
 

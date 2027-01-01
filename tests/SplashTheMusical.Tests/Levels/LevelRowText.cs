@@ -2,7 +2,7 @@ using SplashTheMusical.Levels;
 
 namespace SplashTheMusical.Tests.Levels;
 
-/// <summary>The cells of a row and what it opens as one line, such as <c>owner type User nullable refers to User</c>.</summary>
+/// <summary>The cells of a row and what it opens as one line, such as <c>owner type User nullable refers to User</c>. A number stands before the name, and <c>|</c> before a choice.</summary>
 internal static class LevelRowText
 {
 	public static List<string> Describe(IReadOnlyList<LevelRow> rows) => [.. rows.Select(Describe)];
@@ -10,6 +10,16 @@ internal static class LevelRowText
 	private static string Describe(LevelRow row)
 	{
 		var parts = new List<string> { row.Name };
+		if (row.Number is { } number)
+		{
+			parts.Insert(0, number);
+		}
+
+		if (row.IsChoice)
+		{
+			parts.Insert(0, "|");
+		}
+
 		if (row.Key is { } key)
 		{
 			parts.Add("key " + key);

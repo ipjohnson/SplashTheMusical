@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package depot.stock.v1;
+
+import "google/protobuf/duration.proto";
+
+// A box, where no message has a box of its own.
+message Box {
+  string label = 1;
+}
+
+enum Size {
+  SIZE_UNSPECIFIED = 0;
+  SIZE_LARGE = 1;
+}
+
+message Shelf {
+  // The box declared in this message.
+  Box box = 1;
+  // The box of the file, named from the root.
+  .depot.stock.v1.Box outer_box = 2;
+  // The same one, named by a part of the package.
+  v1.Box package_box = 3;
+  Box.Lid lid = 4;
+  Size size = 5;
+  google.protobuf.Duration kept_for = 6;
+
+  message Box {
+    string code = 1;
+    Size size = 2;
+    repeated Box inside = 3;
+    Lid lid = 4;
+
+    enum Size {
+      BOX_SIZE_UNSPECIFIED = 0;
+    }
+
+    message Lid {
+      Box on = 1;
+      Shelf shelf = 2;
+    }
+  }
+}
+
+message Ramp {
+  Box box = 1;
+  Shelf.Box shelf_box = 2;
+  map<int32, Shelf.Box.Lid> lids = 3;
+}

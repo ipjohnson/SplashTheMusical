@@ -136,6 +136,23 @@ internal static class SourceTables
 			BlockStrings = ["\"\"\"", "\"\"\""],
 			WordsAreIds = true,
 		},
+		// ProtobufLexer, the keywords of ProtobufReader and the scalars of ProtobufType.
+		new(["protobuf"], SourceBody.Lines)
+		{
+			Keywords =
+			[
+				"syntax", "edition", "package", "import", "public", "weak", "option", "message", "enum", "service", "rpc",
+				"returns", "stream", "extend", "extensions", "reserved", "to", "max", "oneof", "map", "group", "optional",
+				"required", "repeated", "export", "local", "true", "false", "inf", "nan", "double", "float", "bool", "string",
+				"bytes", "int32", "int64", "uint32", "uint64", "sint32", "sint64", "fixed32", "fixed64", "sfixed32", "sfixed64",
+			],
+			Operators = ["="],
+			Punctuation = "{}()[]<>;,.:",
+			Quotes = "\"'",
+			LineComments = ["//"],
+			BlockComments = ["/*", "*/"],
+			WordsAreIds = true,
+		},
 		// SqlLexer, and the words SqlReader reads tables by with the common types and statements.
 		new(["sql"], SourceBody.Lines)
 		{

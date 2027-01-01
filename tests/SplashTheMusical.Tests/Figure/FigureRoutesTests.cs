@@ -176,6 +176,18 @@ public class FigureRoutesTests
 		places.Routes[1].Lines[0].Points[^1].Y.Should().Be(places.Blocks["r5"].Box.Bottom);
 	}
 
+	/// <summary>An edge that leads from a block of the row to the block itself has a place for each of its ends there.</summary>
+	[VerifyTest]
+	public void AnEdgeFromABlockOfTheRowToItselfHasTwoPlaces()
+	{
+		var (document, places, warnings) = Route(
+			"figure\nrow: Before\n  r: R.\n  s: S.\npath:\n  a: A.\n  b: B.\nleft:\n  p: P.\n  s -> s, r\n  p -> s <-> p\n  r -> s <-> a\nright:\n  p -> s -> r\n");
+
+		AssertDrawn("back", document, places, warnings);
+		var line = places.Routes[0].Lines[0];
+		line.Points[0].X.Should().NotBe(line.Points[^1].X);
+	}
+
 	[VerifyTest]
 	public void AStubIntoThePathHasADashedLine()
 	{
