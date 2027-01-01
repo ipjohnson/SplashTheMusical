@@ -171,9 +171,10 @@ The two sources draw the same SVG, a toolbar over a line of text.
 states, the table and its data.
 
 The format suits an agent. `stm mockup --reference` prints it on one page for an agent's instructions.
-`stm mockup --check` reports each problem with its line and column, and `stm mockup --from-html` converts a one-file
-HTML prototype. [docs/mockup.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mockup.md) is the
-reference. The type is experimental, so its syntax and API may still change.
+`stm mockup --check` reports each problem with its line and column, `stm mockup --from-html` converts a one-file HTML
+prototype, and `stm mockup --from-schema` writes the form of a JSON Schema or an OpenAPI request body.
+[docs/mockup.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mockup.md) is the reference. The type is
+experimental, so its syntax and API may still change.
 
 ### OpenAPI specs, AsyncAPI documents, JSON Schemas, Avro schemas and data documents
 

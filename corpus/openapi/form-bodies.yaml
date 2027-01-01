@@ -1,0 +1,188 @@
+# A spec of a shop whose request bodies are forms: one by $ref, inline ones, a choice, and bodies with no form.
+openapi: 3.0.3
+info:
+  title: Shop API
+  version: 2.1.0
+paths:
+  /orders:
+    get:
+      summary: List the orders
+      parameters:
+        - name: body
+          in: query
+          schema:
+            type: object
+            properties:
+              text:
+                type: string
+      responses:
+        '200':
+          description: The orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+    post:
+      summary: Place an order
+      requestBody:
+        $ref: '#/components/requestBodies/NewOrder'
+      responses:
+        '201':
+          description: The order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order:
+                    $ref: '#/components/schemas/Order'
+  /orders/{id}/note:
+    put:
+      summary: Write a note on the order
+      requestBody:
+        content:
+          text/csv: {}
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+                  maxLength: 500
+                  description: The customer does not see it
+                author:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    email:
+                      type: string
+                      format: email
+          text/plain:
+            schema:
+              type: string
+              maxLength: 500
+      responses:
+        '204':
+          description: The note is written
+  /orders/{id}/payment:
+    post:
+      operationId: payOrder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Payment'
+      responses:
+        '204':
+          description: The order is paid
+  /orders/{id}/photo:
+    put:
+      summary: Send a photo of the parcel
+      requestBody:
+        content:
+          image/png: {}
+      responses:
+        '204':
+          description: The photo is kept
+  /events:
+    post:
+      summary: Send an event of any shape
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '202':
+          description: The event is queued
+components:
+  requestBodies:
+    NewOrder:
+      description: The order to place
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Order'
+  schemas:
+    Order:
+      title: New order
+      description: An order is packed on the next working day
+      type: object
+      required: [email, lines]
+      properties:
+        id:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          description: The receipt goes here
+          example: ana@example.com
+        delivery:
+          type: string
+          enum: [standard, express, pickup]
+          default: standard
+        address:
+          $ref: '#/components/schemas/Address'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+        giftNote:
+          type: string
+          nullable: true
+          maxLength: 200
+        newsletter:
+          type: boolean
+    Address:
+      type: object
+      required: [street, city]
+      properties:
+        street:
+          type: string
+        city:
+          type: string
+        postalCode:
+          type: string
+    Line:
+      type: object
+      required: [product, quantity]
+      properties:
+        product:
+          type: string
+        quantity:
+          type: integer
+          default: 1
+    Payment:
+      oneOf:
+        - $ref: '#/components/schemas/CardPayment'
+        - $ref: '#/components/schemas/InvoicePayment'
+      discriminator:
+        propertyName: method
+        mapping:
+          card: '#/components/schemas/CardPayment'
+          invoice: '#/components/schemas/InvoicePayment'
+    CardPayment:
+      type: object
+      required: [method, number]
+      properties:
+        method:
+          type: string
+        number:
+          type: string
+        expires:
+          type: string
+          example: 04/29
+    InvoicePayment:
+      type: object
+      required: [method, company]
+      properties:
+        method:
+          type: string
+        company:
+          type: string

@@ -28,6 +28,7 @@ public static class StmCommand
 		       stm mockup --check [input] [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm mockup --components [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm mockup --from-html [input] [--width px]
+		       stm mockup --from-schema [input] [--focus trail] [--width px]
 		       stm version
 
 		render  parses the diagram and writes its SVG, or its PNG
@@ -48,6 +49,11 @@ public static class StmCommand
 		        --from-html converts a one-file HTML prototype into a .mockup source on stdout, with --width as its
 		        canvas's width, 800 when left out. It prints each tag, attribute, rule, selector or declaration it
 		        drops on stderr as a warning, and exits with 1 when the HTML holds no element
+		        --from-schema converts a JSON Schema, or a body or schema of an OpenAPI 3.0 or 3.1 spec, into the
+		        .mockup source of its form on stdout, with --width as its canvas's width, 480 when left out.
+		        --focus names the body or the schema as render takes it, such as '/orders > POST > body'. It prints
+		        each problem on stderr and exits with 1 on an error. A spec without --focus is an error that lists
+		        its bodies
 		version prints the STM version and the mermaid.js version it was verified against
 
 		input is a .mmd file, a .mockup file, or an OpenAPI 3.0 or 3.1 spec, an AsyncAPI 2.x or 3.x document or a JSON

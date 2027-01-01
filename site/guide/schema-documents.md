@@ -163,11 +163,80 @@ A config file whose `$schema` names the schema of its own tool is no JSON Schema
 document, whatever the file's name. A schema with no `$schema` needs the line `jsonschema` before it, or a file name
 that ends in `.schema.json` or `.schema.yaml`. A `$ref` to another file is a warning, and its row opens nothing.
 
-`Mockup.FromSchema` writes the form that a schema describes as the source of a
-[mockup](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mockup.md#from-a-json-schema), which you can edit.
-
 [docs/json-schema.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/json-schema.md) describes each row,
 what differs between the drafts and the config's `jsonschema` block.
+
+## A form from a schema
+
+`stm mockup --from-schema` writes the form a schema describes as the source of a mockup, a picture of a screen that you
+can edit. It takes a JSON Schema, or an OpenAPI 3.0 or 3.1 spec. Save this spec as `shop.yaml`:
+
+```yaml
+openapi: 3.1.0
+info:
+  title: Shop API
+  version: 1.0.0
+paths:
+  /orders:
+    post:
+      summary: Place an order
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewOrder'
+components:
+  schemas:
+    NewOrder:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          description: The receipt goes here
+        delivery:
+          type: string
+          enum: [standard, express, pickup]
+          default: standard
+        address:
+          type: object
+          required: [street, city]
+          properties:
+            street: { type: string }
+            city: { type: string }
+        giftNote: { type: string, maxLength: 200 }
+```
+
+`--focus` names a request body, with the same trail as `stm render`. Then draw the mockup:
+
+```console
+$ stm mockup --from-schema shop.yaml --focus '/orders > POST > body' > order.mockup
+$ stm render order.mockup -o order.svg
+```
+
+![The form New order: a required Email with its help text, a Delivery select that shows standard, a fieldset Address with a required Street and City, a Gift note and the button Submit](../../docs/mockup/form.png)
+
+Without `--focus`, the command lists the bodies of the spec and exits with 1:
+
+```console
+$ stm mockup --from-schema shop.yaml
+shop.yaml: error Source: An OpenAPI spec holds many schemas, so its form needs a focus that names a body or a schema. The bodies with a form are:
+  '/orders > POST > body'
+```
+
+A JSON Schema needs no `--focus`, and the form is of its root. `--focus` names a schema inside it, such as the address of
+the schema above:
+
+```console
+$ stm mockup --from-schema user.schema.json > user.mockup
+$ stm mockup --from-schema user.schema.json --focus address --width 360 > address.mockup
+```
+
+A `default`, or else the first of `examples`, is a field's value, and STM makes up no other. `readOnly` fields are left
+out. `Mockup.FromSchema` is the same conversion for a host.
+[docs/mockup.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mockup.md#from-a-schema) says what each
+kind of schema becomes.
 
 ## Avro
 
