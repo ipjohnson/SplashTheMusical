@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 07e74e0408d09e90
+accept	yes
+config	theme	"dark"
+drawn	yes
+label	Crew
+label	Find the cabin
+label	Harbour
+label	Have breakfast
+label	Mika
+label	Morning
+label	Night
+label	Queue with the car
+label	Show the tickets
+label	Sleep
+label	The night ferry to the island
+label	Watch the sun rise
+preamble-config	theme	"dark"
+section	Harbour
+section	Morning
+section	Night
+task	Harbour	Queue with the car	1	Mika
+task	Harbour	Show the tickets	1	Crew,Mika
+task	Morning	Have breakfast	5	Mika
+task	Morning	Watch the sun rise	5	Crew,Mika
+task	Night	Find the cabin	3	Mika
+task	Night	Sleep	2	Mika
+title	The night ferry to the island
+type	journey

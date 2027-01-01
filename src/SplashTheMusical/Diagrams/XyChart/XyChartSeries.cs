@@ -25,6 +25,24 @@ internal sealed class XyChartSeries(XyChartPlotKind kind, string name, List<doub
 	/// <summary>The index of its first bar, or of the line, in the ids of <see cref="XyChartAnimation"/>.</summary>
 	public int FirstId { get; } = firstId;
 
+	/// <summary>The animation id of the bar of a value, or of the line.</summary>
+	public string ElementOf(int value) => IsBar ? XyChartAnimation.BarId(FirstId + value) : XyChartAnimation.LineId(FirstId);
+
+	/// <summary>The values of a plot that the axis of the categories has a place for, without those too large to draw.</summary>
+	public static List<double?> ValuesOf(XyChartDbPlot plot, XyChartDb db)
+	{
+		ArgumentNullException.ThrowIfNull(plot);
+		ArgumentNullException.ThrowIfNull(db);
+		var count = db.XAxis.Categories is { Count: > 0 } names ? Math.Min(plot.Data.Count, names.Count) : plot.Data.Count;
+		var values = new List<double?>(count);
+		for (var i = 0; i < count; i++)
+		{
+			values.Add(plot.Data[i].Value is { } value && Math.Abs(value) <= XyChartSteps.Largest ? value : null);
+		}
+
+		return values;
+	}
+
 	/// <summary>How many places the series reaches over.</summary>
 	public int Reach
 	{

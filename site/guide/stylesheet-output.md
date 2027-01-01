@@ -94,8 +94,8 @@ draws in a font of other widths draws labels wider or narrower than their boxes.
 - STM never fetches an image. An image node's `http` or `https` URL is drawn only when `AllowRemoteImages` is set, and
   then the viewer loads it.
 - In the [look](./looks) `mermaid`, STM draws what mermaid.js draws for the same source. The default look `stm` does too,
-  apart from the gantt chart, the sequence diagram and the ER diagram, which have an enhanced layout. The [parity report](/parity) gives how close
-  each diagram type comes, and the [comparison](/compare/) shows both drawings of every corpus case.
+  apart from the gantt chart, the sequence diagram, the ER diagram and the XY chart, which have an enhanced layout. The
+  [parity report](/parity) gives how close each diagram type comes, and the [comparison](/compare/) shows both drawings of every corpus case.
 
 ## What it does not do
 

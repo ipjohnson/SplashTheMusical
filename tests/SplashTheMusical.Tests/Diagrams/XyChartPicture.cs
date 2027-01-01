@@ -596,19 +596,3 @@ public sealed class XyChartPicture
 		public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"\"{string.Join('|', Lines)}\" at {Left:0.#},{Top:0.#} to {Right:0.#},{Bottom:0.#}");
 	}
 }
-
-/// <summary>A look that draws XY charts in the enhanced layout, in the colours of another look.</summary>
-public sealed class EnhancedXyChartLook(string name = "enhanced-xychart", IDiagramLook? colors = null) : IDiagramLook
-{
-	public static EnhancedXyChartLook Instance { get; } = new();
-
-	public string Name => name;
-
-	public MermaidValue? ConfigDefaults => colors?.ConfigDefaults;
-
-	public Themes.IThemeProvider? Themes => colors?.Themes;
-
-	public IReadOnlyList<LookClass> Classes => colors?.Classes ?? [];
-
-	public LookOptions Options { get; } = (colors?.Options ?? LookOptions.Default) with { EnhancedTypes = ["xychart"] };
-}

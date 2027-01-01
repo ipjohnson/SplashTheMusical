@@ -86,6 +86,11 @@ internal static class JourneyEnhancedRenderer
 			Straight(svg, line, colors.Middle, "stm-journey-drop", "1 3");
 		}
 
+		foreach (var line in row.Stems)
+		{
+			Straight(svg, line, colors.Quiet, "stm-journey-stem", null);
+		}
+
 		foreach (var band in row.Bands)
 		{
 			Band(svg, band, colors.Tones[DiagramTone.Plain], drawing.CornerRadius);
@@ -116,6 +121,16 @@ internal static class JourneyEnhancedRenderer
 			Face(svg, point, colors.Paint(point.Mood));
 		}
 
+		foreach (var box in row.Panels)
+		{
+			Box(svg, box, colors, drawing.CornerRadius);
+		}
+
+		foreach (var (number, x, y) in row.Notes)
+		{
+			NumberedMark.Write(svg, colors.Tones, number, x, y, fontFamily, measurer);
+		}
+
 		foreach (var mark in row.Marks)
 		{
 			WritePerson(svg, mark.Person, mark.X, mark.Middle, fontFamily, measurer);
@@ -125,6 +140,32 @@ internal static class JourneyEnhancedRenderer
 		{
 			Text(svg, text, fontFamily, measurer);
 		}
+	}
+
+	/// <summary>A card or a cell, with its outline inside its bounds.</summary>
+	private static void Box(SvgWriter svg, in JourneyPanel box, JourneyColors colors, double radius)
+	{
+		var plain = colors.Tones[DiagramTone.Plain];
+		var good = colors.Tones[DiagramTone.Good];
+		var (@class, fill, stroke) = box.Kind switch
+		{
+			JourneyPanelKind.Quote => ("stm-journey-quote-card", colors.Background, colors.Quiet),
+			JourneyPanelKind.Fix => ("stm-journey-fix-card", good.Fill, good.Outline),
+			JourneyPanelKind.Cell => ("stm-journey-cell-box", plain.Fill, colors.Middle),
+			_ => ("stm-journey-cell-empty", "none", colors.Grid),
+		};
+		svg.StartElement(SvgName.Rect);
+		svg.WriteAttribute(SvgName.Class, @class);
+		svg.WriteAttribute(SvgName.X, Round(box.Bounds.MinX + 0.5));
+		svg.WriteAttribute(SvgName.Y, Round(box.Bounds.MinY + 0.5));
+		svg.WriteAttribute(SvgName.Width, Round(box.Bounds.MaxX - box.Bounds.MinX - 1));
+		svg.WriteAttribute(SvgName.Height, Round(box.Bounds.MaxY - box.Bounds.MinY - 1));
+		svg.WriteAttribute("rx", radius);
+		svg.WriteAttribute("ry", radius);
+		svg.WriteAttribute(SvgName.Fill, fill);
+		svg.WriteAttribute(SvgName.Stroke, stroke);
+		svg.WriteAttribute(SvgName.StrokeWidth, 1);
+		svg.EndElement();
 	}
 
 	/// <summary>A section's band. A side where the section goes on in another row is open and has no round corners.</summary>
@@ -210,6 +251,11 @@ internal static class JourneyEnhancedRenderer
 		JourneyTextKind.Task => "stm-journey-task",
 		JourneyTextKind.Score => "stm-journey-score",
 		JourneyTextKind.Axis => "stm-journey-axis",
+		JourneyTextKind.Quote => "stm-journey-quote",
+		JourneyTextKind.FixHeading => "stm-journey-fix-heading",
+		JourneyTextKind.Fix => "stm-journey-fix",
+		JourneyTextKind.Lane => "stm-journey-lane",
+		JourneyTextKind.Cell => "stm-journey-cell",
 		_ => "stm-journey-missing",
 	};
 
@@ -234,7 +280,7 @@ internal static class JourneyEnhancedRenderer
 		var height = JourneyEnhancedLayoutStep.LineHeight(text.Kind);
 		var metrics = measurer.Measure("x", font);
 		var baseline = text.Middle - ((text.Lines.Count - 1) * height / 2) + ((metrics.Ascent - metrics.Descent) / 2);
-		StartText(svg, ClassOf(text.Kind), font, text.Kind == JourneyTextKind.Axis ? "end" : "middle", text.Color);
+		StartText(svg, ClassOf(text.Kind), font, text.Kind switch { JourneyTextKind.Axis => "end", JourneyTextKind.Lane => "start", _ => "middle" }, text.Color);
 		if (text.Lines.Count == 1)
 		{
 			svg.WriteAttribute(SvgName.X, Round(text.X));

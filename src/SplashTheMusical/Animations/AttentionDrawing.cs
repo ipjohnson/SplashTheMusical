@@ -12,9 +12,10 @@ namespace SplashTheMusical.Animations;
 /// meet, which is the whole box of a node, a participant's top box, or a point on an edge or a message.
 /// <see cref="Foot"/> is a second part a leader must not cross, such as a participant's bottom box. <see cref="End"/> is
 /// the part a close focus moves in on instead when what runs to the element is lit too, such as a participant's card
-/// beside its message.
+/// beside its message. <see cref="Beside"/> is what the element has next to its anchor, such as the text at a bar's end,
+/// which a leader that runs over it starts after.
 /// </summary>
-internal readonly struct AttentionPlace(ShapeBounds box, ShapeBounds anchor, ShapeBounds? foot = null, ShapeBounds? end = null)
+internal readonly struct AttentionPlace(ShapeBounds box, ShapeBounds anchor, ShapeBounds? foot = null, ShapeBounds? end = null, ShapeBounds? beside = null)
 {
 	public ShapeBounds Box { get; } = box;
 
@@ -23,6 +24,8 @@ internal readonly struct AttentionPlace(ShapeBounds box, ShapeBounds anchor, Sha
 	public ShapeBounds? Foot { get; } = foot;
 
 	public ShapeBounds? End { get; } = end;
+
+	public ShapeBounds? Beside { get; } = beside;
 }
 
 /// <summary>
@@ -56,6 +59,7 @@ internal readonly struct ViewKey(TimeSpan at, double x, double y, double scale, 
 /// Whether every overlay is drawn, for an output that plays the animation. Otherwise only those that show at the end of
 /// the cycle are.
 /// </param>
+/// <param name="texts">The boxes of the texts that no target names and a leader keeps off where it can, such as a chart's labels.</param>
 internal sealed class AttentionDrawing
 {
 	public const double FontSize = 12;
@@ -92,7 +96,8 @@ internal sealed class AttentionDrawing
 		AnimationRoles roles,
 		ITextMeasurer measurer,
 		string fontFamily,
-		bool all)
+		bool all,
+		IReadOnlyList<ShapeBounds> texts)
 	{
 		_states = states;
 		_roles = roles;
@@ -122,6 +127,11 @@ internal sealed class AttentionDrawing
 					obstacles.Add((element.Element, foot));
 				}
 			}
+		}
+
+		foreach (var text in texts)
+		{
+			obstacles.Add((new AnimationElement("", AnimationElementKind.Overlay), text));
 		}
 
 		var extent = new ShapeBounds(diagram.X, diagram.Y, diagram.X + diagram.Width, diagram.Y + diagram.Height);
@@ -383,12 +393,13 @@ internal sealed class AttentionDrawing
 				_ => Rect(CenterX(anchor) - (width / 2), clear.MaxY + Clearance, width, height),
 			};
 			box = Stack(box, side, shown, callouts);
+			var from = Past(anchor, place.Beside, side);
 			var (start, end) = side switch
 			{
-				Side.Right => (new ShapePoint(anchor.MaxX, CenterY(anchor)), new ShapePoint(box.MinX, CenterY(box))),
-				Side.Left => (new ShapePoint(anchor.MinX, CenterY(anchor)), new ShapePoint(box.MaxX, CenterY(box))),
-				Side.Above => (new ShapePoint(CenterX(anchor), anchor.MinY), new ShapePoint(CenterX(box), box.MaxY)),
-				_ => (new ShapePoint(CenterX(anchor), anchor.MaxY), new ShapePoint(CenterX(box), box.MinY)),
+				Side.Right => (new ShapePoint(from.MaxX, CenterY(anchor)), new ShapePoint(box.MinX, CenterY(box))),
+				Side.Left => (new ShapePoint(from.MinX, CenterY(anchor)), new ShapePoint(box.MaxX, CenterY(box))),
+				Side.Above => (new ShapePoint(CenterX(anchor), from.MinY), new ShapePoint(CenterX(box), box.MaxY)),
+				_ => (new ShapePoint(CenterX(anchor), from.MaxY), new ShapePoint(CenterX(box), box.MinY)),
 			};
 			var crossings = 0;
 			foreach (var (element, obstacle) in obstacles)
@@ -410,10 +421,23 @@ internal sealed class AttentionDrawing
 			}
 		}
 
-		var (chosen, from, to, _) = best!.Value;
+		var (chosen, leaves, arrives, _) = best!.Value;
 		callouts.Add((chosen, shown));
-		var extent = chosen.Add(from.X, from.Y).Add(to.X, to.Y);
-		return new PlacedCallout(Grow(extent, Edge), chosen, lines, from, to);
+		var extent = chosen.Add(leaves.X, leaves.Y).Add(arrives.X, arrives.Y);
+		return new PlacedCallout(Grow(extent, Edge), chosen, lines, leaves, arrives);
+	}
+
+	/// <summary>The anchor, with what stands beside it when a leader that leaves it on <paramref name="side"/> runs over that.</summary>
+	private static ShapeBounds Past(ShapeBounds anchor, ShapeBounds? beside, Side side)
+	{
+		if (beside is not { } box)
+		{
+			return anchor;
+		}
+
+		var (x, y) = (CenterX(anchor), CenterY(anchor));
+		var over = side is Side.Above or Side.Below ? box.MinX <= x && box.MaxX >= x : box.MinY <= y && box.MaxY >= y;
+		return over ? anchor.Union(Grow(box, 2)) : anchor;
 	}
 
 	// Moves the box along its side until it overlaps no callout that shows at the same time.

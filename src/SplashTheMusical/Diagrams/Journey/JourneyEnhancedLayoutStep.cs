@@ -13,7 +13,8 @@ namespace SplashTheMusical.Diagrams.Journey;
 
 /// <summary>
 /// Lays a user journey out as one curve through the scores of its tasks, under a band for each section and over each
-/// task's name and the marks of its people. A long journey wraps into rows.
+/// task's name and the marks of its people. Each quote is a card near its point, which <see cref="JourneyQuotes"/> finds the
+/// place of. The fixes and then the lanes stand under the marks. A long journey wraps into rows.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -51,6 +52,8 @@ internal static class JourneyEnhancedLayoutStep
 
 	/// <summary>The most lines of a name where a narrower column keeps the journey in one row.</summary>
 	private const int MostNameLinesInOneRow = 5;
+	private const double NarrowestColumn = 96;
+	private const double WideColumn = 160;
 	private const double ColumnStep = 16;
 	private const double NamePadding = 12;
 	private const double BandGap = 6;
@@ -62,11 +65,25 @@ internal static class JourneyEnhancedLayoutStep
 	private const double MarkHeight = 20;
 	private const double MarkGap = 4;
 
+	/// <summary>The room between the name of a section and the numbered marks beside it.</summary>
+	private const double BesideGap = 6;
+
+	private const int MostDetailLines = 5;
+
+	/// <summary>The most lines of a quote or a fix where a narrower column keeps the journey in one row.</summary>
+	private const int MostDetailLinesInOneRow = 9;
+	private const double CardPaddingX = 7;
+	private const double CardPaddingY = 5;
+	private const double CellPaddingY = 4;
+	private const double LaneGap = 2;
+	private const string FixHeading = "Fix";
+	private const string NoScore = "No score";
+
+	/// <summary>The widest column of a journey in one row, when its quotes, fixes or lanes need it.</summary>
+	private const double WidestColumn = 224;
+
 	/// <summary>The room at the right for the arrow of a curve that goes on in the next row.</summary>
 	private const double OnwardWidth = 10;
-
-	/// <summary>The widths of a column to choose from.</summary>
-	private static readonly double[] ColumnWidths = BuildColumnWidths();
 
 	public static JourneyLayout Run(JourneyDocument document, DiagramRenderContext context)
 	{
@@ -78,15 +95,14 @@ internal static class JourneyEnhancedLayoutStep
 	public static FontSpec Font(JourneyTextKind kind, string family) => kind switch
 	{
 		JourneyTextKind.Section or JourneyTextKind.Score => new(family, 12, 700),
+		JourneyTextKind.FixHeading or JourneyTextKind.Lane => new(family, 11, 700),
 		JourneyTextKind.Task => new(family, 12),
 		_ => new(family, 11),
 	};
 
-	public static double LineHeight(JourneyTextKind kind) => kind is JourneyTextKind.Axis or JourneyTextKind.Missing ? 14 : 15;
+	public static double LineHeight(JourneyTextKind kind) => kind is JourneyTextKind.Section or JourneyTextKind.Task or JourneyTextKind.Score ? 15 : 14;
 
 	public static FontSpec InitialsFont(string family) => new(family, 10, 700);
-
-	private static double[] BuildColumnWidths() => [96, 96 + ColumnStep, 96 + (2 * ColumnStep), 96 + (3 * ColumnStep), 96 + (4 * ColumnStep)];
 
 	/// <summary>The sections with the same name that follow each other, which have one band.</summary>
 	private sealed class Section(string name, string shown, string? id)
@@ -96,6 +112,9 @@ internal static class JourneyEnhancedLayoutStep
 		public string Shown { get; } = shown;
 
 		public string? Id { get; } = id;
+
+		/// <summary>The numbers of the notes about the section.</summary>
+		public List<int> Notes { get; } = [];
 	}
 
 	/// <summary>A task, or the place of a section that has none.</summary>
@@ -115,7 +134,47 @@ internal static class JourneyEnhancedLayoutStep
 		public List<string> Lines { get; set; } = [];
 
 		/// <summary>The marks in each line of marks.</summary>
-		public List<int> MarkLines { get; } = [];
+		public List<int> MarkLines { get; set; } = [];
+
+		public JourneyTaskDetails Details { get; init; } = new();
+
+		/// <summary>The numbers of the notes about the task.</summary>
+		public List<int> Notes { get; } = [];
+
+		/// <summary>The numbers in each line of them.</summary>
+		public List<int> NoteLines { get; set; } = [];
+
+		public List<string> FixLines { get; set; } = [];
+
+		public JourneyQuote? Quote { get; set; }
+	}
+
+	/// <summary>The name of a section in one row, and the numbers of its notes beside it or under it.</summary>
+	private sealed class BandText(int section, int start, int end, List<string> lines, List<int> noteLines, bool isBeside)
+	{
+		public int Section { get; } = section;
+
+		public int Start { get; } = start;
+
+		public int End { get; } = end;
+
+		public List<string> Lines { get; } = lines;
+
+		public List<int> NoteLines { get; } = noteLines;
+
+		public bool IsBeside { get; } = isBeside;
+	}
+
+	/// <summary>The texts of a lane in one row, by column. A text without lines is an empty cell.</summary>
+	private sealed class LaneSize(List<string> name, List<List<string>> cells)
+	{
+		public List<string> Name { get; } = name;
+
+		public List<List<string>> Cells { get; } = cells;
+
+		public double CellHeight { get; set; }
+
+		public double Height => (Name.Count * LineHeight(JourneyTextKind.Lane)) + LaneGap + CellHeight;
 	}
 
 	/// <summary>A row's columns and the heights of its parts.</summary>
@@ -125,9 +184,24 @@ internal static class JourneyEnhancedLayoutStep
 
 		public int End { get; } = end;
 
-		public List<(int Section, int Start, int End, List<string> Lines)> Bands { get; } = [];
+		public List<BandText> Bands { get; } = [];
 
 		public double BandHeight { get; set; }
+
+		/// <summary>The room over the lines of the scores.</summary>
+		public double Over { get; set; }
+
+		/// <summary>The room under them.</summary>
+		public double Under { get; set; }
+
+		/// <summary>The height of the names and the numbers of the notes under them.</summary>
+		public double NameHeight { get; set; }
+
+		public double MarkHeight { get; set; }
+
+		public double FixHeight { get; set; }
+
+		public List<LaneSize> Lanes { get; } = [];
 
 		public double Height { get; set; }
 	}
@@ -145,6 +219,7 @@ internal static class JourneyEnhancedLayoutStep
 		private readonly List<Column> _columns = [];
 		private readonly List<JourneyPerson> _people = [];
 		private readonly List<RowSize> _rows = [];
+		private readonly JourneyDetails _details = new();
 
 		/// <summary>The curve, in columns across and from the top of the scores down.</summary>
 		private readonly List<JourneyBezier> _curve = [];
@@ -180,8 +255,8 @@ internal static class JourneyEnhancedLayoutStep
 			if (_columns.Count > 0)
 			{
 				PlaceScores();
-				PlaceColumns();
 				FindCurve();
+				PlaceColumns();
 			}
 
 			var title = (_document.DiagramTitle ?? _document.Title) is { } given ? XyChartText.ShownOf(given) : null;
@@ -189,7 +264,7 @@ internal static class JourneyEnhancedLayoutStep
 				person.Name,
 				person.Width,
 				(svg, x, middle) => JourneyEnhancedRenderer.WritePerson(svg, person, x, middle, _family, _measurer)));
-			var words = DiagramFrame.Of(_document.DiagramAnnotations, title, legend, [], []);
+			var words = DiagramFrame.Of(_document.DiagramAnnotations, title, legend, _details.Notes, []);
 			var frame = FrameLayout.Of(words, _width, _height, _colors.Tones, _family, _measurer, _checkpoint);
 			var margin = 0.0;
 			if (frame.PictureX == 0)
@@ -250,14 +325,14 @@ internal static class JourneyEnhancedLayoutStep
 				_checkpoint.Check();
 				if (statement is JourneySection named)
 				{
-					if (section >= 0 && _sections[section].Name == named.Name)
+					if (section < 0 || _sections[section].Name != named.Name)
 					{
-						continue;
+						Close();
+						_sections.Add(new Section(named.Name, XyChartText.ShownOf(named.Name), JourneyAnimation.SectionId(sectionNames, named.Name)));
+						section = _sections.Count - 1;
 					}
 
-					Close();
-					_sections.Add(new Section(named.Name, XyChartText.ShownOf(named.Name), JourneyAnimation.SectionId(sectionNames, named.Name)));
-					section = _sections.Count - 1;
+					_details.AddNotes(named, _sections[section].Notes);
 				}
 				else if (statement is JourneyTask task)
 				{
@@ -267,7 +342,9 @@ internal static class JourneyEnhancedLayoutStep
 						Id = JourneyAnimation.TaskId(tasks++),
 						Name = XyChartText.ShownOf(task.Name),
 						Score = Math.Abs(score) <= XyChartSteps.Largest ? score : null,
+						Details = _details.Read(task),
 					});
+					_details.AddNotes(task, _columns[^1].Notes);
 					var marks = new List<int>();
 					foreach (var person in task.People)
 					{
@@ -375,7 +452,7 @@ internal static class JourneyEnhancedLayoutStep
 				}
 
 				var y = HeightOf(score);
-				var reach = Reach(score);
+				var reach = Reach();
 				_padTop = Math.Max(_padTop, (score == _highest ? reach : RadiusOf(score) + FaceGap) - y);
 				_padBottom = Math.Max(_padBottom, (score == _lowest ? reach : RadiusOf(score) + FaceGap) - (_scoresHeight - y));
 			}
@@ -386,7 +463,7 @@ internal static class JourneyEnhancedLayoutStep
 		}
 
 		/// <summary>How far a point that stands out reaches from its middle, with its score.</summary>
-		private static double Reach(double score) => LargeRadius + ScoreGap + LineHeight(JourneyTextKind.Score);
+		private static double Reach() => LargeRadius + ScoreGap + LineHeight(JourneyTextKind.Score);
 
 		private bool Stands(double score) => score == _lowest || score == _highest;
 
@@ -408,14 +485,23 @@ internal static class JourneyEnhancedLayoutStep
 		{
 			var numbers = _columns.ConvertAll(static c => c.Section);
 			var page = Math.Min(_conf.UseWidth ?? PageWidth, 1e6) - (2 * FrameLayout.Margin) - _axisWidth - OnwardWidth;
-			var width = ColumnWidths[^1];
-			foreach (var candidate in ColumnWidths)
+			var width = NarrowestColumn;
+			while (true)
 			{
-				if (Fits(candidate, _columns.Count * candidate <= page && _columns.Count * (candidate + ColumnStep) > page ? MostNameLinesInOneRow : MostNameLines))
+				// The widest column that keeps the journey in one row may have longer texts.
+				var isLast = _columns.Count * width <= page && _columns.Count * (width + ColumnStep) > page;
+				if (Fits(width, isLast ? MostNameLinesInOneRow : MostNameLines) && DetailsFit(width, isLast ? MostDetailLinesInOneRow : MostDetailLines))
 				{
-					width = candidate;
 					break;
 				}
+
+				var next = width + ColumnStep;
+				if (next > WideColumn && (next > WidestColumn || _columns.Count * next > page || !HasDetails()))
+				{
+					break;
+				}
+
+				width = next;
 			}
 
 			foreach (var column in _columns)
@@ -436,12 +522,16 @@ internal static class JourneyEnhancedLayoutStep
 			foreach (var column in _columns)
 			{
 				column.Lines = Wrap(column.Name, width - NamePadding, JourneyTextKind.Task);
-				PlaceMarks(column);
+				column.FixLines = Wrap(column.Details.Fix ?? "", width - BandGap - (2 * CardPaddingX), JourneyTextKind.Fix);
+				column.MarkLines = LinesOf(column.People.ConvertAll(static p => p.Width), width - NamePadding);
+				column.NoteLines = LinesOf(column.Notes.ConvertAll(NoteWidth), width - NamePadding);
 			}
 
 			var breaks = JourneyRows.Breaks(numbers, most, _checkpoint);
+			var quotes = Quotes();
 			for (var i = 1; i < breaks.Count; i++)
 			{
+				PlaceQuotes(quotes, breaks[i - 1], breaks[i]);
 				var row = Measured(breaks[i - 1], breaks[i]);
 				_rows.Add(row);
 				_width = Math.Max(_width, _axisWidth + ((row.End - row.Start) * width) + (i + 1 < breaks.Count ? OnwardWidth : 0));
@@ -484,31 +574,151 @@ internal static class JourneyEnhancedLayoutStep
 			return Wrap(text, width, kind).Count <= lines;
 		}
 
-		private void PlaceMarks(Column column)
+		private bool HasDetails()
 		{
-			var used = 0.0;
-			foreach (var person in column.People)
+			if (_details.Lanes.Count > 0)
 			{
-				if (column.MarkLines.Count == 0 || used + MarkGap + person.Width > _columnWidth - NamePadding)
+				return true;
+			}
+
+			foreach (var column in _columns)
+			{
+				if (column.Details.Quote is not null || column.Details.Fix is not null)
 				{
-					column.MarkLines.Add(0);
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		/// <summary>Whether a column's width breaks no word of a quote, a fix or a lane, and gives none more than <paramref name="lines"/> lines.</summary>
+		private bool DetailsFit(double width, int lines)
+		{
+			foreach (var column in _columns)
+			{
+				_checkpoint.Check();
+				var (quote, fix) = (column.Details.Quote, column.Details.Fix);
+				if ((quote is not null && !Fits(JourneyQuotes.Marked(quote), width - (2 * JourneyQuotes.Inset) - (2 * JourneyQuotes.PaddingX), JourneyTextKind.Quote, lines))
+					|| (fix is not null && !Fits(fix, width - BandGap - (2 * CardPaddingX), JourneyTextKind.Fix, lines)))
+				{
+					return false;
+				}
+
+				for (var i = 0; i < _details.Lanes.Count; i++)
+				{
+					if (column.Details.Cells.TryGetValue(i, out var cell) && !Fits(cell, width - BandGap - (2 * CardPaddingX), JourneyTextKind.Cell, lines))
+					{
+						return false;
+					}
+				}
+			}
+
+			return true;
+		}
+
+		private double NoteWidth(int number) => NumberedMark.Width(number, _family, _measurer);
+
+		/// <summary>How many marks stand in each line of them, each line as long as it can be.</summary>
+		private static List<int> LinesOf(List<double> widths, double most)
+		{
+			var lines = new List<int>();
+			var used = 0.0;
+			foreach (var width in widths)
+			{
+				if (lines.Count == 0 || used + MarkGap + width > most)
+				{
+					lines.Add(0);
 					used = -MarkGap;
 				}
 
-				used += MarkGap + person.Width;
-				column.MarkLines[^1]++;
+				used += MarkGap + width;
+				lines[^1]++;
+			}
+
+			return lines;
+		}
+
+		private static double HeightOfLines(List<int> lines, double height) => lines.Count == 0 ? 0 : (lines.Count * (height + MarkGap)) - MarkGap;
+
+		/// <summary>What the quotes keep off and lead to, or <c>null</c> when the journey has none.</summary>
+		private JourneyQuotes? Quotes()
+		{
+			if (!_columns.Exists(static c => c.Details.Quote is not null))
+			{
+				return null;
+			}
+
+			var quotes = new JourneyQuotes(_columns.Count, _columnWidth, _curve, Font(JourneyTextKind.Quote, _family), _measurer, _checkpoint);
+			for (var i = 0; i < _columns.Count; i++)
+			{
+				var column = _columns[i];
+				var center = (i + 0.5) * _columnWidth;
+				JourneyAnchor anchor;
+				if (column.Score is { } score)
+				{
+					var (y, radius) = (HeightOf(score), RadiusOf(score));
+					var (above, below) = (score == _highest ? Reach() : radius, score == _lowest ? Reach() : radius);
+					quotes.Block(i, new ShapeBounds(center - radius, y - radius, center + radius, y + radius));
+					if (Stands(score))
+					{
+						var half = (WidthOf(ScoreText(score), JourneyTextKind.Score) / 2) + 3;
+						quotes.Block(i, new ShapeBounds(center - half, y - above, center + half, y + below));
+					}
+
+					anchor = new JourneyAnchor(y - above, y + below, score >= Middle);
+				}
+				else if (column.Id is not null)
+				{
+					var (y, half) = (_scoresHeight / 2, LineHeight(JourneyTextKind.Missing) / 2);
+					var side = (WidthOf(NoScore, JourneyTextKind.Missing) / 2) + 3;
+					anchor = new JourneyAnchor(y - half, y + half, true);
+					quotes.Block(i, new ShapeBounds(center - side, anchor.Top, center + side, anchor.Bottom));
+				}
+				else
+				{
+					continue;
+				}
+
+				if (column.Details.Quote is not null)
+				{
+					quotes.Add(i, anchor);
+				}
+			}
+
+			return quotes;
+		}
+
+		private void PlaceQuotes(JourneyQuotes? quotes, int start, int end)
+		{
+			for (var i = start; quotes is not null && i < end; i++)
+			{
+				if (_columns[i].Details.Quote is { } quote)
+				{
+					_columns[i].Quote = quotes.Place(i, quote, start, end, _padTop, _padBottom, _scoresHeight);
+				}
 			}
 		}
 
 		private RowSize Measured(int start, int end)
 		{
-			var row = new RowSize(start, end);
-			var (names, marks) = (0, 0);
+			var row = new RowSize(start, end) { Over = _padTop, Under = _padBottom };
 			for (var i = start; i < end; i++)
 			{
 				var column = _columns[i];
-				names = Math.Max(names, column.Lines.Count);
-				marks = Math.Max(marks, column.MarkLines.Count);
+				row.NameHeight = Math.Max(row.NameHeight, NameHeightOf(column) + HeightOfLines(column.NoteLines, NumberedMark.Height));
+				row.MarkHeight = Math.Max(row.MarkHeight, HeightOfLines(column.MarkLines, MarkHeight));
+				if (column.FixLines.Count > 0)
+				{
+					row.FixHeight = Math.Max(row.FixHeight, FixHeightOf(column));
+				}
+
+				if (column.Quote is { } quote)
+				{
+					row.Over = Math.Max(row.Over, -quote.Box.MinY);
+					row.Under = Math.Max(row.Under, quote.Box.MaxY - _scoresHeight);
+				}
+
 				if (row.Bands.Count > 0 && row.Bands[^1].Section == column.Section)
 				{
 					continue;
@@ -522,16 +732,109 @@ internal static class JourneyEnhancedLayoutStep
 
 				if (column.Section >= 0)
 				{
-					var lines = Wrap(_sections[column.Section].Shown, ((last - i) * _columnWidth) - BandGap - (2 * BandPaddingX), JourneyTextKind.Section);
-					row.Bands.Add((column.Section, i, last, lines));
-					row.BandHeight = Math.Max(row.BandHeight, (Math.Max(1, lines.Count) * LineHeight(JourneyTextKind.Section)) + (2 * BandPaddingY));
+					var band = BandOf(column.Section, i, last);
+					row.Bands.Add(band);
+					row.BandHeight = Math.Max(row.BandHeight, BandTextHeight(band) + (2 * BandPaddingY));
 				}
 			}
 
-			row.Height = (row.BandHeight > 0 ? row.BandHeight + PartGap : 0) + _padTop + _scoresHeight + _padBottom
-				+ (names > 0 ? PartGap + (names * LineHeight(JourneyTextKind.Task)) : 0)
-				+ (marks > 0 ? PartGap + (marks * (MarkHeight + MarkGap)) - MarkGap : 0);
+			MeasureLanes(row);
+			row.Height = (row.BandHeight > 0 ? row.BandHeight + PartGap : 0) + row.Over + _scoresHeight + row.Under;
+			foreach (var part in (ReadOnlySpan<double>)[row.NameHeight, row.MarkHeight, row.FixHeight])
+			{
+				row.Height += part > 0 ? PartGap + part : 0;
+			}
+
+			foreach (var lane in row.Lanes)
+			{
+				row.Height += PartGap + lane.Height;
+			}
+
 			return row;
+		}
+
+		/// <summary>The height of a name, with the room between it and the numbers under it.</summary>
+		private static double NameHeightOf(Column column) =>
+			(column.Lines.Count * LineHeight(JourneyTextKind.Task)) + (column.Lines.Count > 0 && column.NoteLines.Count > 0 ? MarkGap : 0);
+
+		private static double FixHeightOf(Column column) =>
+			LineHeight(JourneyTextKind.FixHeading) + (column.FixLines.Count * LineHeight(JourneyTextKind.Fix)) + (2 * CardPaddingY);
+
+		/// <summary>The name of a section in a row. The numbers of its notes stand beside it unless the name needs more lines then.</summary>
+		private BandText BandOf(int section, int start, int end)
+		{
+			var room = ((end - start) * _columnWidth) - BandGap - (2 * BandPaddingX);
+			var shown = _sections[section].Shown;
+			var lines = Wrap(shown, room, JourneyTextKind.Section);
+
+			// A section that goes on in another row has its notes where it starts.
+			if (_sections[section].Notes.Count == 0 || (start > 0 && _columns[start - 1].Section == section))
+			{
+				return new BandText(section, start, end, lines, [], false);
+			}
+
+			var widths = _sections[section].Notes.ConvertAll(NoteWidth);
+			if (LinesOf(widths, room) is { Count: 1 } one && lines.Count > 0)
+			{
+				var narrow = room - BesideGap - WidthOf(widths, 0, widths.Count);
+				if (narrow >= WidestWord(shown) && Wrap(shown, narrow, JourneyTextKind.Section) is var beside && beside.Count == lines.Count)
+				{
+					return new BandText(section, start, end, beside, one, true);
+				}
+			}
+
+			return new BandText(section, start, end, lines, LinesOf(widths, room), false);
+		}
+
+		private double WidestWord(string text)
+		{
+			var widest = 0.0;
+			foreach (var word in text.AsSpan().SplitAny(" \t\r\n"))
+			{
+				widest = Math.Max(widest, WidthOf(text[word], JourneyTextKind.Section));
+			}
+
+			return widest;
+		}
+
+		/// <summary>The width of some marks in one line.</summary>
+		private static double WidthOf(List<double> widths, int start, int end)
+		{
+			var width = -MarkGap;
+			for (var i = start; i < end; i++)
+			{
+				width += MarkGap + widths[i];
+			}
+
+			return width;
+		}
+
+		private static double BandTextHeight(BandText band)
+		{
+			var name = Math.Max(1, band.Lines.Count) * LineHeight(JourneyTextKind.Section);
+			var notes = HeightOfLines(band.NoteLines, NumberedMark.Height);
+			return band.IsBeside ? Math.Max(name, notes)
+				: band.Lines.Count == 0 && notes > 0 ? notes
+				: name + (notes > 0 ? MarkGap + notes : 0);
+		}
+
+		private void MeasureLanes(RowSize row)
+		{
+			for (var i = 0; i < _details.Lanes.Count; i++)
+			{
+				var cells = new List<List<string>>();
+				var most = 1;
+				for (var column = row.Start; column < row.End; column++)
+				{
+					_checkpoint.Check();
+					var lines = _columns[column].Details.Cells.TryGetValue(i, out var cell) ? Wrap(cell, _columnWidth - BandGap - (2 * CardPaddingX), JourneyTextKind.Cell) : [];
+					cells.Add(lines);
+					most = Math.Max(most, lines.Count);
+				}
+
+				var name = Wrap(_details.Lanes[i], ((row.End - row.Start) * _columnWidth) - BandGap, JourneyTextKind.Lane);
+				row.Lanes.Add(new LaneSize(name, cells) { CellHeight = (most * LineHeight(JourneyTextKind.Cell)) + (2 * CellPaddingY) });
+			}
 		}
 
 		/// <summary>The curve through the points, as <c>d3.curveMonotoneX</c> finds its slopes.</summary>
@@ -596,8 +899,9 @@ internal static class JourneyEnhancedLayoutStep
 			var right = start + ((size.End - size.Start) * _columnWidth);
 			var bottom = top + size.Height;
 			double CenterOf(int column) => start + ((column - size.Start + 0.5) * _columnWidth);
-			foreach (var (section, from, to, lines) in size.Bands)
+			foreach (var band in size.Bands)
 			{
+				var (section, from, to) = (band.Section, band.Start, band.End);
 				var opens = from == 0 || _columns[from - 1].Section != section;
 				var closes = to == _columns.Count || _columns[to].Section != section;
 				var box = new ShapeBounds(
@@ -606,43 +910,41 @@ internal static class JourneyEnhancedLayoutStep
 					start + ((to - size.Start) * _columnWidth) - (BandGap / 2),
 					top + size.BandHeight);
 				row.Bands.Add(new JourneyBand(_sections[section].Id, box, opens, closes));
-				if (lines.Count > 0)
+				DrawBandText(row, band, box);
+			}
+
+			var scores = top + (size.BandHeight > 0 ? size.BandHeight + PartGap : 0) + size.Over;
+			var floor = scores + _scoresHeight + size.Under;
+			var cards = DrawQuotes(row, size, start, scores);
+			var marks = floor + PartGap + (size.NameHeight > 0 ? size.NameHeight + PartGap : 0);
+			var fixes = marks + (size.MarkHeight > 0 ? size.MarkHeight + PartGap : 0);
+			var gaps = new List<ShapeBounds>(cards);
+			for (var i = size.Start; i < size.End; i++)
+			{
+				_checkpoint.Check();
+				var column = _columns[i];
+				DrawScore(row, column, CenterOf(i), scores, floor, gaps, cards);
+				if (column.Lines.Count > 0)
 				{
-					row.Texts.Add(new JourneyText(JourneyTextKind.Section, lines, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, _colors.Tones[DiagramTone.Plain].Text));
+					row.Texts.Add(new JourneyText(JourneyTextKind.Task, column.Lines, CenterOf(i), floor + PartGap + (column.Lines.Count * LineHeight(JourneyTextKind.Task) / 2), _colors.Text));
+				}
+
+				DrawNotes(row, column.Notes, column.NoteLines, CenterOf(i), floor + PartGap + NameHeightOf(column));
+				DrawMarks(row, column, CenterOf(i), marks);
+				if (column.FixLines.Count > 0)
+				{
+					DrawFix(row, column, CenterOf(i), fixes);
 				}
 			}
 
-			var scores = top + (size.BandHeight > 0 ? size.BandHeight + PartGap : 0) + _padTop;
+			var lanes = DrawLanes(row, size, start, fixes + (size.FixHeight > 0 ? size.FixHeight + PartGap : 0));
 			for (var i = size.Start + 1; i < size.End; i++)
 			{
 				if (_columns[i].Section != _columns[i - 1].Section)
 				{
 					var x = start + ((i - size.Start) * _columnWidth);
-					row.Borders.Add(new JourneyStroke(x, top + size.BandHeight, x, bottom));
+					AddUpright(row.Borders, x, top + size.BandHeight, bottom, [.. cards, .. lanes], 0);
 				}
-			}
-
-			var names = scores + _scoresHeight + _padBottom + PartGap;
-			var nameLines = 0;
-			for (var i = size.Start; i < size.End; i++)
-			{
-				nameLines = Math.Max(nameLines, _columns[i].Lines.Count);
-			}
-
-			var nameHeight = LineHeight(JourneyTextKind.Task);
-			var marks = names + (nameLines > 0 ? (nameLines * nameHeight) + PartGap : 0);
-			var gaps = new List<ShapeBounds>();
-			for (var i = size.Start; i < size.End; i++)
-			{
-				_checkpoint.Check();
-				var column = _columns[i];
-				DrawScore(row, column, CenterOf(i), scores, gaps);
-				if (column.Lines.Count > 0)
-				{
-					row.Texts.Add(new JourneyText(JourneyTextKind.Task, column.Lines, CenterOf(i), names + (column.Lines.Count * nameHeight / 2), _colors.Text));
-				}
-
-				DrawMarks(row, column, CenterOf(i), marks);
 			}
 
 			DrawGrid(row, gaps, start, right, scores);
@@ -650,14 +952,155 @@ internal static class JourneyEnhancedLayoutStep
 			return row;
 		}
 
-		private void DrawScore(JourneyRow row, Column column, double center, double top, List<ShapeBounds> gaps)
+		/// <summary>The name of a section in its band, with the numbers of its notes.</summary>
+		private void DrawBandText(JourneyRow row, BandText band, ShapeBounds box)
+		{
+			var (center, middle) = ((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2);
+			var top = middle - (BandTextHeight(band) / 2);
+			var notes = _sections[band.Section].Notes;
+			var height = band.Lines.Count * LineHeight(JourneyTextKind.Section);
+			if (band.IsBeside)
+			{
+				var marks = WidthOf(notes.ConvertAll(NoteWidth), 0, notes.Count);
+				var half = (WrappedText.Widest(band.Lines, Font(JourneyTextKind.Section, _family), _measurer) + BesideGap + marks) / 2;
+				DrawNotes(row, notes, band.NoteLines, center + half - (marks / 2), middle - (NumberedMark.Height / 2));
+				center -= (BesideGap + marks) / 2;
+			}
+			else
+			{
+				DrawNotes(row, notes, band.NoteLines, center, top + (height > 0 ? height + MarkGap : 0));
+				middle = top + (height / 2);
+			}
+
+			if (band.Lines.Count > 0)
+			{
+				row.Texts.Add(new JourneyText(JourneyTextKind.Section, band.Lines, center, middle, _colors.Tones[DiagramTone.Plain].Text));
+			}
+		}
+
+		/// <summary>The numbered marks of some notes, in lines around <paramref name="center"/>.</summary>
+		private void DrawNotes(JourneyRow row, List<int> numbers, List<int> lines, double center, double top)
+		{
+			var widths = numbers.ConvertAll(NoteWidth);
+			var at = 0;
+			foreach (var count in lines)
+			{
+				var x = center - (WidthOf(widths, at, at + count) / 2);
+				for (var end = at + count; at < end; at++)
+				{
+					row.Notes.Add((numbers[at], x + (widths[at] / 2), top + (NumberedMark.Height / 2)));
+					x += widths[at] + MarkGap;
+				}
+
+				top += NumberedMark.Height + MarkGap;
+			}
+		}
+
+		/// <summary>Draws the quotes of a row and gives the places of their cards.</summary>
+		private List<ShapeBounds> DrawQuotes(JourneyRow row, RowSize size, double left, double top)
+		{
+			var cards = new List<ShapeBounds>();
+			left -= size.Start * _columnWidth;
+			for (var i = size.Start; i < size.End; i++)
+			{
+				if (_columns[i].Quote is not { } quote)
+				{
+					continue;
+				}
+
+				var card = new ShapeBounds(left + quote.Box.MinX, top + quote.Box.MinY, left + quote.Box.MaxX, top + quote.Box.MaxY);
+				var x = left + quote.StemX;
+				var end = top + quote.StemY;
+				cards.Add(card);
+				row.Panels.Add(new JourneyPanel(JourneyPanelKind.Quote, card));
+				row.Stems.Add(quote.IsAbove ? new JourneyStroke(x, card.MaxY, x, end - 2) : new JourneyStroke(x, end + 2, x, card.MinY));
+				row.Texts.Add(new JourneyText(JourneyTextKind.Quote, quote.Lines, (card.MinX + card.MaxX) / 2, (card.MinY + card.MaxY) / 2, _colors.Text));
+			}
+
+			return cards;
+		}
+
+		private void DrawFix(JourneyRow row, Column column, double center, double top)
+		{
+			var half = (_columnWidth - BandGap) / 2;
+			var heading = LineHeight(JourneyTextKind.FixHeading);
+			var color = _colors.Tones[DiagramTone.Good].Text;
+			row.Panels.Add(new JourneyPanel(JourneyPanelKind.Fix, new ShapeBounds(center - half, top, center + half, top + FixHeightOf(column))));
+			top += CardPaddingY;
+			row.Texts.Add(new JourneyText(JourneyTextKind.FixHeading, [FixHeading], center, top + (heading / 2), _colors.Tones[DiagramTone.Good].Label));
+			row.Texts.Add(new JourneyText(JourneyTextKind.Fix, column.FixLines, center, top + heading + (column.FixLines.Count * LineHeight(JourneyTextKind.Fix) / 2), color));
+		}
+
+		/// <summary>Draws a cell of each lane under each task, and gives the places that no upright line crosses.</summary>
+		private List<ShapeBounds> DrawLanes(JourneyRow row, RowSize size, double left, double top)
+		{
+			var names = new List<ShapeBounds>();
+			foreach (var lane in size.Lanes)
+			{
+				var height = lane.Name.Count * LineHeight(JourneyTextKind.Lane);
+				if (height > 0)
+				{
+					var x = left + (BandGap / 2);
+					row.Texts.Add(new JourneyText(JourneyTextKind.Lane, lane.Name, x, top + (height / 2), _colors.Quiet));
+					names.Add(new ShapeBounds(x, top, x + WrappedText.Widest(lane.Name, Font(JourneyTextKind.Lane, _family), _measurer), top + height));
+				}
+
+				top += height + LaneGap;
+				for (var i = size.Start; i < size.End; i++)
+				{
+					if (_columns[i].Id is null)
+					{
+						continue;
+					}
+
+					var lines = lane.Cells[i - size.Start];
+					var box = new ShapeBounds(
+						left + ((i - size.Start) * _columnWidth) + (BandGap / 2),
+						top,
+						left + ((i + 1 - size.Start) * _columnWidth) - (BandGap / 2),
+						top + lane.CellHeight);
+					row.Panels.Add(new JourneyPanel(lines.Count > 0 ? JourneyPanelKind.Cell : JourneyPanelKind.EmptyCell, box));
+					if (lines.Count > 0)
+					{
+						row.Texts.Add(new JourneyText(JourneyTextKind.Cell, lines, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, _colors.Tones[DiagramTone.Plain].Text));
+					}
+				}
+
+				top += lane.CellHeight + PartGap;
+			}
+
+			return names;
+		}
+
+		/// <summary>Adds the parts of an upright line that none of <paramref name="boxes"/> covers, each of <paramref name="least"/> or longer.</summary>
+		private static void AddUpright(List<JourneyStroke> lines, double x, double top, double bottom, List<ShapeBounds> boxes, double least)
+		{
+			var over = boxes.FindAll(b => b.MinX < x && b.MaxX > x && b.MaxY > top && b.MinY < bottom);
+			over.Sort(static (a, b) => a.MinY.CompareTo(b.MinY));
+			foreach (var box in over)
+			{
+				if (box.MinY - top > least)
+				{
+					lines.Add(new JourneyStroke(x, top, x, box.MinY));
+				}
+
+				top = Math.Max(top, box.MaxY);
+			}
+
+			if (bottom - top > least)
+			{
+				lines.Add(new JourneyStroke(x, top, x, bottom));
+			}
+		}
+
+		private void DrawScore(JourneyRow row, Column column, double center, double top, double floor, List<ShapeBounds> gaps, List<ShapeBounds> cards)
 		{
 			var line = LineHeight(JourneyTextKind.Score);
 			if (column.Score is not { } score)
 			{
 				if (column.Id is not null)
 				{
-					Text(JourneyTextKind.Missing, "No score", top + (_scoresHeight / 2), _colors.Quiet);
+					Text(JourneyTextKind.Missing, NoScore, top + (_scoresHeight / 2), _colors.Quiet);
 				}
 
 				return;
@@ -674,14 +1117,12 @@ internal static class JourneyEnhancedLayoutStep
 				var away = radius + ScoreGap + (line / 2);
 				var below = score == _lowest;
 				Text(JourneyTextKind.Score, ScoreText(score), below ? y + away : y - away, mood == JourneyMood.Ambivalent ? _colors.Text : _colors.Paint(mood).Label);
-				end = below ? y + Reach(score) : end;
+				end = below ? y + Reach() : end;
 			}
 
-			var floor = top + _scoresHeight + _padBottom;
-			if (floor - end >= LeastDrop)
-			{
-				row.Drops.Add(new JourneyStroke(center, end + 2, center, floor));
-			}
+			// The line to the quote takes the place of the one to the task, down to the card.
+			var from = column.Quote is { IsAbove: false } quote ? top + quote.Box.MaxY : end + 2;
+			AddUpright(row.Drops, center, from, floor, cards, LeastDrop - 2 - 1e-6);
 
 			void Text(JourneyTextKind kind, string text, double middle, string color)
 			{
@@ -718,12 +1159,11 @@ internal static class JourneyEnhancedLayoutStep
 
 		private void DrawGrid(JourneyRow row, List<ShapeBounds> gaps, double left, double right, double top)
 		{
+			gaps.Sort(static (a, b) => a.MinX.CompareTo(b.MinX));
 			for (var i = 0; i < _steps.Count; i++)
 			{
 				var y = top + HeightOf(_steps[i]);
 				var from = left;
-
-				// The texts stand in columns from left to right, so the parts do too.
 				foreach (var gap in gaps)
 				{
 					if (gap.MinY < y && gap.MaxY > y)

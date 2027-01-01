@@ -51,7 +51,7 @@ void main() {
 
 | Look | What it draws |
 |---|---|
-| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram and the ER diagram. It draws every other type as `mermaid` does |
+| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram, the ER diagram and the XY chart. It draws every other type as `mermaid` does |
 | `mermaid` | What mermaid.js draws, in every type |
 
 Every look of STM's own draws a gantt chart in the enhanced layout too. Each task's name stands in a column at the left,
@@ -81,6 +81,13 @@ the columns that need care and put tables in a group:
 
 The tables of a [SQL file](./schema-documents#sql) are drawn the same way. An ER diagram whose config has
 [`look: handDrawn`](#light-and-heavy-handdrawn-drawing) keeps mermaid.js's layout.
+
+An XY chart is drawn in the enhanced layout too. Its axes have round steps, and the bars of several series stand side by
+side. Each line has its name at its end. Comments draw a target, name what happened at a category, and call out a value:
+
+<<< @/.vitepress/theme/diagrams/library-loans.mmd{mermaid}
+
+<LookDiagram look="calm" diagram="loans" />
 
 [The enhanced layouts](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/enhanced-diagrams.md#each-types-words)
 list the words of each type.

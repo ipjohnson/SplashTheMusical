@@ -179,8 +179,10 @@ public class DiagramTonesTests
 	[VerifyTest]
 	public void AValueIsReadableOnItsBarAndAboveItOnADarkLook()
 	{
-		string Render(string extra, string variables = "") => Mermaid.Default.RenderSvg(
-			"---\nconfig:\n  xyChart:\n    showDataLabel: true\n" + extra + variables + "---\n" + Chart, new RenderOptions { Look = "midnight" });
+		// The layout of mermaid.js draws the values in the colours of the theme.
+		var host = new Mermaid(new MermaidOptions { Look = "midnight-plain" }, looks: [new PlainMidnight()]);
+		string Render(string extra, string variables = "") => host.RenderSvg(
+			"---\nconfig:\n  xyChart:\n    showDataLabel: true\n" + extra + variables + "---\n" + Chart);
 		var theme = Mermaid.Default.ResolveStyles("xychart", new RenderOptions { Look = "midnight" }).Config.ThemeVariables!["xyChart"]!;
 		var inside = $"fill=\"{theme["dataLabelColor"]!.String}\"";
 		var outside = "    showDataLabelOutsideBar: true\n";
@@ -254,5 +256,19 @@ public class DiagramTonesTests
 		svg.WriteAttribute("viewBox", "0 0 300 120");
 		draw();
 		svg.EndElement();
+	}
+
+	/// <summary>A host's look in the colours of midnight that turns no enhanced layout on.</summary>
+	private sealed class PlainMidnight : IDiagramLook
+	{
+		public string Name => "midnight-plain";
+
+		public MermaidValue? ConfigDefaults => StmLook.Midnight.ConfigDefaults;
+
+		public Themes.IThemeProvider? Themes => StmLook.Midnight.Themes;
+
+		public IReadOnlyList<LookClass> Classes => StmLook.Midnight.Classes;
+
+		public LookOptions Options { get; } = StmLook.Midnight.Options with { EnhancedTypes = [] };
 	}
 }

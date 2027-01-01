@@ -50,3 +50,7 @@ user-journey/parser-journey-004	pass
 user-journey/parser-journey-005	pass
 user-journey/parser-journey-006	pass
 user-journey/parser-journey-007	pass
+user-journey/stm-journey-allotment-long	fail
+user-journey/stm-journey-ferry-dark	pass
+user-journey/stm-journey-library	pass
+user-journey/stm-journey-museum-long-texts	pass

@@ -73,6 +73,12 @@ internal sealed class MessageOverlay(string id, AnimationElement owner, MessageO
 
 	/// <summary>Whether a value's pill goes right of <see cref="Start"/>, beside a bar that lies, rather than above it.</summary>
 	public bool Beside { get; init; }
+
+	/// <summary>Whether a value's pill goes on the other side: left of <see cref="Start"/>, or under it.</summary>
+	public bool Behind { get; init; }
+
+	/// <summary>The place along the bar that a value's pill does not pass, or <c>null</c>.</summary>
+	public double? Limit { get; init; }
 }
 
 /// <summary>
@@ -171,6 +177,7 @@ internal sealed class AnimationMessages
 		var overlays = new List<MessageOverlay>();
 		var counters = new Dictionary<string, int>(StringComparer.Ordinal);
 		var moves = new List<AnimationTrack>();
+		var merges = new List<(AnimationElement Element, List<(TimeSpan At, double Factor)> Factor)>();
 		foreach (var track in animation.Tracks)
 		{
 			if (track.Property == AnimationProperty.Move)
@@ -200,7 +207,7 @@ internal sealed class AnimationMessages
 			{
 				if (bars is not null)
 				{
-					AnimationBars.Lower(track, bars, tracks, overlays, Name);
+					AnimationBars.Lower(track, animation.Tracks, bars, tracks, overlays, merges, Name);
 				}
 
 				continue;
@@ -225,7 +232,7 @@ internal sealed class AnimationMessages
 		}
 
 		var below = moves.Count > 0 && board is not null ? AnimationMoves.Lower(moves, board, tracks, overlays, Name) : 0;
-		return new AnimationMessages(animation with { Tracks = tracks }, overlays, below);
+		return new AnimationMessages(animation with { Tracks = merges.Count == 0 ? tracks : FocusLowering.MergeAll(tracks, merges) }, overlays, below);
 
 		string Name(AnimationElement owner, string kind)
 		{
@@ -236,7 +243,7 @@ internal sealed class AnimationMessages
 		}
 	}
 
-	private static bool Holds(IReadOnlyList<AnimationElement> elements, AnimationElement element)
+	internal static bool Holds(IReadOnlyList<AnimationElement> elements, AnimationElement element)
 	{
 		for (var i = 0; i < elements.Count; i++)
 		{

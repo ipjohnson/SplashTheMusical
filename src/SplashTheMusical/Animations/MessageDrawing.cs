@@ -121,7 +121,7 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 
 	/// <summary>
 	/// Writes each value the bar with the id holds still at, a pill above the end the value reaches, or right of it on a
-	/// bar that lies.
+	/// bar that lies, and on the other side for a bar that grows down or to the left.
 	/// </summary>
 	public void WriteValues(SvgWriter svg, string ownerId)
 	{
@@ -137,13 +137,22 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 			if (overlay.Beside)
 			{
 				var width = measurer.Measure(overlay.Token.Text, new FontSpec(fontFamily, StateDrawing.FontSize)).Width + (2 * PillPadding);
-				WritePill(svg, overlay.Token, x + ValueGap + (width / 2), y);
+				x = overlay.Behind ? x - ValueGap - (width / 2) : x + ValueGap + (width / 2);
+				if (overlay.Limit is { } limit)
+				{
+					x = overlay.Behind ? Math.Max(x, limit + (width / 2)) : Math.Min(x, limit - (width / 2));
+				}
 			}
 			else
 			{
-				WritePill(svg, overlay.Token, x, y - ValueGap - (PillHeight / 2));
+				y = overlay.Behind ? y + ValueGap + (PillHeight / 2) : y - ValueGap - (PillHeight / 2);
+				if (overlay.Limit is { } limit)
+				{
+					y = overlay.Behind ? Math.Min(y, limit - (PillHeight / 2)) : Math.Max(y, limit + (PillHeight / 2));
+				}
 			}
 
+			WritePill(svg, overlay.Token, x, y);
 			End(svg, overlay);
 		}
 	}

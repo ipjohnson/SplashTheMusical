@@ -295,17 +295,10 @@ internal static partial class XyChartEnhancedLayoutStep
 					Texture = isBar ? (BarTexture)(drawnBars % 4) : null,
 					Marker = isBar ? PointMarker.None : (PointMarker)(1 + (lines % 6)),
 				};
-				var count = _names is null ? plot.Data.Count : Math.Min(plot.Data.Count, _names.Count);
-				var values = new List<double?>(count);
-				for (var k = 0; k < count; k++)
-				{
-					values.Add(plot.Data[k].Value is { } value && Math.Abs(value) <= XyChartSteps.Largest ? value : null);
-				}
-
 				_series.Add(new XyChartSeries(
 					plot.Kind,
 					named ? XyChartText.ShownOf(plot.Title) : "",
-					values,
+					XyChartSeries.ValuesOf(plot, _db),
 					plot.PointLabels?.ConvertAll(XyChartText.ShownOf),
 					paint,
 					SchemeColor.Readable(color, [background], DiagramTones.TextContrast).Hex,
@@ -359,7 +352,7 @@ internal static partial class XyChartEnhancedLayoutStep
 			return new XyChartColors(tones)
 			{
 				Background = background.Hex,
-				Filled = filled,
+				Filled = filled || page.Hex != SitePage(context).Hex,
 				Text = ink.Hex,
 				Names = Given("xAxisLabelColor", 0.85),
 				Values = Given("yAxisLabelColor", 0.72),
@@ -369,6 +362,10 @@ internal static partial class XyChartEnhancedLayoutStep
 				Baseline = SchemeColor.Readable(SchemeColor.Mix(ink, background, 0.5), [background], DiagramTones.LineContrast).Hex,
 			};
 		}
+
+		/// <summary>The background of the theme that the host and the look give, which the page around the chart has.</summary>
+		private static SchemeColor SitePage(DiagramRenderContext context) =>
+			AnimationRoles.Opaque(AnimationRoles.Variable(context.Styles.Key.Site.Initialized.Site["themeVariables"], "background"), SchemeColor.White);
 
 		/// <summary>
 		/// Whether the chart has no word and no number: the config hides them, or the source gives none and the chart is
@@ -452,7 +449,7 @@ internal static partial class XyChartEnhancedLayoutStep
 				(low, high) = (Math.Min(low, 0), Math.Max(high, 0));
 			}
 
-			return IsSpan(low, high) ? (low, high, true, true, false) : (0, 1, false, false, false);
+			return IsSpan(low, high) ? (low, high, !_bare, !_bare, false) : (0, 1, false, false, false);
 		}
 
 		/// <summary>Whether two numbers are far enough apart for steps between them.</summary>
@@ -993,10 +990,16 @@ internal static partial class XyChartEnhancedLayoutStep
 
 		private XyChartDrawing Draw(FrameLayout frame, double margin, List<FrameNote> words)
 		{
-			var drawing = new XyChartDrawing(frame, _colors) { CornerRadius = Math.Min(_context.Look.CornerRadius ?? 2, 3) };
 			var (left, top) = (frame.PictureX + margin + _left, frame.PictureY + margin + _top);
 			var (right, bottom) = (left + _plotWidth, top + _plotHeight);
-			PathPoint Place(double at, double value) => _horizontal ? new(left + ValueAt(value), top + at) : new(left + at, bottom - ValueAt(value));
+			double Along(double value) => _horizontal ? left + ValueAt(value) : bottom - ValueAt(value);
+			var drawing = new XyChartDrawing(frame, _colors)
+			{
+				CornerRadius = Math.Min(_context.Look.CornerRadius ?? 2, 3),
+				Scale = new XyChartValueScale(_horizontal, Along(Base), _horizontal ? left : bottom, _horizontal ? right : top, Along),
+				Measure = Width,
+			};
+			PathPoint Place(double at, double value) => _horizontal ? new(Along(value), top + at) : new(left + at, Along(value));
 
 			DrawAxes(drawing, left, top, right, bottom);
 			var room = new XyChartRoom(_horizontal, new ShapeBounds(left, top, right, bottom), _checkpoint);
@@ -1128,7 +1131,7 @@ internal static partial class XyChartEnhancedLayoutStep
 						: new ShapeBounds(foot.X, Math.Min(foot.Y, head.Y), head.X, Math.Max(foot.Y, head.Y));
 					box = AtLeast(box, IsForward(value));
 					room.Add(box);
-					drawing.Bars.Add(new XyChartBar(XyChartAnimation.BarId(series.FirstId + i), series.Paint, box) { Value = value });
+					drawing.Bars.Add(new XyChartBar(series.ElementOf(i), series.Paint, box) { Value = value });
 				}
 
 				order++;
@@ -1161,7 +1164,7 @@ internal static partial class XyChartEnhancedLayoutStep
 
 				var count = series.Reach;
 				var spacing = count < 2 ? double.PositiveInfinity : Math.Abs(At(series, 1) - At(series, 0));
-				var curve = new XyChartCurve(XyChartAnimation.LineId(series.FirstId), series.Paint, [])
+				var curve = new XyChartCurve(series.ElementOf(0), series.Paint, [])
 				{
 					Cased = _barSeries > 0,
 					Width = spacing < DenseRoom && !HasNoSpan ? DenseLineWidth : SeriesDrawing.LineWidth,
@@ -1256,21 +1259,21 @@ internal static partial class XyChartEnhancedLayoutStep
 			foreach (var (name, end) in placed)
 			{
 				var series = name.Series!;
-				var color = series.TextColor;
+				var (color, element) = (series.TextColor, series.ElementOf(0));
 				const double Clear = SeriesDrawing.MarkerRadius + 2;
 				if (_horizontal)
 				{
-					drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Series, name.Text.Lines, name.At, bottom + SeriesGap + (name.Text.Height / 2), 0, color));
+					drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Series, name.Text.Lines, name.At, bottom + SeriesGap + (name.Text.Height / 2), 0, color) { Element = element });
 					room.AddLine([new(end.X, end.Y + Clear), new(end.X, bottom)]);
-					drawing.Leaders.Add(new XyChartLeader(series.Paint.Color, [new(end.X, end.Y + Clear), new(end.X, bottom + 2), new(name.At, bottom + SeriesGap - 3)]));
+					drawing.Leaders.Add(new XyChartLeader(series.Paint.Color, [new(end.X, end.Y + Clear), new(end.X, bottom + 2), new(name.At, bottom + SeriesGap - 3)]) { Element = element });
 					continue;
 				}
 
-				drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Series, name.Text.Lines, right + SeriesGap, name.At, -1, color));
+				drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Series, name.Text.Lines, right + SeriesGap, name.At, -1, color) { Element = element });
 				if (Math.Abs(name.At - end.Y) > 1 || right - end.X > LineInset + 1)
 				{
 					room.AddLine([new(end.X + Clear, end.Y), new(right, end.Y)]);
-					drawing.Leaders.Add(new XyChartLeader(series.Paint.Color, [new(end.X + Clear, end.Y), new(right + 2, end.Y), new(right + SeriesGap - 3, name.At)]));
+					drawing.Leaders.Add(new XyChartLeader(series.Paint.Color, [new(end.X + Clear, end.Y), new(right + 2, end.Y), new(right + SeriesGap - 3, name.At)]) { Element = element });
 				}
 			}
 		}
@@ -1354,9 +1357,11 @@ internal static partial class XyChartEnhancedLayoutStep
 						continue;
 					}
 
+					var element = series.ElementOf(i);
 					DrawNear(
 						drawing,
 						room,
+						element,
 						point,
 						SeriesDrawing.MarkerRadius,
 						series.Paint.Color,
@@ -1365,7 +1370,7 @@ internal static partial class XyChartEnhancedLayoutStep
 						0,
 						new FrameNote(labels[i]),
 						words,
-						(box, _) => drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Point, text.Lines, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, 0, _series.Count > 1 ? series.TextColor : _colors.Text) { Plate = box }));
+						(box, _) => drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Point, text.Lines, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, 0, _series.Count > 1 ? series.TextColor : _colors.Text) { Plate = box, Element = element }));
 				}
 			}
 		}
@@ -1467,6 +1472,7 @@ internal static partial class XyChartEnhancedLayoutStep
 					drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Data, [text], (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, 0, place < 0 ? inner : _colors.Text)
 					{
 						Plate = place < 0 ? null : box,
+						Element = bar.Id,
 					});
 					break;
 				}
@@ -1495,7 +1501,7 @@ internal static partial class XyChartEnhancedLayoutStep
 			if (_aloneName is { } name)
 			{
 				var row = over is null || over.Width + name.Width + SeriesApart <= _width ? 0 : over.Height;
-				drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Series, name.Lines, pictureX + _width, pictureY + row + (name.Height / 2), 1, _alone!.TextColor));
+				drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Series, name.Lines, pictureX + _width, pictureY + row + (name.Height / 2), 1, _alone!.TextColor) { Element = _alone.IsBar ? null : _alone.ElementOf(0) });
 			}
 
 			if (under is not null)

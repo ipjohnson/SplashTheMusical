@@ -638,7 +638,7 @@ public sealed partial class Mermaid : IMermaid
 		var all = states is not null && (writesAnimation || (capture is not null && states.Lowered.Duration > TimeSpan.Zero));
 		var roles = states is not null || messages is not null ? AnimationRoles.From(config.ThemeVariables, look.Look) : null;
 		var attention = states is not null && roles is not null && animated is not null && layout.ViewBox is { } diagram && AttentionDrawing.Draws(states)
-			? new AttentionDrawing(states, ScopeOf(module, document), element => animated.Place(layout, element), diagram, roles, _textMeasurer, FontFamily(config), all)
+			? new AttentionDrawing(states, ScopeOf(module, document), element => animated.Place(layout, element), diagram, roles, _textMeasurer, FontFamily(config), all, animated.Texts(layout, context))
 			: null;
 		var animation = svg.WritesAnimation && lowered is not null
 			? AnimationStylesheet.Build(lowered, ScopeOf(module, document), Target, id, animationOptions.Autoplay, states, messages, attention?.View)

@@ -14,6 +14,8 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class XyChartRenderTests
 {
+	private static readonly RenderOptions MermaidLook = new() { Look = "mermaid" };
+
 	private const string SalesRevenue = """
 		xychart
 		    title "Sales Revenue"
@@ -209,7 +211,7 @@ public class XyChartRenderTests
 	public void DrawsTheGroupsAsMermaidJsNestsThem()
 	{
 		// corpus/xychart/docs-xyChart-001.
-		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(SalesRevenue));
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(SalesRevenue, MermaidLook));
 		var order = new[]
 			{
 				"<g class=\"main\"><rect width=\"700\" height=\"500\" class=\"background\" fill=\"white\"/>", "<g class=\"chart-title\">", "<g class=\"plot\"><g class=\"bar-plot-0\">",
@@ -225,7 +227,7 @@ public class XyChartRenderTests
 	[VerifyTest]
 	public void WritesTheDataLabelsAfterTheirBars()
 	{
-		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(HorizontalLabels));
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(HorizontalLabels, MermaidLook));
 		svg.Should().Contain("text-anchor=\"end\" dominant-baseline=\"middle\" fill=\"#131300\" font-size=\"29px\">5000</text>");
 		svg.IndexOf(">7500</text>", StringComparison.Ordinal).Should().BeLessThan(svg.IndexOf("<g class=\"left-axis\">", StringComparison.Ordinal));
 	}
@@ -233,14 +235,14 @@ public class XyChartRenderTests
 	[VerifyTest]
 	public void DrawsEntityCodesAsTheirCharacters()
 	{
-		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("xychart\n  title \"a #quot;b#quot; #9829;\"\n  bar [1]\n"));
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("xychart\n  title \"a #quot;b#quot; #9829;\"\n  bar [1]\n", MermaidLook));
 		svg.Should().Contain(">a \"b\" ♥</text>");
 	}
 
 	[VerifyTest]
 	public void WritesTheAttributeOutput()
 	{
-		var svg = Mermaid.Default.RenderSvg(HorizontalLabels, new RenderOptions { Output = SvgOutput.Attributes });
+		var svg = Mermaid.Default.RenderSvg(HorizontalLabels, MermaidLook with { Output = SvgOutput.Attributes });
 		svg.Should().NotContain("<style");
 		svg.Should().Contain(">Months</text>");
 	}

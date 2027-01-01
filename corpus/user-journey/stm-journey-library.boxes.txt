@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a52be485943243ff
+box	face	Borrow / Take a book home	810	285	30	30
+box	face	Find it / Look up the hours	210	315	30	30
+box	face	Join / Fill in the form	410	405	30	30
+box	face	Join / Get the card	610	345	30	30
+box	person	Dana	50	52.969	38.255	16.837
+box	person	Librarian	50	72.969	62.239	16.837
+box	section	Borrow	750	50	150	50
+box	section	Find it	150	50	150	50
+box	section	Join	350	50	350	50
+box	task	Borrow / Take a book home	750	110	150	50
+box	task	Find it / Look up the hours	150	110	150	50
+box	task	Join / Fill in the form	350	110	150	50
+box	task	Join / Get the card	550	110	150	50
+box	title	Joining the town library	150	-5.867	381.216	38.03
+canvas	0	-25	1100	540
+font	Liberation Sans	230

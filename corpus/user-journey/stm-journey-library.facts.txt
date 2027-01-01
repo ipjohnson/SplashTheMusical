@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a52be485943243ff
+accept	yes
+drawn	yes
+label	Borrow
+label	Dana
+label	Fill in the form
+label	Find it
+label	Get the card
+label	Join
+label	Joining the town library
+label	Librarian
+label	Look up the hours
+label	Take a book home
+section	Borrow
+section	Find it
+section	Join
+task	Borrow	Take a book home	5	Dana
+task	Find it	Look up the hours	4	Dana
+task	Join	Fill in the form	1	Dana,Librarian
+task	Join	Get the card	3	Dana,Librarian
+title	Joining the town library
+type	journey

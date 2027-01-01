@@ -57,12 +57,21 @@ internal static class SeriesDrawing
 
 	private const double StripeGap = 5;
 
+	/// <summary>The width of the outline of a bar that is not solid.</summary>
+	public static double OutlineWidth(double width, double height) => Math.Min(1.5, Math.Min(width, height) / 2);
+
 	/// <summary>Writes a bar with its texture. Its outline stands inside the box.</summary>
 	/// <param name="id">The bar's <c>data-id</c>, or <c>null</c> in a legend.</param>
-	public static void WriteBar(SvgWriter svg, SeriesPaint paint, double x, double y, double width, double height, double radius, string? id = null)
+	/// <param name="grouped">Whether the rect is in a group of its own, which an animation paints without the texture.</param>
+	public static void WriteBar(SvgWriter svg, SeriesPaint paint, double x, double y, double width, double height, double radius, string? id = null, bool grouped = false)
 	{
 		var outlined = paint.Texture is not BarTexture.Solid;
-		var line = outlined ? Math.Min(1.5, Math.Min(width, height) / 2) : 0;
+		var line = outlined ? OutlineWidth(width, height) : 0;
+		if (grouped)
+		{
+			svg.StartElement(SvgName.G);
+		}
+
 		svg.StartElement(SvgName.Rect);
 		svg.WriteAttribute(SvgName.Class, "stm-series-bar");
 		if (id is not null)
@@ -89,6 +98,11 @@ internal static class SeriesDrawing
 		}
 
 		svg.EndElement();
+		if (grouped)
+		{
+			svg.EndElement();
+		}
+
 		if (paint.Texture == BarTexture.Hatched)
 		{
 			ToneDrawing.WriteHatch(svg, paint.Color, x + line, y + line, width - (2 * line), height - (2 * line), radius);

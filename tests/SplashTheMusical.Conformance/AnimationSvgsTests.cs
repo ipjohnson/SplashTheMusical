@@ -689,6 +689,8 @@ public class AnimationSvgsTests
 		.. new[] { "auto", "build", "walk", "flow", "tour" }.Select(preset => ($"enhanced/er-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedEr}")),
 		("enhanced/er-steps", $"---\nanimation:\n  steps:\n    - highlight: ORDER\n      badge: {{ at: CUSTOMER, text: new, as: ok }}\n    - travel: {{ route: CUSTOMER -> ORDER, token: basket }}\n      mark: {{ LINE_ITEM: warn }}\n    - focus: {{ at: ORDER -> LINE_ITEM, close: true }}\n      callout: {{ at: ORDER -> LINE_ITEM, text: one or more }}\n    - travel: CLERK -> CLERK\n      group: {{ nodes: [ORDER, LINE_ITEM], label: Kept ten years, as: info }}\n---\n{EnhancedEr}"),
 		("enhanced/er-tracks", $"---\nanimation:\n  duration: 2s\n  tracks:\n    - target: ORDER\n      fill: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#ffd166\" }}]\n    - target: ORDER\n      stroke: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#b35900\" }}]\n    - target: CUSTOMER -> ORDER\n      stroke: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#b35900\" }}]\n    - target: CUSTOMER -> ORDER\n      scale: [{{ at: 0s, value: 1 }}, {{ at: 2s, value: 1.1 }}]\n    - target: sales\n      fill: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#e0f2e9\" }}]\n    - target: sales\n      opacity: [{{ at: 0s, value: 0.4 }}, {{ at: 2s, value: 1 }}]\n---\n{EnhancedEr}"),
+		.. new[] { "auto", "build", "tour" }.Select(preset => ($"enhanced/xychart-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedXyChart}")),
+		("enhanced/xychart-steps", $"---\nanimation:\n  steps:\n    - set: {{ bar: bar:3, value: -30 }}\n      mark: {{ bar:1: ok }}\n    - set: {{ bar: bar:6, value: 45 }}\n      badge: {{ at: bar:2, text: checked, as: info }}\n    - focus: bar:4\n      callout: {{ at: bar:5, text: The road was shut }}\n    - highlight: Plan\n    - set: {{ bar: bar:3, value: 20 }}\n      count: {{ at: bar:4, from: 1, to: 9, unit: carts }}\n---\n{EnhancedXyChart}"),
 	];
 
 	private const string EnhancedGanttChart = """
@@ -741,6 +743,17 @@ public class AnimationSvgsTests
 		  CUSTOMER ||--o{ ORDER : places
 		  ORDER ||--|{ LINE_ITEM : holds
 		  CLERK |o..o{ CLERK : trains
+	private const string EnhancedXyChart = """
+		%% @target 40: Enough for the winter
+		xychart
+		  title "Change in the wood store"
+		  x-axis [Oct, Nov, Dec]
+		  y-axis "Carts" -50 --> 50
+		  %% @callout Nov: The saw broke
+		  bar "North barn" [30, -20, 20]
+		  bar "South barn" [-10, -35, 15]
+		  %% @callout last
+		  line "Plan" [20, 10, 30]
 		""";
 
 	private static IEnumerable<(string Name, string Source, RenderOptions Options)> All() =>

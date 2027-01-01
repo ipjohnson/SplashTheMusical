@@ -349,7 +349,8 @@ label or `curve:1`, and a quadrant chart's points by text or `point:3`. `highlig
 data pick, and `animation: auto` rings the biggest bar, the widest curve or the point nearest the top right, and pulls
 the biggest slice out without a ring. Every animation on a pie moves its slice: `build` slides each slice in, `tour`,
 `highlight`, `mark`, `hang` and `fail` pull it out with no ring, and the slice's legend entry fades and moves with it. `build` grows an XY chart's
-bars from their baseline, and `set` grows or shrinks one to a value, which shows beside it.
+bars from their baseline, and `set` grows or shrinks one to a value, which shows beside it. What a comment such as
+`%% @callout` adds to a value shows and fades with that value.
 
 ```yaml
 animation:
