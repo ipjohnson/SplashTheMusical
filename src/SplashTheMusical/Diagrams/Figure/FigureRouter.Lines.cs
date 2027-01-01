@@ -429,7 +429,8 @@ internal sealed partial class FigureRouter
 	/// </summary>
 	private void PlaceRowPorts(FigurePlaces places)
 	{
-		var taken = new List<(double At, Wire Wire)>();
+		// A place with a wire is that of its next upright part, which its own ports may share. No port shares another's.
+		var taken = new List<(double At, Wire? Wire)>();
 		foreach (var wire in _wires)
 		{
 			wire.RowPorts = new double[wire.Row.Count];
@@ -464,12 +465,12 @@ internal sealed partial class FigureRouter
 				var (low, high) = (box.X + Corner, box.Right - Corner);
 				var wanted = own >= low && own <= high ? own : Snap(box.X + (box.Width * used[block] / (counts[block] + 1)));
 				wire.RowPorts[i] = FreePlace(taken, wire, wanted, low, high);
-				taken.Add((wire.RowPorts[i], wire));
+				taken.Add((wire.RowPorts[i], null));
 			}
 		}
 	}
 
-	private static double FreePlace(List<(double At, Wire Wire)> taken, Wire wire, double wanted, double low, double high)
+	private static double FreePlace(List<(double At, Wire? Wire)> taken, Wire wire, double wanted, double low, double high)
 	{
 		foreach (var (gap, step) in new[] { (2 * Grid, Grid), (Grid, Grid), (1, 1) })
 		{
@@ -488,7 +489,7 @@ internal sealed partial class FigureRouter
 		return wanted;
 	}
 
-	private static bool IsFree(List<(double At, Wire Wire)> taken, Wire wire, double at, double gap)
+	private static bool IsFree(List<(double At, Wire? Wire)> taken, Wire wire, double at, double gap)
 	{
 		foreach (var (other, owner) in taken)
 		{
