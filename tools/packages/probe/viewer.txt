@@ -109,3 +109,5 @@ drill corpus/openapi/cells.yaml; state; row 0; row 1; row 2; row 0; click filter
 drill corpus/openapi/cycle.yaml; row 0; row 0; row 1; row 0; click filter-0; row 2; row 2; slide; row 2; row 3
 # shop.yaml of corpus/asyncapi: down a channel, an operation and a message to the payload's schema, whose parcel's order goes back up to it.
 drill corpus/asyncapi/shop.yaml; state; row 0; slide; row 0; row 0; state; row 0; click filter-0; filter 1; row 4; row 2; slide; back; back
+# The cycle of cycle.json: down to Book and its author, whose favourite goes back up to the root and whose books go up to Book.
+drill corpus/jsonschema/cycle.json; row 0; row 1; slide; click row-1; row 0; row 1; click row-2; row 2; back

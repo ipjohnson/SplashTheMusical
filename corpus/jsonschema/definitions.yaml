@@ -1,0 +1,14 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://library.example/schemas/common.yaml
+description: The parts that the library's other schemas share
+$defs:
+  Isbn: { type: string, pattern: '^97[89][0-9]{10}$', description: The number on the back of a book }
+  Language: { enum: [de, en, fr, nl] }
+  Count: { type: integer, minimum: 0 }
+  Money: { type: object, required: [amount, currency], properties: { amount: { type: number }, currency: { type: string } } }
+  Range: { type: array, prefixItems: [{ type: integer }, { type: integer }] }
+  Name: { type: string, minLength: 1, maxLength: 80 }
+  Person: { type: object, properties: { name: { $ref: '#/$defs/Name' }, speaks: { type: array, items: { $ref: '#/$defs/Language' } } } }
+  Contact: { anyOf: [{ $ref: '#/$defs/Person' }, { type: string, format: email }] }
+  Fine: { allOf: [{ $ref: '#/$defs/Money' }, { properties: { reason: { type: string } } }] }
+  Extra: true

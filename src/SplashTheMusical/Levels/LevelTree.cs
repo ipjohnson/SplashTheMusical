@@ -9,12 +9,18 @@ internal sealed class LevelTree
 {
 	private readonly Dictionary<string, LazyLevel> _definitions = new(StringComparer.Ordinal);
 
-	public LevelTree(Level root)
+	/// <param name="root">The top level.</param>
+	/// <param name="rootName">The name a row refers to the top level by, or <c>null</c> when none does.</param>
+	public LevelTree(Level root, string? rootName = null)
 	{
 		Root = root;
+		RootName = rootName;
 	}
 
 	public Level Root { get; }
+
+	/// <summary>The name a row's <see cref="LevelRow.Reference"/> refers to <see cref="Root"/> by, before any definition of that name.</summary>
+	public string? RootName { get; }
 
 	/// <summary>Adds the definition of <paramref name="name"/>. A tree is defined in full before a trail reads it.</summary>
 	/// <exception cref="ArgumentException">The tree already defines <paramref name="name"/>.</exception>
@@ -26,10 +32,10 @@ internal sealed class LevelTree
 		}
 	}
 
-	public bool Defines(string name) => _definitions.ContainsKey(name);
+	public bool Defines(string name) => name == RootName || _definitions.ContainsKey(name);
 
 	/// <summary>The level of the definition of <paramref name="name"/>, built once, or <c>null</c> when it has none.</summary>
-	public Level? Definition(string name) => _definitions.TryGetValue(name, out var definition) ? definition.Level() : null;
+	public Level? Definition(string name) => name == RootName ? Root : _definitions.TryGetValue(name, out var definition) ? definition.Level() : null;
 
 	/// <summary>
 	/// The level a drill on <paramref name="row"/> shows: its child level or the definition it refers to. <c>null</c> for

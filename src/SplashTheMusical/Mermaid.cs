@@ -21,6 +21,7 @@ using SplashTheMusical.Diagrams.Git;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Ishikawa;
 using SplashTheMusical.Diagrams.Journey;
+using SplashTheMusical.Diagrams.JsonSchema;
 using SplashTheMusical.Diagrams.Kanban;
 using SplashTheMusical.Diagrams.Mindmap;
 using SplashTheMusical.Diagrams.OpenApi;
@@ -207,6 +208,7 @@ public sealed partial class Mermaid : IMermaid
 			EventModelingModule.Instance,
 			OpenApiModule.Instance,
 			AsyncApiModule.Instance,
+			JsonSchemaModule.Instance,
 			DataModule.Instance,
 			Mockups.MockupModule.Instance,
 		];
@@ -377,6 +379,8 @@ public sealed partial class Mermaid : IMermaid
 			diagnostics.Add(Error(
 				name is not null
 					? $"An {name} that starts with --- needs front matter before it, because a first --- starts the front matter. Put ---, {{}} and --- on three lines before the {name[(name.IndexOf(' ') + 1)..]}."
+					: JsonSchemaDetector.StartsWithMarker(source[keyword..])
+					? "A JSON Schema that starts with --- needs front matter or the keyword line jsonschema before it, because a first --- starts the front matter."
 					: "Diagrams beginning with --- are not valid. If you were trying to use a YAML front-matter, please ensure that you've correctly opened and closed the YAML front-matter with un-indented `---` blocks",
 				source,
 				keyword));

@@ -38,9 +38,9 @@ stm render plans.json --focus '/plans/{id}/steps > POST > 201 > Step' -o step.sv
 stm render plans.yaml --focus '/plans/{id}/steps > POST > 201 > Step > plan' -o plan.png
 ```
 
-`stm render` of a `.json`, `.yaml` or `.yml` file with no keyword line draws an OpenAPI spec. An AsyncAPI
-document is drawn as [asyncapi.md](asyncapi.md) says. A file of other content is drawn as a data document, which
-[data-documents.md](data-documents.md) describes. `--focus`
+`stm render` of a `.json`, `.yaml` or `.yml` file with no keyword line draws an OpenAPI spec. An AsyncAPI document is
+drawn as [asyncapi.md](asyncapi.md) says, and a JSON Schema as [json-schema.md](json-schema.md) says. A file of other
+content is drawn as a data document, which [data-documents.md](data-documents.md) describes. `--focus`
 applies to every type drawn one level at a time, a spec and a data document, and `stm render` exits with 1 when it is given for another diagram. Each warning of the render, such as a focus that names no level, is
 printed to stderr.
 
@@ -240,8 +240,8 @@ change any of them.
   `RenderOptions.LevelPage` and `RenderOptions.LevelFilter` show the first page and the filter a level shows first.
 - Swagger 2.0, a `$ref` to another file, which is an error that names the file, the top-level `webhooks` of 3.1,
   callbacks, links, security schemes and examples.
-- JSON, YAML and TOML documents that are not specs, which #1055 draws, and AsyncAPI documents, which
-  [asyncapi.md](asyncapi.md) describes.
+- JSON, YAML and TOML documents that are not specs, which #1055 draws, AsyncAPI documents, which
+  [asyncapi.md](asyncapi.md) describes, and JSON Schemas, which [json-schema.md](json-schema.md) describes.
 
 ## Where the code is
 

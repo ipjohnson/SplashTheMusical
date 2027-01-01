@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "$id": "https://shop.example/schemas/order",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "number": { "type": "integer" },
+    "lines": { "type": "array", "items": { "$ref": "#line" }, "minItems": 1 },
+    "delivery": {
+      "$ref": "address",
+      "properties": { "note": { "type": "string", "maxLength": 200 } },
+      "required": ["street"]
+    },
+    "invoice": { "$ref": "address", "description": "Where the bill goes, when it is not the delivery address" },
+    "voucher": { "type": "string" },
+    "discount": { "type": "number", "minimum": 0, "maximum": 100 },
+    "replaces": { "$recursiveRef": "#" }
+  },
+  "dependentRequired": { "voucher": ["discount"], "gift": ["message"] },
+  "dependentSchemas": {
+    "invoice": { "properties": { "vat": { "type": "string" } }, "required": ["vat"] }
+  },
+  "unevaluatedProperties": { "type": "string" },
+  "$defs": {
+    "line": {
+      "$anchor": "line",
+      "type": "object",
+      "properties": {
+        "product": { "type": "string" },
+        "count": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "address": {
+      "$id": "address",
+      "type": "object",
+      "properties": {
+        "street": { "type": "string" },
+        "country": { "$ref": "#/$defs/country" }
+      },
+      "$defs": {
+        "country": { "type": "string", "enum": ["BE", "DE", "NL"] }
+      }
+    }
+  }
+}

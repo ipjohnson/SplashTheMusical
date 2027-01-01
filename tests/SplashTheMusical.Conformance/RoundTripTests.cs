@@ -22,7 +22,7 @@ public class RoundTripTests
 	/// specs and <c>.mockup</c> files, not <c>.mmd</c> cases, and their own tests round trip them, as
 	/// <c>DataCorpusTests</c> holds <c>corpus/data</c>.
 	/// </summary>
-	private static readonly HashSet<string> OwnTypes = new(StringComparer.Ordinal) { "openapi", "asyncapi", "data", "mockup" };
+	private static readonly HashSet<string> OwnTypes = new(StringComparer.Ordinal) { "openapi", "asyncapi", "jsonschema", "data", "mockup" };
 
 	[VerifyTest]
 	public void EveryAcceptedCaseOfEveryModuleRoundTrips()
