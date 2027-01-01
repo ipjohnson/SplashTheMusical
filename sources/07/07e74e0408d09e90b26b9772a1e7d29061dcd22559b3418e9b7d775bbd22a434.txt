@@ -1,0 +1,30 @@
+---
+config:
+  theme: dark
+---
+%% @subtitle Two queues in a row are the worst of it, and the deck at sunrise the best.
+%% @note Winter: From November on the ferry leaves an hour earlier.
+journey
+    title The night ferry to the island
+    section Harbour
+        %% @quote Which of the two queues is it?
+        %% @fix Paint the lanes.
+        %% @lane Where: Quay 3
+        Queue with the car: 1: Mika
+        %% @quote The same questions again.
+        %% @lane Where: Ticket hall
+        Show the tickets: 1: Mika, Crew
+    section Night
+        %% @lane Where: Deck 5
+        Find the cabin: 3: Mika
+        %% @quote I could hear the engine and every door.
+        %% @fix Offer earplugs at the desk.
+        Sleep: 2: Mika
+    section Morning
+        %% @note Ask for the east side.
+        %% @quote Everyone stood still for ten minutes.
+        %% @lane Where: Top deck
+        Watch the sun rise: 5: Mika, Crew
+        %% @quote Coffee, at last.
+        %% @lane Where: Café
+        Have breakfast: 5: Mika
