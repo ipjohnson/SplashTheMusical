@@ -252,21 +252,32 @@ public class XyChartEnhancedAnimationTests
 	{
 		var source = $"---\nanimation:\n  steps:\n    - set: {{ bar: bar:1, value: 40 }}\n    - focus: bar:3\n---\n{Stock}";
 		var animated = NotNull(Mermaid.Default.Render(source, Attributes with { Look = look }).Animation);
-		var manifest = JsonDocument.Parse(animated.Manifest).RootElement;
-		var focused = manifest.GetProperty("steps")[1].GetProperty("end").GetDouble();
-		OpacityOf("bar:1").Should().Be(0);
-		OpacityOf("bar:1~grow-0").Should().Be(0.25);
-		OpacityOf("bar:1~value-0").Should().Be(0.25);
+		OpacityAtTheEnd(animated, 1, "bar:1").Should().Be(0);
+		OpacityAtTheEnd(animated, 1, "bar:1~grow-0").Should().Be(0.25);
+		OpacityAtTheEnd(animated, 1, "bar:1~value-0").Should().Be(0.25);
 
 		// Two tracks of one element would start its keyframes twice.
 		Mermaid.Default.RenderSvg(source, new RenderOptions { Look = look }).Should().NotContain("}0%{");
+	}
 
-		double OpacityOf(string layer)
-		{
-			var track = manifest.GetProperty("tracks").EnumerateArray()
-				.Single(t => t.GetProperty("layer").GetString() == layer && t.GetProperty("property").GetString() == "opacity");
-			return track.GetProperty("keys").EnumerateArray().Last(k => k.GetProperty("t").GetDouble() <= focused).GetProperty("v").GetDouble();
-		}
+	/// <summary>The outline of a dimmed pale bar is under its growth, and fainter, so its colour does not show through.</summary>
+	[VerifyTest]
+	public void AFocusDimsTheOutlineOfAPaleBarMore()
+	{
+		var animated = Animate("animation:\n  steps:\n    - set: { bar: bar:6, value: 45 }\n    - focus: bar:3");
+		OpacityAtTheEnd(animated, 0, "bar:6~grow-0").Should().Be(1);
+		OpacityAtTheEnd(animated, 1, "bar:6~grow-0").Should().Be(0.0625);
+		OpacityAtTheEnd(animated, 1, "bar:6~grow-1").Should().Be(0.25);
+	}
+
+	/// <summary>The opacity that the manifest's one opacity track of <paramref name="layer"/> has at the end of the step.</summary>
+	private static double OpacityAtTheEnd(AnimatedSvg animated, int step, string layer)
+	{
+		var manifest = JsonDocument.Parse(animated.Manifest).RootElement;
+		var end = manifest.GetProperty("steps")[step].GetProperty("end").GetDouble();
+		var track = manifest.GetProperty("tracks").EnumerateArray()
+			.Single(t => t.GetProperty("layer").GetString() == layer && t.GetProperty("property").GetString() == "opacity");
+		return track.GetProperty("keys").EnumerateArray().Last(k => k.GetProperty("t").GetDouble() <= end).GetProperty("v").GetDouble();
 	}
 
 	private static AnimatedSvg Animate(string block, string chart = Stock) => NotNull(Mermaid.Default.Render($"---\n{block}\n---\n{chart}", Attributes).Animation);

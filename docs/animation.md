@@ -1515,7 +1515,8 @@ lowers a sweep, to what both players draw:
   bar that stands and right of one that lies, such as `bar:3~value-0`, shown while the bar holds that value. In the
   enhanced layout the pill of a value under zero is on the other side, and a pill stays in the plot;
 - the bar's own `opacity`, 1 while it holds its own value and 0 otherwise, and the growth's the other way, so a chart
-  that ends on its data ends with the bar the still chart draws.
+  that ends on its data ends with the bar the still chart draws. When another action changes the bar's opacity too, as a
+  focus on another bar does, the two are multiplied, and the growth and the pill dim with the bar.
 
 `XyChartModule` gives each bar's baseline, far edge and scale through `DiagramModuleBase.Bars`. `XyChartRenderer` and
 `XyChartEnhancedRenderer` draw each growth after its bar and the pills after the plots. `XyChartAnimation`, `PieAnimation`, `RadarAnimation` and

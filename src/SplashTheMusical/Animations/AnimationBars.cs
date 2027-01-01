@@ -173,7 +173,7 @@ internal static class AnimationBars
 			}
 		}
 
-		void Show(AnimationElement shown, AnimationElement bar, List<AnimationKeyframe> toggles)
+		void Show(AnimationElement shown, AnimationElement bar, List<AnimationKeyframe> toggles, bool under = false)
 		{
 			var fades = Fades(source, bar);
 			if (fades.Count == 0)
@@ -186,7 +186,7 @@ internal static class AnimationBars
 			{
 				foreach (var fade in fades)
 				{
-					tracks.Add(fade with { Target = shown.Id, Elements = [shown] });
+					tracks.Add(fade with { Target = shown.Id, Elements = [shown], Keyframes = under ? Fainter(fade.Keyframes) : fade.Keyframes });
 				}
 			}
 
@@ -226,7 +226,7 @@ internal static class AnimationBars
 				Width = bar.Thickness - (2 * inset),
 				Stroke = fill,
 			});
-			Show(Overlay(growth.Id), element, Toggles(spans, held => !held.HasValue || held.Value != bar.Value));
+			Show(Overlay(growth.Id), element, Toggles(spans, held => !held.HasValue || held.Value != bar.Value), under: inset == 0 && bar.Inner is not null);
 			var dashes = new List<AnimationKeyframe>(keys.Count);
 			foreach (var key in keys)
 			{
@@ -251,6 +251,21 @@ internal static class AnimationBars
 		}
 
 		return fades;
+	}
+
+	/// <summary>
+	/// The keys of a fade for the outline under a pale growth, whose colour would show through the growth while both are
+	/// half transparent.
+	/// </summary>
+	private static List<AnimationKeyframe> Fainter(IReadOnlyList<AnimationKeyframe> keys)
+	{
+		var fainter = new List<AnimationKeyframe>(keys.Count);
+		foreach (var key in keys)
+		{
+			fainter.Add(key.Value is AnimationNumber number ? new AnimationKeyframe(key.At, Number(number.Value * number.Value), key.Ease) : key);
+		}
+
+		return fainter;
 	}
 
 	private static double Value(AnimationKeyframe key) => ((AnimationNumber)key.Value).Value;
