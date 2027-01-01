@@ -1,0 +1,267 @@
+using SplashTheMusical.Looks;
+
+namespace SplashTheMusical.Diagrams.Figure;
+
+/// <summary>
+/// The words of the figure language and the rules for what a name may hold, which <see cref="FigureReader"/> reads by and
+/// <see cref="FigureWriter"/> writes by. <c>docs/figure.md</c> gives them.
+/// </summary>
+internal static class FigureSyntax
+{
+	/// <summary>The role of a block after which nothing follows.</summary>
+	public const string End = "end";
+
+	/// <summary>The role of a block where nothing happens until something else does.</summary>
+	public const string Wait = "wait";
+
+	/// <summary>The kind of an edge that names none.</summary>
+	public const string Flow = "flow";
+
+	public const string Any = "any";
+
+	public const string Join = "join";
+
+	public const string Note = "note";
+
+	/// <summary>The words that start a line with no indent, each as a message shows it.</summary>
+	public static readonly string[] Lines = BuildLines();
+
+	/// <summary>The words of the arrangements that are not built yet, which start a line with no indent too.</summary>
+	public static readonly string[] UnbuiltWords = BuildUnbuiltWords();
+
+	/// <summary>The roles STM knows without a <c>role</c> line.</summary>
+	public static readonly string[] KnownRoles = BuildKnownRoles();
+
+	/// <summary>The kinds STM knows without a <c>kind</c> line.</summary>
+	public static readonly string[] KnownKinds = BuildKnownKinds();
+
+	/// <summary>The tones by their word in the source, in the order of <see cref="DiagramTone"/>.</summary>
+	public static readonly string[] Tones = BuildTones();
+
+	/// <summary>The words an indented line may start with. A kind is one too.</summary>
+	private static readonly string[] LineStarts = BuildLineStarts();
+
+	private static string[] BuildLines() =>
+		["figure", "subtitle:", "source:", "leftout:", "direction:", "role", "kind", "mark", "point:", "row:", "path:", "left:", "right:", "notes:"];
+
+	private static string[] BuildUnbuiltWords() =>
+		["questions", "outcomes", "trace", "stages", "track", "table", "time", "lane", "strip", "panels", "count", "callout", "map", "route", "nest", "blocks"];
+
+	private static string[] BuildKnownRoles() => [End, Wait];
+
+	private static string[] BuildKnownKinds() => [Flow, "fail", "act"];
+
+	private static string[] BuildTones() => ["plain", "active", "ask", "good", "muted", "other", "fail"];
+
+	private static string[] BuildLineStarts() => [Any, "at", "break", Join, Note];
+
+	public static DiagramTone? ToneOf(string word)
+	{
+		var index = Array.IndexOf(Tones, word);
+		return index < 0 ? null : (DiagramTone)index;
+	}
+
+	public static string WordOf(DiagramTone tone) => Tones[(int)tone];
+
+	/// <summary>The text up to its first space.</summary>
+	public static ReadOnlySpan<char> FirstWord(ReadOnlySpan<char> text)
+	{
+		var end = 0;
+		while (end < text.Length && !IsBlank(text[end]))
+		{
+			end++;
+		}
+
+		return text[..end];
+	}
+
+	/// <summary>Whether an indented line that starts with the word is read as something other than a block's name.</summary>
+	public static bool StartsLine(ReadOnlySpan<char> word, List<FigureDefinition> kinds)
+	{
+		foreach (var start in LineStarts)
+		{
+			if (word.SequenceEqual(start))
+			{
+				return true;
+			}
+		}
+
+		return IsKind(word, kinds);
+	}
+
+	public static bool IsKind(ReadOnlySpan<char> word, List<FigureDefinition> kinds)
+	{
+		foreach (var known in KnownKinds)
+		{
+			if (word.SequenceEqual(known))
+			{
+				return true;
+			}
+		}
+
+		foreach (var kind in kinds)
+		{
+			if (word.SequenceEqual(kind.Name))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>What of an unquoted name its line would read as syntax, or <c>null</c>.</summary>
+	public static string? SyntaxIn(ReadOnlySpan<char> name)
+	{
+		for (var i = 0; i < name.Length; i++)
+		{
+			switch (name[i])
+			{
+				case '"':
+					return "\"";
+				case ',':
+					return ",";
+				case '(':
+					return "(";
+				case ')':
+					return ")";
+				case '[':
+					return "[";
+				case ']':
+					return "]";
+				case '-' when i + 1 < name.Length && name[i + 1] == '>':
+					return "->";
+				case ':' when i + 1 == name.Length || IsBlank(name[i + 1]):
+					return ":";
+				case '+' when i > 0 && IsBlank(name[i - 1]) && i + 1 < name.Length && IsBlank(name[i + 1]):
+					return " + ";
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>
+	/// The offset of the first colon that a space or the end of the text follows, or -1. With
+	/// <paramref name="quotes"/>, one inside a quoted name does not count.
+	/// </summary>
+	public static int ColonIn(ReadOnlySpan<char> text, bool quotes)
+	{
+		var at = 0;
+		while (at < text.Length)
+		{
+			if (text[at] == ':' && (at + 1 == text.Length || IsBlank(text[at + 1])))
+			{
+				return at;
+			}
+
+			at = quotes ? Next(text, at) : at + 1;
+		}
+
+		return -1;
+	}
+
+	/// <summary>The offset of <paramref name="separator"/> outside quoted names from <paramref name="from"/> on, or -1.</summary>
+	public static int IndexOutsideQuotes(ReadOnlySpan<char> text, int from, string separator)
+	{
+		var at = from;
+		while (at < text.Length)
+		{
+			if (text[at..].StartsWith(separator, StringComparison.Ordinal))
+			{
+				return at;
+			}
+
+			at = Next(text, at);
+		}
+
+		return -1;
+	}
+
+	/// <summary>
+	/// The offset of the next <c>-></c> or <c>&lt;-></c> outside quoted names with a space or an end of the text at each
+	/// side, or -1. <paramref name="length"/> is 2 for the first and 3 for the second.
+	/// </summary>
+	public static int ArrowIn(ReadOnlySpan<char> text, int from, out int length)
+	{
+		var at = from;
+		while (at < text.Length)
+		{
+			length = text[at..].StartsWith("->", StringComparison.Ordinal) ? 2 : text[at..].StartsWith("<->", StringComparison.Ordinal) ? 3 : 0;
+			if (length > 0 && (at == 0 || IsBlank(text[at - 1])) && (at + length == text.Length || IsBlank(text[at + length])))
+			{
+				return at;
+			}
+
+			at = Next(text, at);
+		}
+
+		length = 0;
+		return -1;
+	}
+
+	/// <summary>The offset after the character at <paramref name="at"/>, or after the quoted name that starts there.</summary>
+	private static int Next(ReadOnlySpan<char> text, int at)
+	{
+		if (text[at] == '"' && (at == 0 || IsBlank(text[at - 1]) || text[at - 1] is ',' or '[' or '('))
+		{
+			var close = text[(at + 1)..].IndexOf('"');
+			if (close >= 0)
+			{
+				return at + close + 2;
+			}
+		}
+
+		return at + 1;
+	}
+
+	private static bool IsBlank(char c) => Parsing.PreambleParser.IsSpace(c);
+}
+
+/// <summary>The codes of a figure's problems.</summary>
+internal static class FigureProblems
+{
+	/// <summary>A line with no indent that starts with a word no figure has.</summary>
+	public const string UnknownKey = "UnknownKey";
+
+	/// <summary>A line of an arrangement that <c>docs/figure.md</c> designs and STM does not have yet.</summary>
+	public const string NotBuilt = "NotBuilt";
+	public const string UnknownRole = "UnknownRole";
+	public const string UnknownTone = "UnknownTone";
+	public const string UnknownKind = "UnknownKind";
+	public const string UnknownBlock = "UnknownBlock";
+	public const string UnknownPoint = "UnknownPoint";
+
+	/// <summary>A role or a kind of the author's with no tone.</summary>
+	public const string MissingTone = "MissingTone";
+	public const string MarkWithoutWords = "MarkWithoutWords";
+
+	/// <summary>A name that stands for two blocks, points, roles, kinds or marks, or for a role and a mark.</summary>
+	public const string DuplicateName = "DuplicateName";
+
+	/// <summary>A line of which a figure has one, given twice.</summary>
+	public const string DuplicateLine = "DuplicateLine";
+	public const string PathRepeats = "PathRepeats";
+
+	/// <summary>A block with two roles besides <c>end</c> and <c>wait</c>, or with both of these.</summary>
+	public const string TwoRoles = "TwoRoles";
+	public const string NoArrangement = "NoArrangement";
+
+	/// <summary>A name that its line reads as syntax.</summary>
+	public const string NameNeedsQuotes = "NameNeedsQuotes";
+
+	/// <summary>A line with an indent that no line above it takes, or a tab in an indent.</summary>
+	public const string InvalidIndent = "InvalidIndent";
+
+	/// <summary>An edge outside <c>left:</c> and <c>right:</c>.</summary>
+	public const string MisplacedEdge = "MisplacedEdge";
+
+	/// <summary>A line whose parts do not have the form of its kind of line.</summary>
+	public const string InvalidLine = "InvalidLine";
+
+	public const string NoSentence = "NoSentence";
+	public const string LongText = "LongText";
+	public const string LongLabel = "LongLabel";
+	public const string Unreached = "Unreached";
+	public const string UnusedWords = "UnusedWords";
+}
