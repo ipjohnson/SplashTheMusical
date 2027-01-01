@@ -47,6 +47,7 @@ public static partial class LookCases
 		AddMockup(cases);
 		AddData(cases);
 		AddJsonSchema(cases);
+		AddFigure(cases);
 		return [.. cases];
 	}
 
@@ -109,4 +110,6 @@ public static partial class LookCases
 	static partial void AddData(List<(string Name, string Source)> cases);
 
 	static partial void AddJsonSchema(List<(string Name, string Source)> cases);
+
+	static partial void AddFigure(List<(string Name, string Source)> cases);
 }

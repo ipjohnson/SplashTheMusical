@@ -6,10 +6,11 @@ ipjohnson/SplashTheMusical#1122 tracks it.
 
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it), in
 `src/SplashTheMusical/Diagrams/Figure`, and `FigureBuilder` there builds one in code. It [lays one out](#the-layout),
-with its lines, and draws none yet, so a render fails and says so. `stm figure --reference` prints the language and
-`stm figure --check` the problems of a file, in `src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there
-[converts a flowchart](#from-a-flowchart). The skill `splashthemusical-figure` says when to write a figure and how.
-[corpus/figure](../corpus/figure/README.md) holds the figures that tests read. The other arrangements are not built.
+with its lines, and [draws it](#what-a-render-draws) in every look and in both SVG outputs. `stm figure --reference`
+prints the language and `stm figure --check` the problems of a file, in `src/SplashTheMusical.Commands`. `stm figure
+--from-flowchart` there [converts a flowchart](#from-a-flowchart). The skill `splashthemusical-figure` says when
+to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds the figures that tests read. The other
+arrangements are not built.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
@@ -61,6 +62,7 @@ looks.
 - [How an agent comes to write one](#how-an-agent-comes-to-write-one)
 - [From a flowchart](#from-a-flowchart)
 - [The layout](#the-layout)
+- [What a render draws](#what-a-render-draws)
 - [The trial](#the-trial)
 - [Target figures](#target-figures)
 - [What stays out](#what-stays-out)
@@ -205,9 +207,21 @@ notes:
   Who may approve and which checks are required are the branch's rules, which the point reads.
 ```
 
-The picture below is a reference placed by hand, as the hand figure was. STM does not draw it. It is the bar the
-rules of this design are held to: a build of the type is good when a reader picks its drawing of this source as often
-as the reference.
+STM draws it so, in the look `calm`. [In the look `midnight`](figure/pull-request-midnight.svg) it is dark.
+
+![STM's drawing of the life cycle of a pull request: six numbered states down a band in the middle from draft to merged, with a diamond named merge rules between review and queued, the states changes-requested and conflicted on the left with one joined line back to checks and a panel of three notes under them, and the state failing on the right with two dashed failure lines joined into it over the end closed with its stub](figure/pull-request-calm.svg)
+
+[corpus/figure/online-order.figure](../corpus/figure/online-order.figure) has 23 blocks: 4 in a row above the
+path, 9 on the path and 10 beside it.
+
+![STM's drawing of the life cycle of an online order: a row of four blocks from a visit to an order, nine numbered states down the middle from placed to kept with two points, the blocks restock, substitute, parcel shop and second try on the left over a panel of notes, and the blocks payment problem, support case, lost, returning, refunded and cancelled on the right with dashed failure lines and dotted lines where a person acts](figure/online-order-calm.svg)
+
+[It is dark](figure/online-order-midnight.svg) in the look `midnight`. `mise run readme-figures` writes the four from
+the corpus.
+
+The picture below is a reference placed by hand, as the hand figure was. It is older than STM's drawing, and it is the
+bar the rules of this design are held to: a build of the type is good when a reader picks its drawing of this source as
+often as the reference.
 
 ![The life cycle of a pull request as a figure: six states down the middle from draft to merged with a point named merge rules between review and queued with a line back to review, the states changes-requested and conflicted on the left with one joined line back to checks, the state failing on the right with two failure lines joined into it, a panel of three notes, the end closed with a dashed stub and the words "close: from any state that has not ended", and a legend of the roles, the point, the mark and the failure kind](figure/pull-request.png)
 
@@ -900,7 +914,7 @@ gives every place as a `FigurePlaces`:
   one width, the headings stand before the path, and a stub stands at the side of its block that is away from the path.
 
 **Where the lines run** is built too. `FigureRouter` in the same folder adds the lines and the texts of the edges to the
-`FigurePlaces`, which nothing draws yet:
+`FigurePlaces`:
 
 - Two ends whose heights overlap are joined with one straight line. Other ends are spread along their side of the
   block, ordered by where they lead, and two of them change places when fewer lines cross then. A block or a point with
@@ -919,11 +933,40 @@ gives every place as a `FigurePlaces`:
   straight line gets a lane. When that fails too the text is left out, and the render gives the warning `NoRoomForText`,
   which names the edge.
 
-`FigureLayoutCheck` in `tests/SplashTheMusical.Tests/Figure` reads a finished `FigurePlaces`. It fails on a text over
-another text, a line through a block or a text, two lines that run along each other or cross with no gap, and a part off
-the canvas. Every case of corpus/figure is held to it, and so will be the cases of the other arrangements.
+**Where the frame stands** is built too. `FigureLayoutStep` puts the title, the subtitle and the legend above the
+picture and the sources and what was left out under it, as [the frame](enhanced-diagrams.md#the-frame) says:
 
-**Not built:** the notes go in the room under the shorter side column, and under the picture when there is none.
+- The notes stand on a panel under the side column that ends first, down to where the path or the longer column ends. A
+  line or a text of an edge there moves the panel under it. With `direction: right` the room is at the right of the side
+  that ends first.
+- Notes that do not fit there stand under the picture in one to three columns, and so do the notes of a figure with no
+  side.
+
+`FigureLayoutCheck` in `tests/SplashTheMusical.Tests/Figure` reads a finished `FigureLayout`. It fails on a text over
+another text, a line through a block or a text, two lines that run along each other or cross with no gap, a text or a
+panel of the frame over a part of the picture, and a part off the canvas. Every case of corpus/figure is held to it, and
+so will be the cases of the other arrangements.
+
+## What a render draws
+
+`FigureRenderer` draws the layout the same way in every look, the look `mermaid` too, because mermaid.js has no drawing
+of its own to go back to. The look gives the colours and the font:
+
+- **A plain block is a card between the background and the text in colour**, and so is a block with the role `wait`. It
+  does not have the theme's node colour, which is violet in Mermaid's default theme and would read as a role.
+- **A role's blocks have the fill, the outline and the sign of its tone.** An end is a pill.
+- **The path has a band behind it**, a line of 2.5 and a number in each block. Every other line is 1.5 wide.
+- **An edge with a kind has its tone's line, dash and sign**, and its text is a chip with the tone's fill. The text of an
+  ordinary edge has no fill. A chip leaves a little room at each side of its text, because a font STM has no width table
+  for, such as Trebuchet MS, draws some texts wider than they are measured.
+- **A mark is a small outlined pill with its name**, before the block's sign.
+- **The legend** has the roles, the point, the marks and the kinds that the figure uses. A name STM knows has STM's words
+  when the source gives none: "End: nothing follows", "Wait: nothing happens until something else does", "Fail:
+  something went wrong", "Act: a person steps in". A point's are "a rule with more than one answer".
+- **Code is monospaced** in the stylesheet output. The attribute output has one font family for every text, because
+  flutter_svg draws the one the host registered, so code is in that.
+
+The title and the subtitle are the SVG's `title` and `desc`, which a screen reader reads.
 
 **For questions over outcomes** the spike drew one figure with no overlap. A row for each answer, a column for each
 outcome, and columns as wide as their widest text. The columns' order is the one whose lines cross the fewest columns.

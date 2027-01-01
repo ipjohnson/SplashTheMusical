@@ -706,7 +706,7 @@ public sealed partial class Mermaid : IMermaid
 		AnimationStylesheet? animation = null,
 		(double Top, double Right, double Bottom, double Left) margin = default)
 	{
-		var description = document.AccessibilityDescription;
+		var description = document.ReadDescription;
 		if (animation?.Description(description) is { } story && (description is not null || story.Length > 0))
 		{
 			description = story;
@@ -728,7 +728,7 @@ public sealed partial class Mermaid : IMermaid
 
 		svg.WriteAttribute("role", "graphics-document document");
 		svg.WriteAttribute("aria-roledescription", document.DiagramType);
-		if (document.AccessibilityTitle is not null)
+		if (document.ReadTitle is not null)
 		{
 			svg.WriteAttribute("aria-labelledby", "chart-title-" + id);
 		}
@@ -738,7 +738,7 @@ public sealed partial class Mermaid : IMermaid
 			svg.WriteAttribute("aria-describedby", "chart-desc-" + id);
 		}
 
-		WriteTextElement(svg, "title", "chart-title-" + id, document.AccessibilityTitle);
+		WriteTextElement(svg, "title", "chart-title-" + id, document.ReadTitle);
 		WriteTextElement(svg, "desc", "chart-desc-" + id, description);
 		svg.WriteStyle(styles, own);
 		if (animation is not null)

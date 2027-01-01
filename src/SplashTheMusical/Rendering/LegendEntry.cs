@@ -45,8 +45,11 @@ internal sealed class LegendEntry
 	/// <summary>The name a mark is drawn with.</summary>
 	public string? Name { get; private init; }
 
+	/// <summary>Whether a box is a pill, as the end of a figure is.</summary>
+	public bool IsPill { get; private init; }
+
 	/// <summary>A block of a tone, with the tone's sign on it.</summary>
-	public static LegendEntry Box(string text, TonePaint paint) => new(LegendSample.Box, text) { Paint = paint };
+	public static LegendEntry Box(string text, TonePaint paint, bool isPill = false) => new(LegendSample.Box, text) { Paint = paint, IsPill = isPill };
 
 	/// <summary>An edge whose kind has <paramref name="tone"/>, with the tone's sign after it.</summary>
 	public static LegendEntry Edge(string text, DiagramTones tones, DiagramTone tone)

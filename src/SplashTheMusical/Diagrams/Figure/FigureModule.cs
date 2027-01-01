@@ -5,9 +5,10 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// The module of the diagram type <c>figure</c>, STM's own type that <c>docs/figure.md</c> designs. It parses and writes
-/// a figure with a main path. <see cref="FigureRouter"/> lays one out, and nothing draws the layout yet.
+/// a figure with a main path. <see cref="FigureLayoutStep"/> lays one out with the frame around it, and
+/// <see cref="FigureRenderer"/> draws it, the same in every look.
 /// </summary>
-internal sealed class FigureModule : DiagramModule<FigureDocument, DiagramLayout>
+internal sealed class FigureModule : DiagramModule<FigureDocument, FigureLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static FigureModule Instance { get; } = new();
@@ -18,7 +19,7 @@ internal sealed class FigureModule : DiagramModule<FigureDocument, DiagramLayout
 
 	protected override FigureDocument? AsDocument(MermaidDocument document) => document as FigureDocument;
 
-	protected override DiagramLayout? AsLayout(DiagramLayout layout) => layout;
+	protected override FigureLayout? AsLayout(DiagramLayout layout) => layout as FigureLayout;
 
 	public override FigureDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
@@ -33,10 +34,11 @@ internal sealed class FigureModule : DiagramModule<FigureDocument, DiagramLayout
 		new FigureWriter(document, output).Write();
 	}
 
-	/// <exception cref="DiagramNotDrawnException">Always.</exception>
-	public override DiagramLayout Layout(FigureDocument document, DiagramRenderContext context) => throw new DiagramNotDrawnException(DiagramType);
+	public override FigureLayout Layout(FigureDocument document, DiagramRenderContext context) => FigureLayoutStep.Run(document, context);
 
-	/// <exception cref="DiagramNotDrawnException">Always.</exception>
-	public override void Render(FigureDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context) =>
-		throw new DiagramNotDrawnException(DiagramType);
+	public override void Render(FigureDocument document, FigureLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		FigureRenderer.Render(layout, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+	}
 }

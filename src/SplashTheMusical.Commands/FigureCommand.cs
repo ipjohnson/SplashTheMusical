@@ -58,7 +58,7 @@ internal static class FigureCommand
 		return mode == "--check" ? Check(source, name, json, host) : Convert(source, name, host);
 	}
 
-	/// <summary>Prints the problems of the parse. No figure is drawn yet, so a render has none to add.</summary>
+	/// <summary>Prints the problems of the parse and, when it gave a figure without an error, the warnings of its render.</summary>
 	private static int Check(string source, string name, bool json, IStmHost host)
 	{
 		var problems = new List<MermaidDiagnostic>();
@@ -74,6 +74,10 @@ internal static class FigureCommand
 			host.WriteStderr($"stm: {name} is the diagram type '{document.DiagramType}' and not a figure. A figure's first line after its front matter is 'figure' and its title.\n");
 			return 1;
 		}
+		else if (!HasError(problems))
+		{
+			Draw(document, host, problems);
+		}
 
 		if (json)
 		{
@@ -88,6 +92,21 @@ internal static class FigureCommand
 		}
 
 		return HasError(problems) ? 1 : 0;
+	}
+
+	/// <summary>Adds the warnings of a render of <paramref name="document"/>, as <c>stm render</c> draws it, to <paramref name="problems"/>.</summary>
+	private static void Draw(MermaidDocument document, IStmHost host, List<MermaidDiagnostic> problems)
+	{
+		var mermaid = new Mermaid(modules: SchemaModules.All, icons: host.Icons);
+		var options = new RenderOptions { Diagnostics = problems };
+		try
+		{
+			_ = mermaid.Render(document, options);
+		}
+		catch (MermaidResourceLimitException e)
+		{
+			problems.Add(e.Diagnostics[0] with { Code = CheckOutput.LimitExceeded });
+		}
 	}
 
 	/// <summary>

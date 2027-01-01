@@ -103,7 +103,7 @@ public class FigureReaderTests
 	}
 
 	[VerifyTest]
-	public void AFigureIsDetectedByItsKeywordAndDrawnByNoRenderYet()
+	public void AFigureIsDetectedByItsKeyword()
 	{
 		FigureModule.Instance.Detect("figure").Should().BeTrue();
 		FigureModule.Instance.Detect("figure A title").Should().BeTrue();
@@ -111,10 +111,6 @@ public class FigureReaderTests
 		var document = Mermaid.Default.Parse("%% a comment\n" + Key.Replace("lost key", "C4Container", StringComparison.Ordinal));
 
 		document.DiagramType.Should().Be("figure");
-		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
-		{
-			Throws<DiagramNotDrawnException>(() => Mermaid.Default.RenderSvg(document, new RenderOptions { Output = output })).DiagramType.Should().Be("figure");
-		}
 	}
 
 	[VerifyTest]

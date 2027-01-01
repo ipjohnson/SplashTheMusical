@@ -14,5 +14,6 @@ case is a `.figure` file, and its subject is made up.
 `FigureCorpusTests` in `tests/SplashTheMusical.Tests/Figure` reads every `.figure` file here. Each one parses without an
 error or a warning, and is written back as the same figure by the writer and by `stm format`, which prints its own text
 again the second time. A new file needs no change to a test. `FigureReaderTests` there holds the text of `pull-request`
-to the example in docs/figure.md. `FigureRoutesTests` lays each one out with its path down and to the right, and holds
-the layout to `FigureLayoutCheck`.
+to the example in docs/figure.md. `FigureRoutesTests` and `FigureRenderTests` lay each one out with its path down and to
+the right, without the frame and with it, and hold the layout to `FigureLayoutCheck`. `FigureRenderTests` draws each one
+in every look and both SVG outputs, and `FigureSvgs` writes the attribute output that the flutter probe draws.

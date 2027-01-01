@@ -74,8 +74,11 @@ internal sealed class FigureGap(int part, FigurePoint from, FigurePoint to)
 }
 
 /// <summary>A text of an edge with the room around it, which no line, block or other text enters.</summary>
-internal sealed class FigureChip(FigureLabel label, FigureBox box)
+/// <param name="sign">The box of the sign of the edge's kind before the text, or <c>null</c> for a kind without one.</param>
+internal sealed class FigureChip(FigureLabel label, FigureBox box, FigureBox? sign)
 {
+	public FigureBox? Sign { get; } = sign;
+
 	public FigureLabel Label { get; } = label;
 
 	public FigureBox Box { get; } = box;

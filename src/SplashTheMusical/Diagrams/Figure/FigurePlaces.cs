@@ -212,8 +212,11 @@ internal sealed class FigureStub(FigureEnd target, double x, double y1, double y
 }
 
 /// <summary>What a stub says of one edge, such as <c>close: from any state that has not ended</c>.</summary>
-internal sealed class FigureStubSentence(FigureEdge edge, FigureLabel label)
+/// <param name="sign">The box of the sign of the edge's kind before the text, or <c>null</c> for a kind without one.</param>
+internal sealed class FigureStubSentence(FigureEdge edge, FigureLabel label, FigureBox? sign)
 {
+	public FigureBox? Sign { get; } = sign;
+
 	public FigureEdge Edge { get; } = edge;
 
 	public FigureLabel Label { get; } = label;

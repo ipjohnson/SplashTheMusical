@@ -81,6 +81,7 @@ public class StmSvgsTests
 
 		var result = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmSvgs.AttributeOutput(), folder, StmSvgs.CasesFromEnvironment());
 		Mockups.MockupSvgs.Write(folder, SvgOutput.Attributes, compact: false).Should().BeGreaterThan(0);
+		Figures.FigureSvgs.Write(folder, SvgOutput.Attributes, compact: false).Should().BeGreaterThan(0);
 
 		result.Written.Should().BeGreaterThan(0);
 		result.AcceptedWithoutSvg.Should().BeEmpty($"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");
@@ -103,6 +104,7 @@ public class StmSvgsTests
 
 			var result = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmSvgs.Drawing(output, compact: true), folder, StmSvgs.CasesFromEnvironment());
 			Mockups.MockupSvgs.Write(folder, output, compact: true).Should().BeGreaterThan(0);
+			Figures.FigureSvgs.Write(folder, output, compact: true).Should().BeGreaterThan(0);
 
 			result.Written.Should().BeGreaterThan(0);
 			result.AcceptedWithoutSvg.Should().BeEmpty($"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");

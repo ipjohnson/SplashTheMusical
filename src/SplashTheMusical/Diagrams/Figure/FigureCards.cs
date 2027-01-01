@@ -25,39 +25,12 @@ internal sealed class FigureCards(FigureDocument document, FigureTexts texts, Di
 	/// <summary>The smallest multiple of <paramref name="step"/> that is not less than <paramref name="value"/>.</summary>
 	public static double Up(double value, double step = HeightStep) => Math.Ceiling(value / step) * step;
 
-	/// <summary>The tone of the block's role, or of <c>end</c> or <c>wait</c> without one.</summary>
-	public DiagramTone ToneOf(FigureBlock block)
-	{
-		if ((block.Role ?? (block.End ? FigureSyntax.End : block.Wait ? FigureSyntax.Wait : null)) is not { } role)
-		{
-			return DiagramTone.Plain;
-		}
-
-		foreach (var definition in document.Roles)
-		{
-			if (definition.Name == role && definition.Tone is { } tone)
-			{
-				return tone;
-			}
-		}
-
-		foreach (var (word, tone, _) in FigureSyntax.KnownRoleTable)
-		{
-			if (word == role)
-			{
-				return tone;
-			}
-		}
-
-		return DiagramTone.Plain;
-	}
-
 	/// <summary>The block in a card of a width.</summary>
 	/// <param name="number">The block's number on the path, or 0.</param>
 	/// <param name="numbers">The blocks on the path, whose names start at one distance from their cards.</param>
 	public FigureCard Measure(FigureBlock block, double width, int number = 0, int numbers = 0)
 	{
-		var card = new FigureCard(block, ToneOf(block), width) { Number = number };
+		var card = new FigureCard(block, FigureTones.OfRole(document, FigureTones.RoleOf(block)), width) { Number = number };
 		var padding = block.End ? EndPadding : Padding;
 		var right = width - padding;
 		var used = PlaceHead(card, padding, right, numbers, out var y);
