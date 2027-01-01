@@ -1738,9 +1738,11 @@ form, and a problem has the same message and place. The mockup is in [the canoni
 - **A value** is the `default`, or the first of `examples`, or OpenAPI's `example`. One of an object or an array around
   the field comes before the field's own. Without one the control is empty, and a select has an empty option first. STM
   makes no value up. So a value of `auto` is written `"auto "`, because `value: auto` would be one that STM makes up.
-- **A choice** shows the first schema, or the one whose `const` field the value has. The select is labelled by the
-  field that is a `const` in every schema, or by OpenAPI's `discriminator`, or else Type, and that field is not drawn
-  again.
+- **A choice** shows the first schema, or the one whose `const` field has the value given. The select stands for the
+  field that is a `const` in every schema, or for the one OpenAPI's `discriminator` names, and that field is not drawn
+  again. The select has that field's label and help text, and its `default` or example picks the schema. What the object
+  around the choice says of the field comes before what the chosen schema says. Without such a field the label is Type.
+  The help text is the chosen schema's `description` when the field has none.
 - **A group that the form does not open** is a button that names its schema, such as Add book: a schema inside itself,
   a fieldset inside three others, and a `$ref` out of the document. So a schema that contains itself gives a form that
   ends.

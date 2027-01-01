@@ -309,6 +309,64 @@ public class MockupFromSchemaTests
 	}
 
 	[VerifyTest]
+	[Row("{ type: string, title: How you get it }", "", "How you get it")]
+	[Row("{ type: string, title: How you get it }", ", title: Delivery", "How you get it")]
+	[Row("{ type: string }", ", title: Delivery", "Delivery")]
+	[Row("{ $ref: '#/$defs/Kind' }", "", "Kind")]
+	public void TheSelectThatStandsForAFieldHasItsTitle(string around, string inside, string label)
+	{
+		var mockup = Convert($$"""
+			properties: { kind: {{around}} }
+			oneOf:
+			  - { title: Home, properties: { kind: { const: home{{inside}} }, street: { type: string } } }
+			  - { title: Store, properties: { kind: { const: store{{inside}} } } }
+			$defs:
+			  Kind: { type: string, title: Kinds of delivery }
+			""");
+
+		Labels(mockup).Should().Equal([label, "Street"]);
+	}
+
+	[VerifyTest]
+	[Row(", description: On weekdays", ", description: In a van", "To your door", "On weekdays")]
+	[Row("", ", description: In a van", "To your door", "In a van")]
+	[Row("", "", "To your door", "To your door")]
+	public void TheSelectThatStandsForAFieldHasItsDescriptionBeforeThatOfTheChosenSchema(string around, string inside, string chosen, string help)
+	{
+		var mockup = Convert($$"""
+			properties: { kind: { type: string{{around}} } }
+			oneOf:
+			  - { title: Home, description: {{chosen}}, properties: { kind: { const: home{{inside}} } } }
+			  - { title: Store, properties: { kind: { const: store } } }
+			""");
+
+		mockup.Should().Contain($"              - option: Store\n          - small.muted: {help}\n");
+		TextsOf(mockup, "small").Should().Equal([help]);
+	}
+
+	[VerifyTest]
+	[Row("", "enum: [a, b], default: b", "Beta")]
+	[Row("", "examples: [b, a]", "Beta")]
+	[Row("", "default: a, examples: [b]", "Alpha")]
+	[Row("default: { kind: a }", "default: b", "Alpha")]
+	[Row("default: { size: 4 }", "default: b", "Beta")]
+	[Row("discriminator: { propertyName: kind }", "default: b", "Beta")]
+	[Row("", "default: c", "Alpha")]
+	public void TheValueOfTheFieldThatASelectStandsForChoosesTheSchema(string around, string field, string chosen)
+	{
+		var mockup = Convert($$"""
+			{{around}}
+			properties: { kind: { {{field}} } }
+			oneOf:
+			  - { title: Alpha, properties: { kind: { const: a }, alpha: { type: string } } }
+			  - { title: Beta, properties: { kind: { const: b }, beta: { type: string } } }
+			""");
+
+		Labels(mockup).Should().Equal(["Kind", chosen]);
+		mockup.Contains("- option: { text: Beta, selected: true }\n").Should().Be(chosen == "Beta");
+	}
+
+	[VerifyTest]
 	public void AFieldThatTheObjectAroundAChoiceRequiresIsMarkedAndDrawnOnce()
 	{
 		var mockup = Convert("""

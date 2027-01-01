@@ -222,7 +222,7 @@ internal sealed class MockupFromSchema
 
 				break;
 			case MockupFormKind.Choice:
-				var choice = ChoiceOf(field.Choices[0], field.Discriminator, given);
+				var choice = ChoiceOf(field.Choices[0], field, given);
 				if (IsControl(choice.Chosen.Kind))
 				{
 					AddChoiceOfControls(into, field, choice, label, required, given, width);
@@ -485,7 +485,7 @@ internal sealed class MockupFromSchema
 		var selects = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var schemas in field.Choices)
 		{
-			var choice = ChoiceOf(schemas, field.Discriminator, given);
+			var choice = ChoiceOf(schemas, field, given);
 			choices.Add(choice);
 			required.UnionWith(choice.Chosen.Required);
 			if (choice.Discriminator is { } name)
@@ -530,12 +530,13 @@ internal sealed class MockupFromSchema
 	/// <summary>Adds the select of a choice, and what the chosen schema asks for under it.</summary>
 	private void AddChoice(List<MockupElement> into, Choice choice, HashSet<string> known, HashSet<string> required, Given given, int nesting, double width)
 	{
+		var chosen = choice.Chosen;
+		var field = choice.Field;
 		var box = choice.Discriminator is { } name
-			? AddBox(into, MockupFormTexts.Words(name), required.Contains(name), width)
+			? AddBox(into, field?.Title ?? MockupFormTexts.Words(name), required.Contains(name), width)
 			: AddBox(into, "Type", false, width);
 		AddSelect(box, choice.Options, choice.Index, width);
-		var chosen = choice.Chosen;
-		AddHelp(box, chosen, width);
+		AddHelp(box, field?.Description is null ? chosen : field, width);
 		if (chosen.IsNever)
 		{
 			return;
@@ -572,9 +573,13 @@ internal sealed class MockupFromSchema
 		AddHelp(box, field.Description is null ? choice.Chosen : field, width);
 	}
 
-	/// <summary>The names of the schemas of a choice, and the one that <paramref name="given"/> meets, or else the first.</summary>
-	private Choice ChoiceOf(List<MermaidValue> schemas, string? discriminator, Given given)
+	/// <summary>
+	/// The names of the schemas of a choice of <paramref name="around"/>, and the one that <paramref name="given"/> or the
+	/// discriminator's own field in <paramref name="around"/> gives the value of, or else the first.
+	/// </summary>
+	private Choice ChoiceOf(List<MermaidValue> schemas, MockupFormField around, Given given)
 	{
+		var discriminator = around.Discriminator;
 		var fields = new List<MockupFormField>(schemas.Count);
 		foreach (var schema in schemas)
 		{
@@ -595,7 +600,14 @@ internal sealed class MockupFromSchema
 
 		var options = new List<(string Value, string Text)>(fields.Count);
 		var index = 0;
-		var value = discriminator is null ? null : SchemaValues.Text(given.Of(discriminator).Value);
+		var described = new List<MermaidValue>();
+		string? value = null;
+		if (discriminator is not null)
+		{
+			described.AddRange(SchemasOf(around, discriminator));
+			value = SchemaValues.Text(given.Of(discriminator).Or(Read(described)).Value);
+		}
+
 		for (var i = 0; i < fields.Count; i++)
 		{
 			var field = fields[i];
@@ -609,15 +621,24 @@ internal sealed class MockupFromSchema
 			}
 		}
 
-		return new Choice(fields[index], index, options, discriminator);
+		if (discriminator is null)
+		{
+			return new Choice(fields[index], index, options, null, null);
+		}
+
+		described.AddRange(SchemasOf(fields[index], discriminator));
+		return new Choice(fields[index], index, options, discriminator, Read(described));
+	}
+
+	/// <summary>The schemas that describe the field <paramref name="name"/> of an object, or none.</summary>
+	private static List<MermaidValue> SchemasOf(MockupFormField field, string name)
+	{
+		var index = field.Fields.FindIndex(f => f.Name == name);
+		return index < 0 ? [] : field.Fields[index].Schemas;
 	}
 
 	/// <summary>The one value a schema gives its field <paramref name="name"/>, or <c>null</c>.</summary>
-	private string? ConstantOf(MockupFormField field, string name)
-	{
-		var index = field.Fields.FindIndex(f => f.Name == name);
-		return index < 0 ? null : SchemaValues.Text(Read(field.Fields[index].Schemas).Constant);
-	}
+	private string? ConstantOf(MockupFormField field, string name) => SchemaValues.Text(Read(SchemasOf(field, name)).Constant);
 
 	/// <summary>
 	/// Adds an array: one item with a button that adds another. An item of one control stands beside the button, and the
@@ -770,7 +791,7 @@ internal sealed class MockupFromSchema
 	}
 
 	/// <summary>A choice of schemas, with the one whose fields the form shows.</summary>
-	private sealed class Choice(MockupFormField chosen, int index, List<(string Value, string Text)> options, string? discriminator)
+	private sealed class Choice(MockupFormField chosen, int index, List<(string Value, string Text)> options, string? discriminator, MockupFormField? field)
 	{
 		public MockupFormField Chosen { get; } = chosen;
 
@@ -780,6 +801,9 @@ internal sealed class MockupFromSchema
 
 		/// <summary>The field whose value tells the schemas apart, which the select stands for, or <c>null</c>.</summary>
 		public string? Discriminator { get; } = discriminator;
+
+		/// <summary>What the object around the choice says of <see cref="Discriminator"/>, and then what the chosen schema says.</summary>
+		public MockupFormField? Field { get; } = field;
 	}
 
 	/// <summary>
