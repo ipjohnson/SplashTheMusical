@@ -2538,6 +2538,7 @@ public sealed class JourneySection : JourneyStatement
   public string Name { get; }
 public abstract class JourneyStatement
   protected JourneyStatement()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
 public sealed class JourneyTask : JourneyStatement
   public JourneyTask(string name, string score)
   public List<string> People { get; init; }

@@ -21,9 +21,19 @@ public class JourneyGeneratorTests
 				}
 			}
 
+			if (document.DiagramAnnotations.Count == 0 && document.Statements.TrueForAll(s => s.Annotations.Count == 0))
+			{
+				seen.Add("no annotation");
+			}
+
 			var inSection = false;
 			foreach (var statement in document.Statements)
 			{
+				foreach (var annotation in statement.Annotations)
+				{
+					seen.Add($"@{annotation.Word} above a {(statement is JourneyTask ? "task" : "section")}");
+				}
+
 				if (statement is JourneySection)
 				{
 					inSection = true;
@@ -51,6 +61,7 @@ public class JourneyGeneratorTests
 			}
 		}, iter: 2_000, threads: 1);
 
-		seen.ToList().Should().Contain("title ").And.Contain("title  ").And.Contain("accTitle: ").And.Contain("accDescr: ").And.Contain("accDescr {").And.Contain("section ").And.Contain("section  ").And.Contain("task in a section").And.Contain("task before a section").And.Contain("no people").And.Contain("one empty person").And.Contain("one person").And.Contain("people").And.Contain("empty score").And.Contain("number").And.Contain("not a number").And.Contain("space before the colon").And.Contain("entity code");
+		seen.ToList().Should().Contain("title ").And.Contain("title  ").And.Contain("accTitle: ").And.Contain("accDescr: ").And.Contain("accDescr {").And.Contain("section ").And.Contain("section  ").And.Contain("task in a section").And.Contain("task before a section").And.Contain("no people").And.Contain("one empty person").And.Contain("one person").And.Contain("people").And.Contain("empty score").And.Contain("number").And.Contain("not a number").And.Contain("space before the colon").And.Contain("entity code")
+			.And.Contain("no annotation").And.Contain("@note above a section").And.Contain("@note above a task").And.Contain("@quote above a task").And.Contain("@fix above a task").And.Contain("@lane above a task");
 	}
 }

@@ -8,7 +8,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// Random user journeys in the form <see cref="JourneyParser"/> gives them: the title, with space after the keyword or
 /// without, the accessibility title and description in both forms, sections, and tasks before and after the first
 /// section with scores that are numbers, empty or not numbers, and with no people, one with an empty name, or several.
-/// Text holds entity codes, quotes, brackets and HTML line breaks.
+/// Every second journey has annotations. Text holds entity codes, quotes, brackets and HTML line breaks.
 /// </summary>
 /// <remarks>
 /// No text holds a <c>#</c> or <c>;</c> outside an entity code, which end it, a <c>%</c>, which starts a comment, a
@@ -50,7 +50,37 @@ public static class JourneyGenerator
 				AccessibilityTitle = accTitle,
 				AccessibilityDescription = description,
 				Statements = statements,
-			});
+			})
+			.SelectMany(document => Gen.Select(Gen.UInt, GenText.Line, (seed, text) => Annotated(document, seed, text)));
+
+	/// <summary>The journey with annotations the parser refuses none of, on every second seed.</summary>
+	private static JourneyDocument Annotated(JourneyDocument document, uint seed, string text)
+	{
+		if (seed % 2 == 0)
+		{
+			return document;
+		}
+
+		var random = new Random((int)seed);
+		document.DiagramAnnotations = Pick(random, new("subtitle", text), new("look", "mermaid"), new("note", text), new("source", text), new("source", "Five calls"));
+		foreach (var statement in document.Statements)
+		{
+			statement.Annotations = statement is JourneyTask
+				? Pick(
+					random,
+					new("quote", $"So: {text}"),
+					new("fix", text),
+					new("lane", $"Where: {text}"),
+					new("lane", $"\"Who, and: when\": {text}"),
+					new("note", text),
+					new("note", "Ask @ada first"))
+				: Pick(random, new MermaidAnnotation("note", text));
+		}
+
+		return document;
+	}
+
+	private static MermaidAnnotation[] Pick(Random random, params MermaidAnnotation[] annotations) => [.. annotations.Where(_ => random.Next(3) == 0)];
 
 	/// <summary>
 	/// <paramref name="text"/> without the characters of <paramref name="removed"/>, and without a <c>#</c> or

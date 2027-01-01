@@ -55,7 +55,6 @@ internal static class SharedAnnotations
 		"architecture" => Of("An architecture diagram"),
 		"venn" => Of("A Venn diagram"),
 		"radar" => Of("A radar chart"),
-		"journey" => Of("A user journey", Own("quote", Statement), Own("fix", Statement), Own("lane", Statement)),
 		"timeline" => Of("A timeline"),
 		"kanban" => Of("A kanban board"),
 		"treeView" => Of("A tree view"),

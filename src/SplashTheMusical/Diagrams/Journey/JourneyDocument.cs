@@ -18,7 +18,13 @@ public sealed class JourneyDocument : MermaidDocument
 }
 
 /// <summary>A section or a task of a user journey.</summary>
-public abstract class JourneyStatement;
+public abstract class JourneyStatement
+{
+	/// <summary>
+	/// The annotations above the statement, such as <c>%% @fix Ask for less</c>, in source order. A write puts them above it again.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+}
 
 /// <summary><c>section name</c>, which the tasks after it belong to.</summary>
 public sealed class JourneySection : JourneyStatement

@@ -34,6 +34,20 @@ public class JourneyAllocationTests
 		parse.Should().Be(model);
 	}
 
+	[VerifyTest]
+	public void CommentsThatAreNoAnnotationsAllocateNothing()
+	{
+		const string Commented = "%% a comment\n" + Source + "  %% @2 is no word\n  %% mail ada@example.org\n  %%\n";
+		var context = new DiagramParseContext("journey", 0, ResourceLimits.Default, []);
+		var commented = new DiagramParseContext("journey", Commented.IndexOf("journey", StringComparison.Ordinal), ResourceLimits.Default, []);
+
+		var without = Allocations.Measure(() => Sink = JourneyParser.Parse(Source, context));
+		var with = Allocations.Measure(() => Sink = JourneyParser.Parse(Commented, commented));
+
+		commented.Diagnostics.Should().BeEmpty();
+		with.Should().Be(without);
+	}
+
 	/// <summary>The document <see cref="Source"/> parses to, built with the strings and lists the parser makes.</summary>
 	private static JourneyDocument Model()
 	{
