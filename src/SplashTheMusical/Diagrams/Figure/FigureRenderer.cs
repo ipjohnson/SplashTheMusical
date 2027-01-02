@@ -12,16 +12,15 @@ namespace SplashTheMusical.Diagrams.Figure;
 internal static class FigureRenderer
 {
 	private const double PathLine = 2.5;
-	private const double EdgeLine = 1.5;
+	public const double EdgeLine = 1.5;
 
 	/// <summary>The line of a track between two stages that it has, and past one that it does not have.</summary>
 	private const double TrackLine = 4;
 	public const double PassingLine = 1;
 	private const double TrackArrow = 13;
 	private const double PathArrow = 11;
-	private const double EdgeArrow = 9;
+	public const double EdgeArrow = 9;
 	private const double DotRadius = 3;
-	private const double ChipRadius = 4;
 
 	/// <summary>The line of a stub.</summary>
 	private const string StubDash = "3 3";
@@ -211,35 +210,20 @@ internal static class FigureRenderer
 			{
 				foreach (var sentence in stub.Sentences)
 				{
-					Sign(sentence.Edge, sentence.Sign);
+					_pen.Sign(sentence.Edge, sentence.Sign);
 					_pen.Label(sentence.Label, sentence.Sign is null ? _colors.Text : PaintOf(sentence.Edge).Text);
 				}
 			}
 
 			foreach (var route in _places.Routes)
 			{
-				var tone = FigureTones.OfKind(layout.Document, route.Edge.Kind);
 				foreach (var chip in route.Chips)
 				{
-					if (tone != DiagramTone.Plain)
-					{
-						_pen.Box(chip.Box, ChipRadius, _tones[tone].Fill, null, 0, "stm-figure-chip");
-					}
-
-					Sign(route.Edge, chip.Sign);
-					_pen.Label(chip.Label, tone == DiagramTone.Plain ? _colors.Text : PaintOf(route.Edge).Text);
+					_pen.Chip(route.Edge, chip, _colors.Text);
 				}
 			}
 
 			svg.EndElement();
-		}
-
-		private void Sign(FigureEdge edge, FigureBox? box)
-		{
-			if (box is { } sign)
-			{
-				ToneDrawing.WriteSign(svg, _tones[FigureTones.OfKind(layout.Document, edge.Kind)], FrameLayout.Round(sign.MiddleX), FrameLayout.Round(sign.MiddleY), sign.Width / 2);
-			}
 		}
 	}
 }

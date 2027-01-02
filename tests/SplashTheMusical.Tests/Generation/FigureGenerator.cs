@@ -159,7 +159,7 @@ internal static class FigureGenerator
 		return document;
 	}
 
-	/// <summary>Figures of one chain or two, with up to eight blocks in both.</summary>
+	/// <summary>Figures of one chain or two, with up to eight blocks in both and up to five edges.</summary>
 	public static Gen<FigureDocument> Nests { get; } =
 		from names in Gen.OneOf(Names).HashSet[4, 20]
 		from tags in Tags
@@ -167,7 +167,8 @@ internal static class FigureGenerator
 		from shared in Gen.Int[0, 8]
 		from picks in Gen.Int[0, 99].Array[names.Count * 2]
 		from texts in Text.Array[4]
-		select BuildNests([.. names.Order(StringComparer.Ordinal)], tags, blocks, shared, picks, texts);
+		from edges in Edge.Array[0, 5]
+		select BuildNests([.. names.Order(StringComparer.Ordinal)], tags, blocks, shared, picks, texts, edges);
 
 	private static FigureDocument BuildNests(
 		string[] names,
@@ -175,7 +176,8 @@ internal static class FigureGenerator
 		(bool End, bool Wait, int Role, int[] Marks, string? Sentence, FigureText[] Rows, string[] Notes, bool Code)[] blocks,
 		int shared,
 		int[] picks,
-		string?[] texts)
+		string?[] texts,
+		(int Form, int Kind, int[] Ends, bool Both, string?[] Texts)[] edges)
 	{
 		var made = names.Select((name, i) => Make(name, blocks[i], tags)).ToList();
 		for (var i = 0; i < made.Count; i++)
@@ -223,6 +225,24 @@ internal static class FigureGenerator
 			}
 
 			document.Nests.Add(nest);
+		}
+
+		// An edge whose ends are one block, or one in the other, is left out, and so is one to a block that no chain has.
+		var (holders, placed) = (FigureChains.Holders(document.Nests), FigureChains.Blocks(document.Nests));
+		document.Kinds.Add(new FigureDefinition("refund", DiagramTone.Other, texts[3]));
+		foreach (var edge in edges)
+		{
+			var (from, to) = (placed[edge.Ends[0] % placed.Count], placed[edge.Ends[1] % placed.Count]);
+			if (from != to && !FigureChains.Around(holders, from).Contains(to) && !FigureChains.Around(holders, to).Contains(from))
+			{
+				static FigureStop Stop(FigureBlock block, bool both = false) => new([new FigureEnd(FigureEndKind.Block, [block.Names[0].Text])], both);
+				document.Nests[edge.Form % document.Nests.Count].Edges.Add(new FigureChain
+				{
+					Kind = edge.Kind switch { 0 => "fail", 1 => "refund", 2 => "act", _ => null },
+					Text = edge.Texts[0],
+					Stops = [Stop(from), Stop(to, edge.Both)],
+				});
+			}
 		}
 
 		return document;

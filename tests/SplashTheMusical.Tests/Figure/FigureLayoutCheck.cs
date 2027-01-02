@@ -7,13 +7,23 @@ namespace SplashTheMusical.Tests.Figure;
 /// or a text, two lines that run along each other or meet with no gap, and a part off the canvas. Each problem names both
 /// parts. The rules between the rows of tracks and of a table are held to the texts and the blocks alone, because every line crosses them.
 /// Of a block around others its words are held, in a box that nothing it holds enters. <see cref="FigureNestTests"/> holds its border.
+/// Of an edge of a nesting, the borders that its line crosses and the blocks that it starts and ends at are held too.
 /// </summary>
 internal static class FigureLayoutCheck
 {
 	private const double Slack = 0.01;
 
+	private const string NotDrawn = " is not drawn";
+	private const string NoText = " has no text";
+
 	/// <summary>The least distance between two lines that run side by side.</summary>
 	private const double LeastApart = 1 - Slack;
+
+	/// <summary>The least distance between a line and a border that it runs along.</summary>
+	private const double LeastBeside = 6;
+
+	/// <summary>Whether the problem is an edge of a nesting that is left out, or its text, which a render may do with a warning.</summary>
+	public static bool IsLeftOut(string problem) => problem.EndsWith(NotDrawn, StringComparison.Ordinal) || problem.EndsWith(NoText, StringComparison.Ordinal);
 
 	/// <summary>
 	/// The problems of the picture, and of the frame around it: a text of the frame over another one or over a part of the
@@ -26,6 +36,7 @@ internal static class FigureLayoutCheck
 			: (Blocks(layout.Places), Texts(layout.Places), Lines(layout.Places));
 		var problems = Problems(blocks, pictureTexts, lines, layout.Places.Rules, layout.Places.Width, layout.Places.Height);
 		problems.AddRange(GroupProblems(layout.Places));
+		problems.AddRange(NestProblems(layout.Document, layout.Places));
 		FigureBox OnCanvas(FigureBox box) => new(box.X + layout.Left, box.Y + layout.Top, box.Width, box.Height);
 		var parts = blocks.Select(block => (block.Name, Box: OnCanvas(block.Box)))
 			.Concat(pictureTexts.Select(text => (text.Name, Box: OnCanvas(text.Box))))
@@ -79,6 +90,96 @@ internal static class FigureLayoutCheck
 
 	public static List<string> Problems(FigurePlaces places) =>
 		[.. Problems(Blocks(places), Texts(places), Lines(places), places.Rules, places.Width, places.Height), .. GroupProblems(places)];
+
+	/// <summary>The problems of blocks inside blocks, and of the edges between them.</summary>
+	public static List<string> Problems(FigureDocument document, FigurePlaces places) => [.. Problems(places), .. NestProblems(document, places)];
+
+	/// <summary>
+	/// What is wrong with the edges of a nesting: one that is not drawn or has no text, a line that does not go from the
+	/// border of its first block to that of its second one, that crosses the border of a frame which does not hold one of
+	/// the two alone, that runs along a border, or that is in a frame which holds neither, and a text on a border.
+	/// </summary>
+	private static List<string> NestProblems(FigureDocument document, FigurePlaces places)
+	{
+		var problems = new List<string>();
+		if (places.Nest is not { } nest)
+		{
+			return problems;
+		}
+
+		var holders = FigureChains.Holders(document.Nests);
+		var blocks = FigureChains.Blocks(document.Nests).SelectMany(block => block.Names.Select(name => (name.Text, Block: block))).ToDictionary(item => item.Text, item => item.Block, StringComparer.Ordinal);
+		var boxes = nest.Cards.Concat(nest.Shared).Select(card => (card.Card.Block, card.Box, Opening: FigureNestOpening.None)).Concat(nest.Frames.Select(frame => (frame.Block, frame.Box, frame.Opening))).ToDictionary(item => item.Block);
+		foreach (var edge in document.Nests.SelectMany(chain => chain.Edges))
+		{
+			var name = $"the line of '{Name(edge)}'";
+			if (places.Routes.Find(route => ReferenceEquals(route.Edge, edge)) is not { } route)
+			{
+				problems.Add($"{name}{NotDrawn}");
+				continue;
+			}
+
+			if ((edge.Text is null) != (route.Chips.Count == 0))
+			{
+				problems.Add($"{name}{NoText}");
+			}
+
+			var (from, to) = (blocks[edge.Stops[0].Ends[0].Names[0]], blocks[edge.Stops[1].Ends[0].Names[0]]);
+			var (aroundFrom, aroundTo) = (FigureChains.Around(holders, from), FigureChains.Around(holders, to));
+			var points = route.Lines[0].Points;
+			foreach (var (end, block) in new[] { (points[0], from), (points[^1], to) })
+			{
+				var (_, box, opening) = boxes[block];
+				var isInside = end.X >= box.X && end.X <= box.Right && end.Y >= box.Y && end.Y <= box.Bottom;
+				var isAtSide = (end.X == box.X && opening != FigureNestOpening.Left) || (end.X == box.Right && opening != FigureNestOpening.Right) || end.Y == box.Y || end.Y == box.Bottom;
+				if (!isInside || !isAtSide)
+				{
+					problems.Add($"{name} does not end at the border of '{block.Display}'");
+				}
+			}
+
+			foreach (var frame in nest.Frames)
+			{
+				var (box, held) = (frame.Box, (aroundFrom.Contains(frame.Block) ? 1 : 0) + (aroundTo.Contains(frame.Block) ? 1 : 0));
+				var borders = new List<FigureBox> { new(box.X, box.Y, box.Width, 0), new(box.X, box.Bottom, box.Width, 0) };
+				if (frame.Opening != FigureNestOpening.Left)
+				{
+					borders.Add(new FigureBox(box.X, box.Y, 0, box.Height));
+				}
+
+				if (frame.Opening != FigureNestOpening.Right)
+				{
+					borders.Add(new FigureBox(box.Right, box.Y, 0, box.Height));
+				}
+
+				for (var i = 1; i < points.Count; i++)
+				{
+					var line = new FigureBox(Math.Min(points[i - 1].X, points[i].X), Math.Min(points[i - 1].Y, points[i].Y), Math.Abs(points[i].X - points[i - 1].X), Math.Abs(points[i].Y - points[i - 1].Y));
+					if (held == 0 && Overlap(line, box))
+					{
+						problems.Add($"{name} is in the frame of '{frame.Block.Display}', which holds neither of its blocks");
+					}
+
+					foreach (var border in borders)
+					{
+						var isAlong = (line.Width > 0) == (border.Width > 0);
+						if (isAlong && Overlap(line, border, -LeastBeside))
+						{
+							problems.Add($"{name} runs along the border of '{frame.Block.Display}'");
+						}
+						else if (!isAlong && held != 1 && Overlap(line, border, -Slack) && !ReferenceEquals(frame.Block, from) && !ReferenceEquals(frame.Block, to))
+						{
+							problems.Add($"{name} crosses the border of '{frame.Block.Display}'");
+						}
+					}
+				}
+
+				problems.AddRange(route.Chips.Where(chip => borders.Exists(border => Overlap(chip.Box, border, -Slack))).Select(chip => $"the text '{Text(chip.Label.Text)}' covers the border of '{frame.Block.Display}'"));
+			}
+		}
+
+		return problems;
+	}
 
 	/// <summary>
 	/// What is wrong with the groups of a map: one over another that does not stand in it, a part or a group in the one it
@@ -262,7 +363,22 @@ internal static class FigureLayoutCheck
 		if (places.Nest is { } nest)
 		{
 			nest.Cards.Concat(nest.Shared).ToList().ForEach(block => blocks.Add(($"the block '{block.Card.Block.Display}'", block.Box, false, block.Card.Radius)));
-			nest.Frames.ForEach(frame => blocks.Add(($"the words of '{frame.Block.Display}'", frame.Head.Box, false, 0)));
+
+			// A line may pass a frame's words at their right, so with edges each text, mark and sign is a part of its own.
+			foreach (var frame in nest.Frames)
+			{
+				var (card, at, name) = (frame.Head.Card, frame.Head.Box, $"the words of '{frame.Block.Display}'");
+				if (nest.Edges.Count == 0)
+				{
+					blocks.Add((name, at, false, 0));
+					continue;
+				}
+
+				foreach (var box in card.Labels.Select(label => label.Box).Concat(card.Marks.Select(mark => mark.Box)).Append(card.SignBox).Where(box => box.Width > 0))
+				{
+					blocks.Add((name, new FigureBox(at.X + box.X, at.Y + box.Y, box.Width, box.Height), false, 1));
+				}
+			}
 		}
 
 		foreach (var hop in places.Hops)

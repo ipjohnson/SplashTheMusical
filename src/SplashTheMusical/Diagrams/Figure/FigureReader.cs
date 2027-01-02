@@ -127,6 +127,9 @@ internal ref partial struct FigureReader
 	// Each 'outlives' in brackets, with the block as its line gives it.
 	private readonly List<(FigureBlock Said, FigureLine Line, int Offset)> _outlives = [];
 
+	// The lines of the chains that are edges, which may name a block of a later line.
+	private readonly List<(FigureNest Nest, int Index)> _nestEdges = [];
+
 	// Whether a line of a chain was refused, so that the chains are not as the author meant them.
 	private bool _hasRefusedNested;
 
@@ -279,6 +282,7 @@ internal ref partial struct FigureReader
 		ReadLanes();
 		ReadRoutes();
 		ReadDetails();
+		ReadNestEdges();
 		WarnOfNestedWithoutSentence();
 		CheckChains();
 		if (!_mayHaveArrangement && !_hasTwoArrangements)
@@ -748,7 +752,7 @@ internal ref partial struct FigureReader
 				: isEdge && _arrangement == FigureArrangement.Tracks ? "An edge has an indent, and stands under the 'track' whose stages it joins."
 				: isEdge && _arrangement == FigureArrangement.Lanes ? $"A line to another lane has an indent, and stands under the '{FigureSyntax.Lane}' that it starts in: '{MomentForm}'."
 				: isEdge && _arrangement == FigureArrangement.Map ? "A step has an indent, and stands under the 'route' that it belongs to."
-				: isEdge && _arrangement == FigureArrangement.Nest ? "Blocks inside blocks have no edges. What sits in a block stands under it with more indent."
+				: isEdge && _arrangement == FigureArrangement.Nest ? "An edge has an indent, and stands under a 'nest' with the indent of its outermost blocks."
 				: isEdge ? "An edge has an indent, and stands under 'left:' or 'right:', the side it is drawn at."
 				: $"'{word}' starts no line of a figure.{Meant(Nearest(word, plain))} A line with no indent starts with {MockupProblems.List(FigureSyntax.Lines, "or")}, and a block stands indented under {BlockParts()}.",
 			line,

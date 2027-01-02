@@ -1,3 +1,4 @@
+figure/allotment-shed
 figure/book-donation
 figure/concert-ticket
 figure/flat-dough

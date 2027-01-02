@@ -8,6 +8,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontFamily, ITextMeasurer measurer)
 {
 	private const double GroupRadius = 10;
+	private const double ChipRadius = 4;
 
 	private readonly DiagramTones _tones = layout.Tones;
 	private readonly FigureColors _colors = layout.Colors;
@@ -157,6 +158,29 @@ internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontF
 		var plain = _colors[DiagramTone.Plain];
 		Box(mark.Box, Math.Min(mark.Box.Height / 2, 8), plain.Fill, outline ?? plain.Outline, 1, "stm-figure-mark");
 		Label(mark.Label, plain.Text);
+	}
+
+	/// <summary>Writes the text of an edge. That of a kind with a tone has a fill and its sign.</summary>
+	/// <param name="plain">The colour of the text of an edge without a tone, which has no fill.</param>
+	public void Chip(FigureEdge edge, FigureChip chip, string plain)
+	{
+		var tone = FigureTones.OfKind(layout.Document, edge.Kind);
+		if (tone != DiagramTone.Plain)
+		{
+			Box(chip.Box, ChipRadius, _tones[tone].Fill, null, 0, "stm-figure-chip");
+		}
+
+		Sign(edge, chip.Sign);
+		Label(chip.Label, tone == DiagramTone.Plain ? plain : _tones.Edge(tone).Text);
+	}
+
+	/// <summary>Writes the sign of an edge's kind, or nothing without a box for it.</summary>
+	public void Sign(FigureEdge edge, FigureBox? box)
+	{
+		if (box is { } sign)
+		{
+			ToneDrawing.WriteSign(svg, _tones[FigureTones.OfKind(layout.Document, edge.Kind)], Round(sign.MiddleX), Round(sign.MiddleY), sign.Width / 2);
+		}
 	}
 
 	public void Label(FigureLabel label, string color) => FigureTextDrawing.Write(svg, label, fontFamily, measurer, color, ClassOf(label.Text.Kind));

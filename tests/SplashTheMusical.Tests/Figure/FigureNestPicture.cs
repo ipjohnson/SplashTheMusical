@@ -5,13 +5,14 @@ using SplashTheMusical.Looks;
 namespace SplashTheMusical.Tests.Figure;
 
 /// <summary>
-/// The blocks of a drawn nesting, read from its SVG: each box with its fill and its outline, each sign and each text, and
-/// the fill that is under a point of the picture when they are drawn.
+/// The blocks of a drawn nesting, read from its SVG: each box with its fill and its outline, each sign and each text, the
+/// lines and the texts of the edges, and the fill that is under a point of the picture when they are drawn.
 /// </summary>
 internal sealed class FigureNestPicture
 {
 	private readonly string _background;
 	private readonly List<(string Text, string Color, string Under)> _texts = [];
+	private readonly HashSet<(string Color, string Under)> _lines = [];
 
 	/// <param name="background">What the host paints behind the SVG.</param>
 	public FigureNestPicture(string svg, string background)
@@ -21,7 +22,31 @@ internal sealed class FigureNestPicture
 		Legend = string.Concat(root.Descendants().Where(e => Class(e) == "stm-frame-legend").Select(e => e.Value));
 		Legend = Legend.Length > 0 ? Legend : root.Value;
 		Visit(root.Descendants().Single(e => Class(e) == "stm-figure-blocks"), 0, 0);
+		// The attribute output has an empty text for flutter_svg among them.
+		foreach (var line in root.Descendants().Where(e => Class(e) == "stm-figure-lines").Elements().Where(e => e.Name.LocalName == "path"))
+		{
+			AddLine(line);
+		}
+
+		// The text of an edge lies on the fill of its chip, or on that of the frame.
+		XElement? chip = null;
+		foreach (var element in root.Descendants().Where(e => Class(e) == "stm-figure-texts").Elements())
+		{
+			if (Class(element) == "stm-figure-chip")
+			{
+				chip = element;
+			}
+			else if (element.Name.LocalName == "text" && element.Value.Length > 0)
+			{
+				var at = element.Attribute("x") is null ? element.Descendants().First(e => e.Attribute("x") is not null) : element;
+				_texts.Add((element.Value, Attribute(element, "fill"), chip is null ? Under(Number(at, "x"), Number(at, "y") - 4) : Attribute(chip, "fill")));
+				chip = null;
+			}
+		}
 	}
+
+	/// <summary>How many lines of edges there are, without their arrows.</summary>
+	public int Lines { get; private set; }
 
 	/// <summary>The boxes of the blocks and of their marks, in the order they are drawn.</summary>
 	public List<Shape> Shapes { get; } = [];
@@ -37,6 +62,11 @@ internal sealed class FigureNestPicture
 		foreach (var (text, color, under) in _texts)
 		{
 			Check($"text '{text}'", color, under, DiagramTones.TextContrast);
+		}
+
+		foreach (var (color, under) in _lines)
+		{
+			Check("line of an edge", color, under, DiagramTones.LineContrast);
 		}
 
 		foreach (var shape in Shapes)
@@ -148,6 +178,34 @@ internal sealed class FigureNestPicture
 		}
 
 		Shapes.Add(new Shape(Class(element)!, NameOf(element.Parent!), left, top, right, bottom, Attribute(element, "fill"), Attribute(element, "stroke"), element.Attribute("stroke-dasharray") is not null, around));
+	}
+
+	/// <summary>Adds the fills under a line of level and upright parts, which are looked up every 4 units, or under an arrow's tip.</summary>
+	private void AddLine(XElement element)
+	{
+		var isArrow = Class(element) == "stm-figure-arrow";
+		Lines += isArrow ? 0 : 1;
+		var color = Attribute(element, isArrow ? "fill" : "stroke");
+		foreach (var piece in Attribute(element, "d").TrimEnd('Z').Split('M', StringSplitOptions.RemoveEmptyEntries))
+		{
+			var points = piece.Split('L').Select(point => point.Split(',').Select(number => double.Parse(number, CultureInfo.InvariantCulture)).ToArray()).ToList();
+			if (isArrow)
+			{
+				// The middle of the arrow, because its tip is at the border of a block.
+				_ = _lines.Add((color, Under(points.Average(point => point[0]), points.Average(point => point[1]))));
+				continue;
+			}
+
+			for (var i = 1; i < points.Count; i++)
+			{
+				var (from, to) = (points[i - 1], points[i]);
+				var length = Math.Abs(to[0] - from[0]) + Math.Abs(to[1] - from[1]);
+				for (var at = 2.0; at < length - 1; at += 4)
+				{
+					_ = _lines.Add((color, Under(from[0] + ((to[0] - from[0]) * at / length), from[1] + ((to[1] - from[1]) * at / length))));
+				}
+			}
+		}
 	}
 
 	/// <summary>The fill of the last box drawn so far that holds the point.</summary>

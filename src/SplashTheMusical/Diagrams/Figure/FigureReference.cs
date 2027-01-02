@@ -81,7 +81,7 @@ internal static class FigureReference
 		  Desk -> Shelves: Staff fetch it.
 		""";
 
-	/// <summary>The forms of a block under <c>nest</c>.</summary>
+	/// <summary>The forms of a block and of an edge under <c>nest</c>.</summary>
 	internal static readonly (string Form, string Says)[] NestForms = BuildNestForms();
 
 	/// <summary>The form of a line under <c>blocks:</c>.</summary>
@@ -257,13 +257,14 @@ internal static class FigureReference
 
 	private static (string Form, string Says)[] BuildNestForms() =>
 	[
-		("holder [role, mark]: What it is.\n  inner [outlives]: What it is.", "A block around another one, to any depth\nStays without its holder. The word may be left out"),
+		("holder [role, mark]: What it is.\n  inner [outlives]: What it is.", "A block around another one, to any depth\nStays without its holder"),
 		("name", "The block in both chains. Its words stand once, best under 'blocks:'"),
+		("fail a -> b: text", "An edge, at the indent of the outer blocks"),
 	];
 
 	private static (string Form, string Says)[] BuildDetailForms() =>
 	[
-		("name [role, mark]: What it is.\n  Heading: text\n  note: text", "What the block's line in a chain leaves out: brackets, sentence, rows, notes"),
+		("name [role, mark]: What it is.\n  Heading: text\n  note: text", "What the line in a chain leaves out: brackets, sentence, rows, notes"),
 	];
 
 	private static string Build()
@@ -279,7 +280,7 @@ internal static class FigureReference
 			stateDiagram-v2 for what goes round between its states and never ends, such as a lock, sequenceDiagram for
 			messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts. Lanes on one clock show how
 			things hold each other up. STM checks them and does not draw them yet, so write a gantt where the picture is needed.
-			A map: shows a system's parts too. STM draws its groups and its parts so far, and not yet the routes through them.
+			A map: shows a system's parts too. STM draws its groups and its parts, and not yet its routes.
 
 			Write what things mean, with no colour, size or position. STM places and draws them.
 			'stm figure --check life.figure' prints each problem and what to write.
@@ -365,8 +366,8 @@ internal static class FigureReference
 		Forms(page, NestForms);
 		Forms(page, DetailForms);
 		MockupReference.Lines(page, "  ", """
-			The first nest closes in from the left and the second from the right. What is in both stands between them. A
-			figure has no third. A block stands once in a chain, never inside itself, and has no edge.
+			The first nest closes in from the left and the second from the right, around what is in both. A figure has no
+			third. A block stands once in a chain, never inside itself, and no edge joins it to a holder.
 			""");
 		page.Append('\n');
 		MockupReference.Lines(page, "  ", NestExample);

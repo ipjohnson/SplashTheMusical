@@ -157,7 +157,7 @@ public class FigureReferenceTests
 		const string Chain = "figure T\nrole role = plain\nmark mark: m\nnest\n";
 		foreach (var (form, _) in FigureReference.NestForms)
 		{
-			Check(form, Chain + Indented(form) + (form == "name" ? "" : "  name\n") + "nest\n  other [role, mark]: O.\n    name\nblocks:\n  name: N.\n");
+			Check(form, Chain + "  a: A.\n  b: B.\n" + Indented(form) + (form == "name" ? "" : "  name\n") + "nest\n  other [role, mark]: O.\n    name\nblocks:\n  name: N.\n");
 		}
 
 		foreach (var (form, _) in FigureReference.DetailForms)

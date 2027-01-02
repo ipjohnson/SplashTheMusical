@@ -53,6 +53,53 @@ internal static class FigureChains
 		return outliving;
 	}
 
+	/// <summary>The blocks that each block sits in directly, which are two at most. A block that nothing holds is not among the keys.</summary>
+	public static Dictionary<FigureBlock, List<FigureBlock>> Holders(List<FigureNest> nests)
+	{
+		ArgumentNullException.ThrowIfNull(nests);
+		var holders = new Dictionary<FigureBlock, List<FigureBlock>>();
+		Visit(nests, nested =>
+		{
+			foreach (var held in nested.Held)
+			{
+				if (!holders.TryGetValue(held.Block, out var around))
+				{
+					around = [];
+					holders.Add(held.Block, around);
+				}
+
+				if (!around.Contains(nested.Block))
+				{
+					around.Add(nested.Block);
+				}
+			}
+		});
+		return holders;
+	}
+
+	/// <summary>Every block that a block sits in, at any depth and in every chain.</summary>
+	/// <param name="holders">What <see cref="Holders"/> gives.</param>
+	public static HashSet<FigureBlock> Around(Dictionary<FigureBlock, List<FigureBlock>> holders, FigureBlock block)
+	{
+		ArgumentNullException.ThrowIfNull(holders);
+		var around = new HashSet<FigureBlock>();
+		var open = new List<FigureBlock> { block };
+		while (open.Count > 0)
+		{
+			var next = open[^1];
+			open.RemoveAt(open.Count - 1);
+			foreach (var holder in holders.GetValueOrDefault(next) ?? [])
+			{
+				if (around.Add(holder))
+				{
+					open.Add(holder);
+				}
+			}
+		}
+
+		return around;
+	}
+
 	private static void Visit(List<FigureNest> nests, Action<FigureNested> visit)
 	{
 		foreach (var nest in nests)

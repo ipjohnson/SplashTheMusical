@@ -96,6 +96,7 @@ internal static class FigureLegend
 		document.Left?.Edges.ForEach(AddKind);
 		document.Right?.Edges.ForEach(AddKind);
 		document.Tracks.ForEach(track => track.Edges.ForEach(AddKind));
+		document.Nests.ForEach(nest => nest.Edges.ForEach(AddKind));
 
 		foreach (var (name, words) in Used(document.Kinds, FigureSyntax.KnownKindTable, kinds.Contains))
 		{

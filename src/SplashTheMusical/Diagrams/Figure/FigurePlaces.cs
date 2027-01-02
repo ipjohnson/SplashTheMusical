@@ -5,8 +5,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// <summary>
 /// Where the parts of a figure stand, and the lines of its edges. <see cref="FigurePlacer"/> finds the places of a main
 /// path, to which <see cref="FigureRouter"/> adds the lines, <see cref="FigureTrackPlacer"/> finds both for tracks, and
-/// <see cref="FigureMapPlacer"/> finds the places of a map and <see cref="FigureNestPlacer"/> those of blocks inside blocks.
-/// Every place is from the picture's top left.
+/// <see cref="FigureMapPlacer"/> finds the places of a map. <see cref="FigureNestPlacer"/> finds those of blocks inside
+/// blocks, to which <see cref="FigureNestRouter"/> adds the lines. Every place is from the picture's top left.
 /// </summary>
 internal sealed class FigurePlaces(FigureDirection direction)
 {
