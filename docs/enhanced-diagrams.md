@@ -1372,7 +1372,9 @@ players what each element is here:
 - **An edge is its cell**, and an edge with two arrowheads is both of its cells. A cell of several edges is drawn once for each,
   so it stays while one of them shows. A role, a `cut`, a `draw` and a highlight are drawn along the cell's outline.
 - **A subgraph is its band**: the title's row, the outline of its own cells and the line beside the names. A `fill` track paints
-  the title's row, and of a parted band the first one.
+  the title's row, and of a parted band the first one. No `scale` moves the band off its cells and over the texts beside it.
+  The outline of the cells grows in width instead, so that is what a `highlight` shows. The band is the follower `<subgraph>~band`,
+  and the outline that grows is `<subgraph>~outline`.
 - **What runs along an edge becomes a highlight of the cell**, because a cell has no line. That is a travel's dot, a token, a
   `stream` and the dashes of `flow`. The outline is drawn around the cell, stays until the action ends, and takes the token's
   role. `AnimationMessages.Lower` does it for a layout that `DrawsLinksAsCells`. `stm animate --check` and the parser's
@@ -1382,7 +1384,8 @@ players what each element is here:
 - **mermaid.js's own `step` of an edge plays** as a highlight of its cell in its step, in both outputs. The dashes of `animate`
   have no step and stay still.
 
-The look `mermaid` ignores `@view` and plays the animation on the flowchart.
+The look `mermaid` ignores `@view` and plays the animation on the flowchart. A source that picks it with `%% @look mermaid` gets no
+warning about a matrix. When only a render's options pick it, the check does not know and warns.
 
 `FlowchartMatrixPicture` in the tests reads the rows, the columns and the cells from an SVG. `FlowchartMatrixTests` of the
 conformance project draws every flowchart of the corpus with up to 60 nodes as a matrix. It fails when a text is cut, when one

@@ -206,7 +206,7 @@ public class FlowchartMatrixAnimationTests
 	[VerifyTest]
 	public void TracksOfAnEdgePaintTheOutlineOfItsCell()
 	{
-		var animated = Animate("animation:\n  duration: 1s\n  tracks:\n    - target: e2\n      stroke: [{ at: 0s, value: \"#00ff00\" }, { at: 1s, value: \"#00ff00\" }]\n    - target: shop\n      fill: [{ at: 0s, value: \"#0000ff\" }, { at: 1s, value: \"#0000ff\" }]");
+		var animated = Animate("animation:\n  duration: 1s\n  tracks:\n    - target: e2\n      stroke: [{ at: 0s, value: \"#00ff00\" }, { at: 1s, value: \"#00ff00\" }]\n    - target: shop\n      fill: [{ at: 0s, value: \"#0000ff\" }, { at: 1s, value: \"#0000ff\" }]\n    - target: shop\n      scale: [{ at: 0s, value: 1 }, { at: 1s, value: 1.06 }]");
 
 		var frame = Frame(animated, 0);
 		frame.Descendants().Single(e => (string?)e.Attribute("stroke") == "#00ff00").Name.LocalName.Should().Be("path");
@@ -243,6 +243,95 @@ public class FlowchartMatrixAnimationTests
 			matrix.Manifest.Should().Be(flowchart.Manifest);
 		}
 	}
+
+	/// <summary>A source that picks a look which draws the flowchart has links with a line, so the check has nothing to say.</summary>
+	[VerifyTest]
+	public void ASourceThatPicksTheLookMermaidGivesNoWarning()
+	{
+		Problems("animation: walk", "%% @look mermaid\n" + View).Should().BeEmpty();
+		Problems("animation: walk", View + "%% @look mermaid\n").Should().BeEmpty();
+		Problems("animation: walk", "%% @look calm\n" + View).Should().HaveCount(1);
+
+		// The instance's look counts where the source picks none or may not.
+		const string Source = $"---\nanimation: walk\n---\n{View}{Shop}";
+		new Mermaid(new MermaidOptions { Look = "mermaid" }).Parse(Source).Animation!.Problems.Should().BeEmpty();
+		new Mermaid(new MermaidOptions { LockLook = true }).Parse(Source.Replace(View, "%% @look mermaid\n" + View)).Animation!.Problems.Should().HaveCount(1);
+	}
+
+	/// <summary>A subgraph whose cells end at the right edge, beside 20 other nodes.</summary>
+	private static string Wide(string block) =>
+		$"---\n{block}\n---\n{View}flowchart LR\n{string.Concat(Enumerable.Range(1, 19).Select(i => $"P{i} --> P{i + 1}\n"))}P20 --> C1\nsubgraph Base\nC1 --> C2 --> C3 --> C4\nend\n";
+
+	[VerifyTest]
+	public void AHighlightedSubgraphStaysOnItsCellsAndItsOutlineGrows()
+	{
+		var source = Wide("animation:\n  steps:\n    - highlight: Base\n    - highlight: P1");
+		var animated = NotNull(Mermaid.Default.Render(source, Attributes).Animation);
+		var still = XDocument.Parse(Mermaid.Default.RenderSvg(Wide("animation:\n  steps:\n    - show: P1"), Attributes));
+		var (frame, after) = (Frame(animated, 0), Frame(animated, 1));
+		foreach (var part in new[] { "stm-matrix-bar", "stm-matrix-block", "stm-matrix-guide", "stm-matrix-title" })
+		{
+			var element = Part(frame, part);
+			Transforms(element).Should().BeEmpty(part);
+			Places(element).Should().Equal(Places(Part(still, part)));
+		}
+
+		// The line is over the block's, which stands around the four columns of 28 wide cells.
+		var (outline, block) = (Part(frame, "stm-matrix-outline"), Part(frame, "stm-matrix-block"));
+		Transforms(outline).Should().BeEmpty();
+		var (x, y, size) = (Number(block, "x"), Number(block, "y"), Number(block, "width"));
+		((string?)outline.Attribute("d")).Should().Be(string.Create(CultureInfo.InvariantCulture, $"M{x},{y}L{x + size},{y}L{x + size},{y + size}L{x},{y + size}Z"));
+		Number(outline, "stroke-width").Should().Be(2.45);
+		Number(Part(after, "stm-matrix-outline"), "stroke-width").Should().Be(1.25);
+
+		Mermaid.Default.RenderSvg(source).Should().Contain("stm-matrix-outline");
+	}
+
+	[VerifyTest]
+	public void TheOutlinesOfAPartedSubgraphGrowAsOne()
+	{
+		const string Source = $"---\nanimation:\n  steps:\n    - highlight: outer\n---\n{View}flowchart LR\nsubgraph outer\nA\nC\nend\nA --> B --> C\n";
+		var frame = Frame(NotNull(Mermaid.Default.Render(Source, Attributes).Animation), 0);
+
+		frame.Descendants().Count(e => (string?)e.Attribute("class") == "stm-matrix-block").Should().Be(2);
+		((string)Part(frame, "stm-matrix-outline").Attribute("d")!).Count(c => c == 'M').Should().Be(2);
+		Number(Part(frame, "stm-matrix-outline"), "stroke-width").Should().Be(2.45);
+	}
+
+	/// <summary>A subgraph that an edge ends at has a row of its own, whose name stands in the band and over a column.</summary>
+	[VerifyTest]
+	public void TheRowOfAHighlightedSubgraphStaysAndItsColumnNamePulses()
+	{
+		const string Source = $"---\nanimation:\n  steps:\n    - highlight: outer\n    - hide: outer\n---\n{View}flowchart LR\nsubgraph outer\nA --> C\nend\nB --> outer\n";
+		var animated = NotNull(Mermaid.Default.Render(Source, Attributes).Animation);
+		var (frame, hidden) = (Frame(animated, 0), Frame(animated, 1));
+		var names = frame.Descendants().Where(e => e.Name.LocalName == "text" && e.Value == "outer").ToList();
+
+		names.Should().HaveCount(2);
+		Transforms(names[0]).Should().BeEmpty();
+		Transforms(names[1]).Count(t => t.Contains("scale", StringComparison.Ordinal)).Should().Be(1);
+		Number(Part(frame, "stm-matrix-outline"), "stroke-width").Should().Be(2.45);
+		foreach (var part in new[] { "stm-matrix-bar", "stm-matrix-block", "stm-matrix-guide", "stm-matrix-outline" })
+		{
+			Shows(Part(frame, part)).Should().BeTrue(part);
+			Shows(Part(hidden, part)).Should().BeFalse(part);
+		}
+
+		hidden.Descendants().Count(e => e.Name.LocalName == "text" && e.Value == "outer" && Shows(e)).Should().Be(0);
+	}
+
+	[VerifyTest]
+	public void AMatrixWhoseSubgraphNothingScalesHasNoSecondOutline()
+	{
+		Animate("animation:\n  steps:\n    - highlight: Web").FrameAtStep(0).Should().NotContain("stm-matrix-outline");
+		Mermaid.Default.RenderSvg(View + Shop).Should().NotContain("stm-matrix-outline");
+	}
+
+	private static XElement Part(XDocument frame, string name) => frame.Descendants().First(e => (string?)e.Attribute("class") == name);
+
+	private static List<string> Transforms(XElement element) => [.. element.AncestorsAndSelf().Select(e => (string?)e.Attribute("transform")).OfType<string>()];
+
+	private static List<string?> Places(XElement element) => [.. new[] { "x", "y", "width", "height", "d", "stroke-width" }.Select(n => (string?)element.Attribute(n))];
 
 	private static List<string> Problems(string block, string view) =>
 		[.. Mermaid.Default.Parse($"---\n{block}\n---\n{view}{Shop}").Animation!.Problems.Select(p => $"{p.Line}:{p.Column} {p.CodeName} {p.Severity} {p.Message}")];

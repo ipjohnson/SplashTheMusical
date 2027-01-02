@@ -9,8 +9,8 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 
 /// <summary>
 /// What an animation plays on a flowchart drawn as a matrix. A node is its name before its row, with the name over its column
-/// as a <see cref="ScopeFollower.Mirrors"/> follower and its two counts as one that fades with it. A subgraph is its band, and
-/// an edge is its cell, whose outline is the path that a highlight and a role are drawn along.
+/// as a <see cref="FollowerKind.Mirrors"/> follower and its two counts as one that fades with it. A subgraph is its
+/// band, a follower that no <c>scale</c> moves off the grid, and a line around its cells that grows instead. An edge is its cell, whose outline is the path that a highlight and a role are drawn along.
 /// </summary>
 internal static class FlowchartMatrixAnimation
 {
@@ -20,17 +20,40 @@ internal static class FlowchartMatrixAnimation
 	/// <summary>The id of the follower that is the name over the column of the node with the id.</summary>
 	public static string ColumnId(string node) => node + "~column";
 
-	/// <summary>The followers of the nodes and the subgraphs of <paramref name="elements"/>, since a subgraph that an edge ends at has a row too.</summary>
+	/// <summary>The id of the follower that is the bar, the title, the outline of the cells and the line beside the names of the subgraph with the id.</summary>
+	public static string BandId(string subgraph) => subgraph + "~band";
+
+	/// <summary>The id of the follower that is the line which grows around the cells of the subgraph with the id while it is highlighted.</summary>
+	public static string OutlineId(string subgraph) => subgraph + "~outline";
+
+	/// <summary>
+	/// The followers of the nodes and the subgraphs of <paramref name="elements"/>, since a subgraph that an edge ends at has a
+	/// row too. Such a subgraph is an element as a node as well, which a target's name finds first, so its followers have that one
+	/// as their leader.
+	/// </summary>
 	public static List<ScopeFollower> Followers(IReadOnlyList<ScopeElement> elements)
 	{
 		ArgumentNullException.ThrowIfNull(elements);
+		var leaders = new Dictionary<string, ScopeElement>(StringComparer.Ordinal);
 		var followers = new List<ScopeFollower>();
 		foreach (var element in elements)
 		{
-			if (element.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group)
+			if (element.Element.Kind is not (AnimationElementKind.Node or AnimationElementKind.Group))
 			{
-				followers.Add(new ScopeFollower(new AnimationElement(ColumnId(element.Element.Id), AnimationElementKind.Node), element, mirrors: true));
-				followers.Add(new ScopeFollower(new AnimationElement(AnimationFollowers.TextsId(element.Element.Id), AnimationElementKind.Node), element));
+				continue;
+			}
+
+			var id = element.Element.Id;
+			if (leaders.TryAdd(id, element))
+			{
+				followers.Add(new ScopeFollower(new AnimationElement(ColumnId(id), AnimationElementKind.Node), element, FollowerKind.Mirrors));
+				followers.Add(new ScopeFollower(new AnimationElement(AnimationFollowers.TextsId(id), AnimationElementKind.Node), element));
+			}
+
+			if (element.Element.Kind == AnimationElementKind.Group)
+			{
+				followers.Add(new ScopeFollower(new AnimationElement(BandId(id), AnimationElementKind.Group), leaders[id], FollowerKind.Stays));
+				followers.Add(new ScopeFollower(new AnimationElement(OutlineId(id), AnimationElementKind.Node), leaders[id], FollowerKind.Outlines));
 			}
 		}
 
@@ -41,9 +64,12 @@ internal static class FlowchartMatrixAnimation
 	public static AnimationTarget Target(FlowchartMatrixDrawing drawing, AnimationElement element)
 	{
 		ArgumentNullException.ThrowIfNull(drawing);
-		if (element.Kind == AnimationElementKind.Group && BandOf(drawing, element.Id) is { IsEmpty: false })
+		foreach (var band in drawing.Bands)
 		{
-			return new AnimationTarget(drawing.Colors.Band, "transparent", null);
+			if (element.Kind == AnimationElementKind.Group && element.Id == BandId(band.Id))
+			{
+				return new AnimationTarget(drawing.Colors.Band, "transparent", null);
+			}
 		}
 
 		if (element.Kind != AnimationElementKind.Edge)
