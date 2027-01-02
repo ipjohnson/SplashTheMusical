@@ -23,7 +23,7 @@ public class FigureRenderTests
 
 	private static readonly string[] Looks = [.. StmLook.All.Select(look => look.Name), "stm", "mermaid"];
 
-	public static IEnumerable<(string Name, string Source)> Figures() => FigureRoutesTests.BothWays().Concat(FigurePlacesTests.Figures()).Concat(FigureTracksTests.Figures()).Concat(FigureNestTests.Figures()).Append(("every part", LookCases.Figure)).Append(("every part of tracks", LookCases.FigureTracks));
+	public static IEnumerable<(string Name, string Source)> Figures() => FigureRoutesTests.BothWays().Concat(FigurePlacesTests.Figures()).Concat(FigureTracksTests.Figures()).Concat(FigureMapTests.Figures()).Concat(FigureNestTests.Figures()).Append(("every part", LookCases.Figure)).Append(("every part of tracks", LookCases.FigureTracks));
 
 	public static IEnumerable<string> LookNames() => Looks;
 
@@ -31,7 +31,7 @@ public class FigureRenderTests
 	[RowSource(nameof(LookNames))]
 	public void EachCaseDrawsInTheLookInBothOutputs(string look)
 	{
-		foreach (var (name, source) in FigureRoutesTests.Cases().Concat(FigureTracksTests.Figures()).Concat(FigureNestTests.Figures()).Append(("every part", LookCases.Figure)).Append(("every part of tracks", LookCases.FigureTracks)))
+		foreach (var (name, source) in FigureRoutesTests.Cases().Concat(FigureTracksTests.Figures()).Concat(FigureMapTests.Cases()).Concat(FigureNestTests.Figures()).Append(("every part of a map", LookCases.FigureMap)).Append(("every part", LookCases.Figure)).Append(("every part of tracks", LookCases.FigureTracks)))
 		{
 			var document = (FigureDocument)Mermaid.Default.Parse(source);
 			foreach (var output in Outputs)
@@ -39,7 +39,7 @@ public class FigureRenderTests
 				var texts = Texts(SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { Look = look, Output = output })));
 				var names = texts.Where(text => text.Class == "stm-figure-name").Select(text => text.Text).ToHashSet();
 				var stations = document.Tracks.SelectMany(track => track.Stations).ToList();
-				foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, [.. stations.Select(station => station.Block)], [.. stations.Select(station => station.Beside).OfType<FigureBlock>()], FigureChains.Blocks(document.Nests) })
+				foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, [.. stations.Select(station => station.Block)], [.. stations.Select(station => station.Beside).OfType<FigureBlock>()], FigureMapTests.Blocks(document.Map), FigureChains.Blocks(document.Nests) })
 				{
 					foreach (var block in blocks ?? [])
 					{
@@ -60,7 +60,7 @@ public class FigureRenderTests
 
 	[VerifyTest]
 	public void TheFrameOfARandomFigureCoversNothing() =>
-		Gen.OneOf(FigureGenerator.Document, FigureGenerator.Tracks, FigureGenerator.Nests).Sample(
+		Gen.OneOf(FigureGenerator.Document, FigureGenerator.Tracks, FigureGenerator.Map, FigureGenerator.Nests).Sample(
 			document =>
 			{
 				var problems = FigureLayoutCheck.Problems(FigureLayoutStep.Run(document, Context(document)));

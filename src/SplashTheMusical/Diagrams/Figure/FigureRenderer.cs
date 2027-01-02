@@ -5,7 +5,7 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
-/// Draws a <see cref="FigureLayout"/>: a path or tracks from the bands behind the blocks to the texts of the edges,
+/// Draws a <see cref="FigureLayout"/>: a path, tracks or a map from what stands behind the blocks to the texts of the edges,
 /// questions with <see cref="FigureQuestionsRenderer"/>, or blocks inside blocks with <see cref="FigureNestRenderer"/>,
 /// and then the frame.
 /// </summary>
@@ -50,6 +50,14 @@ internal static class FigureRenderer
 			{
 				Across(tracks);
 			}
+			else if (_places.Map is { } map)
+			{
+				foreach (var group in map.Groups)
+				{
+					checkpoint.Check();
+					_pen.Group(group);
+				}
+			}
 			else if (layout.Questions is null && _places.Nest is null)
 			{
 				_pen.Box(layout.Band, 12, _colors.Band, null, 0, "stm-figure-band");
@@ -82,12 +90,12 @@ internal static class FigureRenderer
 			layout.Frame.Write(svg);
 		}
 
-		/// <summary>Draws the lines, the blocks and the texts of a path or of tracks.</summary>
+		/// <summary>Draws the lines, the blocks and the texts of a path, of tracks or of a map.</summary>
 		private void Blocks()
 		{
 			Lines();
 			_pen.Start("stm-figure-blocks");
-			foreach (var blocks in new[] { _places.Row, _places.Path, _places.Left, _places.Right, _places.Tracks?.Stations ?? [] })
+			foreach (var blocks in new[] { _places.Row, _places.Path, _places.Left, _places.Right, _places.Tracks?.Stations ?? [], _places.Map?.Parts ?? [] })
 			{
 				foreach (var block in blocks)
 				{

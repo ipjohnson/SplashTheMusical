@@ -8,7 +8,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 internal sealed class FigureLayout(FigurePlaces places, FrameLayout frame, FigureBox band, double left, double top, double width, double height)
 	: DiagramLayout(width, height)
 {
-	/// <summary>The places of a path and of what stands beside it, of tracks or of blocks inside blocks. A figure with questions has none of them.</summary>
+	/// <summary>The places of a path and of what stands beside it, of tracks, of a map or of blocks inside blocks. A figure with questions has none of them.</summary>
 	public FigurePlaces Places { get; } = places;
 
 	/// <summary>The places of questions over their outcomes, or <c>null</c> for another arrangement.</summary>
@@ -52,8 +52,10 @@ internal sealed class FigureColors
 	private readonly DiagramTones _tones;
 	private readonly TonePaint _plain;
 	private readonly SchemeColor[] _behind;
+	private readonly TonePaint _group;
+	private readonly TonePaint _innerGroup;
 
-	private FigureColors(DiagramTones tones, TonePaint plain, SchemeColor[] behind, string band, string text, string quiet, string line, string rule)
+	private FigureColors(DiagramTones tones, TonePaint plain, SchemeColor[] behind, string band, string text, string quiet, string line, string rule, TonePaint group, TonePaint innerGroup)
 	{
 		_behind = behind;
 		_tones = tones;
@@ -63,6 +65,8 @@ internal sealed class FigureColors
 		Quiet = quiet;
 		Line = line;
 		Rule = rule;
+		_group = group;
+		_innerGroup = innerGroup;
 	}
 
 	public TonePaint this[DiagramTone tone] => tone == DiagramTone.Plain ? _plain : _tones[tone];
@@ -80,6 +84,9 @@ internal sealed class FigureColors
 
 	/// <summary>The thin line between two rows, which says no more than the gap between them.</summary>
 	public string Rule { get; }
+
+	/// <summary>The frame of a group of a map that no role gives a colour. One in another differs from the one around it.</summary>
+	public TonePaint GroupAt(int depth) => depth % 2 == 0 ? _group : _innerGroup;
 
 	/// <summary>The line to an outcome of a tone, readable on the background and on a band.</summary>
 	public string LineOf(DiagramTone tone) => SchemeColor.Readable(SchemeColor.FromKhroma(this[tone].Outline), _behind, DiagramTones.LineContrast).Hex;
@@ -111,6 +118,11 @@ internal sealed class FigureColors
 		var isLight = background.Luminance > text.Luminance;
 		var card = isLight ? background : SchemeColor.Mix(text, background, 0.11);
 		var ink = SchemeColor.Readable(text, [background, card], DiagramTones.TextContrast).Hex;
+
+		// A card in a dark look is lighter than the background, so a group in a group is not.
+		var inner = isLight ? SchemeColor.Mix(text, background, 0.1) : background;
+		var frame = SchemeColor.Mix(text, background, 0.28).Hex;
+		var onGroup = SchemeColor.Readable(text, [band, inner], DiagramTones.TextContrast).Hex;
 		return new FigureColors(
 			tones,
 			new TonePaint(card.Hex, SchemeColor.Readable(SchemeColor.Mix(text, background, 0.45), [background, band, card], DiagramTones.LineContrast).Hex, ink, ink, ToneSign.None),
@@ -119,7 +131,9 @@ internal sealed class FigureColors
 			SchemeColor.Readable(text, behind, DiagramTones.TextContrast).Hex,
 			SchemeColor.Readable(SchemeColor.Mix(text, background, 0.72), behind, DiagramTones.TextContrast).Hex,
 			SchemeColor.Readable(AnimationRoles.Opaque(AnimationRoles.Variable(variables, "lineColor"), text), behind, DiagramTones.LineContrast).Hex,
-			SchemeColor.Mix(text, background, 0.18).Hex);
+			SchemeColor.Mix(text, background, 0.18).Hex,
+			new TonePaint(band.Hex, frame, onGroup, onGroup, ToneSign.None),
+			new TonePaint(inner.Hex, frame, onGroup, onGroup, ToneSign.None));
 	}
 }
 
@@ -147,8 +161,19 @@ internal static class FigureLayoutStep
 			? new FigurePlaces(FigureDirection.Down) { Width = questions.Width, Height = questions.Height }
 			: document.Stages is { } stages && document.Tracks.Count > 0
 				? FigureTrackPlacer.Place(document, stages, context)
+				: document.Map is { } map ? FigureMapPlacer.Place(document, map, context)
 				: document.Nests.Count > 0 ? FigureNestPlacer.Place(document, context)
 				: FigureRouter.Route(document, context);
+		if (places.Map is not null && document.Routes.Count > 0)
+		{
+			context.Report(new MermaidDiagnostic(
+				DiagnosticSeverity.Warning,
+				"STM places a map by its routes and draws its groups and its parts, and does not draw the routes yet. Write a 'flowchart' where a reader needs to see the way now.",
+				document.Routes[0].Line,
+				document.Routes[0].Column)
+			{ Code = FigureProblems.NotBuilt, Length = FigureSyntax.Route.Length });
+		}
+
 		var tones = DiagramTones.Of(context);
 		var colors = FigureColors.Of(context, tones);
 		var band = questions is null ? BandOf(places) : default;

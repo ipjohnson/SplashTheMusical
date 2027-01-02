@@ -529,16 +529,6 @@ public sealed partial class Mermaid : IMermaid
 	}
 
 	/// <summary>
-	/// Whether a render of <paramref name="document"/> plays its animation block or the edge animations of mermaid.js's own
-	/// syntax. It is then drawn without the frame of its annotations, and its type draws its own title.
-	/// </summary>
-	internal bool Plays(MermaidDocument document, RenderOptions? options) =>
-		Plays(ModuleFor(document), document, document.Animation, options?.Animation ?? _options.Animation);
-
-	private static bool Plays(IDiagramModule module, MermaidDocument document, DiagramAnimation? animation, AnimationOptions options) =>
-		options.Enabled && ((animation is not null && (animation.Steps.Count > 0 || animation.Tracks.Count > 0)) || (module is DiagramModuleBase edges && edges.MayAnimateEdges(document)));
-
-	/// <summary>
 	/// Draws the root <c>svg</c> as mermaid.js's <c>render</c> builds it: the size the module's layout gives, the
 	/// accessibility title and description, the stylesheet, an empty group, then the module's drawing.
 	/// </summary>
@@ -593,11 +583,10 @@ public sealed partial class Mermaid : IMermaid
 			Level = Levels.LevelChoice.Of(options),
 			Played = animationOptions.Enabled && module is DiagramModuleBase { Animated: true, LaysOutPlayed: true } ? capture?.Source ?? chosen : null,
 		};
-		var frame = chosen is { MarksStill: true } || !Plays(module, document, chosen, animationOptions) ? FramedPicture.FrameOf(document, module, context) : null;
+		var frame = FramedPicture.FrameOf(document, module, context);
 		context.TitleInFrame = !string.IsNullOrWhiteSpace(frame?.Title);
 		var layout = module.LayoutDocument(document, context);
 		checkpoint.Check();
-		var framed = frame is null ? null : new FramedPicture(frame, layout, context);
 
 		var svgOutput = options?.Output ?? _options.Output;
 		if (capture is not null && !svgOutput.PresentationAttributes)
@@ -687,15 +676,29 @@ public sealed partial class Mermaid : IMermaid
 		{
 			margin = (margin.Top, margin.Right, Math.Max(margin.Bottom, messages.Below), margin.Left);
 		}
+
+		// The frame stands around the picture and the overlays beside it, so none of them covers its words.
+		FramedPicture? framed = null;
+		if (frame is not null)
+		{
+			framed = new FramedPicture(frame, layout, margin, context);
+			margin = default;
+		}
+
+		if (capture is not null)
+		{
+			capture.Framed = framed;
+		}
+
 		var own = MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules);
 		WriteStart(svg, document, framed?.Root ?? layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation, margin);
 		checkpoint.Check();
-		var view = AnimationStylesheet.StartGroup(svg, animation?.ViewClass);
 		framed?.StartPicture(svg);
+		var view = AnimationStylesheet.StartGroup(svg, animation?.ViewClass);
 		module.RenderDocument(document, layout, svg, context);
-		framed?.EndPicture(svg);
 		attention?.Write(svg);
 		AnimationStylesheet.EndGroup(svg, view);
+		framed?.EndPicture(svg);
 		checkpoint.Check();
 		svg.EndElement();
 		if (!svg.IsComplete)

@@ -6,14 +6,14 @@ ipjohnson/SplashTheMusical#1122 tracks it.
 
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it),
 [questions over outcomes](#questions-over-outcomes), [tracks](#tracks-on-shared-stages),
-[lanes on one clock](#lanes-on-one-clock) or [blocks inside blocks](#nesting), in
+[lanes on one clock](#lanes-on-one-clock), [a map](#a-map-with-a-route) or [blocks inside blocks](#nesting), in
 `src/SplashTheMusical/Diagrams/Figure`. It [lays all but the lanes out](#the-layout) and
 [draws them](#what-a-render-draws) in every look and in both SVG outputs. Lanes are not drawn yet: a render refuses
-them, and `stm figure --check` gives the warning `NotBuilt`. `FigureBuilder` there builds a figure with a path in code.
-`stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
-`src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The
-skill `splashthemusical-figure` says when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds
-the figures that tests read. The other arrangement, a map, is not built.
+them, and `stm figure --check` gives the warning `NotBuilt`. The routes of a map are read and checked and place its
+groups, and are not drawn yet. `FigureBuilder` there builds a figure with a path in code. `stm figure --reference`
+prints the language and `stm figure --check` the problems of a file, in `src/SplashTheMusical.Commands`.
+`stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The skill `splashthemusical-figure` says
+when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds the figures that tests read.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
@@ -168,6 +168,7 @@ is not the owner's.
 | 24 | A map with no route | An error that names `architecture-beta` and `flowchart` | This document's. The route is what places the groups |
 | 25 | Where two chains of `nest` stand | The first closes in from the left, the second from the right, and what sits in both stands on the seam between them | This document's, from [the spike of Jan 1, 2027](#nesting), against three other ways |
 | 26 | More than two chains | An error | This document's. A seam has two sides |
+| 27 | A map before its routes are drawn | It is drawn with the warning `NotBuilt`, and the table of [enhanced-diagrams.md](enhanced-diagrams.md#which-one-to-write) keeps its `flowchart` | This document's. A map without its way answers half of its reader's question |
 
 ## An example
 
@@ -228,7 +229,8 @@ path, 9 on the path and 10 beside it.
 ![STM's drawing of the life cycle of an online order: a row of four blocks from a visit to an order, nine numbered states down the middle from placed to kept with two points, the blocks restock, substitute, parcel shop and second try on the left over a panel of notes, and the blocks payment problem, support case, lost, returning, refunded and cancelled on the right with dashed failure lines and dotted lines where a person acts](figure/online-order-calm.svg)
 
 [It is dark](figure/online-order-midnight.svg) in the look `midnight`. `mise run readme-figures` writes these, the two
-of [questions](#questions-over-outcomes) and the two of [tracks](#tracks-on-shared-stages) from the corpus.
+of [questions](#questions-over-outcomes), the two of [tracks](#tracks-on-shared-stages) and the four of
+[maps](#a-map-with-a-route) from the corpus.
 
 The picture below is a reference placed by hand, as the hand figure was. It is older than STM's drawing, and it is the
 bar the rules of this design are held to: a build of the type is good when a reader picks its drawing of this source as
@@ -372,7 +374,7 @@ support case [decision]: Someone at the shop decides what to do.
   A block with no role is a plain card, and the legend has no entry for it.
 - **An indented line is a row** of the block, drawn under the sentence. What stands before its colon is its heading. In
   `map:` and `nest` an indented line is a block inside the block, so the rows of such a block stand under `blocks:`, as
-  [Nesting](#nesting) shows.
+  [Nesting](#nesting) shows. A `note:` line stays a note of the block there too.
 - **`packed + labelled`** is one block for two states that a reader need not tell apart. An edge may name either one,
   or both as the line has them.
 - **A name stands once** among the blocks of a figure, so an edge that uses it can mean only one. Three names are not a
@@ -426,13 +428,13 @@ A figure has one arrangement, which its first line of the kind decides.
 | [Questions over outcomes](#questions-over-outcomes) | `questions:` and `outcomes:`, with `trace` | Which case leads where? | A rule, which a spike drew one figure by |
 | [Tracks on shared stages](#tracks-on-shared-stages) | `stages:` and `track`, with `table:` | How do these processes differ, stage by stage? | A rule, which is [built](#the-layout) |
 | [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, not tried yet. It is [read and not drawn](#lanes-on-one-clock) |
-| [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | [A rule](#a-map-with-a-route), which a spike drew four figures by |
+| [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | [A rule](#a-map-with-a-route), which is [built](#groups-and-parts). Its routes are not drawn yet |
 | [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | A rule, which is [built](#chains-and-their-seam) |
 
-The path, the questions, the tracks and the nesting are built, and the lanes are read. Until another arrangement is
-built, the parser knows its lines and says that it is not built yet. A source with the lines of two arrangements is an
-error, and so is a source with none, which is told to write a `flowchart` when none of them fits. `direction:` and
-`point:` say nothing of another arrangement than a path, and get the warning `UnusedWords` there.
+The path, the questions, the tracks, the map and the nesting are built, and the lanes are read. A map's routes are not
+drawn yet, and a `blocks:` in a map is the error `NotBuilt`. A source with the lines of two arrangements is an error, and
+so is a source with none, which is told to write a `flowchart` when none of them fits. `direction:` and `point:` say
+nothing of another arrangement than a path, and get the warning `UnusedWords` there.
 
 ### A path with blocks beside it
 
@@ -788,10 +790,25 @@ route Back: What the customer sees
   Web server -> Web page: The page shows where the parcel is.
 ```
 
-- **A block of `map:` with blocks under it is a group**, and every other block is a part. Groups may stand in groups.
-- **`[store]` and `[folder]`** after a part's name give it the shape of a store or of a folder. STM knows both words.
+This is [corpus/figure/web-shop.figure](../corpus/figure/web-shop.figure). STM draws its groups and its parts so, in the
+look `calm`, and not yet its routes. [In the look `midnight`](figure/web-shop-midnight.svg) it is dark.
+
+![STM's drawing of the map of a web shop without its routes: the customer at the left, the shop in the middle with the groups in front and behind over the order store, and the bank over the carrier at the right, where the parts that a step joins across two groups stand at one height](figure/web-shop-calm.svg)
+
+[corpus/figure/weather-warning.figure](../corpus/figure/weather-warning.figure) is a map of four groups and fifteen
+parts, [drawn in the look `calm`](figure/weather-warning-calm.svg) and
+[in the look `midnight`](figure/weather-warning-midnight.svg).
+
+- **A block of `map:` with blocks under it is a group**, and every other block is a part. Groups may stand in groups, and
+  a part may stand in none.
+- **`[store]` and `[folder]`** after a part's name give it the shape of a store or of a folder. STM knows both words in a
+  map, and the legend says what each means. A group has neither, and no role or mark of a map has one of the two names.
+- **A `note:` line** under a part or a group is a note about it. It has more indent than the part, as the parts of a
+  group have.
+- **A group may have a role**, which gives its frame the colour of the role's tone, and marks.
 - **A `route`** has a name and its steps in order. STM numbers the steps through every route of the figure.
-- **A step** may pass several parts, as `Web page -> Orders -> Queue: text`, with one number.
+- **A step** may pass several parts, as `Web page -> Orders -> Queue: text`, with one number. It names parts and no group,
+  it has one arrow's direction and no kind, and it goes to another part than the one it leaves.
 - **The first route is the strongest line.** Each later one is thinner and has a dash of its own.
 - **`below`** puts a group of the map under another one, which it names: `The hall below The visitor: 1,800 seats`. It
   is the one word about a place, and most maps need none.
@@ -812,6 +829,9 @@ right from group to group and down inside a group:
    with a least gap as [the side blocks of a path](#the-layout) are. This goes over the columns to the right, back, and
    to the right again.
 6. **A group with `below` stands in the column of the group it names**, straight under it, and has no wish of its own.
+   The first of the two that a step comes to gives the column of both.
+
+A part that stands in no group follows the same rules as a group.
 
 **What an author gives** is the route, the order of the parts and, where it helps, one `below`. A map with no route has
 nothing that could place its groups. So it is an error, which says to write an `architecture-beta` or a `flowchart`.
@@ -837,7 +857,8 @@ the rule places the same source. It is 980 wide and not 1,500, with half the ben
 
 **What was tried.** The spike was a script that is not in this repository. It placed the reference's source and three
 more, [a library that looks for a book](figure/map-library.figure), [a photo on its way to the front
-page](figure/map-front-page.figure) and [a concert ticket with three routes](figure/map-concert.figure), with one router
+page](figure/map-front-page.figure) and [a concert ticket with three
+routes](../corpus/figure/concert-ticket.figure), with one router
 for all ways but `dread`. Each cell has the crossings, the bends, the length of all lines and the size of the map
 without its frame:
 
@@ -936,8 +957,8 @@ blocks:
   between it and itself, `House > Board > key > House`. So is one that would do so through both chains.
 - **A name that stands in two chains is one block.** It is drawn once, where the chains meet.
 - **`blocks:`** holds what a line in a chain has no room for: the rows of a block, and the role and the sentence of a
-  block in two chains. It names only blocks that a chain has, and it adds none. A [map](#a-map-with-a-route) takes it
-  too, once it is built. A role or a sentence given in two places is an error.
+  block in two chains. It names only blocks that a chain has, and it adds none. A [map](#a-map-with-a-route) is to
+  take it too, and refuses it until that is built. A role or a sentence given in two places is an error.
 - **A block in two chains may hold others.** They are in both chains with it, so a line under either place puts them
   there. A block inside it that the other chain puts elsewhere is an error.
 
@@ -1075,20 +1096,26 @@ suggested.
   - a clock, a span or a panel that does not end after it starts, one outside the clock, a span over another one of its
     row, and a panel over the one above it
   - a moment or a count that names no lane, and a moment that leads to its own lane
+  - a step of a route that names no part, a group or the part it comes from, a route with no step, and a `below` that
+    names no group of the map or stands in a circle
+  - a part with two shapes or with a shape and `end`, a group with a shape, and a role or a mark named `store` or
+    `folder` in a map
   - a callout that names no lane, or a span that its lane does not have or has twice
   - a row of `table:` with more or fewer cells than there are tracks, or than the first row has under a path, and a
-    `table:` in a figure of questions, of lanes or of blocks inside blocks
+    `table:` in a figure of questions, of lanes or of blocks inside blocks, or in a map
   - a source with no arrangement or with two, `questions:` without `outcomes:` or the other way round, `stages:`
-    without a `track` or the other way round, and `time` without a `lane` or the other way round
-- **Warnings** come with the picture: `NoSentence` for a block, a track, a `trace`, a moment or what two panels leave
-  out, `LongText` for a sentence of more than three lines, `LongLabel`, `Unreached` for a side block no edge touches,
-  a point no edge leaves, a stage no track has or an outcome no answer leads to, `OneTrack` for tracks with nothing to
-  compare, `NotShown` for a span, a moment or a callout outside every panel, `OneChain` for one chain, `NoSharedBlock`
-  for two that do not meet, and `UnusedWords` for a role, a kind, a mark or words of `point:` that the figure does not
-  use, and for a `direction:` without a path. Three lines are 120 characters, the width of a side block in the picture
-  above. `Unreached` and `UnusedWords` wait until the source has no error. Two are warnings of the layout:
-  `NoRoomForText` for an edge whose text covers something wherever it stands, and `TooWide` for
-  [questions that are wider than a screen](#questions-and-outcomes).
+    without a `track` or the other way round, `time` without a `lane` or the other way round, and `map:` without a
+    `route` or the other way round
+- **Warnings** come with the picture: `NoSentence` for a block, a track, a `trace`, a moment, what two panels leave
+  out or a step of a route, `LongText` for a sentence of more than three lines, `LongLabel`, `Unreached` for a side
+  block no edge touches, a point no edge leaves, a stage no track has or an outcome no answer leads to, `OneTrack` for
+  tracks with nothing to compare, `NotShown` for a span, a moment or a callout outside every panel, `OneChain` for one
+  chain, `NoSharedBlock` for two that do not meet, and `UnusedWords` for a role, a kind, a mark or words of `point:`
+  that the figure does not use, and for a `direction:` without a path. Three lines are 120 characters, the width of a
+  side block in the picture above. `Unreached` and `UnusedWords` wait until the source has no error. Three are warnings
+  of the layout: `NoRoomForText` for an edge whose text covers something wherever it stands, `TooWide` for
+  [questions that are wider than a screen](#questions-and-outcomes), and `NotBuilt` for a map, whose routes are not
+  drawn yet.
 - **The codes** are in `FigureProblems`, in `src/SplashTheMusical/Diagrams/Figure/FigureSyntax.cs`.
 - **Limits** are `ResourceLimits`', as for every type.
 
@@ -1103,10 +1130,10 @@ from STM, in the three forms a mockup has:
 
 - **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by
   a test. It says first when to write a figure and when which Mermaid type, and gives the lines, the forms of a block,
-  a hop, an edge, a `join`, a question, a line of a track and of a lane and a block of a nest, the tones, and a worked
-  example of each arrangement. It names only what the parser takes, so it has no map. It says that lanes are not drawn
-  yet. A host puts it in every session, so a test keeps it to 13,200 characters, which are about 3,300 tokens. It was
-  6,000 for the path alone.
+  a hop, an edge, a `join`, a question, a line of a track and of a lane, a part of a map, a step and a block of a nest,
+  the tones, and a worked example of each arrangement. It names only what the parser takes. It says that lanes and the
+  routes of a map are not drawn yet. A host puts it in every session, so a test keeps it to 14,700 characters, which
+  are about 3,700 tokens. It was 6,000 for the path alone.
 - **Problems that say what to write**, `stm figure --check [input] [--json]`, in the form above. It exits with 1
   on an error and with 0 on warnings alone. A source whose first line is no keyword gets `NoKeyword`.
 - **A skill**, `src/SplashTheMusical/skills/splashthemusical-figure/SKILL.md`, beside the animation's. It says how to
@@ -1304,6 +1331,25 @@ held to it, and so will be the cases of the other arrangements.
 - The table stands under the last row, with each cell under its track and the headings under the names of the stages.
 - The notes stand under the picture, in as many columns as it has room for.
 
+### Groups and parts
+
+`FigureMapPlacer` gives every place as the `FigureMapPlaces` of the `FigurePlaces`, by
+[the placement rule](#a-map-with-a-route):
+
+- All the parts have one width, which is 200. A word that is wider makes them wider, up to 300, and after that it breaks.
+  Their heights are whole squares of a grid of 20, and 60 at least.
+- A group is a frame with its name, its sentence, its marks and its notes at its top, and what it holds in a column
+  under them. It leaves 30 at the sides and at the bottom, and it is as wide as its widest word when that is more.
+- The parts stand on the grid and the frames between two lines of it, so a route that runs on the grid crosses a frame
+  and never runs along one.
+- Two parts of a column stand 60 apart, two frames 80 and two columns 100. The step that draws the routes may take
+  another gap between two columns, as the spike did.
+- A group wants the heights at which its steps run level, and the groups of a column are packed by an isotonic regression
+  as the side blocks of a path are. Here the distances count and not their squares, so most wishes are met exactly.
+- The notes of the figure stand under the map, in as many columns as it has room for.
+
+The routes are not drawn yet, and a render and a check say so with the warning `NotBuilt`.
+
 ### Chains and their seam
 
 `FigureNestPlacer` gives every place as the `FigureNestPlaces` of the `FigurePlaces`, by the rule of
@@ -1317,8 +1363,7 @@ held to it, and so will be the cases of the other arrangements.
 - One chain is as wide as its cards need to stand side by side, from 400 to 800.
 - The last frames of the two halves end together when each is the last thing in its half.
 
-The other arrangements have no layout yet. [Lanes](#lanes-on-one-clock) are read, and their places follow from their
-clock. [A map](#a-map-with-a-route) is not read. It has a placement rule that a spike tried, which its section gives.
+[Lanes](#lanes-on-one-clock) have no layout yet. They are read, and their places follow from their clock.
 
 Each layout is written in InauguralSwim's subset from its first commit, with `swim check` on its folder, as the layout
 project's engines are.
@@ -1346,6 +1391,12 @@ of its own to go back to. The look gives the colours and the font:
   flutter_svg draws the one the host registered, so code is in that.
 - **Only the first run of a line has a place.** Code and bold words follow the run before them, so a font that draws a
   run wider or narrower than STM measures it leaves neither an overlap nor a hole.
+
+**A map has frames behind its cards.** A group's frame is between the background and the text in colour, and a group in
+another one is darker than the one around it, so the two stay apart. In a dark look it has the colour of the
+background, because the cards in it are lighter than that. Only a role gives a frame another colour. A store is drawn
+as a cylinder and a folder with a tab, both inside the box of their part, and each of the two that a map uses has an
+entry in the legend.
 
 **Blocks inside blocks have the same cards, marks and texts.** `FigureNestRenderer` draws the rest:
 
@@ -1390,7 +1441,7 @@ that contradicts the text. The check finds no wrong sentence.
   and 2 replies of agents that had no check. The page now says that the `figure` line stands in a fence too, and to
   define one's own roles.
 - **The parts of a system** became steps in all 3 figures that Haiku wrote of them. That is a reason to build
-  [`map:`](#a-map-with-a-route), and not to change `path:`. Until then the table gives a `flowchart`.
+  [`map:`](#a-map-with-a-route), and not to change `path:`. Until its routes are drawn the table gives a `flowchart`.
 
 **A second try after the changes** asked both models for three of the requests, 3 times each, once with the page in the
 prompt and once with the skill's text. All 36 replies picked the table's type: a `gantt` for the plan of an exhibition,
@@ -1489,9 +1540,10 @@ built.
    | A side column over several ranks | The blocks of `left:`, which go with `picking`, `carried` and `delivered` |
    | A block of several rows | `support case` |
 
-3. **A map and a nesting**, with a reference placed by hand for each: [a web shop](#a-map-with-a-route) and [a
-   tenant](#nesting). The tenant is in corpus/figure. `docs/figure` has the map's source and the six others that the
-   rules were tried on. A map is not in the corpus until STM reads it.
+3. **A map and a nesting**, with a reference placed by hand for each: [a web shop](#a-map-with-a-route) and
+   [a tenant](#nesting). The corpus has both, a concert ticket,
+   [a map of a real size](../corpus/figure/weather-warning.figure) with four groups and fifteen parts, and a street market
+   with three blocks in both chains. `docs/figure` has the source of the five others that the rules were tried on.
 4. **The examples of [The arrangements](#the-arrangements).** Each is small. The step that builds an arrangement adds a
    target of a real size with a neutral subject.
 

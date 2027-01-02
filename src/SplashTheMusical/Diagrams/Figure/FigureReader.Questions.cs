@@ -13,6 +13,7 @@ internal enum FigureBlockPart
 
 	/// <summary>A lane or the strip.</summary>
 	Span,
+	Map,
 
 	/// <summary>A chain, where a line under a block is a block inside it.</summary>
 	Nest,

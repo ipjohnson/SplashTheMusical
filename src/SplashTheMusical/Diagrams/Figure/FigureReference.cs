@@ -61,6 +61,26 @@ internal static class FigureReference
 		callout Ben in The bench: Ten minutes late: He comes when both chairs are taken.
 		""";
 
+	/// <summary>The forms of a group and a part, each as the lines a source has under <c>map:</c>.</summary>
+	internal static readonly (string Form, string Says)[] MapForms = BuildMapForms();
+
+	/// <summary>The forms of a line under a <c>route</c>.</summary>
+	internal static readonly (string Form, string Says)[] RouteForms = BuildRouteForms();
+
+	/// <summary>The worked example of a map, a whole source that has no problem but that its route is not drawn.</summary>
+	internal const string MapExample = """
+		figure How a book comes to the desk
+		map:
+		  The reader: At home.
+		    Phone: Shows which books are in.
+		  The library: One house with two rooms.
+		    Desk: Staff read each request.
+		    Shelves [store]: 9,000 books, by subject.
+		route A request: From the phone to the shelf
+		  Phone -> Desk: The reader asks for a book.
+		  Desk -> Shelves: Staff fetch it.
+		""";
+
 	/// <summary>The forms of a block under <c>nest</c>.</summary>
 	internal static readonly (string Form, string Says)[] NestForms = BuildNestForms();
 
@@ -223,6 +243,18 @@ internal static class FigureReference
 		("of: lane\nfull at: 2", "The lane whose spans are counted, and a limit or none"),
 	];
 
+	private static (string Form, string Says)[] BuildMapForms() =>
+	[
+		("group [role, mark]: What its parts share.\n  part [role, mark]: What it does.\n    note: text", "\nA group may stand in a group"),
+		("part [store]: What it keeps.", "Drawn as a store. 'folder' is for one that keeps files"),
+		("group below other: What it is.", "Stands under the other group. No group in a group has it"),
+	];
+
+	private static (string Form, string Says)[] BuildRouteForms() =>
+	[
+		("part -> part: What happens.", "A step, in the order they happen. It names parts and no group"),
+	];
+
 	private static (string Form, string Says)[] BuildNestForms() =>
 	[
 		("holder [role, mark]: What it is.\n  inner: What it is.", "A block around another one, to any depth"),
@@ -247,8 +279,9 @@ internal static class FigureReference
 			stateDiagram-v2 for what goes round between its states and never ends, such as a lock, sequenceDiagram for
 			messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts. Lanes on one clock show how
 			things hold each other up. STM checks them and does not draw them yet, so write a gantt where the picture is needed.
+			A map: shows a system's parts too. STM draws its groups and its parts so far, and not yet the routes through them.
 
-			Write what things mean, with no colour, size, position or route. STM places and draws them.
+			Write what things mean, with no colour, size or position. STM places and draws them.
 			'stm figure --check life.figure' prints each problem and what to write.
 			""");
 
@@ -262,9 +295,10 @@ internal static class FigureReference
 			Everything else is indented under a part, two spaces a level, with no tab. What follows a line's first ': '
 			is text and needs no quotes. In it `code` is monospaced and **words** are bold. Headings may be left out. Define
 			only what you use. %% starts a comment line. '%% @look midnight' picks a look.
-			A figure has one of path:, outcomes: with questions:, stages: with track, time with lane, and nest. row:, left: and
-			right: go with path:, strip, panels:, count and callout with lane, and blocks: with nest.
-			A table: has a cell for each track. Under a path every row has as many cells as the first, which may name them.
+			A figure has one of path:, outcomes: with questions:, stages: with track, time with lane, map: with route, and nest.
+			row:, left: and right: go with path:, strip, panels:, count and callout with lane, and blocks: with nest.
+			A table: goes with a path or with tracks. It has a cell for each track. Under a path every row has as many cells as
+			the first, which may name them.
 			""");
 
 		MockupReference.Heading(page, "BLOCKS  under row:, path:, left:, right: and outcomes:");
@@ -315,6 +349,17 @@ internal static class FigureReference
 		Forms(page, CountForms);
 		page.Append('\n');
 		MockupReference.Lines(page, "  ", LanesExample);
+
+		MockupReference.Heading(page, "MAPS  under 'map:', in a figure with no 'path:'");
+		Forms(page, MapForms);
+		MockupReference.Heading(page, "ROUTES  under each 'route' of a map");
+		Forms(page, RouteForms);
+		MockupReference.Lines(page, "  ", """
+			A map needs a route, because the routes place its groups: one column to the right for each group that a step comes
+			to. The parts of a group stand in the order of their lines, so write them in the order the route reaches them.
+			""");
+		page.Append('\n');
+		MockupReference.Lines(page, "  ", MapExample);
 
 		MockupReference.Heading(page, "NEST  under each 'nest', and then under 'blocks:'");
 		Forms(page, NestForms);

@@ -35,7 +35,7 @@ public class FigureReferenceTests
 	{
 		var printed = Rows("LINES WITH NO INDENT").Select(row => row.Split(' ')[0]).ToHashSet();
 		var taken = printed.Concat(Habits).Where(word => word == "figure" || !Problems(Scaffold + word + " x\n").Any(problem =>
-			problem.Contains(" UnknownKey: ", StringComparison.Ordinal) || problem.Contains(" NotBuilt: ", StringComparison.Ordinal))).ToHashSet();
+			problem.Contains(" UnknownKey: ", StringComparison.Ordinal))).ToHashSet();
 
 		VerifyEquivalent(printed, taken);
 	}
@@ -142,6 +142,16 @@ public class FigureReferenceTests
 		foreach (var (form, _) in FigureReference.CountForms)
 		{
 			Check(form, clock + "count name: words\n" + Indented(form));
+		}
+
+		foreach (var (form, _) in FigureReference.MapForms)
+		{
+			Check(form, "figure T\nrole role = plain\nmark mark: m\nmap:\n  other: O.\n    one [role, mark]: 1.\n    two: 2.\n" + Indented(form) + "route R\n  one -> two: Goes.\n");
+		}
+
+		foreach (var (form, _) in FigureReference.RouteForms)
+		{
+			Check(form, "figure T\nmap:\n  part one: 1.\n  part two: 2.\nroute R\n" + Indented(form).Replace("part -> part", "part one -> part two", StringComparison.Ordinal));
 		}
 
 		const string Chain = "figure T\nrole role = plain\nmark mark: m\nnest\n";
@@ -260,6 +270,19 @@ public class FigureReferenceTests
 	}
 
 	[VerifyTest]
+	public void TheExampleOfAMapHasNoProblemAndUsesItsParts()
+	{
+		var (document, problems) = FigureReaderTests.Parse(FigureReference.MapExample);
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		FigureReference.Text.Should().Contain("\n\n" + string.Concat(FigureReference.MapExample.ReplaceLineEndings("\n").Split('\n').Select(line => $"  {line}\n")));
+		var figure = NotNull(document);
+		figure.Map!.Parts.Should().HaveCount(2);
+		figure.Map.Parts.SelectMany(group => group.Parts).Any(part => part.Block.Shape == FigureShape.Store).Should().BeTrue();
+		Single(figure.Routes).Steps.Should().HaveCount(2);
+	}
+
+	[VerifyTest]
 	public void TheExampleOfBlocksInsideBlocksHasNoProblemAndUsesEveryPart()
 	{
 		var (document, problems) = FigureReaderTests.Parse(FigureReference.NestExample);
@@ -275,13 +298,13 @@ public class FigureReferenceTests
 	}
 
 	/// <summary>
-	/// A host puts the page in every session, so it stays under about 3,300 tokens. The bound is in characters, and the
+	/// A host puts the page in every session, so it stays under about 3,700 tokens. The bound is in characters, and the
 	/// page has about four of them to a token.
 	/// </summary>
 	[VerifyTest]
 	public void ThePageIsShortAndNoWiderThanAPage()
 	{
-		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(13_200);
+		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(14_700);
 		FigureReference.Text.Split('\n').Where(line => line.Length > 118).Should().BeEmpty();
 	}
 

@@ -215,27 +215,6 @@ public class FramedDiagramTests
 	}
 
 	[VerifyTest]
-	[Row("---\ntitle: Own title\nanimation: auto\n---\nflowchart LR\nA --> B\n")]
-	[Row("---\ntitle: Own title\n---\nflowchart LR\nA e1@--> B\ne1@{ animate: true }\n")]
-	public void ADiagramThatPlaysDrawsWithoutTheFrameAndWithItsOwnTitle(string source)
-	{
-		foreach (var output in Outputs)
-		{
-			var options = new RenderOptions { Output = output };
-			var plain = Mermaid.Default.Render(source, options);
-			var worded = Mermaid.Default.Render(With(Words, source), options);
-
-			worded.Svg.Should().Be(plain.Svg);
-			worded.Animation!.Base.Should().Be(plain.Animation!.Base);
-			Mermaid.Default.RenderSvg(With(Words, source), options).Should().Be(Mermaid.Default.RenderSvg(source, options));
-
-			var still = Texts(Mermaid.Default.RenderSvg(With(Words, source), options with { Animation = new AnimationOptions { Enabled = false } }));
-			still.Should().Contain("What the garden gave");
-			still.Should().NotContain(OwnTitle);
-		}
-	}
-
-	[VerifyTest]
 	public void WhatAPictureDrawsPastItsCanvasIsCutOff()
 	{
 		// A pie chart with no slice has a canvas narrower than its circle.
@@ -306,11 +285,11 @@ public class FramedDiagramTests
 		layered.FrameAt(layered.Animation.Duration).Should().Be(Mermaid.Default.RenderSvg(Source, options));
 		layered.Layers.Count(l => l.Box is not null).Should().Be(4);
 
-		// The layers of a source that plays an animation have no frame, as its drawing has none.
+		// A source that plays an animation has the frame too, and its collapse starts from the picture that the animation ends in.
 		const string Animated = "---\nanimation: auto\n---\n" + Source;
 		var playing = CollapseLayers.Render(Mermaid.Default, Animated, options)!;
-		playing.Still.Should().NotContain("stm-frame");
-		CollapseLayers.Render(Mermaid.Default, Animated, options with { Animation = new AnimationOptions { Enabled = false } })!.Still.Should().Contain("stm-frame");
+		playing.Still.Should().Be(layered.Still);
+		CollapseLayers.Render(Mermaid.Default, Animated, options with { Animation = new AnimationOptions { Enabled = false } })!.Still.Should().Be(layered.Still);
 	}
 
 	private static List<string> Texts(string svg) =>

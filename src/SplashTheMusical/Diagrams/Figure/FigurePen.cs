@@ -7,6 +7,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// <summary>Draws the parts that every arrangement of a figure has: a box, a line with its gaps and arrows, a dot, a block and a text.</summary>
 internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontFamily, ITextMeasurer measurer)
 {
+	private const double GroupRadius = 10;
+
 	private readonly DiagramTones _tones = layout.Tones;
 	private readonly FigureColors _colors = layout.Colors;
 
@@ -86,15 +88,29 @@ internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontF
 	}
 
 	/// <param name="outline">The width of the outline, or <c>null</c> for that of a block on the path or beside it.</param>
-	/// <param name="line">The colour of the outline, or <c>null</c> for that of the block's tone.</param>
+	/// <param name="line">The colour of a card's outline, or <c>null</c> for that of the block's tone.</param>
 	public void Block(FigurePlacedBlock block, double? outline = null, string? line = null)
 	{
 		var card = block.Card;
 		var paint = _colors[card.Tone];
 		Start("stm-figure-block");
 		svg.WriteAttribute(SvgName.Transform, $"translate({Round(block.Box.X)}, {Round(block.Box.Y)})");
-		Box(new FigureBox(0, 0, block.Box.Width, block.Box.Height), card.Radius, paint.Fill, line ?? paint.Outline, outline ?? (card.Number > 0 ? 1.5 : 1), "stm-figure-card");
-		Inside(card, paint.Text);
+		var (box, width) = (new FigureBox(0, 0, block.Box.Width, block.Box.Height), outline ?? (card.Number > 0 ? 1.5 : 1));
+		if (card.Block.Shape == FigureShape.Card)
+		{
+			Box(box, card.Radius, paint.Fill, line ?? paint.Outline, width, "stm-figure-card");
+		}
+		else
+		{
+			FigureShapes.Write(svg, card.Block.Shape, box, paint, width);
+		}
+
+		if (card.Number > 0)
+		{
+			NumberedMark.Write(svg, _tones, card.Number, card.NumberBox.MiddleX, card.NumberBox.MiddleY, fontFamily, measurer);
+		}
+
+		Contents(card, paint.Text);
 		svg.EndElement();
 	}
 
@@ -103,17 +119,25 @@ internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontF
 	{
 		Start("stm-figure-block");
 		svg.WriteAttribute(SvgName.Transform, $"translate({Round(block.Box.X)}, {Round(block.Box.Y)})");
-		Inside(block.Card, color);
+		Contents(block.Card, color);
 		svg.EndElement();
 	}
 
-	private void Inside(FigureCard card, string color)
+	/// <summary>Writes the frame of a group of a map with what stands at its top. Only a role gives it a colour.</summary>
+	public void Group(FigurePlacedGroup group)
 	{
-		if (card.Number > 0)
-		{
-			NumberedMark.Write(svg, _tones, card.Number, card.NumberBox.MiddleX, card.NumberBox.MiddleY, fontFamily, measurer);
-		}
+		var (card, box) = (group.Block.Card, group.Block.Box);
+		var paint = card.Tone == DiagramTone.Plain ? _colors.GroupAt(group.Depth) : _colors[card.Tone];
+		Start("stm-figure-group");
+		svg.WriteAttribute(SvgName.Transform, $"translate({Round(box.X)}, {Round(box.Y)})");
+		Box(new FigureBox(0, 0, box.Width, box.Height), GroupRadius, paint.Fill, paint.Outline, 1, "stm-figure-frame");
+		Contents(card, paint.Text);
+		svg.EndElement();
+	}
 
+	/// <summary>Writes the sign, the marks and the texts of a card.</summary>
+	private void Contents(FigureCard card, string color)
+	{
 		ToneDrawing.WriteSign(svg, _colors[card.Tone], Round(card.SignBox.MiddleX), Round(card.SignBox.MiddleY), card.SignBox.Width / 2);
 		foreach (var mark in card.Marks)
 		{
