@@ -53,11 +53,24 @@ public static partial class LookCases
 		+ "  fail at 08:32: it snaps\n  at 08:46 -> The desk: it fits\n"
 		+ "notes:\n  Spare keys: One stays at the desk.\nsource: The notice at the desk\nleftout: The front door\n";
 
+	/// <summary>
+	/// A map with every part it can draw: a heading, a group in a group, a group with a role, one below another, a part in
+	/// no group, a store, a folder, an end, a role, a mark and notes of a group and of a part.
+	/// </summary>
+	public const string FigureMap =
+		"figure Where a key is cut\nsubtitle: A house with one locksmith.\nrole work = active: someone works on it\nrole away = other: outside the house\nmark form: Needs a form\n"
+		+ "map: Who has what\n  The house: Three **floors**.\n    Ground floor: Open to all.\n      note: The door is `door 7`.\n      Desk [form]: The porter sits here.\n      Key box [store]: One of each key.\n        note: It is locked at night.\n"
+		+ "    Office [work]: The owner works here.\n  The shop [away]: In town.\n    Bench [work]: The locksmith cuts `key 7`.\n    Patterns [folder, form]: A drawing of each key.\n"
+		+ "  The cellar below The shop: Nobody is there.\n    Scrap bin [end]: Old keys are melted.\n  Van: Brings the blanks.\n"
+		+ "route A new key: From the desk and back\n  Desk -> Office: The porter asks.\n  Desk -> Bench: The porter brings the old key.\n  Bench -> Patterns -> Key box: The new key comes back.\nroute The old key\n  Bench -> Scrap bin: It is worn.\n"
+		+ "notes:\n  Spare keys: One stays at the desk.\nsource: The notice at the desk\nleftout: The front door\n";
+
 	static partial void AddFigure(List<(string Name, string Source)> cases)
 	{
 		cases.Add(("figure", Figure));
 		cases.Add(("figure-questions", FigureQuestions));
 		cases.Add(("figure-tracks", FigureTracks));
 		cases.Add(("figure-lanes", FigureLanes));
+		cases.Add(("figure-map", FigureMap));
 	}
 }

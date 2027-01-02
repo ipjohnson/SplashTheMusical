@@ -5,7 +5,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// <summary>
 /// A parsed figure, STM's own type that <c>docs/figure.md</c> designs: the frame's words, the roles, kinds and marks, and
 /// one arrangement, which is a main path with the row above it and the blocks at its sides, questions over their outcomes,
-/// tracks on shared stages, or lanes on one clock. Each text is as the source wrote it.
+/// tracks on shared stages, lanes on one clock, or a map with its routes. Each text is as the source wrote it.
 /// </summary>
 /// <remarks>A <c>Line</c> and a <c>Column</c> are where the source wrote the part, from 1, and 0 for a part no parse made.</remarks>
 internal sealed class FigureDocument : MermaidDocument
@@ -99,6 +99,12 @@ internal sealed class FigureDocument : MermaidDocument
 	/// <summary>The callouts, which are numbered in this order.</summary>
 	public List<FigureCallout> Callouts { get; init; } = [];
 
+	/// <summary>The parts of a system in their groups. A parse gives it with one route at least, or neither.</summary>
+	public FigureMap? Map { get; set; }
+
+	/// <summary>The ways through the map, in the order of the source, which numbers their steps through all of them.</summary>
+	public List<FigureMapRoute> Routes { get; init; } = [];
+
 	/// <summary>The rows of <c>notes:</c>.</summary>
 	public List<FigureText> Notes { get; init; } = [];
 
@@ -178,6 +184,18 @@ internal sealed class FigureName(string text, bool code = false)
 	public bool Code { get; } = code;
 }
 
+/// <summary>What a part of a map is drawn as.</summary>
+internal enum FigureShape
+{
+	Card,
+
+	/// <summary><c>store</c>: things are kept there.</summary>
+	Store,
+
+	/// <summary><c>folder</c>: files are kept there.</summary>
+	Folder,
+}
+
 /// <summary>A block: one state, step or part, or two that a reader need not tell apart.</summary>
 internal sealed class FigureBlock
 {
@@ -194,6 +212,9 @@ internal sealed class FigureBlock
 	public bool Wait { get; set; }
 
 	public List<string> Marks { get; init; } = [];
+
+	/// <summary>The shape that <c>store</c> or <c>folder</c> gives a part of a map.</summary>
+	public FigureShape Shape { get; set; }
 
 	public string? Sentence { get; set; }
 
@@ -580,6 +601,59 @@ internal sealed class FigureCallout(string lane, double? time, string? span, Fig
 	public string? Span { get; } = span;
 
 	public FigureText Text { get; } = text;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>The parts of a system, which stand in groups.</summary>
+internal sealed class FigureMap
+{
+	public string? Heading { get; set; }
+
+	/// <summary>The groups of the map itself, and the parts that stand in none, in the order of the source.</summary>
+	public List<FigureMapPart> Parts { get; init; } = [];
+}
+
+/// <summary>A part of a map, or a group when it has parts of its own. Its name stands once among the parts and the groups.</summary>
+/// <param name="block">What is said of it. It has notes and no rows, because a line under it is a part inside it.</param>
+internal sealed class FigureMapPart(FigureBlock block)
+{
+	public FigureBlock Block { get; } = block;
+
+	/// <summary>A name of the group of the map that this one stands under, or <c>null</c>. Only what stands in no group has one.</summary>
+	public string? Below { get; set; }
+
+	/// <summary>The parts and the groups inside a group, in the order of the source, which is the order they stand in.</summary>
+	public List<FigureMapPart> Parts { get; init; } = [];
+
+	public bool IsGroup => Parts.Count > 0;
+}
+
+/// <summary>A way through a map.</summary>
+/// <param name="words">What it shows, or <c>null</c>.</param>
+internal sealed class FigureMapRoute(string name, string? words = null, int line = 0, int column = 0)
+{
+	public string Name { get; } = name;
+
+	public string? Words { get; } = words;
+
+	public List<FigureMapStep> Steps { get; init; } = [];
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>A step of a route, which has one number.</summary>
+/// <param name="stops">The parts that it goes through, two at least. Each is of the kind <see cref="FigureEndKind.Block"/>.</param>
+/// <param name="text">What happens, or <c>null</c>.</param>
+internal sealed class FigureMapStep(List<FigureEnd> stops, string? text = null, int line = 0, int column = 0)
+{
+	public List<FigureEnd> Stops { get; } = stops;
+
+	public string? Text { get; } = text;
 
 	public int Line { get; } = line;
 

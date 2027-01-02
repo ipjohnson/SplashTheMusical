@@ -5,9 +5,9 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
-/// Draws a <see cref="FigureLayout"/>: a path, tracks or lanes from the bands behind the blocks to the texts of the edges,
-/// with <see cref="FigureLanesRenderer"/> for what only lanes have, or questions with <see cref="FigureQuestionsRenderer"/>,
-/// and then the frame.
+/// Draws a <see cref="FigureLayout"/>: a path, tracks, lanes or a map from what stands behind the blocks to the texts of the
+/// edges, with <see cref="FigureLanesRenderer"/> for what only lanes have, or questions with
+/// <see cref="FigureQuestionsRenderer"/>, and then the frame.
 /// </summary>
 internal static class FigureRenderer
 {
@@ -54,6 +54,14 @@ internal static class FigureRenderer
 			{
 				FigureLanesRenderer.Bands(lanes, _colors, _pen, svg);
 			}
+			else if (_places.Map is { } map)
+			{
+				foreach (var group in map.Groups)
+				{
+					checkpoint.Check();
+					_pen.Group(group);
+				}
+			}
 			else if (layout.Questions is null)
 			{
 				_pen.Box(layout.Band, 12, _colors.Band, null, 0, "stm-figure-band");
@@ -82,7 +90,7 @@ internal static class FigureRenderer
 			layout.Frame.Write(svg);
 		}
 
-		/// <summary>Draws the lines, the blocks and the texts of a path, of tracks or of lanes.</summary>
+		/// <summary>Draws the lines, the blocks and the texts of a path, of tracks, of lanes or of a map.</summary>
 		private void Blocks()
 		{
 			Lines();
@@ -95,7 +103,7 @@ internal static class FigureRenderer
 			}
 
 			_pen.Start("stm-figure-blocks");
-			foreach (var blocks in new[] { _places.Row, _places.Path, _places.Left, _places.Right, _places.Tracks?.Stations ?? [] })
+			foreach (var blocks in new[] { _places.Row, _places.Path, _places.Left, _places.Right, _places.Tracks?.Stations ?? [], _places.Map?.Parts ?? [] })
 			{
 				foreach (var block in blocks)
 				{

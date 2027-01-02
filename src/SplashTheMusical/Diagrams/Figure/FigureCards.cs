@@ -40,7 +40,7 @@ internal sealed class FigureCards(FigureDocument document, FigureTexts texts, Di
 		var card = new FigureCard(block, FigureTones.OfRole(document, FigureTones.RoleOf(block)), width) { Number = number };
 		var padding = block.End ? EndPadding : Padding;
 		var right = width - padding;
-		var used = PlaceHead(card, padding, right, numbers, out var y);
+		var used = PlaceHead(card, padding, right, PaddingTop + FigureShapes.TopRoom(block.Shape), numbers, out var y);
 		y = Add(card, FigureTextKind.Sentence, FigureTexts.Runs(block.Sentence), padding, right, y, SmallGap, ref used);
 		for (var i = 0; i < block.Rows.Count; i++)
 		{
@@ -62,7 +62,7 @@ internal sealed class FigureCards(FigureDocument document, FigureTexts texts, Di
 		}
 
 		card.LeastWidth = used + (2 * padding);
-		card.Height = Up(y + PaddingBottom);
+		card.Height = Up(y + PaddingBottom + FigureShapes.BottomRoom(block.Shape));
 		card.Radius = block.End ? Math.Min(EndCorner, card.Height / 2) : Corner;
 		return card;
 	}
@@ -103,10 +103,10 @@ internal sealed class FigureCards(FigureDocument document, FigureTexts texts, Di
 	/// Places the number, the name, the marks and the sign. The marks stand between the name and the sign, or in lines
 	/// of their own under the name when they have no room there. Returns the width that is used.
 	/// </summary>
-	private double PlaceHead(FigureCard card, double left, double right, int numbers, out double bottom)
+	private double PlaceHead(FigureCard card, double left, double right, double top, int numbers, out double bottom)
 	{
 		var line = texts.LineHeight(FigureTextKind.Name);
-		var middle = PaddingTop + (line / 2);
+		var middle = top + (line / 2);
 		var nameLeft = left;
 		if (card.Number > 0)
 		{
@@ -124,8 +124,8 @@ internal sealed class FigureCards(FigureDocument document, FigureTexts texts, Di
 
 		var runs = FigureTexts.Runs(card.Block.Names);
 		var name = texts.Wrap(FigureTextKind.Name, runs, nameRight - nameLeft);
-		card.Labels.Add(new FigureLabel(name, nameLeft, PaddingTop));
-		bottom = PaddingTop + name.Height;
+		card.Labels.Add(new FigureLabel(name, nameLeft, top));
+		bottom = top + name.Height;
 		var used = nameLeft - left + name.Width + (right - nameRight);
 		if (card.Block.Marks.Count == 0)
 		{
@@ -152,21 +152,21 @@ internal sealed class FigureCards(FigureDocument document, FigureTexts texts, Di
 			return used + beside;
 		}
 
-		var (next, top, height) = (left, bottom + Gap, 0.0);
+		var (next, y, height) = (left, bottom + Gap, 0.0);
 		for (var i = 0; i < pills.Count; i++)
 		{
 			if (next > left && next + PillWidth(pills[i]) > right)
 			{
-				(next, top, height) = (left, top + height + (Gap / 2), 0);
+				(next, y, height) = (left, y + height + (Gap / 2), 0);
 			}
 
-			next = AddPill(card, i, pills[i], next, top);
+			next = AddPill(card, i, pills[i], next, y);
 			used = Math.Max(used, next - left);
 			next += Gap;
 			height = Math.Max(height, PillHeight(pills[i]));
 		}
 
-		bottom = top + height + (Gap / 2);
+		bottom = y + height + (Gap / 2);
 		return used;
 	}
 

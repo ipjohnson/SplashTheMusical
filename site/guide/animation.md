@@ -364,6 +364,16 @@ animation:
       mark: { Q3: fail }
 ```
 
+## A title and notes around it
+
+`%% @title`, `%% @subtitle`, `%% @note` and `%% @source` above the keyword stand around a diagram that plays, as they do
+around [a still one](/guide/looks#a-title-notes-and-a-source-on-any-type). The steps play inside them: a close focus moves
+in on the picture alone, and the title stays where it is.
+
+<<< @/public/animation/class-framed.mmd{yaml}
+
+<AnimatedDiagram name="class-framed" />
+
 ## Tracks and marks
 
 Tracks give exact control. Each names a target, one property and its keyframes or span. A time is in seconds or

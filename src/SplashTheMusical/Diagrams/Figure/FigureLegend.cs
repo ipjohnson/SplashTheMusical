@@ -5,8 +5,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// The legend of a figure: the roles, the point, the marks and the kinds that it uses, each in the order of the source's
-/// definitions and then of the ones STM knows. Last is the line of a track past a stage that it does not have, or the torn
-/// edge of what runs on past the clock.
+/// definitions and then of the ones STM knows, and the shapes of a map's parts after the roles. Last is the line of a track
+/// past a stage that it does not have, or the torn edge of what runs on past the clock.
 /// </summary>
 /// <remarks>
 /// A traced case adds how the answers that were asked and those that were not are drawn.
@@ -40,7 +40,9 @@ internal static class FigureLegend
 		// The value of a role says whether all its blocks are ends, which are pills.
 		var roles = new Dictionary<string, bool>(StringComparer.Ordinal);
 		var marks = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, document.Outcomes?.Blocks, StationsOf(document), SpansOf(document) })
+		var mapped = new List<FigureBlock>();
+		AddParts(document.Map?.Parts ?? [], mapped);
+		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, document.Outcomes?.Blocks, StationsOf(document), SpansOf(document), mapped })
 		{
 			foreach (var block in blocks ?? [])
 			{
@@ -63,6 +65,15 @@ internal static class FigureLegend
 		{
 			var paint = colors[FigureTones.OfRole(document, name)];
 			entries.Add(document.Clock is not null && name == FigureSyntax.Wait ? LegendEntry.Hatch(Text(name, words), paint) : LegendEntry.Box(Text(name, words), paint, roles[name]));
+		}
+
+		for (var i = 0; i < FigureSyntax.ShapeTable.Length; i++)
+		{
+			var shape = (FigureShape)(i + 1);
+			if (mapped.Exists(block => block.Shape == shape))
+			{
+				entries.Add(FigureShapes.Legend(Text(FigureSyntax.ShapeTable[i].Word, FigureSyntax.ShapeTable[i].Says), shape, plain));
+			}
 		}
 
 		if (HasPoint(document))
@@ -157,6 +168,16 @@ internal static class FigureLegend
 		}
 
 		return blocks;
+	}
+
+	/// <summary>Adds the blocks of the parts and the groups of a map.</summary>
+	private static void AddParts(List<FigureMapPart> parts, List<FigureBlock> blocks)
+	{
+		foreach (var part in parts)
+		{
+			blocks.Add(part.Block);
+			AddParts(part.Parts, blocks);
+		}
 	}
 
 	private static void AddTrace(List<LegendEntry> entries, DiagramTones tones, FigureColors colors, FigureQuestionsPlaces? places)

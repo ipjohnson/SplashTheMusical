@@ -1,3 +1,4 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams;
 
 namespace SplashTheMusical.Rendering;
@@ -18,12 +19,15 @@ internal sealed class FramedPicture
 	private readonly double _moveY;
 
 	/// <summary>Places <paramref name="frame"/> around the picture of <paramref name="layout"/>.</summary>
-	public FramedPicture(DiagramFrame frame, DiagramLayout layout, DiagramRenderContext context)
+	/// <param name="margin">How far the picture grows past the layout's view box, for the overlays of the animation's actions.</param>
+	public FramedPicture(DiagramFrame frame, DiagramLayout layout, (double Top, double Right, double Bottom, double Left) margin, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 
 		// A layout without a view box, as an info diagram's, draws from the origin.
 		var picture = layout.ViewBox ?? new SvgViewBox(0, 0, layout.Width, layout.Height ?? DefaultHeight);
+		var (top, right, bottom, left) = margin;
+		picture = new SvgViewBox(picture.X - left, picture.Y - top, picture.Width + left + right, picture.Height + top + bottom);
 		_picture = picture;
 		_clipId = context.SvgId + "-framed-picture";
 		_frame = FrameLayout.Of(frame, picture.Width, picture.Height, context);
@@ -35,8 +39,23 @@ internal sealed class FramedPicture
 		};
 	}
 
+	/// <summary>The class of the group the picture is drawn in.</summary>
+	public const string PictureClass = "stm-framed-picture";
+
 	/// <summary>The size of the root element.</summary>
 	public DiagramLayout Root { get; }
+
+	/// <summary>Where the picture stands, in the root's coordinates.</summary>
+	public AnimationBox Box => new(_frame.PictureX, _frame.PictureY, _picture.Width, _picture.Height);
+
+	/// <summary>
+	/// <paramref name="key"/>, which moves a point in the picture's coordinates, as the key that moves the same point of the
+	/// root. Both move it in a straight line between two keys.
+	/// </summary>
+	public ViewKey InRoot(ViewKey key) => new(key.At, Math.Round(key.X + (_moveX * (1 - key.Scale)), 3), Math.Round(key.Y + (_moveY * (1 - key.Scale)), 3), key.Scale, key.Ease);
+
+	/// <summary>The view's transform of the root's points as the transform of the picture's own, which <see cref="InRoot"/> undoes.</summary>
+	public (double X, double Y) InPicture(double x, double y, double scale) => (x - (_moveX * (1 - scale)), y - (_moveY * (1 - scale)));
 
 	/// <summary>
 	/// The frame of <paramref name="document"/>, or <c>null</c> when it has no word of the frame, when
@@ -72,7 +91,7 @@ internal sealed class FramedPicture
 		svg.EndElement();
 		svg.EndElement();
 		svg.StartElement(SvgName.G);
-		svg.WriteAttribute(SvgName.Class, "stm-framed-picture");
+		svg.WriteAttribute(SvgName.Class, PictureClass);
 		svg.WriteAttribute(SvgName.Transform, $"translate({_moveX},{_moveY})");
 		svg.WriteAttribute("clip-path", $"url(#{_clipId})");
 	}

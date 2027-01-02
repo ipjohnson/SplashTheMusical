@@ -704,6 +704,26 @@ public class AnimationSvgsTests
 		("enhanced/treemap-steps", $"---\nanimation:\n  steps:\n    - show: Electronics\n      highlight: Phones\n    - mark: {{ tile:3: ok }}\n      callout: {{ at: Phones, text: the most }}\n    - badge: {{ at: Services, text: flat, as: info }}\n      count: {{ at: Services, from: 1, to: 9, unit: teams }}\n---\n%% @view bars\n{Treemap}"),
 	];
 
+	private const string FrameWords = """
+		%% @title What the garden gave this year
+		%% @subtitle Every basket is weighed at the gate before it goes to the kitchen.
+		%% @note Weights: Each basket was weighed twice.
+		%% @source The garden book
+		""";
+
+	/// <summary>Cases of types without an enhanced layout inside the frame of their comments, in the look <c>stm</c>, by the name of its folder.</summary>
+	public static readonly (string Name, string Source)[] FramedCases =
+	[
+		.. new[] { "auto", "build", "walk", "flow", "tour" }.Select(preset => ($"framed/flowchart-{preset}", $"---\nanimation: {preset}\n---\n{FrameWords}\n{Flowchart}")),
+		("framed/flowchart-attention", $"---\n{Attention}\n---\n{FrameWords}\n{AttentionFlowchart}"),
+		("framed/flowchart-messages", $"---\n{Messages}\n---\n{FrameWords}\n{Flowchart}"),
+		("framed/flowchart-states", $"---\n{States}\n---\n{FrameWords}\n{Flowchart}"),
+		("framed/flowchart-tracks", $"---\n{Tracks}\n---\n{FrameWords}\n{Flowchart}"),
+		.. new[] { "auto", "walk" }.Select(preset => ($"framed/class-{preset}", $"---\nanimation: {preset}\n---\n{FrameWords}\n{ClassDiagram}")),
+		.. new[] { "auto", "build" }.Select(preset => ($"framed/pie-{preset}", $"---\nanimation: {preset}\n---\n{FrameWords}\n{PieChart}")),
+		.. new[] { "auto", "build" }.Select(preset => ($"framed/timeline-{preset}", $"---\nanimation: {preset}\n---\n{FrameWords}\n{TimelineChart}")),
+	];
+
 	private const string EnhancedGanttChart = """
 		gantt
 		  dateFormat YYYY-MM-DD
@@ -856,7 +876,7 @@ public class AnimationSvgsTests
 	private static IEnumerable<(string Name, string Source, RenderOptions Options)> All() =>
 		Cases.Select(c => (c.Name, c.Source, Refusing))
 			.Concat(LookCases.Select(c => (c.Name, c.Source, Refusing with { Look = c.Look })))
-			.Concat(EnhancedCases.Select(c => (c.Name, c.Source, Refusing with { Look = "stm" })));
+			.Concat(EnhancedCases.Concat(FramedCases).Select(c => (c.Name, c.Source, Refusing with { Look = "stm" })));
 
 	private const string EndingsFlowchart = """
 		flowchart LR

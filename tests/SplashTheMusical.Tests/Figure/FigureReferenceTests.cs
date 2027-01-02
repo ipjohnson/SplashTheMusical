@@ -144,6 +144,16 @@ public class FigureReferenceTests
 			Check(form, clock + "count name: words\n" + Indented(form));
 		}
 
+		foreach (var (form, _) in FigureReference.MapForms)
+		{
+			Check(form, "figure T\nrole role = plain\nmark mark: m\nmap:\n  other: O.\n    one [role, mark]: 1.\n    two: 2.\n" + Indented(form) + "route R\n  one -> two: Goes.\n");
+		}
+
+		foreach (var (form, _) in FigureReference.RouteForms)
+		{
+			Check(form, "figure T\nmap:\n  part one: 1.\n  part two: 2.\nroute R\n" + Indented(form).Replace("part -> part", "part one -> part two", StringComparison.Ordinal));
+		}
+
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
@@ -248,14 +258,27 @@ public class FigureReferenceTests
 		figure.Callouts[0].Text.Heading.Should().Be("Ten minutes late");
 	}
 
+	[VerifyTest]
+	public void TheExampleOfAMapHasNoProblemAndUsesItsParts()
+	{
+		var (document, problems) = FigureReaderTests.Parse(FigureReference.MapExample);
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		FigureReference.Text.Should().Contain("\n\n" + string.Concat(FigureReference.MapExample.ReplaceLineEndings("\n").Split('\n').Select(line => $"  {line}\n")));
+		var figure = NotNull(document);
+		figure.Map!.Parts.Should().HaveCount(2);
+		figure.Map.Parts.SelectMany(group => group.Parts).Any(part => part.Block.Shape == FigureShape.Store).Should().BeTrue();
+		Single(figure.Routes).Steps.Should().HaveCount(2);
+	}
+
 	/// <summary>
-	/// A host puts the page in every session, so it stays under about 3,200 tokens. The bound is in characters, and the
+	/// A host puts the page in every session, so it stays under about 3,400 tokens. The bound is in characters, and the
 	/// page has about four of them to a token.
 	/// </summary>
 	[VerifyTest]
 	public void ThePageIsShortAndNoWiderThanAPage()
 	{
-		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(12_000);
+		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(13_500);
 		FigureReference.Text.Split('\n').Where(line => line.Length > 118).Should().BeEmpty();
 	}
 

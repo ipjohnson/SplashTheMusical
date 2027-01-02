@@ -84,6 +84,22 @@ public class FigureCliTests
 		Run(Run(source, "format", "a.figure").Stdout, "render", "a.figure").Should().Be(Run(source, "render", "a.figure"));
 	}
 
+	/// <summary>A map is drawn without its routes, which the check and the render say.</summary>
+	[VerifyTest]
+	public void AMapIsCheckedAndFormattedAndDrawn()
+	{
+		var map = FigureCorpusTests.Source("web-shop");
+		const string Warning = "20:1: warning NotBuilt: STM places a map by its routes and draws its groups and its parts, and does not draw the routes yet. Write a 'flowchart' where a reader needs to see the way now.\n";
+
+		Run(map, "figure", "--check", "a.figure").Should().Be((0, "a.figure:" + Warning, ""));
+		Run(map.Replace("-> Queue", "-> Quue", StringComparison.Ordinal), "figure", "--check", "a.figure").Should().Be(
+			(1, "a.figure:25:20: error UnknownBlock: The step 'Order service -> Quue' names no part 'Quue'. Did you mean 'Queue'?\n", ""));
+		var (code, svg, errors) = Run(map, "render", "a.figure");
+		(code, errors, svg.StartsWith("<svg", StringComparison.Ordinal)).Should().Be((0, Warning, true));
+		Run(map, "parse", "a.figure").Should().Be((0, "", ""));
+		Run(map, "format", "a.figure").Stderr.Should().Be("");
+	}
+
 	/// <summary>The check gives the warnings of the drawing too.</summary>
 	[VerifyTest]
 	public void CheckSaysThatAFigureIsTooWide()

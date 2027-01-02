@@ -8,7 +8,8 @@ namespace SplashTheMusical.Tests.Generation;
 /// Random figures with a main path: names that need quotes and names that do not, blocks with two names, roles and marks
 /// of the source and the ones STM knows, hops with an event, a point, both or neither, each form of an edge, and a
 /// table or none. Random figures with questions have the same blocks as their outcomes, random ones with tracks have them
-/// at their stages, and random ones with lanes have them as the spans of a clock of each form.
+/// at their stages, random ones with lanes have them as the spans of a clock of each form, and random maps have them as
+/// their groups and their parts.
 /// </summary>
 internal static class FigureGenerator
 {
@@ -358,6 +359,97 @@ internal static class FigureGenerator
 		}
 
 		return document;
+	}
+
+	/// <summary>Maps of one to eight groups and parts, with groups in groups, with <c>below</c> and with one to three routes.</summary>
+	public static Gen<FigureDocument> Map { get; } =
+		from names in Gen.OneOf([.. Names, "up below down"]).HashSet[2, 16]
+		from tags in Tags
+		from blocks in Block.Array[names.Count]
+		from depths in Gen.Int[0, 3].Array[names.Count]
+		from picks in Gen.Int[0, 9].Array[names.Count]
+		from routes in Gen.Select(Gen.Int[0, 99].Array[2, 4], Text).Array[1, 5].Array[1, 3]
+		from texts in Text.Array[8]
+		from notes in Row.Array[0, 2]
+		select BuildMap([.. names.Order(StringComparer.Ordinal)], tags, blocks, depths, picks, routes, texts, notes);
+
+	private static FigureDocument BuildMap(
+		string[] names,
+		(int Roles, FigureDefinition[] Tags) tags,
+		(bool End, bool Wait, int Role, int[] Marks, string? Sentence, FigureText[] Rows, string[] Notes, bool Code)[] blocks,
+		int[] depths,
+		int[] picks,
+		(int[] Stops, string? Text)[][] routes,
+		string?[] texts,
+		FigureText[] notes)
+	{
+		var map = new FigureMap { Heading = texts[0] };
+		var document = new FigureDocument
+		{
+			FigureTitle = texts[1],
+			Subtitle = texts[2],
+			Roles = [.. tags.Tags[..tags.Roles]],
+			Marks = [.. tags.Tags[tags.Roles..]],
+			Notes = [.. notes],
+			Map = map,
+		};
+
+		// Each stands in the last one of the depth over its own, and the last name stands in none, so two parts are in the map.
+		var open = new List<FigureMapPart>();
+		for (var i = 0; i < names.Length; i++)
+		{
+			var made = Make(names[i], blocks[i] with { Rows = [] }, tags);
+			var part = new FigureMapPart(made);
+			var depth = i == names.Length - 1 ? 0 : Math.Min(depths[i], open.Count);
+			open.RemoveRange(depth, open.Count - depth);
+			(depth == 0 ? map.Parts : open[^1].Parts).Add(part);
+			if (depth == 0 && picks[i] < 4 && map.Parts.Count > 1)
+			{
+				part.Below = map.Parts[picks[i] % (map.Parts.Count - 1)].Block.Names[0].Text;
+			}
+
+			open.Add(part);
+		}
+
+		var ends = new List<FigureMapPart>();
+		void AddEnds(List<FigureMapPart> parts)
+		{
+			foreach (var part in parts)
+			{
+				if (part.IsGroup)
+				{
+					AddEnds(part.Parts);
+					continue;
+				}
+
+				part.Block.Shape = part.Block.End ? FigureShape.Card : (FigureShape)(ends.Count % 3);
+				ends.Add(part);
+			}
+		}
+
+		AddEnds(map.Parts);
+		for (var i = 0; i < routes.Length; i++)
+		{
+			var route = new FigureMapRoute("way " + i, texts[3 + i], 0, 0);
+			document.Routes.Add(route);
+			foreach (var (stops, text) in routes[i])
+			{
+				// A step goes to another part, so one that would stay goes to the next.
+				var at = stops[0] % ends.Count;
+				var step = new List<FigureEnd> { End(at) };
+				foreach (var stop in stops[1..])
+				{
+					at = stop % ends.Count == at ? (at + 1) % ends.Count : stop % ends.Count;
+					step.Add(End(at));
+				}
+
+				route.Steps.Add(new FigureMapStep(step, text, 0, 0));
+			}
+		}
+
+		return document;
+
+		FigureEnd End(int part) => new(FigureEndKind.Block, [ends[part].Block.Names[0].Text]);
 	}
 
 	private static FigureDocument Build(

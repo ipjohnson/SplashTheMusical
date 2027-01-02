@@ -44,12 +44,6 @@ public sealed record DiagramAnimation
 
 	/// <summary>The index in <see cref="Endings"/> of the ending a render plays, which the render's <see cref="AnimationOptions.Ending"/> chose.</summary>
 	internal int Playing { get; init; }
-
-	/// <summary>
-	/// Whether the tracks only mark the layers of a still, as <see cref="CollapseLayers"/> makes them, so the diagram is drawn
-	/// in the frame that the still has. A diagram that plays an animation is drawn without one.
-	/// </summary>
-	internal bool MarksStill { get; init; }
 }
 
 /// <summary>

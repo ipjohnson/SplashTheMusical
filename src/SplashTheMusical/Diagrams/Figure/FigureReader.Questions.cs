@@ -13,6 +13,7 @@ internal enum FigureBlockPart
 
 	/// <summary>A lane or the strip.</summary>
 	Span,
+	Map,
 }
 
 internal ref partial struct FigureReader

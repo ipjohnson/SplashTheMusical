@@ -38,6 +38,7 @@ add('icons', icons, 'worker', 'icons', "icons: the page's own worker");
 add('icons', 'viewers/web/sample/bundled-icons.mmd', 'bundled', 'bundled', 'icons: the bundled packs');
 
 add('collapse', 'viewers/web/sample/shop.mmd', 'default', 'collapsible');
+add('collapse', 'viewers/web/sample/garden.mmd', 'default', 'collapsible');
 // A flowchart of 8 groups and 104 nodes, which the Chromium test times a click on.
 const large = ['flowchart LR'];
 for (let g = 0; g < 8; g++) {

@@ -56,7 +56,8 @@ public class FigureSkillTests
 				builds.Should().Contain(type, question);
 			}
 
-			(until >= 0).Should().Be(FigureSyntax.UnbuiltWords.Any(word => design.Contains($"[`{word}", StringComparison.Ordinal)), question);
+			// The routes of a map are not drawn yet, so its row says what to write too.
+			(until >= 0).Should().Be(FigureSyntax.UnbuiltWords.Append(FigureSyntax.Map).Any(word => design.Contains($"[`{word}", StringComparison.Ordinal)), question);
 		}
 	}
 

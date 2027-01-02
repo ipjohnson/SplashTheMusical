@@ -1,4 +1,5 @@
 figure/book-donation
+figure/concert-ticket
 figure/flat-dough
 figure/garden-plot
 figure/late-ferry
@@ -11,3 +12,5 @@ figure/release-ways
 figure/repair-desk
 figure/six-breads
 figure/two-reviews
+figure/weather-warning
+figure/web-shop

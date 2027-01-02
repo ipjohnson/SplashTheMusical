@@ -19,13 +19,21 @@ internal sealed partial class LayeredDocument
 	private readonly List<LayerSpan> _spans;
 	private readonly int[] _spanOwners;
 	private readonly IReadOnlyList<(string Id, string Label)> _names;
+	private readonly FramedPicture? _framed;
+
+	// The group of the picture in its frame, when there is one and the view moves in it.
+	private readonly SvgElement? _picture;
+
+	// The clipPath elements of the still by the clip-path value that names them.
+	private readonly Dictionary<string, SvgElement> _clips = new(StringComparer.Ordinal);
 
 	/// <param name="fontFamily">The <see cref="SvgOutput.FontFamily"/> the still names on each <c>text</c> and measures its labels with.</param>
 	/// <param name="animation">The animation the layers play, with its state tracks lowered to overlays.</param>
 	/// <param name="model">The document's animation, as the reader gave it.</param>
 	/// <param name="states">The lowering of the state tracks, whose overlays are named by their element, or <c>null</c>.</param>
 	/// <param name="messages">The lowering of the travels, whose overlays are named by their link, or <c>null</c>.</param>
-	/// <param name="view">The keys of the view a close focus moves, or none.</param>
+	/// <param name="view">The keys of the view a close focus moves, in the picture's coordinates, or none.</param>
+	/// <param name="framed">The frame around the picture, which the view does not move, or <c>null</c>.</param>
 	public LayeredDocument(
 		byte[] still,
 		LayerRecording recording,
@@ -37,11 +45,13 @@ internal sealed partial class LayeredDocument
 		DiagramAnimation? model = null,
 		AnimationStates? states = null,
 		AnimationMessages? messages = null,
-		IReadOnlyList<ViewKey>? view = null)
+		IReadOnlyList<ViewKey>? view = null,
+		FramedPicture? framed = null)
 	{
 		_still = still;
 		Autoplay = autoplay;
-		View = view ?? [];
+		View = InRoot(view ?? [], framed);
+		_framed = framed;
 		_spans = recording.Spans;
 		Animation = animation;
 		Model = model ?? animation;
@@ -77,7 +87,10 @@ internal sealed partial class LayeredDocument
 
 		Layers = layers;
 		checkpoint.Check();
-		Parts = Cut(SvgElement.Scan(still));
+		var root = SvgElement.Scan(still);
+		CollectClips(root);
+		_picture = framed is not null && View.Count > 0 ? PictureOf(root) : null;
+		Parts = Cut(root);
 		var byId = new Dictionary<string, Layer>(layers.Count, StringComparer.Ordinal);
 		foreach (var layer in layers)
 		{
@@ -99,6 +112,63 @@ internal sealed partial class LayeredDocument
 		_names = Names(scope, animation, byId, states, messages);
 	}
 
+	private static IReadOnlyList<ViewKey> InRoot(IReadOnlyList<ViewKey> view, FramedPicture? framed)
+	{
+		if (framed is null)
+		{
+			return view;
+		}
+
+		var keys = new ViewKey[view.Count];
+		for (var i = 0; i < keys.Length; i++)
+		{
+			keys[i] = framed.InRoot(view[i]);
+		}
+
+		return keys;
+	}
+
+	// Only FramedPicture writes a group right below the root with its class.
+	private SvgElement PictureOf(SvgElement root)
+	{
+		foreach (var child in root.Children)
+		{
+			if (Attribute(child, "class") == FramedPicture.PictureClass)
+			{
+				return child;
+			}
+		}
+
+		throw new InvalidOperationException("The still of a framed diagram has no picture.");
+	}
+
+	private void CollectClips(SvgElement element)
+	{
+		if (element.Name == "clipPath" && Attribute(element, "id") is { } id)
+		{
+			_clips.TryAdd($"url(#{id})", element);
+		}
+
+		foreach (var child in element.Children)
+		{
+			CollectClips(child);
+		}
+	}
+
+	// The value of an attribute in the element's start tag, as the writer wrote it, or null.
+	private string? Attribute(SvgElement element, string name)
+	{
+		var tag = Encoding.UTF8.GetString(_still, element.Start, element.TagEnd - element.Start);
+		var start = tag.IndexOf($" {name}=\"", StringComparison.Ordinal);
+		if (start < 0)
+		{
+			return null;
+		}
+
+		start += name.Length + 3;
+		return tag[start..tag.IndexOf('"', start)];
+	}
+
 	public DiagramAnimation Animation { get; }
 
 	/// <summary>The document's animation, before its state tracks were lowered.</summary>
@@ -107,7 +177,7 @@ internal sealed partial class LayeredDocument
 	/// <summary>Whether a player starts playing on load, as <see cref="AnimationOptions.Autoplay"/> asks.</summary>
 	public bool Autoplay { get; }
 
-	/// <summary>The keys of the view a close focus moves, the first at 0, or none when the view stays.</summary>
+	/// <summary>The keys of the view a close focus moves, in the root's coordinates, the first at 0, or none when the view stays.</summary>
 	public IReadOnlyList<ViewKey> View { get; }
 
 	/// <summary>The animated elements that the still draws, in the order of their first elements in it.</summary>
@@ -132,7 +202,7 @@ internal sealed partial class LayeredDocument
 
 	/// <summary>
 	/// The part's elements inside the start tags of the groups around them, as the still has them, in the root's start
-	/// tag.
+	/// tag. A group that is clipped has its <c>clipPath</c> before it, because another part holds it in the still.
 	/// </summary>
 	public string PartSvg(Part part) => PartSvg(part, 0, int.MaxValue);
 
@@ -146,6 +216,7 @@ internal sealed partial class LayeredDocument
 		var root = part.Root;
 		output.Write(_still.AsSpan(root.Start, root.TagEnd - root.Start));
 		var open = new List<SvgElement>();
+		var clips = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var (element, groups) in part.Units)
 		{
 			if (element.End <= from || element.Start >= to)
@@ -162,6 +233,11 @@ internal sealed partial class LayeredDocument
 			Close(output, open, common);
 			for (var i = common; i < groups.Count; i++)
 			{
+				if (Attribute(groups[i], "clip-path") is { } clip && _clips.TryGetValue(clip, out var path) && clips.Add(clip) && !part.Holds(path))
+				{
+					output.Write(_still.AsSpan(path.Start, path.End - path.Start));
+				}
+
 				output.Write(_still.AsSpan(groups[i].Start, groups[i].TagEnd - groups[i].Start));
 				open.Add(groups[i]);
 			}
@@ -275,6 +351,7 @@ internal sealed partial class LayeredDocument
 	/// Cuts the still into parts. Below the root, an element inside a span is a unit of that span's animated element; one
 	/// with a span inside it is a group whose children are cut in turn; any other is an untouched unit. Consecutive units
 	/// of one owner make a part. An untouched empty <c>g</c> or <c>defs</c> draws nothing, so it joins the part before it.
+	/// When a view moves the picture in its frame, what stands after the picture is a part of its own, which is fixed.
 	/// </summary>
 	private List<Part> Cut(SvgElement root)
 	{
@@ -309,14 +386,14 @@ internal sealed partial class LayeredDocument
 				{
 					current.Units.Add((child, groups));
 				}
-				else if (layer == current.Layer)
+				else if (layer == current.Layer && !(_picture is { } picture && child.Start >= picture.End && !current.Fixed))
 				{
 					current.Units.Add((child, groups));
 				}
 				else
 				{
 					var id = layer?.Id ?? "static:" + (statics++).ToString(System.Globalization.CultureInfo.InvariantCulture);
-					var part = new Part(id, layer, root, parts.Count - 1);
+					var part = new Part(id, layer, root, parts.Count - 1) { Fixed = _picture is { } before && child.Start >= before.End };
 					part.Units.Add((child, groups));
 					parts.Add(part);
 				}
@@ -492,6 +569,11 @@ internal sealed partial class LayeredDocument
 			json.WriteString("svg", folder + part.FileName);
 		}
 
+		if (part.Fixed)
+		{
+			json.WriteBoolean("fixed", true);
+		}
+
 		if (!part.Painter || part.Layer is not { } layer)
 		{
 			json.WriteEndObject();
@@ -588,10 +670,21 @@ internal sealed partial class LayeredDocument
 		json.WriteEndObject();
 	}
 
-	// The view's keys, each [x, y, scale]: a point p of the diagram is drawn at (x, y) + scale p in the view box.
+	// The view's keys, each [x, y, scale]: a point p of the diagram is drawn at (x, y) + scale p in the view box, and of a
+	// diagram with a frame in the picture's box.
 	private void WriteView(Utf8JsonWriter json)
 	{
 		json.WriteStartObject("view");
+		if (_framed?.Box is { } box)
+		{
+			json.WriteStartArray("box");
+			json.WriteNumberValue(box.X);
+			json.WriteNumberValue(box.Y);
+			json.WriteNumberValue(box.Width);
+			json.WriteNumberValue(box.Height);
+			json.WriteEndArray();
+		}
+
 		json.WriteStartArray("keys");
 		for (var i = 0; i < View.Count; i++)
 		{
@@ -854,6 +947,23 @@ internal sealed partial class LayeredDocument
 
 		/// <summary>Whether the manifest gives this part the animated element's path, paint, dash and centre.</summary>
 		public bool Painter { get; set; }
+
+		/// <summary>Whether the view leaves the part where it is.</summary>
+		public bool Fixed { get; init; }
+
+		/// <summary>Whether <paramref name="element"/> is in one of the part's elements.</summary>
+		public bool Holds(SvgElement element)
+		{
+			foreach (var (unit, _) in Units)
+			{
+				if (unit.Start <= element.Start && element.End <= unit.End)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
 	}
 
 	/// <summary>
