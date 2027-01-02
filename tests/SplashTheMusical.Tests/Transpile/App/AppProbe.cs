@@ -61,6 +61,32 @@ internal static class AppProbe
 			  Animal <|-- Dog
 
 			""",
+			// Class with notes on its parts.
+			"""
+			%% @title A bakery's orders
+			classDiagram
+			  %% @note The shop's own part
+			  namespace Shop {
+			    %% @note Made once: A loaf is never changed.
+			    %% @note Ask the baker for the recipe.
+			    class Loaf {
+			      %% @note In grams
+			      +int weight
+			      %% @note Counts the days
+			      +isFresh() bool
+			    }
+			  }
+			  %% @note One customer in nine has two open orders.
+			  Customer "1" --> "0..*" Order : places
+			  Order *-- Loaf
+			  %% @note The same customer can recommend another.
+			  Customer --> Customer : recommends
+			  %% @note A box of its own
+			  note for Order "Closed on Monday"
+			  %% @note Nothing draws it
+			  style Nowhere fill:#f00
+
+			""",
 			// State.
 			"""
 			stateDiagram-v2
@@ -429,6 +455,23 @@ internal static class AppProbe
 			  common --o x1 --> x2 --> x3 --> x1
 			  classDef hot fill:#f96,stroke:#333
 			  class web hot
+
+			""",
+			// Flowchart as a matrix with an animation.
+			"""
+			---
+			animation:
+			  steps:
+			    - travel: web -> orders
+			      mark: { orders: ok }
+			    - badge: { at: orders, text: late, as: warn }
+			      fill: { at: orders, value: 6/8 }
+			    - flow: mail -> orders
+			---
+			%% @view matrix
+			flowchart LR
+			  web --> orders --> mail --> orders
+			  web -->|returns| orders
 
 			""",
 			// C4.

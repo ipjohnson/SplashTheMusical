@@ -364,6 +364,17 @@ animation:
       mark: { Q3: fail }
 ```
 
+## A flowchart as a matrix
+
+A flowchart whose source asks for [a matrix](/guide/looks) with `%% @view matrix` plays the same block. A node's action plays on
+the names of its row and its column, and an edge's on its cell. A cell has no line for a dot to run along, so a `travel`, a
+`stream` and a `flow` highlight the cell, and `stm animate --check` says so. Write `highlight` for an edge here. A badge,
+a count and a meter stand after the row.
+
+<<< @/public/animation/matrix.mmd{yaml}
+
+<AnimatedDiagram name="matrix" />
+
 ## A title and notes around it
 
 `%% @title`, `%% @subtitle`, `%% @note` and `%% @source` above the keyword stand around a diagram that plays, as they do

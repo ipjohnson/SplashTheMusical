@@ -1,3 +1,4 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -21,6 +22,15 @@ internal sealed class FlowchartMatrixDrawing(FrameLayout frame, FlowchartMatrixC
 
 	/// <summary>The cells with an edge, by rows.</summary>
 	public List<FlowchartMatrixCell> Cells { get; } = [];
+
+	/// <summary>The cells of each edge by its id, in the order of the source: two for one with an arrowhead at both ends.</summary>
+	public Dictionary<string, List<FlowchartMatrixCell>> CellsOf { get; } = new(StringComparer.Ordinal);
+
+	/// <summary>The edges that mermaid.js's <c>step</c> plays, or <c>null</c>.</summary>
+	public EdgeAnimations? Steps { get; init; }
+
+	/// <summary>The right of the counts at the ends of the rows, which a badge stands after.</summary>
+	public required double Right { get; init; }
 
 	/// <summary>The words that say what the counts at the end of the rows and the columns are.</summary>
 	public List<FlowchartMatrixText> Captions { get; } = [];
@@ -84,6 +94,12 @@ internal sealed class FlowchartMatrixNode(string id, FlowchartMatrixText row, Fl
 
 	/// <summary>The cell where its row and its column meet.</summary>
 	public ShapeBounds Diagonal { get; } = diagonal;
+
+	/// <summary>The room of the name before the row, from its first letter to the end of the longest name.</summary>
+	public required ShapeBounds RowHead { get; init; }
+
+	/// <summary>The room of the name over the column, from its first letter to the end of the longest name.</summary>
+	public required ShapeBounds ColumnHead { get; init; }
 }
 
 /// <summary>The rows of a subgraph that stand together, under its title.</summary>
@@ -105,10 +121,10 @@ internal sealed class FlowchartMatrixBand(string id, FlowchartMatrixText? title,
 }
 
 /// <summary>A cell with an edge from the node of its row to the node of its column.</summary>
-internal sealed class FlowchartMatrixCell(string id, int from, int to, ShapeBounds box, bool points, bool closesCycle, int mark)
+internal sealed class FlowchartMatrixCell(List<string> edges, int from, int to, ShapeBounds box, bool points, bool closesCycle, int mark)
 {
-	/// <summary>The id of the edge, or of the first of several.</summary>
-	public string Id { get; } = id;
+	/// <summary>The ids of the edges, at least one.</summary>
+	public List<string> Edges { get; } = edges;
 
 	public int From { get; } = from;
 

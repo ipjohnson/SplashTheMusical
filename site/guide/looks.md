@@ -115,7 +115,8 @@ when a reader compares sizes:
 A flowchart keeps mermaid.js's layout too, until its source asks for a matrix with `%% @view matrix`. Then each node is a row
 and a column, and a filled cell is an edge from the row to the column. What uses the others comes first, so a cell on the far
 side of the diagonal closes a cycle and stands out. A subgraph is a band, and each row and column ends in its count. Use it
-when a graph of up to 60 nodes has too many edges to follow:
+when a graph of up to 60 nodes has too many edges to follow. An animated flowchart
+[plays its steps on the matrix](/guide/animation#a-flowchart-as-a-matrix) too:
 
 <<< @/.vitepress/theme/diagrams/project-references.mmd{mermaid}
 
@@ -129,6 +130,20 @@ Every other type keeps mermaid.js's layout, and takes the comments of the whole 
 <<< @/.vitepress/theme/diagrams/library-shares.mmd{mermaid}
 
 <LookDiagram look="calm" diagram="shares" />
+
+In a class diagram a `@note` above a class, a member, a relation or a namespace is about that part. A number stands at the
+part, and the same number stands under the picture with the text:
+
+```mermaid
+classDiagram
+  %% @note A loaf is never changed after it is baked.
+  class Loaf {
+    %% @note In grams.
+    +int weight
+  }
+  %% @note One order in nine has more than ten.
+  Order *-- Loaf : holds
+```
 
 `@title` takes the place of a title that the diagram has in Mermaid's own syntax. A diagram that plays an
 [animation](/guide/animation#a-title-and-notes-around-it) plays it between them.

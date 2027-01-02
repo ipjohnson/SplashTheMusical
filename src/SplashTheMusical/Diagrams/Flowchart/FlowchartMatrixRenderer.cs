@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -7,13 +10,16 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 
 /// <summary>
 /// Draws a <see cref="FlowchartMatrixDrawing"/>: the bands and the lines between the cells, then the cells with their marks,
-/// the names and the counts, and the frame last.
+/// the names and the counts, and the frame last. Where it plays an animation, each part is in the layer and the group of what
+/// <see cref="FlowchartMatrixAnimation"/> says it plays, and a cell is drawn once for each of its edges.
 /// </summary>
 internal static class FlowchartMatrixRenderer
 {
 	private const double Radius = 3;
+	private const double CellLine = 1.5;
 
-	public static void Render(FlowchartMatrixDrawing drawing, SvgWriter svg, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint)
+	/// <param name="players">What an animation of the flowchart draws, each part of it empty for one that plays none.</param>
+	public static void Render(FlowchartMatrixDrawing drawing, SvgWriter svg, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint, AnimationPlayers players = default)
 	{
 		ArgumentNullException.ThrowIfNull(drawing);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -21,9 +27,24 @@ internal static class FlowchartMatrixRenderer
 		var colors = drawing.Colors;
 		svg.StartElement(SvgName.G);
 		svg.WriteAttribute(SvgName.Class, "stm-matrix");
+		var painted = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var band in drawing.Bands)
 		{
-			Box(svg, "stm-matrix-bar", band.Bar, colors.Band, null, 0);
+			var played = players.Start(svg, FlowchartMatrixAnimation.BandId(band.Id));
+			if (players.Plays && painted.Add(band.Id))
+			{
+				// The stylesheet paints the rects of a group in the subgraph's group, and the layers its first shape, so a
+				// subgraph whose rows stand apart is painted at its first bar in both.
+				svg.StartElement(SvgName.G);
+				Box(svg, "stm-matrix-bar", band.Bar, colors.Band, null, 0);
+				svg.EndElement();
+			}
+			else
+			{
+				Box(svg, "stm-matrix-bar", band.Bar, colors.Band, null, 0);
+			}
+
+			AnimationPlayers.End(svg, played);
 		}
 
 		foreach (var node in drawing.Nodes)
@@ -40,7 +61,8 @@ internal static class FlowchartMatrixRenderer
 		svg.EndElement();
 		foreach (var band in drawing.Bands)
 		{
-			Box(svg, "stm-matrix-block", band.Block, "none", colors.Block, 1.25);
+			var played = players.Start(svg, FlowchartMatrixAnimation.BandId(band.Id));
+			Box(svg, "stm-matrix-block", band.Block, "none", colors.Block, AnimationFollowers.RestingOutline);
 			svg.StartElement(SvgName.Path);
 			svg.WriteAttribute(SvgName.Class, "stm-matrix-guide");
 			svg.WriteAttribute(SvgName.D, $"M{Round(band.GuideX)},{Round(band.Bar.MinY)}L{Round(band.GuideX)},{Round(band.Block.MaxY)}");
@@ -48,33 +70,70 @@ internal static class FlowchartMatrixRenderer
 			svg.WriteAttribute(SvgName.Stroke, colors.Block);
 			svg.WriteAttribute(SvgName.StrokeWidth, 2);
 			svg.EndElement();
+			AnimationPlayers.End(svg, played);
+		}
+
+		foreach (var band in drawing.Bands)
+		{
+			if (players.Scales(band.Id) && painted.Remove(band.Id))
+			{
+				WriteOutline(svg, drawing, players, band.Id);
+			}
 		}
 
 		foreach (var cell in drawing.Cells)
 		{
 			checkpoint.Check();
-			WriteCell(svg, colors, cell.Box, cell.Points, cell.ClosesCycle, hasSign: cell.ClosesCycle && cell.Mark == 0, cell.Id);
-			if (cell.Mark > 0)
+			for (var i = 0; i < (players.Plays ? cell.Edges.Count : 1); i++)
 			{
-				NumberedMark.Write(svg, colors.Tones, cell.Mark, (cell.Box.MinX + cell.Box.MaxX) / 2, (cell.Box.MinY + cell.Box.MaxY) / 2, fontFamily, measurer);
+				var id = cell.Edges[i];
+				var played = players.Start(svg, id);
+				WriteCell(svg, colors, cell.Box, cell.Points, cell.ClosesCycle, hasSign: cell.ClosesCycle && cell.Mark == 0, id);
+				if (players.Plays)
+				{
+					WriteLine(svg, colors, cell);
+				}
+
+				if (cell.Mark > 0)
+				{
+					NumberedMark.Write(svg, colors.Tones, cell.Mark, (cell.Box.MinX + cell.Box.MaxX) / 2, (cell.Box.MinY + cell.Box.MaxY) / 2, fontFamily, measurer);
+				}
+
+				EndOf(svg, players, id, cell.Box, played);
 			}
 		}
 
+		WriteOverlays(svg, drawing, players);
 		foreach (var band in drawing.Bands)
 		{
 			if (band.Title is { } title)
 			{
+				var played = players.Start(svg, FlowchartMatrixAnimation.BandId(band.Id));
 				Text(svg, title, fontFamily, measurer, band.Id);
+				AnimationPlayers.End(svg, played);
 			}
 		}
 
 		foreach (var node in drawing.Nodes)
 		{
 			checkpoint.Check();
-			Text(svg, node.Row, fontFamily, measurer, node.Id);
-			Text(svg, node.Column, fontFamily, measurer, node.Id);
+			if (FlowchartMatrixAnimation.BandOf(drawing, node.Id).IsEmpty)
+			{
+				Name(node.Row, node.Id, node.Id);
+			}
+			else
+			{
+				// The subgraph's own row, whose name is its title.
+				var still = players.Start(svg, FlowchartMatrixAnimation.BandId(node.Id));
+				Text(svg, node.Row, fontFamily, measurer, node.Id);
+				AnimationPlayers.End(svg, still);
+			}
+
+			Name(node.Column, node.Id, players.Plays ? FlowchartMatrixAnimation.ColumnId(node.Id) : null);
+			var played = players.Start(svg, players.Plays ? AnimationFollowers.TextsId(node.Id) : null);
 			Text(svg, node.RowCount, fontFamily, measurer, null);
 			Text(svg, node.ColumnCount, fontFamily, measurer, null);
+			AnimationPlayers.End(svg, played);
 		}
 
 		foreach (var caption in drawing.Captions)
@@ -84,6 +143,148 @@ internal static class FlowchartMatrixRenderer
 
 		svg.EndElement();
 		drawing.Frame.Write(svg);
+		if (players.States is { } states)
+		{
+			WriteStates(svg, drawing, states);
+		}
+
+		// A name has no shape for a track of its node's fill or stroke, so its box is there without a paint.
+		void Name(FlowchartMatrixText text, string id, string? element)
+		{
+			var played = players.Start(svg, element);
+			if (players.Plays)
+			{
+				svg.StartElement(SvgName.G);
+				Box(svg, "stm-matrix-head", new ShapeBounds(text.Box.MinX - 3, text.Box.MinY, text.Box.MaxX + 3, text.Box.MaxY), "none", null, 0);
+				svg.EndElement();
+			}
+
+			Text(svg, text, fontFamily, measurer, id);
+			EndOf(svg, players, element ?? id, text.Box, played);
+		}
+	}
+
+	/// <summary>Ends a part of an element, which is scaled about the middle of <paramref name="box"/>.</summary>
+	private static void EndOf(SvgWriter svg, AnimationPlayers players, string element, ShapeBounds box, bool played)
+	{
+		if (players.Scales(element))
+		{
+			AnimationStylesheet.WriteExtent(svg, box);
+		}
+
+		AnimationPlayers.End(svg, played);
+	}
+
+	/// <summary>
+	/// The outlines of a subgraph's cells once more, which grow in width while it is highlighted. They are one path, because
+	/// the layers paint one shape of an element and the rows of a subgraph may stand apart.
+	/// </summary>
+	private static void WriteOutline(SvgWriter svg, FlowchartMatrixDrawing drawing, AnimationPlayers players, string id)
+	{
+		var path = new StringBuilder();
+		foreach (var band in drawing.Bands)
+		{
+			if (band.Id == id)
+			{
+				var (left, top, right, bottom) = (Round(band.Block.MinX), Round(band.Block.MinY), Round(band.Block.MaxX), Round(band.Block.MaxY));
+				path.Append(string.Create(CultureInfo.InvariantCulture, $"M{left},{top}L{right},{top}L{right},{bottom}L{left},{bottom}Z"));
+			}
+		}
+
+		var played = players.Start(svg, FlowchartMatrixAnimation.OutlineId(id));
+		svg.StartElement(SvgName.G);
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.Class, "stm-matrix-outline");
+		svg.WriteAttribute(SvgName.D, path.ToString());
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, drawing.Colors.Block);
+		svg.WriteAttribute(SvgName.StrokeWidth, AnimationFollowers.RestingOutline);
+		svg.EndElement();
+		svg.EndElement();
+		AnimationPlayers.End(svg, played);
+	}
+
+	/// <summary>The roles, the cuts and the ghosts of the cells, and the highlights and the drawings of them, over every cell.</summary>
+	private static void WriteOverlays(SvgWriter svg, FlowchartMatrixDrawing drawing, AnimationPlayers players)
+	{
+		if (players.States is null && players.Messages is null)
+		{
+			return;
+		}
+
+		foreach (var (id, cells) in drawing.CellsOf)
+		{
+			if (players.States is { } states)
+			{
+				foreach (var cell in cells)
+				{
+					states.WriteLink(
+						svg,
+						id,
+						FlowchartMatrixAnimation.Outline(cell.Box, FlowchartMatrixAnimation.OutlineWidth / 2),
+						FlowchartMatrixAnimation.OutlineWidth,
+						null,
+						FlowchartMatrixAnimation.Outline(cell.Box, 0));
+				}
+			}
+
+			players.Messages?.WriteLink(svg, id);
+		}
+	}
+
+	/// <summary>The marks of the nodes around both of their names, and their badges, counts and meters at the ends of their rows.</summary>
+	private static void WriteStates(SvgWriter svg, FlowchartMatrixDrawing drawing, StateDrawing states)
+	{
+		var started = false;
+		foreach (var node in drawing.Nodes)
+		{
+			if (!states.Draws(node.Id))
+			{
+				continue;
+			}
+
+			if (!started)
+			{
+				started = true;
+				svg.StartElement(SvgName.G);
+				svg.WriteAttribute(SvgName.Class, "stm-states");
+			}
+
+			states.WriteHead(svg, node.Id, node.RowHead, glyph: true);
+			states.WriteHead(svg, node.Id, node.ColumnHead, glyph: false);
+			states.WriteRow(svg, node.Id, drawing.Right, FlowchartMatrixAnimation.Middle(node));
+		}
+
+		if (started)
+		{
+			svg.EndElement();
+		}
+	}
+
+	/// <summary>The colour of a cell's outline, or of the cell when it has none.</summary>
+	public static string LineOf(FlowchartMatrixColors colors, FlowchartMatrixCell cell)
+	{
+		ArgumentNullException.ThrowIfNull(colors);
+		ArgumentNullException.ThrowIfNull(cell);
+		return OutlineOf(colors, cell.Points, cell.ClosesCycle) ?? colors.Edge;
+	}
+
+	private static string? OutlineOf(FlowchartMatrixColors colors, bool points, bool closesCycle) =>
+		!points ? (closesCycle ? colors.Cycle.Outline : colors.Edge) : closesCycle ? colors.CycleOutline : null;
+
+	/// <summary>How far the outline of a cell stands inside its box. That of a cycle stands around it.</summary>
+	private static double InsetOf(bool closesCycle) => closesCycle ? -CellLine / 2 : CellLine / 2;
+
+	/// <summary>A cell's outline as a path, in the colour the cell has there, which the tracks of an edge's line paint.</summary>
+	private static void WriteLine(SvgWriter svg, FlowchartMatrixColors colors, FlowchartMatrixCell cell)
+	{
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute("data-edge", "true");
+		svg.WriteAttribute(SvgName.D, FlowchartMatrixAnimation.Outline(cell.Box, -InsetOf(cell.ClosesCycle)));
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, LineOf(colors, cell));
+		svg.WriteAttribute(SvgName.StrokeWidth, CellLine);
+		svg.EndElement();
 	}
 
 	/// <summary>Writes a cell with an edge, in the matrix and in its legend.</summary>
@@ -95,12 +296,9 @@ internal static class FlowchartMatrixRenderer
 	{
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(colors);
-		const double Line = 1.5;
 		var color = closesCycle ? colors.Cycle.Outline : colors.Edge;
-		var outline = closesCycle && points ? colors.CycleOutline : points ? null : color;
-
-		// The outline of a cell stands inside its box, and that of a cycle around it.
-		var inset = outline is null ? 0 : closesCycle ? -Line / 2 : Line / 2;
+		var outline = OutlineOf(colors, points, closesCycle);
+		var inset = outline is null ? 0 : InsetOf(closesCycle);
 		svg.StartElement(SvgName.Rect);
 		svg.WriteAttribute(SvgName.Class, points
 			? closesCycle ? "stm-matrix-cell stm-matrix-cycle" : "stm-matrix-cell"
@@ -120,7 +318,7 @@ internal static class FlowchartMatrixRenderer
 		if (outline is not null)
 		{
 			svg.WriteAttribute(SvgName.Stroke, outline);
-			svg.WriteAttribute(SvgName.StrokeWidth, Line);
+			svg.WriteAttribute(SvgName.StrokeWidth, CellLine);
 		}
 
 		svg.EndElement();

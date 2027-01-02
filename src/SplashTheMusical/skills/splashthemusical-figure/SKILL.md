@@ -23,7 +23,7 @@ Pick before you write. Find the question your reader asks:
 | Which states and transitions exist, with no usual way to point out? | A door lock. A parser's states | `stateDiagram-v2` |
 | What does a database hold, and how do its tables relate? | The tables of a shop | `erDiagram` |
 | When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` |
-| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `gantt` |
+| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` |
 | How do several processes differ, stage by stage? | Three ways a parcel is delivered | `figure` |
 | Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `flowchart` |
 | What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` |
@@ -46,7 +46,7 @@ Three pairs are easy to mix up:
   can be in is a figure.
 - **A figure or a flowchart.** Questions whose answers each lead to an outcome are a figure with `questions:`. A tree, where
   an answer leads to another question and not to the next one, is a `flowchart`. So are the parts of a system with the way
-  of a request, until STM draws the routes of a [map](#a-systems-parts): a path of steps is not a map of parts.
+  of a request, until STM draws the lines of a [map](#a-systems-parts): a path of steps is not a map of parts.
 
 ## How to write one
 
@@ -146,8 +146,9 @@ Two to six tracks fit. With more, leave out the ones that differ least, and name
 ## Things that share a clock
 
 When the reader asks how things on one clock hold each other up, the figure has `time` and a `lane` for each place,
-and no `path:`. **STM checks such a figure and does not draw it yet.** Write a `gantt` when the picture is needed now,
-as the table says, and the figure when its host can wait for the drawing.
+and no `path:`. **STM draws the lanes, their spans and their moments. It checks `strip`, `panels:`, `count` and
+`callout` and does not draw them yet**, and it refuses to draw a figure that has one. Leave them out where the picture
+is needed now.
 
 | The reader asks | Where the answer goes |
 |---|---|
@@ -201,8 +202,9 @@ error that gives both times. A name that ends in a number stands in quotes when 
 ## A system's parts
 
 A figure with a `map:` shows which parts a system has, in the groups they belong to, and has no `path:`. **STM draws the
-groups and the parts, and does not draw the routes yet.** The check and the render say so with `NotBuilt`, which stays.
-So write a map when the reader asks what is where, and a `flowchart` when they have to see the way of a request.
+groups and the parts, writes the steps of each route under them by number, and does not draw the lines of the steps
+yet.** The check and the render say so with `NotBuilt`, which stays. So write a map when the reader asks what is where
+and what happens, and a `flowchart` when they have to see the way of a request between the parts.
 
 | The reader asks | Where the answer goes |
 |---|---|
@@ -210,6 +212,7 @@ So write a map when the reader asks what is where, and a `flowchart` when they h
 | What does this part do? | The sentence of the part |
 | Is it a place where things are kept? | `[store]` after its name, or `[folder]` for files. Neither needs a line of its own |
 | Which way does a request take? | A `route` with a line for each step, `Web page -> Order desk: The page sends the basket.` |
+| What else is true of a part or a group? | Rows under its name in `blocks:`, as `Holds: 40 keys`. Under `map:` a line under a part is a part inside it |
 | Which two groups belong together? | `The hall below The visitor: 1,800 seats.`, when one should stand under the other. Most maps need none |
 
 ```figure
@@ -234,11 +237,21 @@ route A parcel: From the form to the van
   Counter -> Tracking list: The scan is saved.
   Counter -> Back room: The parcel waits for the van.
   Back room -> Van: The driver takes all of them.
+
+blocks:
+  The shop:
+    Takes: parcels up to 20 kg
+  Tracking list:
+    Read by: the sender, with the number on the label
 ```
 
 **The routes place the groups**, so a map needs one: each group stands one column to the right of the group that a step
 first comes to it from. The parts of a group stand in the order of their lines. Write them in the order in which the
 route reaches them.
+
+**STM numbers the steps** through all the routes, and writes each under the map in the column of its route. A step that
+two routes share, with the same parts in the same order, has one number. Give it a sentence in the second route only
+when something else happens there. Without one it has the sentence of the first.
 
 ## One thing inside two
 
@@ -381,9 +394,8 @@ with 1 on an error. Fix the warnings too. Each one is something a reader misses:
 - `UnusedWords` names a line of the legend that the figure does not use, or an `outlives` on a block that no other one
   holds. Leave it out. Do not add a block or a point to use it.
 - `NotShown` names a span, a moment or a callout that lies in no panel. Write a panel that shows it, or leave it out.
-- `NotBuilt` names what STM reads and does not draw yet. For lanes, write a `gantt`. As a warning at a `route` it says
-  that the routes of a map are not drawn. It is the one that stays when the map is what you want. As an error it refuses
-  `blocks:` in a map. Write a `note:` under the part.
+- `NotBuilt` names what STM reads and does not draw yet. Leave out the part of lanes that it names. At a `route` it says
+  that the lines of a map's steps are not drawn. It is the one that stays when the map is what you want.
 
 `stm render life.figure -o life.svg` draws the figure. `NoRoomForText` is a warning of the drawing: the text of an edge
 found no place and is left out. Make the text shorter, or take out an edge that says what another one says.
@@ -415,7 +427,7 @@ or join outcomes that a reader need not tell apart.
 - **An edge to a track's next stage.** The track joins its own stages.
 - **A lane for each thing that waits.** A lane is a place, such as the line or the oven, and a span in it says who is
   there.
-- **A row of a block under its line in a `nest`.** It would be a block inside it. Write it under `blocks:`.
+- **A row of a block under its line in a `nest` or a `map:`.** It would be a block inside it. Write it under `blocks:`.
 - **An edge from a block to one that holds it**, such as `Cello -> Concert hall`. The frame says it. An edge goes to a
   block outside, and one that says "is in" is a line under its holder.
 - **The same sentence in both chains.** Write it once, under `blocks:`.

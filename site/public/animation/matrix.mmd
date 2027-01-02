@@ -1,0 +1,23 @@
+---
+animation:
+  steps:
+    - label: Every part uses Common
+      highlight: Common
+      badge: { at: Common, text: used by all, as: info }
+    - label: Loans asks Members
+      highlight: Loans -> Members
+    - label: Members asks back, which closes a cycle
+      highlight: Members -> Loans
+      mark: { Loans: warn, Members: warn }
+    - label: Only these two depend on each other
+      focus: [Loans, Members]
+---
+%% @view matrix
+flowchart LR
+    subgraph Lending
+        Loans --> Members & Fines
+        Members -->|open loans| Loans
+    end
+    Website --> Loans & Members & Catalog
+    Fines --> Mail
+    Loans & Members & Fines & Catalog & Mail & Website --> Common

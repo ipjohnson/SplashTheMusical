@@ -178,8 +178,8 @@ mermaid.js's `extractFrontMatter` keeps `title`, `displayMode` and `config` and 
 error. So mermaid.js draws the diagram above as if the block were not there. STM's `PreambleParser` drops other keys
 too today, and gets an `Animation` field on the document.
 
-A flowchart with an `animation` block is drawn as the flowchart when its source asks for
-[a matrix](enhanced-diagrams.md#the-flowcharts-matrix), because a matrix plays no animation yet. A warning says so.
+The block plays on [a matrix](enhanced-diagrams.md#its-animation) too, when a flowchart's source asks for one. A node's action
+plays on the names of its row and its column, an edge's on its cell, and a dot is a highlight of the cell.
 
 A key under `config:` was not chosen, because mermaid.js validates the config and copies it into every diagram's
 settings. A key in `@{ }` was not chosen, because only flowchart nodes and edges have `@{ }`.
@@ -1339,6 +1339,12 @@ drawn by the id `ErDB` gives it, such as `entity-CUSTOMER-0`, so its layer and i
 while a step's `from` and `to` keep its name. `AnimationScope.Of` builds each type's targets, and `AnimationOrder.Graph`
 keys the natural order by source id.
 
+The [numbered marks](enhanced-diagrams.md#the-marks-on-the-parts-of-a-picture) that notes put on a class diagram are a
+follower `<part>~marks` of each class, namespace and relation with one. The marks of a class's members are in the follower
+of the class. It takes the `opacity` tracks of its part and no `translate` or `scale`, so the number can be read while the
+part moves. A mark keeps off the overlays of the part's role, badge, count, meter, cut and replicas, and a callout's line
+keeps off the mark. The mark of Mermaid's own note is always shown, as the note is.
+
 In the [enhanced layout](enhanced-diagrams.md#the-er-diagrams-layout) of an ER diagram `ErAnimation` gives the places, the
 colours and the lines. An entity plays as its card with every row, a relationship as its line with its signs and its label, and
 a subgraph as its area with its title. A `fill` paints a card's head and a `stroke` its outline. The area of a `@group` is no
@@ -1749,7 +1755,7 @@ public readonly record struct AnimationProblem(
 | `ReferenceCycle` | Error | References that depend on each other | Every track in the cycle |
 | `PropertyNotApplicable` | Error | A property the target cannot take, such as `travel` on a node | The property |
 | `InvalidValue` | Error | A value outside the property's grammar, such as a colour `SchemeColor.Parse` refuses | The keyframe |
-| `OptionNotApplicable` | Warning | A preset option that does not apply to the type or the preset, such as `path` on a packet diagram, `reveal` on a gantt chart or `as` on `walk`, or `point` without a target on a type with nothing to pick | The option, or the preset |
+| `OptionNotApplicable` | Warning | A preset option that does not apply to the type or the preset, such as `path` on a packet diagram, `reveal` on a gantt chart or `as` on `walk`, or `point` without a target on a type with nothing to pick. Also a travel's dot, a token, a `stream` or dashes in a flowchart with `%% @view matrix`, which highlight the edge's cell instead. It is reported once, and not for what `auto` picks | The option, or the preset. For a matrix, the first such action or track |
 | `OptionNotApplicable` | Warning | A preset with nothing to play on the diagram, such as `flow` on a pie chart. The message says why and names the presets that do play there, which STM finds by trying each on the diagram: `flow has nothing to play on this pie chart, which has no links: write build, tour or point`. When the preset plays without `path`, `only` and `from`, the message names the ones the block gives instead: `'only' leaves walk nothing to play on this flowchart: change it, or remove it`. `auto` never reports it, because it plays `build` then | The preset, so the block has no step and no track |
 | `OverlappingTracks` | Warning | Two tracks on one target and property that overlap in time. A travel without a dot, a token, a stream or a link change only lights its path and overlaps nothing | The earlier track, from the overlap on |
 | `LimitExceeded` | Error | Past `ResourceLimits.MaxAnimationTracks`, `MaxAnimationKeyframes`, which counts marks too, or `MaxAnimationDuration` | The whole block, so the diagram is still |
@@ -2223,6 +2229,9 @@ root stays, and what is in the picture's group is moved by a `g` of its own.
   `venn/focus`, `venn/build` and `packet/steps`.
   `TreemapBarsAnimationTests` holds the effects of a treemap with `%% @view bars` to the bars, and the browser check draws the
   `enhanced/treemap-` cases in the look `stm`.
+  `FlowchartMatrixAnimationTests` holds a flowchart with `%% @view matrix`: what plays on its names and its cells, the highlight
+  that stands for a dot and its warning, and the steps of mermaid.js's own `step`. The browser check draws the
+  `enhanced/matrix-` cases in the look `stm`.
   `AnimationIshikawaCynefinWardleyTests` holds the Ishikawa diagram, the Cynefin diagram, the Wardley map and the
   swimlane: their names, natural order and auto, `expand` and `focus` on a cause, confusion's undrawn items, the
   extents of a scaled element, and both outputs on a corpus case of each, and the browser check draws

@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6558b1bd954df54d
+box	class	AVeryLongNameOfAClassThatHoldsTheYearlyReport	12	12	830.078	135
+box	class	Station	391.313	322	71.453	81
+box	relation	AVeryLongNameOfAClassThatHoldsTheYearlyReport --> Station	427.039	164.25	0	157.75
+box	relation-label	AVeryLongNameOfAClassThatHoldsTheYearlyReport --> Station	327.039	219.5	200	42
+canvas	4	4	846.078	407
+font	Liberation Sans	644

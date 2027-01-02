@@ -2,9 +2,6 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 internal sealed partial class FigureNestRouter
 {
-	private const double ChipPaddingX = 5;
-	private const double ChipPaddingY = 1;
-
 	/// <summary>The gap between a text with its padding and its own line, and the one beside the line's arrow.</summary>
 	private const double LineGap = 3;
 	private const double ArrowGap = 8;
@@ -29,9 +26,9 @@ internal sealed partial class FigureNestRouter
 	/// <summary>The width of a text with a word that is wider than the first of <see cref="TextWidths"/>.</summary>
 	private const double WidestTextWidth = 240;
 
-	private List<FigureLines> Wraps(string? text)
+	private List<FigureChipText> Wraps(string? text, bool hasSign)
 	{
-		var wraps = new List<FigureLines>();
+		var wraps = new List<FigureChipText>();
 		if (text is null)
 		{
 			return wraps;
@@ -39,30 +36,23 @@ internal sealed partial class FigureNestRouter
 
 		var runs = FigureTexts.Runs(text);
 		var word = Math.Ceiling(_placer.Texts.WidestWord(FigureTextKind.Edge, runs));
+		var widest = double.PositiveInfinity;
 		foreach (var width in TextWidths)
 		{
-			if (wraps.Count == 0)
+			if (wraps.Count == 0 || (word <= width && widest > width))
 			{
-				wraps.Add(_placer.Texts.Wrap(FigureTextKind.Edge, runs, Math.Clamp(word, width, WidestTextWidth)));
-			}
-			else if (word <= width && wraps[^1].Width > width)
-			{
-				wraps.Add(_placer.Texts.Wrap(FigureTextKind.Edge, runs, width));
+				var lines = _placer.Texts.Wrap(FigureTextKind.Edge, runs, wraps.Count == 0 ? Math.Clamp(word, width, WidestTextWidth) : width);
+				widest = lines.Width;
+				wraps.Add(new FigureChipText(lines, hasSign));
 			}
 		}
 
 		return wraps;
 	}
 
-	private static double ChipPadding(FigureLines lines, double signRoom) => ChipPaddingX + (signRoom > 0 ? Math.Ceiling(lines.Width * TextSlack) : 0);
-
-	private static double ChipWidth(FigureLines lines, double signRoom) => Math.Ceiling(lines.Width) + signRoom + (2 * ChipPadding(lines, signRoom));
-
-	private static double ChipHeight(FigureLines lines) => lines.Height + (2 * ChipPaddingY);
-
 	/// <summary>How far the other lines stay from the upright parts of a line and from its level ones.</summary>
 	private static (double Upright, double Level) ApartOf(Edge edge) =>
-		edge.IsApart ? (ChipWidth(edge.Wraps[^1], edge.SignRoom) + LineGap + OtherClear, ChipHeight(edge.Wraps[0]) + LineGap + OtherClear) : (0, 0);
+		edge.IsApart ? (edge.Wraps[^1].Width + LineGap + OtherClear, edge.Wraps[0].Height + LineGap + OtherClear) : (0, 0);
 
 	/// <summary>Gives each text a place beside its line. Returns false when one has none and the blocks are to be placed again with more room.</summary>
 	private bool PlaceTexts(bool isLast)
@@ -149,9 +139,9 @@ internal sealed partial class FigureNestRouter
 	{
 		foreach (var run in runs)
 		{
-			foreach (var lines in edge.Wraps)
+			foreach (var text in edge.Wraps)
 			{
-				if (Find(edge, run, lines, taken) is { } chip)
+				if (Find(edge, run, text, taken) is { } chip)
 				{
 					return chip;
 				}
@@ -162,9 +152,9 @@ internal sealed partial class FigureNestRouter
 	}
 
 	/// <summary>The free place beside a part of a line whose middle is nearest to the part's start, or to the middle of a short one.</summary>
-	private FigureChip? Find(Edge edge, Run run, FigureLines lines, List<Taken> taken)
+	private FigureChip? Find(Edge edge, Run run, FigureChipText text, List<Taken> taken)
 	{
-		var (width, height) = (ChipWidth(lines, edge.SignRoom), ChipHeight(lines));
+		var (width, height) = (text.Width, text.Height);
 		var isLevel = run.From.Y == run.To.Y;
 		var (start, end, size) = isLevel ? (run.From.X, run.To.X, width) : (run.From.Y, run.To.Y, height);
 		var (length, way) = (Math.Abs(end - start), end < start ? -1 : 1);
@@ -188,8 +178,7 @@ internal sealed partial class FigureNestRouter
 							: new FigureBox(isBefore ? run.From.X - gap - width : run.From.X + gap, middle - (height / 2), width, height);
 						if (IsFree(box, edge, taken))
 						{
-							var label = new FigureLabel(lines, box.X + ChipPadding(lines, edge.SignRoom) + edge.SignRoom, box.Y + ChipPaddingY);
-							return new FigureChip(label, box, edge.SignRoom > 0 ? FigureTones.SignBefore(lines, label.X, label.Y) : null);
+							return text.At(box.X, box.Y);
 						}
 					}
 				}
@@ -224,7 +213,7 @@ internal sealed partial class FigureNestRouter
 	/// </summary>
 	private bool Grow(Edge edge, List<Run> runs)
 	{
-		var needed = (2 * FigureNestGrid.Clear) + ChipHeight(edge.Wraps[0]) + LineGap + WordClear;
+		var needed = (2 * FigureNestGrid.Clear) + edge.Wraps[0].Height + LineGap + WordClear;
 		for (var turn = 0; turn < 2; turn++)
 		{
 			foreach (var run in runs)

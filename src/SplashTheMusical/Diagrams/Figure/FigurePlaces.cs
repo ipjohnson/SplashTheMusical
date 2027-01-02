@@ -4,9 +4,10 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// Where the parts of a figure stand, and the lines of its edges. <see cref="FigurePlacer"/> finds the places of a main
-/// path, to which <see cref="FigureRouter"/> adds the lines, <see cref="FigureTrackPlacer"/> finds both for tracks, and
-/// <see cref="FigureMapPlacer"/> finds the places of a map. <see cref="FigureNestPlacer"/> finds those of blocks inside
-/// blocks, to which <see cref="FigureNestRouter"/> adds the lines. Every place is from the picture's top left.
+/// path, to which <see cref="FigureRouter"/> adds the lines. <see cref="FigureTrackPlacer"/> finds both for tracks, and
+/// <see cref="FigureLanePlacer"/> for lanes. <see cref="FigureMapPlacer"/> finds the places of a map.
+/// <see cref="FigureNestPlacer"/> finds those of blocks inside blocks, to which <see cref="FigureNestRouter"/> adds the
+/// lines. Every place is from the picture's top left.
 /// </summary>
 internal sealed class FigurePlaces(FigureDirection direction)
 {
@@ -36,13 +37,16 @@ internal sealed class FigurePlaces(FigureDirection direction)
 	/// <summary>What only a figure of tracks has, or <c>null</c> for one of another arrangement.</summary>
 	public FigureTrackPlaces? Tracks { get; set; }
 
+	/// <summary>What only a figure of lanes has, or <c>null</c> for one of another arrangement.</summary>
+	public FigureLanePlaces? Lanes { get; set; }
+
 	/// <summary>The groups and the parts of a map, or <c>null</c> for a figure of another arrangement.</summary>
 	public FigureMapPlaces? Map { get; set; }
 
 	/// <summary>What only a figure of chains has, or <c>null</c> for one of another arrangement.</summary>
 	public FigureNestPlaces? Nest { get; set; }
 
-	/// <summary>The headings of the parts, the notes of the row, and the texts of the stages, the tracks and the table.</summary>
+	/// <summary>The headings of the parts, the notes of the row, the texts of the stages, the tracks, the lanes and the table, and the labels of the clock.</summary>
 	public List<FigureLabel> Labels { get; } = [];
 
 	/// <summary>The level lines over each row of the table and between two stages of a band, with a gap at each text of an edge.</summary>

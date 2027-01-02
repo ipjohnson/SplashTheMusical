@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 04e47bc20b7c67c8
+accept	yes
+attribute	Order	+int id
+attribute	Order	+int total
+class	Order	Order
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Order	+place() : bool
+type	classDiagram

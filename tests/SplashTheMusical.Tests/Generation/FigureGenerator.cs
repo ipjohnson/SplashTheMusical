@@ -405,10 +405,14 @@ internal static class FigureGenerator
 				}
 			}
 
-			if (made.Rows.Count == 0 || picks[lane + 4] < 5)
+			// Most moments are where a span starts or ends, and the lane that one leads to may stand over this one or under it.
+			var lanes = times.Max(time => time.Lane) + 1;
+			for (var i = made.Rows.Count == 0 ? 0 : 1; i <= picks[lane + 4] % 4; i++)
 			{
-				var to = picks[lane + 4] % 2 == 0 && lane > 0 ? new FigureName(names[0]).Text : null;
-				made.Moments.Add(new FigureMoment(start + (picks[lane] * step), texts[9 + lane], picks[lane] switch { 1 => "fail", 2 => "refund", _ => null }, to));
+				var near = mine.Count == 0 ? null : made.Rows[^1].Spans[i % made.Rows[^1].Spans.Count];
+				var when = near is null || i == 3 ? start + (picks[lane] * step) : picks[i] % 2 == 0 ? near.Start : near.End ?? near.Start;
+				var to = picks[lane + i] % 3 > 0 && lanes > 1 ? names[(lane + 1 + (picks[i] % (lanes - 1))) % lanes] : null;
+				made.Moments.Add(new FigureMoment(when, texts[9 + lane + i], picks[lane] switch { 1 => "fail", 2 => "refund", _ => null }, to));
 			}
 
 			made.Notes.AddRange(picks[lane] == 3 && texts[13] is { } note ? [note] : Array.Empty<string>());
@@ -491,7 +495,7 @@ internal static class FigureGenerator
 		var open = new List<FigureMapPart>();
 		for (var i = 0; i < names.Length; i++)
 		{
-			var made = Make(names[i], blocks[i] with { Rows = [] }, tags);
+			var made = Make(names[i], blocks[i], tags);
 			var part = new FigureMapPart(made);
 			var depth = i == names.Length - 1 ? 0 : Math.Min(depths[i], open.Count);
 			open.RemoveRange(depth, open.Count - depth);

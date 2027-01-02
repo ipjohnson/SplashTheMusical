@@ -53,6 +53,21 @@ internal static class AnnotationWriter
 		}
 	}
 
+	/// <summary><see cref="Write"/> for the annotations above a statement of a type whose words are <paramref name="words"/>.</summary>
+	/// <exception cref="ArgumentException">A word is about the whole diagram, or a word or a value would read as something else.</exception>
+	public static void WriteAbove(StringBuilder output, IReadOnlyList<MermaidAnnotation> annotations, AnnotationWords words, string indent)
+	{
+		for (var i = 0; i < annotations.Count; i++)
+		{
+			if (words.Find(annotations[i].Word) is { OfDiagram: true })
+			{
+				throw new ArgumentException($"'@{annotations[i].Word}' is about the whole diagram, so it reads back as one of the diagram. Add it to DiagramAnnotations.", nameof(annotations));
+			}
+		}
+
+		Write(output, annotations, indent);
+	}
+
 	private static void Check(MermaidAnnotation annotation, bool isShort)
 	{
 		var word = annotation.Word;

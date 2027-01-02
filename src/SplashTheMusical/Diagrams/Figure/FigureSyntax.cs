@@ -147,7 +147,7 @@ internal static class FigureSyntax
 		("map:", " <heading>", "A system's parts in their groups. Needs a route"),
 		("route", " <name>: <what it shows>", "One way through the map: a line for each step. May repeat"),
 		("nest", " <heading>", "A chain of blocks inside blocks. May repeat once"),
-		("blocks:", "", "More about the blocks of a nest: their rows, and what a block in two chains is"),
+		("blocks:", "", "More about blocks of a map or a nest: rows, and what one in two chains is"),
 		("notes:", "", "Notes on the whole figure, each 'Heading: text' or text alone"),
 	];
 
@@ -502,9 +502,8 @@ internal static class FigureProblems
 	public const string UnknownKey = "UnknownKey";
 
 	/// <summary>
-	/// A <c>blocks:</c> in a map, which <c>docs/figure.md</c> designs and STM does not have yet. As a warning, it is an
-	/// arrangement that STM reads and does not draw yet, which <c>stm figure --check</c> gives for lanes, or the routes of a
-	/// map, which a render gives.
+	/// What STM reads and does not draw yet: a part of lanes, of which <c>stm figure --check</c> warns, or the lines of a
+	/// map's routes, of which a render does.
 	/// </summary>
 	public const string NotBuilt = "NotBuilt";
 	public const string UnknownRole = "UnknownRole";

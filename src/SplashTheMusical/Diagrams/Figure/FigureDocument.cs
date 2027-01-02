@@ -114,6 +114,46 @@ internal sealed class FigureDocument : MermaidDocument
 
 	/// <summary>The rows of <c>notes:</c>.</summary>
 	public List<FigureText> Notes { get; init; } = [];
+
+	/// <summary>
+	/// The parts that STM reads and writes and does not draw yet, by the word that starts each, with the place of the first
+	/// one. No render leaves one out in silence.
+	/// </summary>
+	internal List<FigurePartNotDrawn> PartsNotDrawn()
+	{
+		var parts = new List<FigurePartNotDrawn>();
+		if (Strip is { } strip)
+		{
+			parts.Add(new FigurePartNotDrawn(FigureSyntax.Strip, strip.Line, strip.Column));
+		}
+
+		if (Panels is { } panels)
+		{
+			parts.Add(new FigurePartNotDrawn(FigureSyntax.Panels, panels.Line, panels.Column));
+		}
+
+		if (Counts.Count > 0)
+		{
+			parts.Add(new FigurePartNotDrawn(FigureSyntax.Count, Counts[0].Line, Counts[0].Column));
+		}
+
+		if (Callouts.Count > 0)
+		{
+			parts.Add(new FigurePartNotDrawn(FigureSyntax.Callout, Callouts[0].Line, Callouts[0].Column));
+		}
+
+		return parts;
+	}
+}
+
+/// <summary>A part of a figure that STM does not draw yet: the word that starts it and its place in the source.</summary>
+internal sealed class FigurePartNotDrawn(string word, int line, int column)
+{
+	public string Word { get; } = word;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
 }
 
 /// <summary>The way a path runs.</summary>
@@ -494,6 +534,10 @@ internal sealed class FigurePanels
 
 	/// <summary>The panels in the order of their times, none of which runs into the next.</summary>
 	public List<FigurePanel> Panels { get; init; } = [];
+
+	public int Line { get; init; }
+
+	public int Column { get; init; }
 }
 
 /// <summary>A part of the clock with a scale of its own.</summary>
@@ -622,10 +666,27 @@ internal sealed class FigureMap
 
 	/// <summary>The groups of the map itself, and the parts that stand in none, in the order of the source.</summary>
 	public List<FigureMapPart> Parts { get; init; } = [];
+
+	/// <summary>The blocks of the groups and the parts, a group's before those of what it holds.</summary>
+	public List<FigureBlock> Blocks()
+	{
+		var blocks = new List<FigureBlock>();
+		Add(Parts, blocks);
+		return blocks;
+	}
+
+	private static void Add(List<FigureMapPart> parts, List<FigureBlock> blocks)
+	{
+		foreach (var part in parts)
+		{
+			blocks.Add(part.Block);
+			Add(part.Parts, blocks);
+		}
+	}
 }
 
 /// <summary>A part of a map, or a group when it has parts of its own. Its name stands once among the parts and the groups.</summary>
-/// <param name="block">What is said of it. It has notes and no rows, because a line under it is a part inside it.</param>
+/// <param name="block">What is said of it. Its rows stand in <c>blocks:</c>, because a line under it is a part inside it.</param>
 internal sealed class FigureMapPart(FigureBlock block)
 {
 	public FigureBlock Block { get; } = block;

@@ -67,13 +67,9 @@ internal static partial class GanttEnhancedLayoutStep
 	/// <summary>The room a text keeps to a line at each side.</summary>
 	private const double TextInset = 2;
 
-	private const double ClockRow = 20;
 	private const double LanePadding = 2;
 	private const double RowPadding = 11;
 	private const double CompactRowPadding = 7;
-
-	/// <summary>The height of the rows over which the clock is repeated under them.</summary>
-	private const double TallRows = 620;
 
 	/// <summary>How far before its task a waiting line comes down, which leaves room for its arrow.</summary>
 	private const double WaitStep = 7;
@@ -298,7 +294,7 @@ internal static partial class GanttEnhancedLayoutStep
 
 			PlaceRows();
 			PlaceTexts();
-			var height = _rowsBottom + (RepeatsClock ? (_clock!.Heads.Count > 0 ? 2 : 1) * ClockRow : 0);
+			var height = _rowsBottom + (RepeatsClock ? _clock!.Height : 0);
 			if (_sections.Count == 0 && _clock is null)
 			{
 				_right = 0;
@@ -333,7 +329,7 @@ internal static partial class GanttEnhancedLayoutStep
 
 		private const string OwnerHead = "Owner";
 
-		private bool RepeatsClock => _clock is not null && (_topAxis || _rowsBottom - _rowsTop > TallRows);
+		private bool RepeatsClock => _clock is not null && (_topAxis || _rowsBottom - _rowsTop > GanttClock.TallRows);
 
 		private static GanttColors Colors(MermaidValue? variables, DiagramTones tones, SchemeColor behind, SchemeColor text)
 		{
@@ -879,7 +875,7 @@ internal static partial class GanttEnhancedLayoutStep
 
 		private void PlaceRows()
 		{
-			var y = _clock is null ? 0 : (_clock.Heads.Count > 0 ? 2 : 1) * ClockRow;
+			var y = _clock is null ? 0 : _clock.Height;
 			y = PlaceFlags(y);
 			_rowsTop = y;
 			foreach (var section in _sections)
@@ -1061,7 +1057,7 @@ internal static partial class GanttEnhancedLayoutStep
 
 		private void DrawClock(GanttEnhancedDrawing drawing, GanttClock clock, double x, double y)
 		{
-			var tickTop = y + (clock.Heads.Count > 0 ? ClockRow : 0);
+			var tickTop = y + (clock.Heads.Count > 0 ? GanttClock.RowHeight : 0);
 			var bottom = y + _rowsBottom;
 			if (_db.Excludes.Count > 0 && _end - _start <= MostBandDays * JsDate.MsPerDay)
 			{
@@ -1073,7 +1069,7 @@ internal static partial class GanttEnhancedLayoutStep
 
 			foreach (var tick in clock.Ticks)
 			{
-				AddLine(drawing, x + tick.X, tickTop + (tick.Label is null ? ClockRow - 3 : 3), tickTop + ClockRow, y);
+				AddLine(drawing, x + tick.X, tickTop + tick.Top, tickTop + GanttClock.RowHeight, y);
 			}
 
 			for (var i = 1; i < clock.Heads.Count; i++)
@@ -1083,18 +1079,18 @@ internal static partial class GanttEnhancedLayoutStep
 				drawing.Rules.Add(new GanttRule(x + clock.Heads[i].Left, y + _rowsTop, x + clock.Heads[i].Left, bottom, strong: true));
 			}
 
-			drawing.Rules.Add(new GanttRule(x, tickTop + ClockRow, x + _right, tickTop + ClockRow, strong: true));
+			drawing.Rules.Add(new GanttRule(x, tickTop + GanttClock.RowHeight, x + _right, tickTop + GanttClock.RowHeight, strong: true));
 			var texts = new GanttTexts(null, null);
 			drawing.Texts.Add(texts);
 			ClockLabels(texts, clock, x, y, tickTop);
 			if (_hasOwners)
 			{
-				texts.Labels.Add(new GanttLabel(GanttLabelKind.Head, [OwnerHead], x + _ownerLeft, tickTop + (ClockRow / 2), _colors.Quiet));
+				texts.Labels.Add(new GanttLabel(GanttLabelKind.Head, [OwnerHead], x + _ownerLeft, tickTop + (GanttClock.RowHeight / 2), _colors.Quiet));
 			}
 
 			if (RepeatsClock)
 			{
-				ClockLabels(texts, clock, x, bottom + ClockRow, bottom);
+				ClockLabels(texts, clock, x, bottom + GanttClock.RowHeight, bottom);
 			}
 		}
 
@@ -1116,7 +1112,7 @@ internal static partial class GanttEnhancedLayoutStep
 			{
 				if (tick.Label is { } label)
 				{
-					texts.Labels.Add(new GanttLabel(GanttLabelKind.Tick, [label], x + tick.LabelX, tickTop + (ClockRow / 2), _colors.Quiet));
+					texts.Labels.Add(new GanttLabel(GanttLabelKind.Tick, [label], x + tick.LabelX, tickTop + (GanttClock.RowHeight / 2), _colors.Quiet));
 				}
 			}
 
@@ -1124,7 +1120,7 @@ internal static partial class GanttEnhancedLayoutStep
 			{
 				if (head.Label is { } label)
 				{
-					texts.Labels.Add(new GanttLabel(GanttLabelKind.Head, [label], x + head.Left + GanttClock.LabelInset, headTop + (ClockRow / 2), _colors.Text));
+					texts.Labels.Add(new GanttLabel(GanttLabelKind.Head, [label], x + head.Left + GanttClock.LabelInset, headTop + (GanttClock.RowHeight / 2), _colors.Text));
 				}
 			}
 		}

@@ -702,7 +702,25 @@ public class AnimationSvgsTests
 		("enhanced/xychart-steps", $"---\nanimation:\n  steps:\n    - set: {{ bar: bar:3, value: -30 }}\n      mark: {{ bar:1: ok }}\n    - set: {{ bar: bar:6, value: 45 }}\n      badge: {{ at: bar:2, text: checked, as: info }}\n    - focus: bar:4\n      callout: {{ at: bar:5, text: The road was shut }}\n    - highlight: Plan\n    - set: {{ bar: bar:3, value: 20 }}\n      count: {{ at: bar:4, from: 1, to: 9, unit: carts }}\n---\n{EnhancedXyChart}"),
 		.. new[] { "auto", "build", "tour" }.Select(preset => ($"enhanced/treemap-{preset}", $"---\nanimation: {preset}\n---\n%% @view bars\n{Treemap}")),
 		("enhanced/treemap-steps", $"---\nanimation:\n  steps:\n    - show: Electronics\n      highlight: Phones\n    - mark: {{ tile:3: ok }}\n      callout: {{ at: Phones, text: the most }}\n    - badge: {{ at: Services, text: flat, as: info }}\n      count: {{ at: Services, from: 1, to: 9, unit: teams }}\n---\n%% @view bars\n{Treemap}"),
+		.. new[] { "auto", "build", "walk", "flow", "tour" }.Select(preset => ($"enhanced/matrix-{preset}", $"---\nanimation: {preset}\n---\n%% @view matrix\n{Matrix}")),
+		("enhanced/matrix-steps", $"---\nanimation:\n  steps:\n    - travel: {{ route: Web shop -> Orders, token: basket }}\n      mark: {{ Orders: ok, Stock: fail, Mail -> Queue: warn }}\n    - badge: {{ at: Stock, text: late, as: warn }}\n      count: {{ at: Stock, from: 1, to: 120, unit: ms }}\n      fill: {{ at: Orders, value: 6/8 }}\n      scale: {{ Orders: 3 }}\n    - cut: Orders -> Stock\n      ghost: Report\n    - focus: {{ at: [Mail, Queue], close: true }}\n      callout: {{ at: Mail, text: Asks again }}\n    - retry: Orders -> Mail\n      highlight: Stock\n    - draw: Stock -> Report\n---\n%% @view matrix\n{Matrix}"),
+		("enhanced/matrix-tracks", $"---\nanimation:\n  duration: 2s\n  tracks:\n    - target: Orders\n      scale: [{{ at: 0s, value: 1 }}, {{ at: 2s, value: 1.2 }}]\n    - target: Mail\n      fill: [{{ at: 0s, value: \"#ffd166\" }}, {{ at: 2s, value: \"#e0f2e9\" }}]\n    - target: shop\n      fill: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#ffd166\" }}]\n    - target: shop\n      scale: [{{ at: 0s, value: 1 }}, {{ at: 2s, value: 1.05 }}]\n    - target: Orders -> Stock\n      stroke: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#b35900\" }}]\n    - target: Orders -> Stock\n      stroke-width: [{{ at: 0s, value: 1.5 }}, {{ at: 2s, value: 4 }}]\n    - target: Mail -> Queue\n      opacity: [{{ at: 0s, value: 0.2 }}, {{ at: 2s, value: 1 }}]\n---\n%% @view matrix\n{Matrix}"),
+		("enhanced/matrix-subgraphs", "---\nanimation:\n  steps:\n    - highlight: parted\n    - highlight: own\n      show: own\n    - focus: own\n---\n%% @view matrix\nflowchart LR\nsubgraph parted [Both ends of the line]\nA\nC\nend\nsubgraph own [A row of its own]\nD --> E\nend\nA --> B --> C\nB --> own\nC --> D\n"),
+		("enhanced/matrix-edge-steps", $"%% @view matrix\n{Matrix}\n  e1@{{ step: 1 }}\n  e2@{{ step: 2 }}\n  e3@{{ step: 2 }}"),
 	];
+
+	private const string Matrix = """
+		flowchart LR
+		  subgraph shop [Shop]
+		    Web[Web shop] e1@-->|orders| Orders
+		    Orders --> Stock
+		    Orders --> Mail
+		  end
+		  Mail e2@--> Queue --> Mail
+		  Stock e3@<--> Report
+		  Web -->|returns| Orders
+		  Kiosk --- Web
+		""";
 
 	private const string FrameWords = """
 		%% @title What the garden gave this year

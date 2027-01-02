@@ -109,9 +109,9 @@ internal sealed class FlowchartMatrixLayoutStep
 	}
 
 	/// <summary>The edges from one node to another.</summary>
-	private sealed class Cell(string id, int from, int to)
+	private sealed class Cell(int from, int to)
 	{
-		public string Id { get; } = id;
+		public List<string> Edges { get; } = [];
 
 		public int From { get; set; } = from;
 
@@ -264,9 +264,14 @@ internal sealed class FlowchartMatrixLayoutStep
 	{
 		if (!_cellOf.TryGetValue((from, to), out var cell))
 		{
-			cell = new Cell(id, from, to);
+			cell = new Cell(from, to);
 			_cellOf[(from, to)] = cell;
 			_cells.Add(cell);
+		}
+
+		if (!cell.Edges.Contains(id))
+		{
+			cell.Edges.Add(id);
 		}
 
 		cell.Points |= points;
@@ -305,6 +310,23 @@ internal sealed class FlowchartMatrixLayoutStep
 	}
 
 	private static bool ClosesCycle(Cell cell) => cell.From >= cell.To;
+
+	/// <summary>The edges with a cell that mermaid.js's <c>step</c> plays, in the order of the source, or <c>null</c>.</summary>
+	private EdgeAnimations? Steps()
+	{
+		var steps = new List<EdgeStep>();
+		var (duration, count) = (0.0, 0);
+		foreach (var edge in _edges)
+		{
+			if (edge.Step is { } step && _cells.Exists(cell => cell.Edges.Contains(edge.Id)))
+			{
+				steps.Add(new EdgeStep(edge.Id, step.Step));
+				(duration, count) = (step.Duration, Math.Max(count, step.Count));
+			}
+		}
+
+		return steps.Count == 0 ? null : new EdgeAnimations([], steps, TimeSpan.FromSeconds(duration), count);
+	}
 
 	private FlowchartMatrixDrawing Place(FlowchartDocument document)
 	{
@@ -374,13 +396,27 @@ internal sealed class FlowchartMatrixLayoutStep
 
 		var (x, y) = (frame.PictureX + margin, frame.PictureY + margin);
 		var grid = Grid(x, y, gridLeft, gridTop, gridRight, gridBottom);
-		var drawing = new FlowchartMatrixDrawing(frame, colors, grid);
+		var drawing = new FlowchartMatrixDrawing(frame, colors, grid)
+		{
+			Steps = Steps(),
+			Right = x + width,
+		};
 		AddBands(drawing, bands, x, y, gridLeft, gridRight, indent);
-		AddNodes(drawing, x, y, gridTop, gridRight, gridBottom, counts, indent);
+		AddNodes(drawing, x, y, gridLeft, gridTop, gridRight, gridBottom, counts, indent);
 		foreach (var cell in _cells)
 		{
 			var box = CellBox(cell.From, cell.To, side, x, y);
-			drawing.Cells.Add(new FlowchartMatrixCell(cell.Id, cell.From, cell.To, box, cell.Points, ClosesCycle(cell), markOf.GetValueOrDefault(cell)));
+			var drawn = new FlowchartMatrixCell(cell.Edges, cell.From, cell.To, box, cell.Points, ClosesCycle(cell), markOf.GetValueOrDefault(cell));
+			drawing.Cells.Add(drawn);
+			foreach (var edge in cell.Edges)
+			{
+				if (!drawing.CellsOf.TryGetValue(edge, out var own))
+				{
+					drawing.CellsOf[edge] = own = [];
+				}
+
+				own.Add(drawn);
+			}
 		}
 
 		var quiet = Readable(tones[DiagramTone.Muted].Text, colors);
@@ -603,7 +639,7 @@ internal sealed class FlowchartMatrixLayoutStep
 		}
 	}
 
-	private void AddNodes(FlowchartMatrixDrawing drawing, double x, double y, double gridTop, double gridRight, double gridBottom, double counts, double indent)
+	private void AddNodes(FlowchartMatrixDrawing drawing, double x, double y, double gridLeft, double gridTop, double gridRight, double gridBottom, double counts, double indent)
 	{
 		var colors = drawing.Colors;
 		var text = Readable(colors.Tones[DiagramTone.Plain].Text, colors);
@@ -648,7 +684,11 @@ internal sealed class FlowchartMatrixLayoutStep
 				column,
 				Count(item.RowCount, x + gridRight + CountGap + (counts / 2), middleY, isMost: false),
 				Count(item.ColumnCount, middleX, y + gridBottom + CountGap + (LineHeight(FlowchartMatrixTextKind.Count) / 2), item.ColumnCount == most),
-				new ShapeBounds(x + item.Left, y + item.Top, x + item.Left + item.Width, y + item.Top + item.Height)));
+				new ShapeBounds(x + item.Left, y + item.Top, x + item.Left + item.Width, y + item.Top + item.Height))
+			{
+				RowHead = new ShapeBounds(left, row.Box.MinY, x + gridLeft - NameGap, row.Box.MaxY),
+				ColumnHead = new ShapeBounds(column.Box.MinX, y, column.Box.MaxX, bottom),
+			});
 		}
 
 		FlowchartMatrixText Count(int count, double middleX, double middleY, bool isMost)

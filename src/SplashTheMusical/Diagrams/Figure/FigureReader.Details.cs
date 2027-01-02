@@ -4,12 +4,13 @@ internal ref partial struct FigureReader
 {
 	/// <summary>
 	/// Reads <c>blocks:</c>, whose lines say more about blocks that stand elsewhere: a role, marks and a sentence that no
-	/// other line gives, the rows and the notes. It waits until every block is read, and adds none.
+	/// other line gives, the rows and the notes. It waits until every block is read, and adds none. Under a chain and in a
+	/// map a line under a block is a block inside it, so these two have the part.
 	/// </summary>
 	private void ReadDetails()
 	{
-		// Another arrangement has refused the part as a whole.
-		if (_details == 0 || _arrangement != FigureArrangement.Nest)
+		// Another arrangement has refused the part as a whole, and a map without a part has an error of its own.
+		if (_details == 0 || !(_arrangement == FigureArrangement.Nest || (_arrangement == FigureArrangement.Map && _blocks.Count > 0)))
 		{
 			return;
 		}
@@ -43,7 +44,7 @@ internal ref partial struct FigureReader
 
 		if (IsEdge(index))
 		{
-			Error(FigureProblems.MisplacedEdge, $"'{FigureSyntax.Details}:' says more about one block on each line, and has no arrow: '{NestedForm}'. An edge stands under a '{FigureSyntax.Nest}'.", line);
+			Error(FigureProblems.MisplacedEdge, $"'{FigureSyntax.Details}:' says more about one block on each line, and has no arrow: '{NestedForm}'.{(_arrangement == FigureArrangement.Nest ? $" An edge stands under a '{FigureSyntax.Nest}'." : "")}", line);
 			return;
 		}
 
@@ -73,6 +74,11 @@ internal ref partial struct FigureReader
 		}
 
 		Say(line, block, said, hasTags);
+		if (said.Shape != FigureShape.Card && _tagLines[block] == line.Line)
+		{
+			RefuseShape(line, FigureSyntax.IndexOutsideQuotes(_source[..headEnd], line.Start, "["), headEnd, block);
+		}
+
 		ReadRows(index, block, FigureBlockPart.Details);
 	}
 

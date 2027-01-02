@@ -67,7 +67,7 @@ internal static class FigureReference
 	/// <summary>The forms of a line under a <c>route</c>.</summary>
 	internal static readonly (string Form, string Says)[] RouteForms = BuildRouteForms();
 
-	/// <summary>The worked example of a map, a whole source that has no problem but that its route is not drawn.</summary>
+	/// <summary>The worked example of a map, a whole source that has no problem but that the lines of its route are not drawn.</summary>
 	internal const string MapExample = """
 		figure How a book comes to the desk
 		map:
@@ -92,7 +92,7 @@ internal static class FigureReference
 		figure Whose bicycle it is, and where it stands
 		role owner = ask: whose it is
 		nest Whose is it?
-		  Family [owner]: Four people on the second floor.
+		  Family [owner]: Four people.
 		    Car: Parks in the street.
 		    Bicycle
 		nest Where does it stand?
@@ -101,7 +101,7 @@ internal static class FigureReference
 		      Bicycle
 		blocks:
 		  Bicycle: Red, with a basket.
-		    Lock: a chain with four digits
+		    Lock: a chain
 		""";
 
 	/// <summary>The worked example of tracks, a whole source that has no problem.</summary>
@@ -259,12 +259,12 @@ internal static class FigureReference
 	[
 		("holder [role, mark]: What it is.\n  inner [outlives]: What it is.", "A block around another one, to any depth\nStays without its holder"),
 		("name", "The block in both chains. Its words stand once, best under 'blocks:'"),
-		("fail a -> b: text", "An edge, at the indent of the outer blocks"),
+		("fail a -> b: text", "An edge, at the outer blocks' indent"),
 	];
 
 	private static (string Form, string Says)[] BuildDetailForms() =>
 	[
-		("name [role, mark]: What it is.\n  Heading: text\n  note: text", "What the line in a chain leaves out: brackets, sentence, rows, notes"),
+		("name [role, mark]: What it is.\n  Heading: text\n  note: text", "What the block's own line leaves out: brackets, sentence, rows, notes"),
 	];
 
 	private static string Build()
@@ -275,12 +275,12 @@ internal static class FigureReference
 
 			Write a figure to explain how something goes from a start to an end when one way is the usual one and other things
 			happen off it, as in a life cycle: that is a path. Write one too for which case leads where: those are questions
-			over their outcomes. Write one to compare processes stage by stage: those are tracks. And write one for what sits
-			inside what when one thing sits in two others at once: that is a nest. Otherwise write a Mermaid type:
-			stateDiagram-v2 for what goes round between its states and never ends, such as a lock, sequenceDiagram for
-			messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts. Lanes on one clock show how
-			things hold each other up. STM checks them and does not draw them yet, so write a gantt where the picture is needed.
-			A map: shows a system's parts too. STM draws its groups and its parts, and not yet its routes.
+			over their outcomes. Write one to compare processes stage by stage: those are tracks. Write one for how things on one
+			clock hold each other up: those are lanes. STM does not draw their strip, panels:, count and callout yet, so leave
+			those out. And write one for what sits inside what when one thing sits in two others at once: that is a nest.
+			Otherwise write a Mermaid type: stateDiagram-v2 for what goes round between its states and never ends, such as a
+			lock, sequenceDiagram for messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts.
+			A map: shows a system's parts too. STM draws them and lists each route's steps, without lines yet.
 
 			Write what things mean, with no colour, size or position. STM places and draws them.
 			'stm figure --check life.figure' prints each problem and what to write.
@@ -297,7 +297,7 @@ internal static class FigureReference
 			is text and needs no quotes. In it `code` is monospaced and **words** are bold. Headings may be left out. Define
 			only what you use. %% starts a comment line. '%% @look midnight' picks a look.
 			A figure has one of path:, outcomes: with questions:, stages: with track, time with lane, map: with route, and nest.
-			row:, left: and right: go with path:, strip, panels:, count and callout with lane, and blocks: with nest.
+			row:, left: and right: go with path:, strip, panels:, count and callout with lane, and blocks: with map: and nest.
 			A table: goes with a path or with tracks. It has a cell for each track. Under a path every row has as many cells as
 			the first, which may name them.
 			""");
@@ -358,6 +358,7 @@ internal static class FigureReference
 		MockupReference.Lines(page, "  ", """
 			A map needs a route, because the routes place its groups: one column to the right for each group that a step comes
 			to. The parts of a group stand in the order of their lines, so write them in the order the route reaches them.
+			Shared steps have one number.
 			""");
 		page.Append('\n');
 		MockupReference.Lines(page, "  ", MapExample);
@@ -366,8 +367,8 @@ internal static class FigureReference
 		Forms(page, NestForms);
 		Forms(page, DetailForms);
 		MockupReference.Lines(page, "  ", """
-			The first nest closes in from the left and the second from the right, around what is in both. A figure has no
-			third. A block stands once in a chain, never inside itself, and no edge joins it to a holder.
+			The first nest closes in from the left, the second from the right, around what is in both. There is no third.
+			A block stands once in a chain, never in itself. No edge joins it to a holder.
 			""");
 		page.Append('\n');
 		MockupReference.Lines(page, "  ", NestExample);

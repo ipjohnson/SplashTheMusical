@@ -50,8 +50,8 @@ public sealed partial class Mermaid
 		// own syntax add none.
 		var shared = (options?.Output ?? _options.Output).PresentationAttributes
 			&& !LookFor(document, options).Options.CompactOutput
-			&& (model is null || (!AnimationStates.HasStates(model) && !AnimationMessages.HasMessages(model)
-				&& !(ModuleFor(document) is DiagramModuleBase drawn && drawn.LayersDrawMore(document, model))));
+			&& (model is null || (!AnimationStates.HasStates(model) && !AnimationMessages.HasMessages(model)))
+			&& !(ModuleFor(document) is DiagramModuleBase drawn && drawn.LayersDrawMore(document, model ?? new DiagramAnimation()));
 		var svg = shared ? null : RenderSvg(document, options, limits, checkpoint);
 		var layerOptions = options;
 		if (!shared && options is { Diagnostics: not null })
@@ -135,7 +135,7 @@ public sealed partial class Mermaid
 		}
 
 		checkpoint.Check();
-		var layered = new LayeredDocument(bytes, capture.Recording!, capture.FontFamily!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, plays, capture.States, capture.Messages, capture.Attention?.View, capture.Framed);
+		var layered = new LayeredDocument(bytes, capture.Recording!, capture.FontFamily!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document, capture.Followers), checkpoint, plays, capture.States, capture.Messages, capture.Attention?.View, capture.Framed);
 		var @base = layered.PartSvg(layered.Parts[0]);
 		long total = @base.Length;
 		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);
@@ -230,6 +230,9 @@ public sealed partial class Mermaid
 
 		/// <summary>The frame around the picture, or <c>null</c>.</summary>
 		public FramedPicture? Framed { get; set; }
+
+		/// <summary>The followers that hold the numbered marks of the notes, or <c>null</c>.</summary>
+		public IReadOnlyList<ScopeFollower>? Followers { get; set; }
 
 		public LayerRecording? Recording { get; set; }
 

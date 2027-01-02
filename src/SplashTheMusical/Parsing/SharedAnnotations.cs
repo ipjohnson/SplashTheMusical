@@ -37,7 +37,6 @@ internal static class SharedAnnotations
 		"info" => Of("An info diagram"),
 		"swimlane" => Of("A swimlane diagram"),
 		"stateDiagram" => Of("A state diagram"),
-		"classDiagram" => Of("A class diagram"),
 		"requirement" => Of("A requirement diagram"),
 		"block" => Of("A block diagram"),
 		"c4" => Of("A C4 diagram"),

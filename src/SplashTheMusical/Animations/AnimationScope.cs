@@ -45,11 +45,29 @@ internal sealed record ScopeElement(
 /// An element no target names that plays its leader's tracks, as a pie's legend entry plays its slice's: it fades with
 /// the leader, and moves <see cref="AnimationFollowers.Nudge"/> towards the chart while the leader is moved out.
 /// </summary>
-internal sealed class ScopeFollower(AnimationElement element, ScopeElement leader)
+internal sealed class ScopeFollower(AnimationElement element, ScopeElement leader, FollowerKind kind = FollowerKind.Fades)
 {
+	public FollowerKind Kind { get; } = kind;
+
 	public AnimationElement Element { get; } = element;
 
 	public ScopeElement Leader { get; } = leader;
+}
+
+/// <summary>Which tracks of its leader a <see cref="ScopeFollower"/> plays.</summary>
+internal enum FollowerKind
+{
+	/// <summary>The leader's <c>opacity</c>, and its <c>translate</c> as a nudge.</summary>
+	Fades,
+
+	/// <summary>Every track, because it is a second drawing of the leader, as the name over a matrix's column is of the name before its row.</summary>
+	Mirrors,
+
+	/// <summary>Every track but <c>scale</c>, because it stands on a grid it may not leave, as a subgraph's bar and the outline of its cells in a matrix do.</summary>
+	Stays,
+
+	/// <summary>The leader's <c>opacity</c> and <c>translate</c>, and its <c>scale</c> as the width of a line, as <see cref="AnimationFollowers.OutlineWidth"/> gives it.</summary>
+	Outlines,
 }
 
 /// <summary>
@@ -390,6 +408,9 @@ internal sealed class AnimationScope
 	/// <summary>Whether a number names each link, as a C4 dynamic diagram's relations, so <c>walk</c> draws them in turn.</summary>
 	public bool NumbersLinks => _numbered.Count > 0;
 
+	/// <summary>Whether the diagram's links are drawn as the cells of a matrix, which have no line for a dot or dashes to run along.</summary>
+	public bool LinksAreCells { get; set; }
+
 	/// <summary>Whether the elements arrive one after another, as a timeline's periods and a journey's tasks, so <c>walk</c> shows each in turn.</summary>
 	public bool Arrives { get; private init; }
 
@@ -481,6 +502,15 @@ internal sealed class AnimationScope
 	/// <summary>The elements that play another element's tracks, such as a pie's legend entries, in the order they are drawn.</summary>
 	public IReadOnlyList<ScopeFollower> Followers { get; private set; } = [];
 
+	/// <summary>Adds <paramref name="followers"/> after the scope's own <see cref="Followers"/>.</summary>
+	public void Follow(IReadOnlyList<ScopeFollower> followers)
+	{
+		if (followers.Count > 0)
+		{
+			Followers = [.. Followers, .. followers];
+		}
+	}
+
 	/// <summary>
 	/// The layers a module draws only for an animation whose tracks name them, such as a mockup's pointer and the focus
 	/// ring of each control. A target names one by its exact id alone, and no part, order, focus or suggestion of the
@@ -569,6 +599,12 @@ internal sealed class AnimationScope
 				edge.Start,
 				edge.End,
 				edge.Classes));
+		}
+
+		if (FlowchartAnnotations.AsksForMatrix(document) is not null)
+		{
+			scope.LinksAreCells = true;
+			scope.Followers = FlowchartMatrixAnimation.Followers(scope.Elements);
 		}
 
 		return scope;

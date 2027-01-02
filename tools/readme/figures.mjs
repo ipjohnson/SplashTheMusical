@@ -36,7 +36,7 @@ const figures = [
 	{ name: 'type-er', source: `${sources}er.mmd`, look: 'midnight' },
 	{ name: 'type-state', source: `${sources}state.mmd`, look: 'midnight' },
 	{ name: 'type-gitgraph', source: `${examples}walk-gitgraph.mmd`, look: 'midnight', still: true },
-	...['pull-request', 'online-order', 'book-donation', 'parcel-ways', 'web-shop', 'weather-warning', 'tenant-project', 'street-market', 'photo-sorter', 'allotment-shed'].flatMap(name =>
+	...['pull-request', 'online-order', 'book-donation', 'parcel-ways', 'late-ferry', 'web-shop', 'weather-warning', 'bike-repair', 'tenant-project', 'street-market', 'photo-sorter', 'allotment-shed'].flatMap(name =>
 		['calm', 'midnight'].map(look => ({ name: `${name}-${look}`, source: `corpus/figure/${name}.figure`, look, folder: 'docs/figure/' })),
 	),
 ]

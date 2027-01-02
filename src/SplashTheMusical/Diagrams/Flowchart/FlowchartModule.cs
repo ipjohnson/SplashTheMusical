@@ -92,14 +92,10 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 
 	public override void Write(FlowchartDocument document, StringBuilder output) => FlowchartWriter.Write(document, output);
 
-	/// <summary>
-	/// Whether the flowchart is drawn as a matrix, which has the frame: its source asks for one, and has no <c>animation</c>
-	/// block to play.
-	/// </summary>
+	/// <summary>Whether the flowchart is drawn as a matrix, which has the frame, because its source asks for one.</summary>
 	internal override bool DrawsFrame(MermaidDocument document, DiagramRenderContext context) =>
 		context.Look.Enhances(DiagramType)
-		&& FlowchartAnnotations.AsksForMatrix((FlowchartDocument)document) is not null
-		&& document.Animation is not { MarksStill: false, Duration: { Ticks: > 0 } };
+		&& FlowchartAnnotations.AsksForMatrix((FlowchartDocument)document) is not null;
 
 	/// <summary>
 	/// <c>flowRenderer-v3-unified.ts</c>'s <c>draw</c>: the layout data of the document, laid out with the engine
@@ -115,11 +111,6 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		if (DrawsFrame(document, context))
 		{
 			return LayoutAsMatrix(document, context);
-		}
-
-		if (context.Look.Enhances(DiagramType) && FlowchartAnnotations.AsksForMatrix(document) is { } view)
-		{
-			context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, "A matrix plays no animation yet, so the flowchart is drawn.", view.Line, view.ValueColumn) { Length = view.Value!.Length });
 		}
 
 		var layout = DiagramType == FlowchartElk ? GraphLayoutChoice.Elk : context.Config.Layout;
@@ -322,7 +313,8 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		ArgumentNullException.ThrowIfNull(context);
 		if (layout.Matrix is { } matrix)
 		{
-			FlowchartMatrixRenderer.Render(matrix, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			var players = document.Animation is { MarksStill: true } ? default : new AnimationPlayers(context.Animation, context.States, context.Messages, context.Scaled, svg.RecordsLayers);
+			FlowchartMatrixRenderer.Render(matrix, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint, players);
 			return;
 		}
 
@@ -330,12 +322,31 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	}
 
 	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+		((FlowchartLayout)layout).Matrix is { } matrix ? FlowchartMatrixAnimation.Target(matrix, element) :
 		FlowchartRenderer.TargetOf(((FlowchartLayout)layout).Root, ((FlowchartLayout)layout).Style, element);
 
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
+		((FlowchartLayout)layout).Matrix is { } matrix ? FlowchartMatrixAnimation.Place(matrix, element) :
 		FlowchartRenderer.PlaceOf(((FlowchartLayout)layout).Root, element, 0, 0);
 
-	internal override EdgeAnimations? EdgeAnimations(DiagramLayout layout) => FlowchartEdgeAnimations.Of((FlowchartLayout)layout);
+	internal override IReadOnlyList<ShapeBounds> Texts(DiagramLayout layout, DiagramRenderContext context) =>
+		((FlowchartLayout)layout).Matrix is { } matrix ? FlowchartMatrixAnimation.TextBoxes(matrix) : [];
+
+	internal override ShapeBounds StatesBox(DiagramLayout layout, AnimationStates states, Func<string, double> pillWidth) =>
+		((FlowchartLayout)layout).Matrix is { } matrix ? FlowchartMatrixAnimation.StatesBox(matrix, states, pillWidth) : ShapeBounds.None;
+
+	internal override bool DrawsLinksAsCells(DiagramLayout layout) => ((FlowchartLayout)layout).Matrix is not null;
+
+	/// <remarks>The name over a column plays what the name before the row does, and the counts fade with them. Only a matrix draws them.</remarks>
+	internal override (double X, double Y)? FollowerNudge(DiagramLayout layout) => ((FlowchartLayout)layout).Matrix is null ? null : (0, 0);
+
+	/// <remarks>A matrix draws a shared cell once for each of its edges where it plays, and the highlights of the cells.</remarks>
+	internal override bool LayersDrawMore(MermaidDocument document, DiagramAnimation animation) =>
+		FlowchartAnnotations.AsksForMatrix((FlowchartDocument)document) is not null;
+
+	/// <remarks>A matrix plays the steps of mermaid.js's <c>step</c>. Its cells have no dashes to move.</remarks>
+	internal override EdgeAnimations? EdgeAnimations(DiagramLayout layout) =>
+		((FlowchartLayout)layout).Matrix is { } matrix ? matrix.Steps : FlowchartEdgeAnimations.Of((FlowchartLayout)layout);
 
 	internal override bool MayAnimateEdges(MermaidDocument document) => FlowchartEdgeAnimations.MayAnimate((FlowchartDocument)document);
 

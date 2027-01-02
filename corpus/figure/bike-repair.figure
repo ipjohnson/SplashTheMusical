@@ -1,0 +1,26 @@
+figure How a bike gets through the repair shop
+subtitle: A planned service and a sudden fault meet at the same bench.
+map:
+  The repair shop: Two people and one bench.
+    Counter: The owner leaves the bike here.
+    Bench: One bike at a time.
+    Parts shelf [store]: Spare parts by size.
+route Yearly service: Booked a week before
+  Counter -> Bench: The bike is washed and hung on the stand.
+  Bench -> Parts shelf: A new chain and new brake pads are taken.
+  Parts shelf -> Bench: The old parts are replaced.
+route Underbottombracketcablereplacement: Without a booking
+  Counter -> Bench: It goes before the booked bikes, because its owner waits.
+  Bench -> Counter: The cable is new and the owner rides home.
+route Spare part only: For those who repair at home
+  Counter -> Parts shelf: The part is looked up by the number on the frame.
+  Parts shelf -> Counter: It is sold with a drawing.
+blocks:
+  The repair shop:
+    Open: Tuesday to Saturday
+    Phone: in the morning
+  Parts shelf:
+    Holds: chains, brake pads, cables and tubes
+    Ordered: every Friday
+notes:
+  No spare bike: The shop lends none.

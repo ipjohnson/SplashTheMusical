@@ -94,7 +94,7 @@ internal sealed partial class FigureNestRouter
 				}
 
 				var hasSign = tones[FigureTones.OfKind(document, source.Kind)].Sign != ToneSign.None;
-				_edges.Add(new Edge(source, from, to, aroundFrom, aroundTo, Wraps(source.Text), hasSign ? FigureTones.SignRoom : 0));
+				_edges.Add(new Edge(source, from, to, aroundFrom, aroundTo, Wraps(source.Text, hasSign)));
 			}
 		}
 	}
@@ -446,7 +446,7 @@ internal sealed partial class FigureNestRouter
 	/// <summary>An edge with what is known of its line and its text.</summary>
 	/// <param name="aroundFrom">The blocks that hold the first block, at any depth.</param>
 	/// <param name="wraps">The text in the lines it may stand in, the best first, or none for an edge without a text.</param>
-	private sealed class Edge(FigureChain source, FigureBlock from, FigureBlock to, HashSet<FigureBlock> aroundFrom, HashSet<FigureBlock> aroundTo, List<FigureLines> wraps, double signRoom)
+	private sealed class Edge(FigureChain source, FigureBlock from, FigureBlock to, HashSet<FigureBlock> aroundFrom, HashSet<FigureBlock> aroundTo, List<FigureChipText> wraps)
 	{
 		public FigureChain Source { get; } = source;
 
@@ -458,10 +458,7 @@ internal sealed partial class FigureNestRouter
 
 		public HashSet<FigureBlock> AroundTo { get; } = aroundTo;
 
-		public List<FigureLines> Wraps { get; } = wraps;
-
-		/// <summary>The room before the text for the sign of the edge's kind.</summary>
-		public double SignRoom { get; } = signRoom;
+		public List<FigureChipText> Wraps { get; } = wraps;
 
 		/// <summary>The ends and the corners of its line, or <c>null</c> without a way.</summary>
 		public List<FigurePoint>? Way { get; set; }
