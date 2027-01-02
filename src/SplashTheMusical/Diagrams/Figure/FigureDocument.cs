@@ -5,7 +5,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// <summary>
 /// A parsed figure, STM's own type that <c>docs/figure.md</c> designs: the frame's words, the roles, kinds and marks, and
 /// one arrangement, which is a main path with the row above it and the blocks at its sides, questions over their outcomes,
-/// or tracks on shared stages. Each text is as the source wrote it.
+/// tracks on shared stages, or lanes on one clock. Each text is as the source wrote it.
 /// </summary>
 /// <remarks>A <c>Line</c> and a <c>Column</c> are where the source wrote the part, from 1, and 0 for a part no parse made.</remarks>
 internal sealed class FigureDocument : MermaidDocument
@@ -58,7 +58,7 @@ internal sealed class FigureDocument : MermaidDocument
 
 	public FigureRow? Row { get; set; }
 
-	/// <summary>The main path, or <c>null</c> for a figure of questions or of tracks.</summary>
+	/// <summary>The main path, or <c>null</c> for a figure of another arrangement.</summary>
 	public FigurePath? Path { get; set; }
 
 	public FigureSide? Left { get; set; }
@@ -81,6 +81,23 @@ internal sealed class FigureDocument : MermaidDocument
 
 	/// <summary>What compares the tracks in words, or <c>null</c>.</summary>
 	public FigureTable? Table { get; set; }
+
+	/// <summary>The clock that the lanes share. A parse gives it with one lane at least, or neither.</summary>
+	public FigureClock? Clock { get; set; }
+
+	/// <summary>The one row to scale over the lanes, or <c>null</c>.</summary>
+	public FigureStrip? Strip { get; set; }
+
+	/// <summary>The parts of the clock that are drawn, each with a scale of its own, or <c>null</c> for one scale through all of it.</summary>
+	public FigurePanels? Panels { get; set; }
+
+	/// <summary>The lanes, in the order of the source.</summary>
+	public List<FigureLane> Lanes { get; init; } = [];
+
+	public List<FigureCount> Counts { get; init; } = [];
+
+	/// <summary>The callouts, which are numbered in this order.</summary>
+	public List<FigureCallout> Callouts { get; init; } = [];
 
 	/// <summary>The rows of <c>notes:</c>.</summary>
 	public List<FigureText> Notes { get; init; } = [];
@@ -366,6 +383,169 @@ internal sealed class FigureTableRow(string heading, List<string> cells, int lin
 	public string Heading { get; } = heading;
 
 	public List<string> Cells { get; } = cells;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>A time that something takes in a lane or in the strip.</summary>
+/// <param name="block">
+/// Whose time it is, with its role, its marks and its texts. It has one name, which may stand in several lanes, and no
+/// <c>end</c>.
+/// </param>
+/// <param name="end">The end, or <c>null</c> for a span that runs on past the picture.</param>
+/// <param name="follows">Whether the source gives no start, because it is the end of the span above it.</param>
+internal sealed class FigureSpan(FigureBlock block, double start, double? end, bool follows = false)
+{
+	public FigureBlock Block { get; } = block;
+
+	public double Start { get; } = start;
+
+	public double? End { get; } = end;
+
+	public bool Follows { get; } = follows;
+
+	internal string Name => Block.Names[0].Text;
+}
+
+/// <summary>One row over the lanes, to scale from its first start to its last end.</summary>
+internal sealed class FigureStrip(FigureName name, string? sentence = null, int line = 0, int column = 0)
+{
+	public FigureName Name { get; } = name;
+
+	public string? Sentence { get; } = sentence;
+
+	/// <summary>The parts of the strip, none of which runs into another.</summary>
+	public List<FigureSpan> Spans { get; init; } = [];
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>The parts of the clock that a figure opens.</summary>
+internal sealed class FigurePanels
+{
+	public string? Heading { get; set; }
+
+	/// <summary>The panels in the order of their times, none of which runs into the next.</summary>
+	public List<FigurePanel> Panels { get; init; } = [];
+}
+
+/// <summary>A part of the clock with a scale of its own.</summary>
+/// <param name="tick">The distance between two ticks, or <c>null</c> when the drawing picks it.</param>
+/// <param name="words">What the part shows, or <c>null</c>.</param>
+/// <param name="gap">What is not drawn between the panel above and this one, or <c>null</c>.</param>
+internal sealed class FigurePanel(double start, double end, FigureDuration? tick = null, string? words = null, string? gap = null, int line = 0, int column = 0)
+{
+	public double Start { get; } = start;
+
+	public double End { get; } = end;
+
+	public FigureDuration? Tick { get; } = tick;
+
+	public string? Words { get; } = words;
+
+	public string? Break { get; } = gap;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>What runs at the same place on the clock, such as a machine or a queue.</summary>
+internal sealed class FigureLane(FigureName name, string? sentence = null, int line = 0, int column = 0)
+{
+	public FigureName Name { get; } = name;
+
+	public string? Sentence { get; } = sentence;
+
+	/// <summary>
+	/// The rows that the source names, or one without a name that holds every span of the lane. None when the lane has moments
+	/// alone.
+	/// </summary>
+	public List<FigureLaneRow> Rows { get; init; } = [];
+
+	public List<FigureMoment> Moments { get; init; } = [];
+
+	/// <summary>The <c>note:</c> lines beside the lane.</summary>
+	public List<string> Notes { get; init; } = [];
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>A row of a lane.</summary>
+/// <param name="name">
+/// Its name, or <c>null</c> for the spans of a lane without rows. No span of a named row runs into another. In the other, only
+/// spans of one name do not, and the drawing gives those that overlap rows of their own.
+/// </param>
+/// <param name="words">What the row is, or <c>null</c>.</param>
+internal sealed class FigureLaneRow(FigureName? name = null, string? words = null, int line = 0, int column = 0)
+{
+	public FigureName? Name { get; } = name;
+
+	public string? Words { get; } = words;
+
+	/// <summary>The spans, in the order of the source.</summary>
+	public List<FigureSpan> Spans { get; init; } = [];
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>A time that is marked in a lane, or a line from it to another lane, which says that one caused the other.</summary>
+/// <param name="kind">The kind as written, or <c>null</c>.</param>
+/// <param name="target">The text of the name of the lane it leads to, or <c>null</c>.</param>
+internal sealed class FigureMoment(double time, string? text = null, string? kind = null, string? target = null, int line = 0, int column = 0)
+{
+	public double Time { get; } = time;
+
+	public string? Text { get; } = text;
+
+	public string? Kind { get; } = kind;
+
+	public string? Target { get; } = target;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>A line of how many spans of a lane run at each time.</summary>
+/// <param name="words">What the line says, or what its limit means, or <c>null</c>.</param>
+/// <param name="lane">The text of the name of the lane whose spans are counted.</param>
+/// <param name="limit">The number that is pointed out, or <c>null</c>.</param>
+internal sealed class FigureCount(FigureName name, string? words, string lane, int? limit = null, int line = 0, int column = 0)
+{
+	public FigureName Name { get; } = name;
+
+	public string? Words { get; } = words;
+
+	public string Lane { get; } = lane;
+
+	public int? Limit { get; } = limit;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>A numbered mark in a lane, whose text stands under the picture. It has either a time or a span.</summary>
+/// <param name="lane">The text of the lane's name.</param>
+/// <param name="span">The name of the span it is about, which stands once in the lane, or <c>null</c>.</param>
+internal sealed class FigureCallout(string lane, double? time, string? span, FigureText text, int line = 0, int column = 0)
+{
+	public string Lane { get; } = lane;
+
+	public double? Time { get; } = time;
+
+	public string? Span { get; } = span;
+
+	public FigureText Text { get; } = text;
 
 	public int Line { get; } = line;
 

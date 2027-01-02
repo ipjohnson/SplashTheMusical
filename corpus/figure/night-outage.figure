@@ -1,0 +1,47 @@
+figure A ticket shop that was slow for a night
+subtitle: The shop of a museum over one day. Nobody looked at it for eight hours.
+
+role sells = good: tickets are sold
+role slow = ask: an order takes more than 10 s
+role down = fail: no order goes through
+role job = active: someone or something works
+kind ends = muted: it ends what runs there
+
+time 2027-03-03 12:00 .. 2027-03-04 12:00, tick 3 h
+
+strip What a visitor saw: The whole day to scale
+  all is well [sells] 2027-03-03 12:00 .. 21:40: 9 h 40 min
+  slow [slow] .. 2027-03-04 06:05: 8 h 25 min, with 3 orders
+  an error page [down] .. 07:10: 65 min, with 240 visitors
+  well again [sells] .. 12:00: 4 h 50 min
+
+panels: The two times when something changed
+  2027-03-03 21:30 .. 22:00, tick 5 min: The disk fills up
+  break: 8 h, in which 3 orders came in
+  2027-03-04 06:00 .. 07:20, tick 10 min: The day's visitors come
+
+lane The shop: Takes an order and writes it to the disk
+  taking orders [sells] 2027-03-03 12:00 .. 21:40
+  waiting for the disk [slow] .. 2027-03-04 06:05: Each write is tried up to 5 times.
+  showing an error [down] .. 07:10
+  taking orders [sells] .. 12:00
+lane The disk: 40 GB, for the orders and the pictures
+  a second copy of the pictures [job] 2027-03-03 21:34 .. 21:52: 30 GB
+    Started by: a job that runs once a month
+  nothing is free [down] 2027-03-04 06:05 .. 07:08
+  fail at 2027-03-03 21:40 -> The shop: less than 1 GB is free
+  fail at 2027-03-04 06:05 -> The shop: nothing is free
+  note: An order needs 2 MB.
+lane The people on call: Two, who take turns
+  asleep [wait] 2027-03-03 21:45 .. 2027-03-04 06:20
+  looking for the cause [job] .. 06:55: They read the log of the shop first.
+  removing the copy [job] .. 07:08
+  at 2027-03-04 06:12: The first visitor calls
+  ends at 2027-03-04 07:08 -> The disk: the copy is gone
+
+callout 2027-03-03 21:40 in The shop: No alarm: The shop was slow and not down, and only a shop that is down calls someone.
+callout asleep in The people on call: Eight hours in which a message would have been enough.
+
+notes:
+  What changed after it: An alarm at 5 GB, and a job that removes the old copy before it makes a new one.
+leftout: The refunds of the next week

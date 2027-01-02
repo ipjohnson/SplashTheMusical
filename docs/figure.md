@@ -5,13 +5,14 @@ arrangement a figure can have, the rules of its drawing, what an agent is given 
 ipjohnson/SplashTheMusical#1122 tracks it.
 
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it),
-[questions over outcomes](#questions-over-outcomes) or [tracks](#tracks-on-shared-stages), in
-`src/SplashTheMusical/Diagrams/Figure`. It [lays all three out](#the-layout) and [draws them](#what-a-render-draws) in
-every look and in both SVG outputs. `FigureBuilder` there builds a figure with a path in code.
-`stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
-`src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The
-skill `splashthemusical-figure` says when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds
-the figures that tests read. The other arrangements are not built.
+[questions over outcomes](#questions-over-outcomes), [tracks](#tracks-on-shared-stages) or
+[lanes on one clock](#lanes-on-one-clock), in `src/SplashTheMusical/Diagrams/Figure`. It
+[lays the first three out](#the-layout) and [draws them](#what-a-render-draws) in every look and in both SVG outputs.
+Lanes are not drawn yet: a render refuses them, and `stm figure --check` gives the warning `NotBuilt`. `FigureBuilder`
+there builds a figure with a path in code. `stm figure --reference` prints the language and `stm figure --check` the
+problems of a file, in `src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there
+[converts a flowchart](#from-a-flowchart). The skill `splashthemusical-figure` says when to write a figure and how.
+[corpus/figure](../corpus/figure/README.md) holds the figures that tests read. The other arrangements are not built.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
@@ -280,6 +281,7 @@ Every other comment line is a comment. A directive, `%%{init: …}%%`, stands on
   |---|---|
   | On any line | A comma, a round or square bracket, ` + `, `->`, or a colon that a space or the end of the line follows |
   | After `callout` | ` in ` too, because `in` stands before the lane |
+  | Of a span | ` .. ` too. Without a role or a mark also a last word that starts with a digit, as `"Job 7" 08:02 .. 08:10`, because the time stands there |
   | A stage on a line of a `track` | ` as ` too, because `as` stands before the track's own name for it, and a first word `beside` |
   | First on an indented line | A first word that such a line may start with: `any`, `at`, `break`, `join`, `note` or a kind, such as `fail` |
 
@@ -309,8 +311,8 @@ These have the meaning and the drawing they have around a Mermaid type.
 - **A numbered mark has no line.** STM numbers a note or a callout that has no room where it belongs, and its text
   stands under the picture.
 
-`direction: right` runs a path along a row. Lanes and tracks need no direction, and a figure with tracks that has the
-line gets `UnusedWords`. `down` is what a figure has without it.
+`direction: right` runs a path along a row. Lanes and tracks need no direction, and a figure of them that has the line
+gets `UnusedWords`. `down` is what a figure has without it.
 
 ## Roles, kinds and marks
 
@@ -416,14 +418,14 @@ A figure has one arrangement, which its first line of the kind decides.
 | [A path with blocks beside it](#a-path-with-blocks-beside-it) | `path:`, with `left:`, `right:` and `row:` | What is the usual way, and what happens off it? | A rule, which a spike drew two figures by |
 | [Questions over outcomes](#questions-over-outcomes) | `questions:` and `outcomes:`, with `trace` | Which case leads where? | A rule, which a spike drew one figure by |
 | [Tracks on shared stages](#tracks-on-shared-stages) | `stages:` and `track`, with `table:` | How do these processes differ, stage by stage? | A rule, which is [built](#the-layout) |
-| [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, not tried yet |
+| [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, not tried yet. It is [read and not drawn](#lanes-on-one-clock) |
 | [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | **No rule yet** |
 | [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | **No rule yet** |
 
-The path, the questions and the tracks are built. Until another arrangement is built, the parser knows its lines and
-says that it is not built yet. A source with the lines of two arrangements is an error, and so is a source with none,
-which is told to write a `flowchart` when none of them fits. `direction:` and `point:` say nothing of questions or
-tracks, and get the warning `UnusedWords` there.
+The path, the questions and the tracks are built, and the lanes are read. Until another arrangement is built, the
+parser knows its lines and says that it is not built yet. A source with the lines of two arrangements is an error, and
+so is a source with none, which is told to write a `flowchart` when none of them fits. `direction:` and `point:` say
+nothing of questions, tracks or lanes, and get the warning `UnusedWords` there.
 
 ### A path with blocks beside it
 
@@ -640,7 +642,7 @@ subtitle: Two baristas make two drinks at once. Ada waits for a place and not fo
 role making = active: a barista makes a drink
 role cleaning = muted: the machine is cleaned
 
-time 08:00 .. 10:20
+time 08:00 .. 10:20, tick 20 min
 
 strip Ada's 11 minutes:
   in the line [wait] 08:02 .. 08:10: 8 min
@@ -657,10 +659,12 @@ lane The line: Has ordered, and waits
   at 08:10 -> The bar: Ada's turn
   at 08:12 -> The bar: Ben's turn
 lane The bar: Two places
-  Cleo [making] 08:01 .. 08:10
-  Dan [making] 08:02 .. 08:12
-  Ada [making] 08:10 .. 08:13
-  Ben [making] 08:12 .. 08:16
+  Left
+    Cleo [making] 08:01 .. 08:10
+    Ada [making] .. 08:13
+  Right
+    Dan [making] 08:02 .. 08:12
+    Ben [making] .. 08:16
 lane The machine
   clean [cleaning] 10:05 .. 10:15: No drink can be made
 
@@ -668,33 +672,64 @@ count Drinks in the making: both places are taken
   of: The bar
   full at: 2
 
-callout 08:02 in The bar: One order too many. The two places are taken for the next 11 minutes.
+callout 08:03 in The bar: One order too many: The two places are taken for the next 7 minutes.
 callout Ben in The line: He waits 9 minutes for a drink that takes 4.
 ```
 
-- **`time`** gives the clock from start to end. `..` with nothing after it runs on past the picture. A figure of more
-  than one day has dates, as `2027-03-03 08:00`.
-- **A span** is written as a block is, with a start and an end before its colon. A span with no start begins where the
-  one above it ends, as `being made [making] .. 08:13`.
+Two cases are larger: [corpus/figure/night-outage.figure](../corpus/figure/night-outage.figure) is a day of an incident
+with a long quiet part, and [corpus/figure/poster-printers.figure](../corpus/figure/poster-printers.figure) is a pool of
+printers over half an hour.
+
+- **`time`** gives the clock from start to end. `..` with nothing after it runs on past the picture, which then ends
+  at the last time the figure names. `tick 20 min` after a comma is the distance between two ticks, in `s`, `min` or
+  `h`. Without it the drawing picks one. 200 ticks are the most.
+- **A time has one of three forms**, and the `time` line decides which for the whole figure:
+
+  | The form | `time` | A span |
+  |---|---|---|
+  | A clock time, with seconds or without | `time 08:00 .. 10:20` | `Ada 08:02 .. 08:10` |
+  | A date with a clock time | `time 2027-03-03 12:00 .. 2027-03-04 12:00` | `asleep 2027-03-03 21:45 .. 2027-03-04 06:20` |
+  | A number, of up to three decimals | `time 0 .. 30 min` | `Ada 2 .. 10` |
+
+  The end of a span needs no date on the day of its start, and no time needs one when the whole clock is on one day.
+  A number needs a unit only on the `time` line, and may have another one. A figure of more than one day has dates.
+- **A span** is written as a block is, with a start and an end before its colon, and with rows and notes under it. A
+  span with no start begins where the one above it ends, as `being made [making] .. 08:13`. One with no end, as
+  `Ada 08:10 ..`, runs on past the picture. It has no role `end`.
 - **A span's name** says whose time it is. It may stand in several lanes, as Ada's does, and again in one lane when the
   same one comes back. No edge uses it.
+- **A row** of a lane is a name with its spans under it, as `Left` is. No span of a row runs into the next one. A lane
+  has either rows or spans. In a lane with no rows, as `The line`, spans of different names may overlap, and STM gives
+  those that do a row each. Two spans of one name may not, because one thing is not there twice at once.
 - **`at`** is a moment. `at 08:20: text` marks it in its lane. `at 08:10 -> The bar: text` is a line from this lane to
-  another, and says that one caused the other.
+  another, and says that one caused the other. A kind may stand before it, as `fail at 08:10 -> The bar: no milk`. A
+  moment belongs to the whole lane, and not to one of its rows.
+- **`note:`** under a lane is a note beside it.
 - **`strip`** is one row over the lanes, to scale from its first start to its last end. It answers one question about
-  the whole time.
+  the whole time, and it has spans alone.
 - **`panels:`** cut the clock into parts, each with a scale of its own. `break` says what is not drawn between two
-  parts. Without `panels:`, one scale runs through.
+  parts, and one is asked for where two panels have time between them. Without `panels:`, one scale runs through. What
+  no panel shows gets the warning `NotShown`.
 - **`count`** draws how many spans of a lane run at each moment. STM counts them. `full at` is the level it points out,
   and the text after the name says what the level means.
 - **`callout`** names its place, which is a time or a span, and its lane. A span it names must stand once in that lane.
-  When it stands there twice, the callout gives a time. A Mermaid comment's `@callout` is the same word.
+  When it stands there twice, the callout gives a time. Its text may have a heading, as a note's. A Mermaid comment's
+  `@callout` is the same word.
+
+A span that ends before it starts is refused with both times, and so is one outside the clock or over another one:
+
+```text
+coffee.figure:28:5: error TimeOrder: The span 'Dan' ends at 08:02, before it starts at 08:12. Change one of them.
+coffee.figure:26:5: error SpansOverlap: The span 'Ada' starts at 08:09, and 'Cleo' of line 25, which starts at 08:01 in the same row, ends at 08:10. Change a time, or move one of them to another row.
+```
 
 **Not known yet:**
 
 - Where texts go when many short spans stand close together. The hand figures used numbered marks.
-- How spans of one lane that overlap share rows, and whether the author should name the rows.
-- Whether the axis and the bars can be the gantt chart's code, as the plan wants.
-- Which forms of a time the language takes besides those above.
+- How many rows a lane gets before its spans are too small to read, when many of them overlap.
+- Whether the axis and the bars can be the gantt chart's code, as the plan wants. A time is in milliseconds as the
+  chart's `GanttClock` takes it.
+- Whether a moment should be held to a span that starts or ends at its time.
 
 ### A map with a route
 
@@ -805,6 +840,7 @@ pr.figure:6:6: error MarkWithoutWords: The mark 'runner' has no words. Write 'ma
 pr.figure:26:18: error UnknownBlock: The edge 'queued -> conflict' names no block 'conflict'. Did you mean 'conflicted'?
 pr.figure:16:3: warning NoSentence: The block 'queued' has no sentence. Say in one sentence what happens here.
 pr.figure:25:32: warning LongLabel: The text of 'review -> changes-requested' has 12 words. An edge's text is 8 or fewer.
+coffee.figure:28:5: error TimeOrder: The span 'Dan' ends at 08:02, before it starts at 08:12. Change one of them.
 pay.figure:24:29: error UnknownOutcome: The answer 'The card has expired' of the question 'What is the bank's reason?' names no outcome 'another crad'. Did you mean 'another card'?
 ```
 
@@ -823,16 +859,21 @@ suggested.
   - a line of `blocks:` that names no block or repeats its role or its sentence
   - an answer that names no outcome or several, a question with no answer, an answer that stands twice in its question,
     and a `trace` that names no answer or one that several questions have
+  - a text that is no time or has another form than the figure's `time` line, and ticks that are too close
+  - a clock, a span or a panel that does not end after it starts, one outside the clock, a span over another one of its
+    row, and a panel over the one above it
+  - a moment or a count that names no lane, and a moment that leads to its own lane
   - a callout that names no lane, or a span that its lane does not have or has twice
   - a row of `table:` with the wrong number of cells
-  - a source with no arrangement or with two, `questions:` without `outcomes:` or the other way round, and `stages:`
-    without a `track` or the other way round
-- **Warnings** come with the picture: `NoSentence` for a block, a track or a `trace`, `LongText` for a sentence of more
-  than three lines, `LongLabel`, `Unreached` for a side block no edge touches, a point no edge leaves, a stage no track
-  has or an outcome no answer leads to, `OneTrack` for tracks with nothing to compare, and `UnusedWords` for a role, a
-  kind, a mark or words of `point:` that the figure does not use, and for a `direction:` without a path. Three lines are
-  120 characters, the width of a side block in the picture above. `Unreached` and `UnusedWords` wait until the source
-  has no error. Two are warnings of the layout: `NoRoomForText` for an edge whose text covers something wherever it
+  - a source with no arrangement or with two, `questions:` without `outcomes:` or the other way round, `stages:`
+    without a `track` or the other way round, and `time` without a `lane` or the other way round
+- **Warnings** come with the picture: `NoSentence` for a block, a track, a `trace`, a moment or what two panels leave
+  out, `LongText` for a sentence of more than three lines, `LongLabel`, `Unreached` for a side block no edge touches,
+  a point no edge leaves, a stage no track has or an outcome no answer leads to, `OneTrack` for tracks with nothing to
+  compare, `NotShown` for a span, a moment or a callout outside every panel, and `UnusedWords` for a role, a kind, a
+  mark or words of `point:` that the figure does not use, and for a `direction:` without a path. Three lines are 120
+  characters, the width of a side block in the picture above. `Unreached` and `UnusedWords` wait until the source has
+  no error. Two are warnings of the layout: `NoRoomForText` for an edge whose text covers something wherever it
   stands, and `TooWide` for [questions that are wider than a screen](#questions-and-outcomes).
 - **The codes** are in `FigureProblems`, in `src/SplashTheMusical/Diagrams/Figure/FigureSyntax.cs`.
 - **Limits** are `ResourceLimits`', as for every type.
@@ -846,11 +887,12 @@ stage.
 An agent has not seen this language where it learned to write, as `mockup`'s design says of that type. So it comes
 from STM, in the three forms a mockup has:
 
-- **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by a
-  test. It says first when to write a figure and when which Mermaid type, and gives the lines, the forms of a block, a
-  hop, an edge, a `join`, a question and a line of a track, the tones, and a worked example of each arrangement. It
-  names only what the parser takes, so it has the path, the questions and the tracks alone. A host puts it in every
-  session, so a test keeps it to 9,500 characters, which are about 2,400 tokens. It was 6,000 for the path alone.
+- **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by
+  a test. It says first when to write a figure and when which Mermaid type, and gives the lines, the forms of a block,
+  a hop, an edge, a `join`, a question and a line of a track and of a lane, the tones, and a worked example of each
+  arrangement. It names only what the parser takes, so it has no map and no nesting. It says that lanes are not drawn
+  yet. A host puts it in every session, so a test keeps it to 12,000 characters, which are about 3,000 tokens. It was
+  6,000 for the path alone.
 - **Problems that say what to write**, `stm figure --check [input] [--json]`, in the form above. It exits with 1
   on an error and with 0 on warnings alone. A source whose first line is no keyword gets `NoKeyword`.
 - **A skill**, `src/SplashTheMusical/skills/splashthemusical-figure/SKILL.md`, beside the animation's. It says how to

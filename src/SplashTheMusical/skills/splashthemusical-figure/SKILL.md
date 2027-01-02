@@ -139,6 +139,61 @@ table:
 
 Two to six tracks fit. With more, leave out the ones that differ least, and name them in `leftout:`.
 
+## Things that share a clock
+
+When the reader asks how things on one clock hold each other up, the figure has `time` and a `lane` for each place,
+and no `path:`. **STM checks such a figure and does not draw it yet.** Write a `gantt` when the picture is needed now,
+as the table says, and the figure when its host can wait for the drawing.
+
+| The reader asks | Where the answer goes |
+|---|---|
+| From when to when, and how fine? | `time 08:00 .. 10:20, tick 20 min`. More than one day has dates, `2027-03-03 08:00`. A length has numbers, `time 0 .. 30 min` |
+| What took time here, and whose time was it? | A span under its `lane`, `Ada [wait] 08:02 .. 08:10: text` |
+| What came straight after it? | A span with no start, `Ada [making] .. 08:13` |
+| How many run here at once? | A row for each place, with its spans under it, and a `count` of the lane with `full at:` |
+| What did this start or stop over there? | A moment, `at 08:10 -> The bar: a place is free`, with a kind before it, as `fail at 08:10 -> The bar` |
+| How was the whole time shared out? | `strip`, one row to scale over the lanes |
+| What happened in the two minutes that matter? | `panels:`, each with its own ticks, and a `break:` line that says what is not drawn |
+| Why does this moment matter? | `callout 08:03 in The bar: One order too many: Both places are taken.` |
+
+```figure
+figure Why the second load of bread is late
+subtitle: A bakery with one oven, on a morning with a power cut.
+
+role baking = active: bread is in the oven
+role dark = fail: there is no power
+
+time 04:00 .. 09:00, tick 1 h
+
+strip The second load: From the dough to the shelf
+  waits for the oven [wait] 04:40 .. 06:10: 90 min, 40 of them for the power
+  bakes [baking] .. 06:55: 45 min
+
+panels:
+  04:00 .. 07:00, tick 15 min
+  break: 1 h 30 min, when the shop sells and nothing is baked
+  08:30 .. 09:00, tick 15 min
+
+lane The table: Dough that is ready
+  second load [wait] 04:40 .. 06:10
+  third load [wait] 05:30 .. 06:55
+lane The oven: One load at a time
+  first load [baking] 04:10 .. 05:00
+  no power [dark] .. 05:40
+  first load [baking] .. 06:10: Baked again, and sold as crumbs.
+  second load [baking] .. 06:55
+  rolls [baking] 08:35 ..
+  at 06:10 -> The table: the oven is free
+lane The street
+  power cut [dark] 05:00 .. 05:40
+  fail at 05:00 -> The oven: the power is gone
+
+callout no power in The oven: The one cause: Each later load is late by the same 70 minutes.
+```
+
+The times are checked: a span that ends before it starts, lies outside `time` or runs into the next one of its row is an
+error that gives both times. A name that ends in a number stands in quotes when it has no role, `"Job 7" 08:02 .. 08:10`.
+
 ## An example of a path
 
 ```figure
@@ -233,7 +288,9 @@ with 1 on an error. Fix the warnings too. Each one is something a reader misses:
 - `OneTrack` says that there is nothing to compare. One process is a `path:`.
 - `UnusedWords` names a line of the legend that the figure does not use. Leave the line out. Do not add a block or a
   point to use it.
-- `NotBuilt` names an arrangement that this version of STM does not have. Write a Mermaid type.
+- `NotShown` names a span, a moment or a callout that lies in no panel. Write a panel that shows it, or leave it out.
+- `NotBuilt` names an arrangement that this version of STM does not have, or reads and does not draw, as lanes. Write a
+  Mermaid type, which is a `gantt` for lanes.
 
 `stm render life.figure -o life.svg` draws the figure. `NoRoomForText` is a warning of the drawing: the text of an edge
 found no place and is left out. Make the text shorter, or take out an edge that says what another one says. `TooWide` is
@@ -258,4 +315,6 @@ tell apart.
 - **A stage that only says a process does not have it.** Leave the line out of the track, and its line passes the stage
   thin.
 - **An edge to a track's next stage.** The track joins its own stages.
+- **A lane for each thing that waits.** A lane is a place, such as the line or the oven, and a span in it says who is
+  there.
 - **A subject with no usual way, bent into a path.** Go back to the table, and write the Mermaid type.
