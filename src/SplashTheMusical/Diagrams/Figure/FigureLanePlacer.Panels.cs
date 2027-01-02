@@ -121,7 +121,8 @@ internal sealed partial class FigureLanePlacer
 
 		if (_strip?.StripPanel is { } strip)
 		{
-			(strip.Left, strip.Right) = (_plotLeft, x);
+			strip.Left = _plotLeft;
+			strip.Right = x;
 			var times = new List<double>();
 			_document.Strip!.Spans.ForEach(span => times.Add(span.Start));
 			_document.Strip.Spans.ForEach(span => times.Add(span.End ?? span.Start));

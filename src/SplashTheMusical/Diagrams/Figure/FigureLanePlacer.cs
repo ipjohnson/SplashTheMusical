@@ -89,7 +89,7 @@ internal sealed partial class FigureLanePlacer
 		_places = new FigurePlaces(FigureDirection.Down) { Lanes = _lanes };
 		_end = Math.Max(EndOf(document, time), time.Start + 1);
 		AddPanels();
-		if (document.Strip is { Spans.Count: > 0 } strip)
+		if (document.Strip is { } strip && strip.Spans.Count > 0)
 		{
 			_strip = new Lane(LaneOf(strip), 0) { StripPanel = HasPanels ? PanelOf(strip) : _panels[0] };
 			_all.Add(_strip);
@@ -122,7 +122,7 @@ internal sealed partial class FigureLanePlacer
 		}
 	}
 
-	private bool HasPanels => _document.Panels is { Panels.Count: > 0 };
+	private bool HasPanels => _document.Panels is { } panels && panels.Panels.Count > 0;
 
 	/// <summary>Places the lanes of a figure on its clock, as narrow as their texts have room.</summary>
 	public static FigurePlaces Place(FigureDocument document, FigureClock clock, DiagramRenderContext context)
@@ -132,7 +132,7 @@ internal sealed partial class FigureLanePlacer
 		ArgumentNullException.ThrowIfNull(context);
 		FigureLanePlacer? best = null;
 		ReadOnlySpan<double> widths = [640, 800, 960, 1120];
-		var shares = document.Panels is { Panels.Count: > 1 } ? 2 : 1;
+		var shares = document.Panels is { } panels && panels.Panels.Count > 1 ? 2 : 1;
 		foreach (var width in widths)
 		{
 			for (var share = 0; share < shares; share++)
@@ -175,7 +175,7 @@ internal sealed partial class FigureLanePlacer
 	private static List<double> Times(FigureDocument document)
 	{
 		var times = new List<double>();
-		if (document.Panels is not { Panels.Count: > 0 })
+		if (document.Panels is null || document.Panels.Panels.Count == 0)
 		{
 			foreach (var span in document.Strip?.Spans ?? [])
 			{

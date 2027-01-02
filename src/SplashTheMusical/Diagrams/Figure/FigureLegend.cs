@@ -146,7 +146,7 @@ internal static class FigureLegend
 				"stm-legend-torn")));
 		}
 
-		if (lanes?.Seams.Count > 0)
+		if (lanes is not null && lanes.Seams.Count > 0)
 		{
 			entries.Add(LegendEntry.Drawing(LeavesOutSays, ZigzagWidth, (svg, left, middle) => FigureLanesRenderer.Zigzag(
 				svg,

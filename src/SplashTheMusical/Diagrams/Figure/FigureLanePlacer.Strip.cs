@@ -130,9 +130,10 @@ internal sealed partial class FigureLanePlacer
 
 			for (var line = 0; line < (found ? bar.FlagLine : MostFlags); line++)
 			{
-				if (!placed.Exists(other => (other.FlagLine == line && other.FlagLeft < right + Clearance && left < other.FlagRight + Clearance)
-					|| (other.FlagLine < line && other.FlagLeft < bar.FlagX + MomentGap && bar.FlagX - MomentGap < other.FlagRight)
-					|| (other.FlagLine > line && left < other.FlagX + MomentGap && other.FlagX - MomentGap < right)))
+				var row = line;
+				if (!placed.Exists(other => (other.FlagLine == row && other.FlagLeft < right + Clearance && left < other.FlagRight + Clearance)
+					|| (other.FlagLine < row && other.FlagLeft < bar.FlagX + MomentGap && bar.FlagX - MomentGap < other.FlagRight)
+					|| (other.FlagLine > row && left < other.FlagX + MomentGap && other.FlagX - MomentGap < right)))
 				{
 					found = true;
 					(bar.FlagLine, bar.FlagLeft, bar.FlagRight, bar.Lines, bar.WordsX) = (line, left, right, lines, x);
