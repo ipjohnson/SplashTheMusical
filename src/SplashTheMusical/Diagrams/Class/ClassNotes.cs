@@ -33,7 +33,7 @@ internal static class ClassNotes
 	{
 		foreach (var statement in statements)
 		{
-			if (statement.Annotations.Count > 0 || statement is ClassDefinition { MemberAnnotations.Count: > 0 } || (statement is ClassNamespace space && Any(space.Statements)))
+			if (statement.Annotations.Count > 0 || statement is ClassDefinition { MemberAnnotations: { Count: > 0 } } || (statement is ClassNamespace space && Any(space.Statements)))
 			{
 				return true;
 			}

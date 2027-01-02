@@ -94,7 +94,7 @@ internal sealed class FramedPicture
 		}
 
 		var frame = DiagramFrame.Of(document.DiagramAnnotations, null, [], marks?.Texts ?? [], marks?.Unplaced ?? []);
-		return marks is { Texts.Count: > 0 } || frame.HasWords ? frame : null;
+		return (marks is not null && marks.Texts.Count > 0) || frame.HasWords ? frame : null;
 	}
 
 	/// <summary>
