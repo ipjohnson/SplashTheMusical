@@ -10,7 +10,7 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// <summary>
 /// A laid out flowchart: the size of the root <c>svg</c>, its viewBox, and the drawing mermaid.js's dagre renderer
 /// leaves, a <c>g.root</c> of clusters, edges, edge labels and nodes in which an extracted subgraph is a node holding a
-/// <c>g.root</c> of its own.
+/// <c>g.root</c> of its own. With <c>%% @view matrix</c> in an enhanced look it holds <see cref="Matrix"/> instead.
 /// </summary>
 public sealed class FlowchartLayout : DiagramLayout
 {
@@ -39,6 +39,9 @@ public sealed class FlowchartLayout : DiagramLayout
 	internal override IReadOnlyList<CssRule> ElementRules { get; }
 
 	internal FlowchartDrawing Root { get; }
+
+	/// <summary>The flowchart as a matrix, whose <see cref="Root"/> is empty, or <c>null</c>.</summary>
+	internal FlowchartMatrixDrawing? Matrix { get; init; }
 
 	internal FlowchartTitle? Title { get; }
 

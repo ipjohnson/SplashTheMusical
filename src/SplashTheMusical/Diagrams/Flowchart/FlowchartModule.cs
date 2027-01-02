@@ -16,6 +16,8 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// layered engine, its dagre renderer, <see cref="FlowchartDagre"/>, or a host's <see cref="ILayoutEngine"/>, as
 /// <see cref="GraphLayoutChoice"/> picks from the <c>layout</c> config, and <see cref="FlowchartRenderer"/> draws it.
 /// The <c>layout</c> <c>swimlane</c>, a swimlane diagram's default, is drawn by <see cref="Swimlane.SwimlaneDrawing"/>.
+/// In a look that enhances the type, <see cref="FlowchartMatrixLayoutStep"/> and <see cref="FlowchartMatrixRenderer"/> draw a
+/// flowchart with <c>%% @view matrix</c>.
 /// </summary>
 public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>
 {
@@ -91,6 +93,15 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	public override void Write(FlowchartDocument document, StringBuilder output) => FlowchartWriter.Write(document, output);
 
 	/// <summary>
+	/// Whether the flowchart is drawn as a matrix, which has the frame: its source asks for one, and has no <c>animation</c>
+	/// block to play.
+	/// </summary>
+	internal override bool DrawsFrame(MermaidDocument document, DiagramRenderContext context) =>
+		context.Look.Enhances(DiagramType)
+		&& FlowchartAnnotations.AsksForMatrix((FlowchartDocument)document) is not null
+		&& document.Animation is not { MarksStill: false, Duration: { Ticks: > 0 } };
+
+	/// <summary>
 	/// <c>flowRenderer-v3-unified.ts</c>'s <c>draw</c>: the layout data of the document, laid out with the engine
 	/// <see cref="GraphLayoutChoice"/> picks for the <c>layout</c> config and drawn, then <c>insertTitle</c> and
 	/// <c>setupViewPortForSVG</c>, which pads the drawing's box by <c>flowchart.diagramPadding</c> for the viewBox.
@@ -101,6 +112,16 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
+		if (DrawsFrame(document, context))
+		{
+			return LayoutAsMatrix(document, context);
+		}
+
+		if (context.Look.Enhances(DiagramType) && FlowchartAnnotations.AsksForMatrix(document) is { } view)
+		{
+			context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, "A matrix plays no animation yet, so the flowchart is drawn.", view.Line, view.ValueColumn) { Length = view.Value!.Length });
+		}
+
 		var layout = DiagramType == FlowchartElk ? GraphLayoutChoice.Elk : context.Config.Layout;
 		if (GraphLayoutChoice.HostEngine(layout, context) is { } host)
 		{
@@ -120,6 +141,32 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 
 		var engine = GraphDrawing.Choose(layout, context);
 		return engine is null ? LayoutWithDagre(document, context) : LayoutFromElk(document, context, engine);
+	}
+
+	/// <summary>The rows and columns of <c>%% @view matrix</c>, of the nodes and the edges the other layouts draw.</summary>
+	private FlowchartLayout LayoutAsMatrix(FlowchartDocument document, DiagramRenderContext context)
+	{
+		var (measure, nodes, edges, _) = Data(document, context);
+		if (GraphDrawing.HasParentCycle(nodes))
+		{
+			// The dagre port refuses the graph as graphlib's setParent does.
+			return LayoutWithDagre(document, context);
+		}
+
+		var matrix = FlowchartMatrixLayoutStep.Run(document, nodes, edges, context);
+		var (width, height) = (matrix.Frame.Width, matrix.Frame.Height);
+		return new FlowchartLayout(
+			width,
+			(context.Config.Flowchart.UseMaxWidth ?? false) ? null : height,
+			new SvgViewBox(0, 0, width, height),
+			new FlowchartDrawing(),
+			null,
+			Style(DiagramType, context.Config, measure),
+			[],
+			[])
+		{
+			Matrix = matrix,
+		};
 	}
 
 	/// <summary><c>draw</c> with the dagre layout.</summary>
@@ -273,6 +320,12 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
+		if (layout.Matrix is { } matrix)
+		{
+			FlowchartMatrixRenderer.Render(matrix, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			return;
+		}
+
 		FlowchartRenderer.Render(layout.Root, layout.Title, EdgeLabelBackground.InLook(layout.Style, context, layout.Root), svg, context.SvgId, context.Checkpoint, new FlowchartPictures(context), context.Styles, context.Animation, context.States, context.Messages);
 	}
 

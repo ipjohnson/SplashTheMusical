@@ -107,6 +107,11 @@ internal ref struct FlowchartParser
 			{
 				if (parser.ParseStart() && parser.Finish())
 				{
+					if (document.DiagramType != FlowchartModule.Swimlane)
+					{
+						FlowchartAnnotations.Read(source, context, document);
+					}
+
 					return document;
 				}
 

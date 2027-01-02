@@ -35,7 +35,6 @@ internal static class SharedAnnotations
 	internal static AnnotationWords? WordsOf(string diagramType) => diagramType switch
 	{
 		"info" => Of("An info diagram"),
-		"flowchart-v2" or "flowchart-elk" => Of("A flowchart", Own("view")),
 		"swimlane" => Of("A swimlane diagram"),
 		"stateDiagram" => Of("A state diagram"),
 		"classDiagram" => Of("A class diagram"),
@@ -64,8 +63,5 @@ internal static class SharedAnnotations
 		_ => null,
 	};
 
-	private static AnnotationWords Of(string subject, params AnnotationWord[] own) => new(subject, ["a statement"], own);
-
-	/// <summary>A word of the type's own list, which is about the whole diagram and whose value is not checked.</summary>
-	private static AnnotationWord Own(string name) => new(name, AnnotationValue.Unchecked, "", 1 << AnnotationWords.Diagram, repeats: true);
+	private static AnnotationWords Of(string subject) => new(subject, ["a statement"], []);
 }

@@ -5,8 +5,8 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// The look <c>stm</c>, which a host that names none gets, draws every type without an enhanced layout as the look
-/// <c>mermaid</c> does, and a treemap too, whose bars only <c>%% @view bars</c> asks for. The levels hold the look
-/// <c>mermaid</c> alone.
+/// <c>mermaid</c> does. So are a treemap, whose bars only <c>%% @view bars</c> asks for, and a flowchart, whose matrix only
+/// <c>%% @view matrix</c> does. The levels hold the look <c>mermaid</c> alone.
 /// </summary>
 public class DefaultLookTests
 {
@@ -25,7 +25,7 @@ public class DefaultLookTests
 			foreach (var name in cases.Where((_, i) => i % Math.Max(1, cases.Length / CasesPerFolder) == 0))
 			{
 				if (!host.TryParse(CorpusComparison.Source(CorpusCheck.CorpusRoot, name), out var document, out _)
-					|| (NotNull(document).DiagramType != "treemap" && StmDefaultLook.Instance.Options.Enhances(document!.DiagramType)))
+					|| (NotNull(document).DiagramType is not ("treemap" or "flowchart-v2" or "flowchart-elk") && StmDefaultLook.Instance.Options.Enhances(document!.DiagramType)))
 				{
 					continue;
 				}

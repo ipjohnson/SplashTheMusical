@@ -1,5 +1,6 @@
 using CsCheck;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Tests.Generation;
 
@@ -13,8 +14,8 @@ public class SharedAnnotationTests
 {
 	private const string FlowchartWords = "Its words are @view, @title, @subtitle, @source, @leftout, @look and @note.";
 
-	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph, the treemap and the figure read their own, and the others are STM's own types, which take none.
-	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "journey", "gitGraph", "treemap", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
+	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph, the treemap, the flowchart and the figure read their own, and the others are STM's own types, which take none.
+	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "journey", "gitGraph", "treemap", "flowchart-v2", "flowchart-elk", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
 
 	[VerifyTest]
 	public void EveryCoreModuleHasSharedWordsOrIsNamedHere() =>
@@ -209,6 +210,7 @@ public class SharedAnnotationAllocationTests
 		var document = Mermaid.Default.Parse(source);
 		var context = new DiagramParseContext("flowchart-v2", source.IndexOf("flowchart", StringComparison.Ordinal), ResourceLimits.Default, []);
 
+		Allocations.Measure(() => FlowchartAnnotations.Read(source, context, (FlowchartDocument)document)).Should().Be(0);
 		Allocations.Measure(() => SharedAnnotations.Read(source, context, document)).Should().Be(0);
 
 		context.Diagnostics.Should().BeEmpty();

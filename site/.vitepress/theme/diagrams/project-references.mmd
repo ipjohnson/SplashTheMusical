@@ -1,0 +1,39 @@
+%% @view matrix
+%% @subtitle Every project uses Common, and Loans and Members use each other.
+%% @source The project files of 4 January 2027
+flowchart LR
+    subgraph Platform
+        Mail --> Queue
+        Payments --> Queue & Storage
+        Queue --> Storage
+        Printing --> Queue
+        Login --> Storage
+        Common
+    end
+    subgraph Collection
+        Search --> Catalog & Index
+        Catalog --> Covers & Storage
+        Index --> Storage
+        Covers --> Storage
+        Imports --> Catalog & Index
+    end
+    subgraph Lending
+        Loans --> Members & Fines & Holds
+        Members -->|open loans| Loans
+        Members --> Mail
+        Fines --> Payments & Mail
+        Holds --> Catalog & Mail
+    end
+    Website --> Catalog & Loans & Members & Search & Login
+    Kiosk --> Loans & Catalog & Printing & Login
+    Staff[Staff desk] --> Loans & Members & Fines & Reports
+    Mobile[Mobile app] --> Website & Search
+    Reports --> Storage & Loans
+    Backup --> Storage
+    Audit --> Reports
+    Jobs --> Imports & Fines & Holds
+    Migrations --> Storage
+    Mail & Payments & Queue & Storage & Printing & Login --> Common
+    Search & Catalog & Index & Covers & Imports --> Common
+    Loans & Members & Fines & Holds --> Common
+    Website & Kiosk & Staff & Mobile & Reports & Backup & Audit & Jobs & Migrations --> Common

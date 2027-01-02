@@ -7,7 +7,8 @@ drawing. [The gantt chart](#the-gantt-charts-layout), [the sequence diagram](#th
 [the ER diagram](#the-er-diagrams-layout), [the XY chart](#the-xy-charts-layout),
 [the user journey](#the-user-journeys-layout) and [the git graph](#the-git-graphs-layout) have an enhanced layout, which
 draws a source's own statements, its comments and its animations, and which every look but `mermaid` draws. A treemap with
-`%% @view bars` is drawn as [sorted bars](#the-treemaps-bars) in the same looks. Around the picture of
+`%% @view bars` is drawn as [sorted bars](#the-treemaps-bars) in the same looks, and a flowchart with `%% @view matrix` as
+[a matrix](#the-flowcharts-matrix). Around the picture of
 [every other Mermaid type](#the-frame-of-the-other-types) stand the title, the subtitle, the notes and the sources of its
 comments. The section of each other type's layout says what it draws and whether a look turns it on, and
 [What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
@@ -17,8 +18,8 @@ ipjohnson/SplashTheMusical#1132 tracks it.
 ## Summary
 
 - **STM draws a Mermaid type in a layout that says more**, and it is the default. The types are the gantt chart, the
-  sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. A treemap is drawn as bars when its
-  source asks for them.
+  sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. A treemap is drawn as bars, and a
+  flowchart as a matrix, when its source asks for it.
 - **A comment adds a detail to the statement under it.** `%% @owner Ada` above a task says who does the task.
   mermaid.js strips comments, so the source draws in every Mermaid host.
 - **A comment never adds a part to the picture.** A picture that needs a part Mermaid has no statement for is a
@@ -104,7 +105,8 @@ Two rules follow from it:
 - **What Mermaid can say is written in Mermaid.** A participant that is a database is
   `participant D@{ "type": "database" }`, a finished task is `done`, and a commit's version is its `tag:`. No word
   repeats one of these.
-- **Flowcharts and state diagrams take only [the words of every type](#the-words-of-every-type).** An author who needs
+- **Flowcharts and state diagrams take only [the words of every type](#the-words-of-every-type).** For a flowchart
+  [`@view`](#flowchart) is one of them, which shows the same nodes and edges in another picture. An author who needs
   more for one of them has a figure.
 
 ## The comments
@@ -227,21 +229,22 @@ such a note gets a warning, and a write leaves it out, as [What is read now](#wh
 
 The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph
 read the annotations above their statements. For every other Mermaid type
-`src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram. The treemap's parser reads the same
-words, and it checks the value of `@view` too:
+`src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram. The parsers of the treemap and
+the flowchart read the same words, and they check the value of `@view` too:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
 |---|---|---|
 | `@title`, `@subtitle`, `@source`, `@leftout` and `@look`, anywhere | Kept above the keyword line | Kept above the keyword line |
 | `@note` above the keyword line | Kept | Kept |
 | `@note` above a statement | Kept above the statement, or above the keyword line for a setting | A warning says that it is not kept, and a write leaves it out |
-| One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | `@view` is kept above the keyword line, wherever it stands. A treemap's value is checked, and a flowchart's is not |
+| One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | `@view` is kept above the keyword line, wherever it stands. Its value is checked |
 | Any other word | A warning names the type's words. A write keeps the comment | A warning names the type's words. A write keeps the comment only when it stands above the keyword line |
 
 **What is drawn.** A word that is kept above the keyword line is drawn in [the frame](#the-frame) by every Mermaid type, in
 every look but `mermaid`. A type that has an enhanced layout draws the frame with it, and
 [the frame of the other types](#the-frame-of-the-other-types) stands around mermaid.js's drawing. `@look` picks the look.
-`@view` draws [a treemap's bars](#the-treemaps-bars), and nothing yet in a flowchart.
+`@view` draws [a treemap's bars](#the-treemaps-bars) and [a flowchart's matrix](#the-flowcharts-matrix). In every other type
+it is a warning that the type has no such word.
 
 STM's own types, [mockup](mockup.md), [openapi](openapi.md), [asyncapi](asyncapi.md), [jsonschema](json-schema.md),
 [avro](avro.md), [graphql](graphql.md), [protobuf](protobuf.md), [xsd](xsd.md), [wsdl](xsd.md#wsdl), [sql](sql.md) and the
@@ -548,6 +551,37 @@ title What fills the disk, in GB
 
 [The treemap's bars](#the-treemaps-bars) says what is drawn.
 
+### Flowchart
+
+A flowchart takes the words of [every type](#the-words-of-every-type), and one of them asks for another picture of it:
+
+| Word | Above | Value | It says |
+|---|---|---|---|
+| `@view` | The keyword line | `matrix` | Draw the edges as a matrix |
+
+```mermaid
+%% @view matrix
+%% @subtitle Loans and Members use each other.
+flowchart LR
+    subgraph Lending
+        Loans --> Members & Fines
+        Members -->|open loans| Loans
+    end
+    Website --> Loans & Members & Catalog
+    Fines --> Mail
+    Loans & Members & Fines & Catalog & Mail & Website --> Common
+```
+
+- **Write it when a graph has too many edges to follow.** A matrix shows at once what everything uses and which nodes use each
+  other, however many edges there are. A flowchart shows better which way one request takes.
+- **Without the word the source draws the flowchart.** The matrix is never the default.
+- **It is for 5 to 60 nodes.** With more than 60 a warning says so, and the flowchart is drawn. Fewer than 5 draw a matrix too,
+  which a flowchart shows better.
+- **Any other value is a warning**, and so is a missing one. The flowchart is drawn then.
+- **A swimlane diagram has no matrix**, though its statements are a flowchart's. `@view` is a warning in one.
+
+[The flowchart's matrix](#the-flowcharts-matrix) says what is drawn.
+
 ## The words shared with a figure
 
 A word in both languages has one meaning and one drawing. This table is the list, and [figure.md](figure.md) holds to
@@ -619,8 +653,8 @@ the words `@title`, `@subtitle`, `@note`, `@source` and `@leftout` for the whole
 
 - **It is for a look that enhances a type**, which is every look but `mermaid` and a host's look with no
   `EnhancedTypes`. A module that draws the frame itself says so in `DiagramModuleBase.DrawsFrame`. An ER diagram with
-  `look: handDrawn` has no enhanced layout, so it takes this frame too. So does a treemap without `%% @view bars`, and the
-  bars draw their own.
+  `look: handDrawn` has no enhanced layout, so it takes this frame too. So do a treemap without `%% @view bars` and a
+  flowchart without `%% @view matrix`, and the bars and the matrix draw their own.
 - **A diagram has one title.** With `@title` the frame has the title, and the type draws neither its own nor the room for
   it. `DiagramRenderContext.OwnTitle` gives a layout the title to draw. Without `@title` the type draws its own title in its
   picture, and the frame has none. The accessible title and description are the source's in both cases.
@@ -676,7 +710,8 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
   `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm`, every look a `LookDesign` makes, such as
   those of `StmLook.All`, and every `ColorSchemeLook` hold the types that are finished. They take them from
   `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt`, `sequence`, `er`,
-  `xychart`, `journey`, `gitGraph` and `treemap`. A treemap is the one type that also needs a comment, `%% @view bars`.
+  `xychart`, `journey`, `gitGraph`, `treemap`, `flowchart-v2` and `flowchart-elk`. A treemap also needs the comment
+  `%% @view bars`, and a flowchart `%% @view matrix`.
 - **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
   well. Until then a comment of the type is drawn only when it is one of
   [the frame's](#the-frame-of-the-other-types), and [What is read now](#what-is-read-now) says which comments are kept.
@@ -703,7 +738,8 @@ the frame's among them.
 
 The conformance levels, the fuzzing, the L4 rasters, the same-picture tests and the budgets name the look `mermaid`, as
 `StmFactsProvider.OracleLook` and `StmBenchmarks.Stm`. They go on comparing STM with mermaid.js. `DefaultLookTests`
-holds the look `stm` to the look `mermaid` in the types that have no enhanced layout, and in a treemap without `@view`.
+holds the look `stm` to the look `mermaid` in the types that have no enhanced layout, and in a treemap and a
+flowchart without `@view`.
 
 ## What a plain source gets
 
@@ -719,6 +755,7 @@ hold.
 | User journey | The scores as a curve over the sections |
 | Git graph | Branches as named rows, with commit labels that do not touch |
 | Treemap | mermaid.js's treemap. The bars need `%% @view bars` |
+| Flowchart | mermaid.js's flowchart. The matrix needs `%% @view matrix` |
 
 - **Nothing is guessed.** STM draws no owner, no phase and no reason that the source does not state. A relation whose
   column is not clear ends at the card.
@@ -1231,6 +1268,44 @@ change nothing.
 every treemap of the corpus as bars in every look. It fails when a text is cut, when one covers another text or a bar, when a
 text has too little contrast, when a bar is missing, is out of order or is not at its value, and when the bars of a group do not
 add up to its own. The unit tests do the same for random treemaps.
+
+### The flowchart's matrix
+
+`FlowchartMatrixLayoutStep` and `FlowchartMatrixRenderer` in `src/SplashTheMusical/Diagrams/Flowchart` draw a flowchart with
+[`%% @view matrix`](#flowchart), with the title and the frame's words. `FlowchartAnnotations` reads the comments. The nodes and
+the edges are those of `FlowchartData`, which the flowchart's own layouts draw, so both pictures of a source agree.
+
+- **Each node is a row and a column**, in the same order. A filled cell is an edge from the node of the row to the node of the
+  column. Several edges from one node to another are one cell.
+- **The nodes that point at others come first.** `FlowchartMatrixOrder` gives the order, so every edge that is on no cycle
+  lies above the diagonal. Where the edges leave a choice, the source's order stands.
+- **An edge below the diagonal closes a cycle and stands out.** Its cell and the names of its two nodes have the tone `ask`, and
+  the cell has a sign besides the colour. A node that points at itself has such a cell on the diagonal. In a cycle the order
+  keeps the edges that point back few.
+- **A subgraph is a band with its title**, and a subgraph in another stands further in. A band stays whole where the edges allow
+  it. Where a whole band would put an edge that closes no cycle below the diagonal, the band is parted, and its title stands
+  over each part.
+- **A subgraph that an edge ends at has a row of its own**, in the place of its title. So has an empty one. A collapsed subgraph
+  is one row.
+- **Each row and each column ends in the number of its filled cells.** The largest number under the columns is bold, which is the
+  node that most others use.
+- **A label has a numbered mark in its cell** and its text below the picture, under the names of the two nodes. The labels of
+  several edges between the same two nodes share a mark.
+- **An edge with no arrowhead is a hollow cell**, from the node that the source names first. An edge with two arrowheads fills
+  both cells, so it is a cycle of two. An invisible edge is left out.
+- **A legend explains the cells** that the picture has.
+- **A name wraps**, and none is cut. The names over the columns run upward.
+
+Shapes, the strokes of the edges, and the colours of `classDef`, `style` and `linkStyle` are left out. The sizes are the
+layout's own, and of the `flowchart` config only `useMaxWidth` has an effect.
+
+A matrix plays no animation yet. A source with an `animation` block draws the flowchart with its animation, and a warning says
+so.
+
+`FlowchartMatrixPicture` in the tests reads the rows, the columns and the cells from an SVG. `FlowchartMatrixTests` of the
+conformance project draws every flowchart of the corpus with up to 60 nodes as a matrix. It fails when a text is cut, when one
+covers another text or a cell, when a text has too little contrast, when a row, a cell or a count is missing or wrong, and when
+an edge that closes no cycle is below the diagonal. The unit tests do the same for random flowcharts.
 
 ## What was dropped, renamed and merged
 
