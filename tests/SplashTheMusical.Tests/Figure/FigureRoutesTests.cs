@@ -320,6 +320,15 @@ public class FigureRoutesTests
 		Problems(places => places.Routes.Add(Line((b.Right, b.MiddleY), (x.X, b.MiddleY)))).Should().Contain("the line of 'b -> x' runs along the line of 'm -> n'");
 		Problems(places => places.Routes.Add(Line((b.Right + 60, b.Y), (b.Right + 60, b.Bottom)))).Should().Contain("the line of 'b -> x' crosses the line of 'm -> n' with no gap between them");
 		Problems(places => places.Routes.Add(Line((b.Right + 9, b.Y), (b.Right + 20, b.Y + 9)))).Should().Contain("the line of 'm -> n' is neither level nor upright");
+
+		// The gap at the end of the upright line leaves a piece of no length on the level one.
+		Problems(places =>
+		{
+			var (middle, upright) = (b.Right + 60, Line((b.Right + 60, b.Y), (b.Right + 60, b.MiddleY)));
+			upright.Lines[0].Gaps.Add(new FigureGap(0, new(middle, b.MiddleY - 4), new(middle, b.MiddleY)));
+			places.Routes.Clear();
+			places.Routes.AddRange([Line((b.Right, b.MiddleY), (x.X, b.MiddleY)), upright]);
+		}).Should().BeEmpty();
 	}
 
 	/// <summary>Holds a layout to the shared check, and its lines to the edges: each has its arrows and texts, and no line has a loose end.</summary>
