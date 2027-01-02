@@ -122,16 +122,6 @@ internal sealed class FigureDocument : MermaidDocument
 	internal List<FigurePartNotDrawn> PartsNotDrawn()
 	{
 		var parts = new List<FigurePartNotDrawn>();
-		if (Strip is { } strip)
-		{
-			parts.Add(new FigurePartNotDrawn(FigureSyntax.Strip, strip.Line, strip.Column));
-		}
-
-		if (Panels is { } panels)
-		{
-			parts.Add(new FigurePartNotDrawn(FigureSyntax.Panels, panels.Line, panels.Column));
-		}
-
 		if (Counts.Count > 0)
 		{
 			parts.Add(new FigurePartNotDrawn(FigureSyntax.Count, Counts[0].Line, Counts[0].Column));

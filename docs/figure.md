@@ -8,13 +8,13 @@ ipjohnson/SplashTheMusical#1122 tracks it.
 [questions over outcomes](#questions-over-outcomes), [tracks](#tracks-on-shared-stages),
 [lanes on one clock](#lanes-on-one-clock), [a map](#a-map-with-a-route) or [blocks inside blocks](#nesting), in
 `src/SplashTheMusical/Diagrams/Figure`. It [lays them out](#the-layout) and [draws them](#what-a-render-draws) in every
-look and in both SVG outputs. The `strip`, the `panels:`, the `count` and the `callout` of lanes are not drawn yet: a
-render refuses a figure that has one, and `stm figure --check` gives the warning `NotBuilt` for each. The routes of a map
-place its groups, and their steps stand under it by number. The lines of the steps are not drawn yet. `FigureBuilder`
-there builds a figure with a path in code. `stm figure --reference` prints the language and `stm figure --check` the
-problems of a file, in `src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there
-[converts a flowchart](#from-a-flowchart). The skill `splashthemusical-figure` says when to write a figure and how.
-[corpus/figure](../corpus/figure/README.md) holds the figures that tests read.
+look and in both SVG outputs. The `count` and the `callout` of lanes are not drawn yet: a render refuses a figure that
+has one, and `stm figure --check` gives the warning `NotBuilt` for each. The routes of a map place its groups, and their
+steps stand under it by number. The lines of the steps are not drawn yet. `FigureBuilder` there builds a figure with a
+path in code. `stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
+`src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The skill
+`splashthemusical-figure` says when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds the
+figures that tests read.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
@@ -430,7 +430,7 @@ A figure has one arrangement, which its first line of the kind decides.
 | [A path with blocks beside it](#a-path-with-blocks-beside-it) | `path:`, with `left:`, `right:`, `row:` and `table:` | What is the usual way, and what happens off it? | A rule, which a spike drew two figures by |
 | [Questions over outcomes](#questions-over-outcomes) | `questions:` and `outcomes:`, with `trace` | Which case leads where? | A rule, which a spike drew one figure by |
 | [Tracks on shared stages](#tracks-on-shared-stages) | `stages:` and `track`, with `table:` | How do these processes differ, stage by stage? | A rule, which is [built](#the-layout) |
-| [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, which is [built](#lanes-and-their-clock) but for `strip`, `panels:`, `count` and `callout` |
+| [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, which is [built](#lanes-and-their-clock) but for `count` and `callout` |
 | [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | [A rule](#a-map-with-a-route), which is [built](#groups-and-parts). The lines of its routes are not drawn yet |
 | [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | A rule, which is [built](#chains-and-their-seam) |
 
@@ -700,7 +700,13 @@ callout 08:03 in The bar: One order too many: The two places are taken for the n
 callout Ben in The line: He waits 9 minutes for a drink that takes 4.
 ```
 
-STM does not draw the strip, the panels, the count and the callouts yet. This is what it draws of lanes, from
+STM does not draw the count and the callouts yet. This is what it draws of a strip and panels, from
+[corpus/figure/office-lift.figure](../corpus/figure/office-lift.figure), in the look `calm`.
+[In the look `midnight`](figure/office-lift-midnight.svg) it is dark.
+
+![STM's drawing of a day with one lift: a strip from 07:00 to 19:00 to scale, in which the two minutes when everyone arrives and everyone leaves are as thin as a line, a shade that widens from each of them to a panel of its two minutes with ticks every 20 seconds, the words "09:00 to 17:30, 8 h 30 min in which nobody waits long" between the panels over a zigzag through the lanes, and the lanes ground floor, the lift and fifth floor with what happens in each panel](figure/office-lift-calm.svg)
+
+This is what it draws of lanes with neither, from
 [corpus/figure/late-ferry.figure](../corpus/figure/late-ferry.figure), in the look `calm`.
 [In the look `midnight`](figure/late-ferry-midnight.svg) it is dark.
 
@@ -736,10 +742,12 @@ printers over half an hour.
   moment belongs to the whole lane, and not to one of its rows.
 - **`note:`** under a lane is a note beside it.
 - **`strip`** is one row over the lanes, to scale from its first start to its last end. It answers one question about
-  the whole time, and it has spans alone.
+  the whole time, and it has spans alone. Over panels it has a clock of its own with the ticks of `time`. Without panels it
+  stands on the clock of the lanes, so there is one scale.
 - **`panels:`** cut the clock into parts, each with a scale of its own. `break` says what is not drawn between two
   parts, and one is asked for where two panels have time between them. Without `panels:`, one scale runs through. What
-  no panel shows gets the warning `NotShown`.
+  no panel shows gets the warning `NotShown`. The ticks of `time` are not those of a panel, which has its own or lets the
+  drawing pick.
 - **`count`** draws how many spans of a lane run at each moment. STM counts them. `full at` is the level it points out,
   and the text after the name says what the level means.
 - **`callout`** names its place, which is a time or a span, and its lane. A span it names must stand once in that lane.
@@ -1379,6 +1387,16 @@ held to it, and so will be the cases of the other arrangements.
 - The text of a moment stands in its own lane, over the rows when it leads up or nowhere and under them when it leads
   down, beside its line and where no other line runs.
 - The clock is 640 wide, or 800, 960 or 1,120 when fewer texts then stand under the picture.
+- **A panel is a clock of its own**, and the lanes run through all of them. It is at least 240 wide. The panels are equally
+  wide, or as wide as their fullest rows need when fewer texts then stand under the picture. A span has a bar with its name
+  in each panel that shows it, and its other texts stand once, at the widest of them.
+- **A change of scale is marked.** The header of a panel says its times, its length and how many times as wide as the strip
+  it is drawn. Between two panels stand the times that are left out and the words of `break`, over a zigzag through the
+  lanes. Where no time is left out, "the scale changes" stands there, and nothing when both have one scale.
+- **A shade leads from the strip to each panel**, from a line under the part that the two share. When the strip is the
+  shorter of the two, the shade narrows to its times in the panel. A panel that shares no time with the strip has none.
+- **The words of a part of the strip** stand in it, or over it beside a line from the part, in at most four lines over each
+  other, or else under the picture.
 
 ### Groups and parts
 
@@ -1438,7 +1456,8 @@ of its own to go back to. The look gives the colours and the font:
 - **Tracks have a thin rule between two rows**, which has a gap where a text of an edge stands on it. The legend ends
   with "Thin line: the track does not have this stage" when a track passes one.
 - **A span is a bar with the fill, the outline and the sign of its role's tone.** A wait is hatched where no text stands.
-  What runs on past the clock has a torn edge, and so have the bands of a clock with no end. The legend explains both.
+  What runs on past the clock has a torn edge, and so have the bands of a clock with no end. A bar that goes on outside
+  its panel is torn at that side. The legend explains both, and the zigzag between two panels.
   A moment that leads nowhere is a diamond over its lane. `ClockBar` draws the bars of the gantt chart too.
 - **An edge with a kind has its tone's line, dash and sign**, and its text is a chip with the tone's fill. The text of an
   ordinary edge has no fill. A chip leaves a little room at each side of its text, because a font STM has no width table

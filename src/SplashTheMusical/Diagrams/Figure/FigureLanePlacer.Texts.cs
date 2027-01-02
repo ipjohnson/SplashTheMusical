@@ -37,11 +37,14 @@ internal sealed partial class FigureLanePlacer
 	/// <summary>The part of a name's width that is left free, for a font that draws it wider than STM measures it.</summary>
 	private const double Slack = 1.05;
 
-	private Bar Measure(FigureSpan span, int index)
+	/// <summary>The first bar of each span that has a number, in the order of the numbers.</summary>
+	private readonly List<Bar> _numbered = [];
+
+	private Bar Measure(FigureSpan span, int index, Panel panel)
 	{
 		var block = span.Block;
 		var tone = FigureTones.OfRole(_document, FigureTones.RoleOf(block));
-		var bar = new Bar(span, index, tone, _texts.Wrap(FigureTextKind.Span, FigureTexts.Runs(block.Names), double.PositiveInfinity))
+		var bar = new Bar(span, index, panel, tone, _texts.Wrap(FigureTextKind.Span, FigureTexts.Runs(block.Names), double.PositiveInfinity))
 		{
 			SignRoom = _tones[tone].Sign == ToneSign.None ? 0 : FigureTones.SignRoom,
 		};
@@ -90,7 +93,7 @@ internal sealed partial class FigureLanePlacer
 
 	/// <summary>The width of a bar that its texts may take.</summary>
 	private static double InnerWidth(Bar bar, double width) =>
-		width - (2 * BarPadding) - (bar.Span.Block.Wait ? HatchRoom : 0) - (bar.Span.End is null ? ClockBar.ToothDepth : 0);
+		width - (2 * BarPadding) - (bar.Span.Block.Wait ? HatchRoom : 0) - (bar.IsCutAtEnd ? ClockBar.ToothDepth : 0) - (bar.IsCutAtStart ? ClockBar.ToothDepth : 0);
 
 	private void PlaceTexts(Row row)
 	{
@@ -101,9 +104,9 @@ internal sealed partial class FigureLanePlacer
 			bar.TextsEnd = bar.Right;
 			bar.HatchFrom = bar.Left;
 			var from = bar.Right + TextGap;
-			var right = i + 1 < row.Bars.Count ? row.Bars[i + 1].Left : _plotRight;
+			var right = i + 1 < row.Bars.Count && ReferenceEquals(row.Bars[i + 1].Panel, bar.Panel) ? row.Bars[i + 1].Left : bar.Panel.Right;
 			var room = FirstLine(row, from, right) - Clearance - from;
-			var left = i > 0 ? row.Bars[i - 1].TextsEnd : _plotLeft;
+			var left = i > 0 && ReferenceEquals(row.Bars[i - 1].Panel, bar.Panel) ? row.Bars[i - 1].TextsEnd : bar.Panel.Left;
 			PlaceTexts(row, bar, left, room);
 		}
 	}
@@ -113,21 +116,15 @@ internal sealed partial class FigureLanePlacer
 	private void PlaceTexts(Row row, Bar bar, double left, double room)
 	{
 		var (from, inner) = (bar.Right + TextGap, InnerWidth(bar, bar.Right - bar.Left));
-		if (bar.HeadRoom <= inner)
+		PlaceInside(bar, inner);
+		if (bar.HoldsName)
 		{
-			(bar.HoldsName, bar.NameX) = (true, bar.Left + BarPadding);
-			bar.HatchFrom = bar.NameX + bar.HeadRoom + BarPadding;
-			if (bar.Words.Count == 0)
+			if (bar.HoldsWords || bar.Words.Count == 0)
 			{
 				return;
 			}
 
-			if (Wrapped(bar, Math.Min(inner, WidestInside) / Slack, MostLines - 1) is { } inside)
-			{
-				(bar.HoldsWords, bar.WordsX, bar.Lines) = (true, bar.NameX, inside);
-				bar.HatchFrom = Math.Max(bar.HatchFrom, bar.NameX + (Widest(inside) * Slack) + BarPadding);
-			}
-			else if (Wrapped(bar, Math.Min(room, WidestBeside) / Slack, MostLines) is { } beside)
+			if (Wrapped(bar, Math.Min(room, WidestBeside) / Slack, MostLines) is { } beside)
 			{
 				(bar.WordsX, bar.Lines) = (from, beside);
 				bar.TextsEnd = from + (Widest(beside) * Slack);
@@ -178,7 +175,7 @@ internal sealed partial class FigureLanePlacer
 		if (bar.Marks.Count == 0 && _texts.WidestWord(FigureTextKind.Span, names) <= narrow
 			&& _texts.Wrap(FigureTextKind.Span, names, narrow) is { } lines && lines.Lines.Count <= MostLines)
 		{
-			(bar.HoldsName, bar.NameX, bar.Name) = (true, bar.Left + BarPadding, lines);
+			(bar.HoldsName, bar.NameX, bar.Name) = (true, bar.TextsLeft, lines);
 			bar.HatchFrom = bar.NameX + bar.SignRoom + (lines.Width * Slack) + BarPadding;
 			if (bar.Words.Count > 0)
 			{
@@ -202,6 +199,23 @@ internal sealed partial class FigureLanePlacer
 
 		bar.HasName = false;
 		PutNumberNear(row, bar, left, room, isInBar: true);
+	}
+
+	/// <summary>Puts the name in the bar when it has room there, and then the other texts under it.</summary>
+	private void PlaceInside(Bar bar, double inner)
+	{
+		if (bar.HeadRoom > inner)
+		{
+			return;
+		}
+
+		(bar.HoldsName, bar.NameX) = (true, bar.TextsLeft);
+		bar.HatchFrom = bar.NameX + bar.HeadRoom + BarPadding;
+		if (bar.Words.Count > 0 && Wrapped(bar, Math.Min(inner, WidestInside) / Slack, MostLines - 1) is { } inside)
+		{
+			(bar.HoldsWords, bar.WordsX, bar.Lines) = (true, bar.NameX, inside);
+			bar.HatchFrom = Math.Max(bar.HatchFrom, bar.NameX + (Widest(inside) * Slack) + BarPadding);
+		}
 	}
 
 	/// <summary>The sentence, the rows and the notes of a span in lines of a width, or <c>null</c> when they take more lines or a word is wider.</summary>
@@ -287,7 +301,7 @@ internal sealed partial class FigureLanePlacer
 		}
 
 		// A line of a moment may end at the bar from each side, so the number moves beside it, and gets a gap in it at last.
-		var middle = Math.Clamp((bar.Left + bar.Right) / 2, _plotLeft + (_markWidth / 2), _plotRight - (_markWidth / 2));
+		var middle = Math.Clamp((bar.Left + bar.Right) / 2, bar.Panel.Left + (_markWidth / 2), bar.Panel.Right - (_markWidth / 2));
 		ReadOnlySpan<double> beside = [0, -_markWidth, _markWidth];
 		for (var line = 1; ; line++)
 		{
@@ -296,7 +310,7 @@ internal sealed partial class FigureLanePlacer
 				foreach (var offset in beside)
 				{
 					var (at, x) = (side == 0 ? line : -line, middle + offset);
-					if (x - (_markWidth / 2) < _plotLeft || x + (_markWidth / 2) > _plotRight || !IsFree(row, at, x))
+					if (x - (_markWidth / 2) < bar.Panel.Left || x + (_markWidth / 2) > bar.Panel.Right || (side == 0 && bar.Panel.IsStrip) || !IsFree(row, at, x))
 					{
 						continue;
 					}
@@ -317,7 +331,9 @@ internal sealed partial class FigureLanePlacer
 		}
 
 		var at = row.At + (line > 0 ? 2 * Edge : -2 * Edge);
-		return Math.Abs(line) > NumberLines || !_moments.Exists(moment => moment.Low < at && moment.High > at && Math.Abs(moment.X - x) < (_markWidth / 2) + 2);
+		return Math.Abs(line) > NumberLines
+			|| (!_moments.Exists(moment => moment.Low < at && moment.High > at && Math.Abs(moment.X - x) < (_markWidth / 2) + 2)
+				&& !row.Bars.Exists(bar => bar.IsAbove && Math.Abs(bar.FlagX - x) < (_markWidth / 2) + 2));
 	}
 
 	private void PutNumber(Row row, Bar bar, int line, double middle)
@@ -327,19 +343,41 @@ internal sealed partial class FigureLanePlacer
 		bar.NumberLine = line;
 	}
 
+	/// <summary>Puts a number at a bar. The bars of one span have one number, because its texts stand once under the picture.</summary>
 	private void PutNumber(Bar bar, double x, bool inBar)
 	{
-		_lanes.Notes.Add(NoteOf(bar));
 		_faults++;
-		(bar.Number, bar.NumberX, bar.NumberInBar) = (_lanes.Notes.Count, x, inBar);
+		var index = _numbered.FindIndex(other => ReferenceEquals(other.Span, bar.Span));
+		if (index < 0)
+		{
+			index = _numbered.Count;
+			_numbered.Add(bar);
+			_lanes.Notes.Add(NoteOf(bar.Span, hasName: bar.HasName, hasWords: bar.Words.Count > 0));
+		}
+		else
+		{
+			var (hasName, hasWords) = (true, false);
+			foreach (var other in bar.Row!.Bars)
+			{
+				if (ReferenceEquals(other.Span, bar.Span) && (other.Number > 0 || ReferenceEquals(other, bar)))
+				{
+					(hasName, hasWords) = (hasName && other.HasName, hasWords || other.Words.Count > 0);
+				}
+			}
+
+			_lanes.Notes[index] = NoteOf(bar.Span, hasName, hasWords);
+		}
+
+		(bar.Number, bar.NumberX, bar.NumberInBar) = (index + 1, x, inBar);
 	}
 
 	/// <summary>What stands under the picture of a span: its texts, after its role and its times when its name has no room either.</summary>
-	private FrameNote NoteOf(Bar bar)
+	/// <param name="hasWords">Whether its texts stand there, and not at another bar of the span.</param>
+	private FrameNote NoteOf(FigureSpan span, bool hasName, bool hasWords)
 	{
-		var block = bar.Span.Block;
+		var block = span.Block;
 		var parts = new List<string>();
-		if (!bar.HasName)
+		if (!hasName)
 		{
 			var says = new List<string>(block.Marks);
 			if (FigureTones.RoleOf(block) is { } role)
@@ -347,21 +385,25 @@ internal sealed partial class FigureLanePlacer
 				says.Insert(0, role);
 			}
 
-			says.Add(bar.Span.End is { } end ? $"{_time.Shown(bar.Span.Start)} to {_time.Shown(end, bar.Span.Start)}" : $"from {_time.Shown(bar.Span.Start)} on");
+			says.Add(span.End is { } end ? $"{_time.Shown(span.Start)} to {_time.Shown(end, span.Start)}" : $"from {_time.Shown(span.Start)} on");
 			parts.Add(string.Join(", ", says));
 		}
 
-		if (!string.IsNullOrWhiteSpace(block.Sentence))
+		if (hasWords)
 		{
-			parts.Add(block.Sentence);
+			if (!string.IsNullOrWhiteSpace(block.Sentence))
+			{
+				parts.Add(block.Sentence);
+			}
+
+			foreach (var row in block.Rows)
+			{
+				parts.Add(row.Heading is { } heading ? $"{heading}: {row.Text}" : row.Text);
+			}
+
+			parts.AddRange(block.Notes);
 		}
 
-		foreach (var row in block.Rows)
-		{
-			parts.Add(row.Heading is { } heading ? $"{heading}: {row.Text}" : row.Text);
-		}
-
-		parts.AddRange(block.Notes);
 		var name = block.Names[0];
 		return new FrameNote(string.Join("<br/>", parts), name.Code ? $"`{name.Text}`" : name.Text);
 	}
@@ -371,12 +413,20 @@ internal sealed partial class FigureLanePlacer
 	{
 		var box = new FigureBox(bar.Left, row.Middle - (row.BarHeight / 2), bar.Right - bar.Left, row.BarHeight);
 		bar.Box = box;
-		var drawn = new FigureLaneBar(bar.Span, bar.Tone, box) { HoldsName = bar.HoldsName, HoldsWords = bar.HoldsWords, HatchFrom = Math.Min(bar.HatchFrom, bar.Right) };
+		var drawn = new FigureLaneBar(bar.Span, bar.Tone, box)
+		{
+			HoldsName = bar.HoldsName,
+			HoldsWords = bar.HoldsWords,
+			HatchFrom = Math.Min(bar.HatchFrom, bar.Right),
+			IsTornAtStart = bar.IsCutAtStart,
+			IsTornAtEnd = bar.IsCutAtEnd,
+		};
 		_lanes.Bars.Add(drawn);
 		var middle = row.Middle;
+		var besideTop = bar.IsAbove ? bar.Row!.Top - (row.Over * NumberRow) - bar.AboveFrom - bar.BesideHeight : Math.Round(row.Middle - (bar.BesideHeight / 2));
 		if (bar.HasName)
 		{
-			var y = Math.Round(row.Middle - ((bar.HoldsName ? bar.InnerHeight : bar.BesideHeight) / 2));
+			var y = bar.HoldsName ? Math.Round(row.Middle - (bar.InnerHeight / 2)) : besideTop;
 			y += (bar.HeadHeight - bar.Name.Height) / 2;
 			middle = y + (bar.Name.LineHeight / 2);
 			if (bar.SignRoom > 0)
@@ -395,7 +445,7 @@ internal sealed partial class FigureLanePlacer
 		}
 
 		var isUnderName = bar.HoldsName == bar.HoldsWords;
-		var top = Math.Round(row.Middle - ((bar.HoldsWords ? bar.InnerHeight : bar.BesideHeight) / 2)) + (isUnderName && bar.HasName ? bar.HeadHeight : 0);
+		var top = (bar.HoldsWords ? Math.Round(row.Middle - (bar.InnerHeight / 2)) : besideTop) + (isUnderName && bar.HasName ? bar.HeadHeight : 0);
 		foreach (var lines in bar.Lines)
 		{
 			drawn.Labels.Add(new FigureLabel(lines, bar.WordsX, top));
@@ -413,10 +463,18 @@ internal sealed partial class FigureLanePlacer
 		}
 	}
 
-	/// <summary>A span with what is known of its bar and its texts.</summary>
-	private sealed class Bar(FigureSpan span, int index, DiagramTone tone, FigureLines name)
+	/// <summary>A span in a panel with what is known of its bar and its texts.</summary>
+	private sealed class Bar(FigureSpan span, int index, Panel panel, DiagramTone tone, FigureLines name)
 	{
 		public FigureSpan Span { get; } = span;
+
+		public Panel Panel { get; } = panel;
+
+		/// <summary>Whether the span starts before its panel does, so that the bar is torn at its left.</summary>
+		public bool IsCutAtStart { get; } = panel.IsPart && span.Start < panel.Start;
+
+		/// <summary>Whether the span goes on past its panel or past the clock, so that the bar is torn at its right.</summary>
+		public bool IsCutAtEnd { get; } = span.End is not { } end || (panel.IsPart && end > panel.End);
 
 		/// <summary>The place of the span in its row of the source.</summary>
 		public int Index { get; } = index;
@@ -444,7 +502,27 @@ internal sealed partial class FigureLanePlacer
 
 		public double Right { get; set; }
 
+		/// <summary>The left of the texts in the bar.</summary>
+		public double TextsLeft => Left + BarPadding + (IsCutAtStart ? ClockBar.ToothDepth : 0);
+
 		public FigureBox Box { get; set; }
+
+		/// <summary>Whether the texts that the bar does not hold stand over it, as those of the strip do.</summary>
+		public bool IsAbove { get; set; }
+
+		/// <summary>The distance between the row and the bottom of the texts over it.</summary>
+		public double AboveFrom { get; set; }
+
+		/// <summary>Where the line from a part of the strip to its texts stands.</summary>
+		public double FlagX { get; set; }
+
+		/// <summary>The line of texts over the strip, from the one nearest to it.</summary>
+		public int FlagLine { get; set; }
+
+		/// <summary>The left of the texts and their line.</summary>
+		public double FlagLeft { get; set; }
+
+		public double FlagRight { get; set; }
 
 		/// <summary>Whether the name stands in the bar or beside it, and not under the picture.</summary>
 		public bool HasName { get; set; } = true;

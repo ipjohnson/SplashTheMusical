@@ -1,0 +1,45 @@
+figure Why the lift is slow for two minutes of the day
+subtitle: One lift in an office of five floors, from the first key to the last.
+
+role riding = active: the lift carries someone
+role empty = muted: the lift moves with nobody in it
+role calm = good: a lift comes within 20 s
+role busy = fail: the line is longer than one ride takes
+kind opens = good: the door opens there
+
+time 07:00 .. 19:00, tick 1 h
+
+strip The whole day: How long people wait for the lift
+  few come [calm] 07:00 .. 08:58: 9 rides
+  everyone arrives [busy] .. 09:00: 2 min, with 14 people
+  one ride at a time [calm] .. 17:30: 8 h 30 min, with 61 rides
+  everyone leaves [busy] .. 17:32: 2 min, with 17 people
+  the last ones [calm] .. 19:00: 11 rides
+
+panels: The two busy minutes
+  08:58 .. 09:00, tick 20 s: The day starts at nine
+  break: 8 h 30 min in which nobody waits long
+  17:30 .. 17:32, tick 20 s: The day ends at half past five
+
+lane Ground floor: Two can wait at the door and not see the line
+  six people [wait] 08:58:05 .. 08:58:20
+  eight people [wait] 08:58:30 .. 08:59:35: They come while the lift is up.
+  at 17:31:25: the first ones are out
+lane The lift: Holds eight
+  up [riding] 08:58:20 .. 08:58:55: Stops at 3 and 5.
+  down [empty] .. 08:59:35
+  up [riding] .. 09:00
+  up [empty] 17:30:10 .. 17:30:40
+  down [riding] .. 17:31:20: Stops at 3.
+  up [empty] .. 17:31:50
+  down [riding] .. 17:32
+  opens at 08:59:35 -> Ground floor: the lift is back
+  opens at 17:30:40 -> Fifth floor: eight get in
+lane Fifth floor: Most desks are here
+  nine people [wait] 17:30:05 .. 17:30:40
+  eight more [wait] 17:30:50 .. 17:31:50
+  at 08:58:55: the first ones sit down
+
+notes:
+  What would help: The lift could wait on the fifth floor from a quarter past five on.
+leftout: The stairs, which 12 people take

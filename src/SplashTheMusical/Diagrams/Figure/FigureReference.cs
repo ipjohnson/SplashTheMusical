@@ -275,10 +275,10 @@ internal static class FigureReference
 			Write a figure to explain how something goes from a start to an end when one way is the usual one and other things
 			happen off it, as in a life cycle: that is a path. Write one too for which case leads where: those are questions
 			over their outcomes. Write one to compare processes stage by stage: those are tracks. Write one for how things on one
-			clock hold each other up: those are lanes. STM does not draw their strip, panels:, count and callout yet, so leave
-			those out. And write one for what sits inside what when one thing sits in two others at once: that is a nest.
-			Otherwise write a Mermaid type: stateDiagram-v2 for what goes round between its states and never ends, such as a
-			lock, sequenceDiagram for messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts.
+			clock hold each other up: those are lanes. STM does not draw their count and callout yet, so leave those out. And
+			write one for what sits inside what when one thing sits in two others at once: that is a nest. Otherwise write a
+			Mermaid type: stateDiagram-v2 for what goes round between its states and never ends, such as a lock, sequenceDiagram
+			for messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts.
 			A map: shows a system's parts too. STM draws them and lists each route's steps, without lines yet.
 
 			Write what things mean, with no colour, size or position. STM places and draws them.

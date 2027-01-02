@@ -102,8 +102,8 @@ internal static class FigureLayoutCheck
 			for (var i = 0; i < held.Count; i++)
 			{
 				var (name, box) = held[i];
-				var end = bar.Span.Block.Wait ? bar.HatchFrom : bar.Span.End is null ? bar.Box.Right - ClockBar.ToothDepth : bar.Box.Right;
-				if (box.X < bar.Box.X || box.Right > end || box.Y < bar.Box.Y || box.Bottom > bar.Box.Bottom)
+				var end = bar.Span.Block.Wait ? bar.HatchFrom : bar.IsTornAtEnd ? bar.Box.Right - ClockBar.ToothDepth : bar.Box.Right;
+				if (box.X < bar.Box.X + (bar.IsTornAtStart ? ClockBar.ToothDepth : 0) || box.Right > end || box.Y < bar.Box.Y || box.Bottom > bar.Box.Bottom)
 				{
 					problems.Add($"{name} leaves the room in the bar '{bar.Span.Name}'");
 				}
@@ -126,7 +126,20 @@ internal static class FigureLayoutCheck
 		foreach (var piece in lanes.Grid.SelectMany(line => line.Pieces()))
 		{
 			var box = new FigureBox(piece[0].X, piece[0].Y, 0, piece[1].Y - piece[0].Y);
-			problems.AddRange(texts.Where(text => Overlap(text.Item2, box)).Select(text => $"{text.Item1} covers a line of the clock"));
+			problems.AddRange(texts.Where(text => Overlap(text.Item2, box)).Select(text => $"{text.Item1}, from {text.Item2.X} to {text.Item2.Right} at {text.Item2.Y}, covers the line of the clock at {box.X} from {box.Y} to {box.Bottom}"));
+		}
+
+		// Nothing stands between two panels but the words over the zigzag, and nothing on a shade or the line at its start.
+		var parts = texts.Concat(lanes.Bars.Select(bar => ($"the bar '{bar.Span.Name}'", bar.Box))).ToList();
+		var free = lanes.Seams.Select(seam => ("a zigzag", new FigureBox(seam.X - FigureLanesRenderer.ZigzagApart, seam.Top, 2 * FigureLanesRenderer.ZigzagApart, seam.Bottom - seam.Top)))
+			.Concat(lanes.Lenses.Select(lens => ("the line under the strip", lens)))
+			.Concat(lanes.Shades.Select(shade => ("a shade", new FigureBox(Math.Min(shade.FromLeft, shade.ToLeft), shade.Top, Math.Max(shade.FromRight, shade.ToRight) - Math.Min(shade.FromLeft, shade.ToLeft), shade.Bottom - shade.Top))))
+			.ToList();
+		problems.AddRange(free.SelectMany(mark => parts.Where(part => Overlap(part.Item2, mark.Item2)).Select(part => $"{part.Item1} covers {mark.Item1}")));
+		for (var i = 1; i < lanes.Headers.Count; i++)
+		{
+			var (from, to) = (lanes.Headers[i - 1].Right, lanes.Headers[i].X);
+			problems.AddRange(parts.Where(part => part.Item2.Y > lanes.Headers[i].Bottom && part.Item2.X < to - Slack && part.Item2.Right > from + Slack).Select(part => $"{part.Item1} leaves its panel"));
 		}
 
 		return problems;
@@ -512,6 +525,12 @@ internal static class FigureLayoutCheck
 		{
 			net++;
 			Add("the line to what stands beside a stage", way.Points);
+		}
+
+		foreach (var flag in places.Lanes?.Flags ?? [])
+		{
+			net++;
+			flag.Pieces().ForEach(piece => Add("the line of a part of the strip", piece));
 		}
 
 		foreach (var stub in places.Stubs)

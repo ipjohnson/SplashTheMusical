@@ -330,12 +330,10 @@ public class FigureLanesTests
 	}
 
 	[VerifyTest]
-	[Row("strip S:\n  a 1 .. 2\n", "'strip'")]
-	[Row("panels:\n  0 .. 9\n", "'panels'")]
 	[Row("count N:\n  of: A\n", "'count'")]
 	[Row("callout 5 in A: late\n", "'callout'")]
-	[Row("callout 5 in A: late\npanels:\n  0 .. 9\n", "'panels' and 'callout'")]
-	[Row("callout 5 in A: late\ncount N:\n  of: A\npanels:\n  0 .. 9\nstrip S:\n  a 1 .. 2\n", "'strip', 'panels', 'count' and 'callout'")]
+	[Row("callout 5 in A: late\npanels:\n  0 .. 9\n", "'callout'")]
+	[Row("callout 5 in A: late\ncount N:\n  of: A\npanels:\n  0 .. 9\nstrip S:\n  a 1 .. 2\n", "'count' and 'callout'")]
 	public void ARenderRefusesAFigureWithAPartThatIsNotDrawnYet(string parts, string named)
 	{
 		const string Lanes = "figure\ntime 0 .. 9 min\nlane A\n  a 1 .. 2\n";

@@ -7,7 +7,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// The legend of a figure: the roles, the point, the marks and the kinds that it uses, each in the order of the source's
 /// definitions and then of the ones STM knows, and the shapes of a map's parts after the roles. The dashed outline of a
 /// block that outlives its holder comes after the marks. Last is the line of a track past a stage that it does not have,
-/// or the torn edge of what runs on past the clock.
+/// or the torn edge of what runs on past the clock or its panel, and the zigzag between two panels.
 /// </summary>
 /// <remarks>
 /// A traced case adds how the answers that were asked and those that were not are drawn.
@@ -22,9 +22,12 @@ internal static class FigureLegend
 	private const string PointSays = "a rule with more than one answer";
 	private const string PassingSays = "Thin line: the track does not have this stage";
 	private const string RunsOnSays = "Torn edge: runs on past the end of the picture";
+	private const string RunsOnInPanelsSays = "Torn edge: goes on past its panel";
+	private const string LeavesOutSays = "Zigzag: time is left out or the scale changes";
 	private const double PassingWidth = 28;
 	private const double TornWidth = 28;
 	private const double TornHeight = 14;
+	private const double ZigzagWidth = FigureLanesRenderer.ZigzagApart + (2 * FigureLanesRenderer.ZigzagDepth) + 1;
 	private const double OutlivesWidth = 28;
 	private const double OutlivesHeight = 16;
 	private const double NumberRadius = 6;
@@ -32,19 +35,20 @@ internal static class FigureLegend
 
 	/// <param name="places">The places of a figure with questions, or <c>null</c>.</param>
 	/// <param name="passes">Whether the line of a track passes a stage that the track does not have.</param>
-	public static List<LegendEntry> Of(FigureDocument document, DiagramTones tones, FigureColors colors, FigureQuestionsPlaces? places = null, bool passes = false)
+	/// <param name="drawn">The places of the figure, of whose lanes only what a panel shows is used.</param>
+	public static List<LegendEntry> Of(FigureDocument document, DiagramTones tones, FigureColors colors, FigureQuestionsPlaces? places = null, bool passes = false, FigurePlaces? drawn = null)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(tones);
 		ArgumentNullException.ThrowIfNull(colors);
-		var plain = colors[DiagramTone.Plain];
+		var (plain, lanes) = (colors[DiagramTone.Plain], drawn?.Lanes);
 		var entries = new List<LegendEntry>();
 
 		// The value of a role says whether all its blocks are ends, which are pills.
 		var roles = new Dictionary<string, bool>(StringComparer.Ordinal);
 		var marks = new HashSet<string>(StringComparer.Ordinal);
 		var mapped = document.Map?.Blocks() ?? [];
-		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, document.Outcomes?.Blocks, StationsOf(document), SpansOf(document), mapped, FigureChains.Blocks(document.Nests) })
+		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, document.Outcomes?.Blocks, StationsOf(document), lanes?.Bars.ConvertAll(static bar => bar.Span.Block), mapped, FigureChains.Blocks(document.Nests) })
 		{
 			foreach (var block in blocks ?? [])
 			{
@@ -106,7 +110,10 @@ internal static class FigureLegend
 		document.Left?.Edges.ForEach(edge => AddKind(edge.Kind));
 		document.Right?.Edges.ForEach(edge => AddKind(edge.Kind));
 		document.Tracks.ForEach(track => track.Edges.ForEach(edge => AddKind(edge.Kind)));
-		document.Lanes.ForEach(lane => lane.Moments.ForEach(moment => AddKind(moment.Kind)));
+		if (lanes is not null)
+		{
+			drawn?.Routes.ForEach(route => AddKind(route.Edge.Kind));
+		}
 
 		foreach (var (name, words) in Used(document.Kinds, FigureSyntax.KnownKindTable, kinds.Contains))
 		{
@@ -127,9 +134,9 @@ internal static class FigureLegend
 			}));
 		}
 
-		if (document.Clock is { } clock && (clock.End is null || SpansRunOn(document)))
+		if (lanes is not null && (lanes.RunsOn || lanes.Bars.Exists(static bar => bar.IsTornAtStart || bar.IsTornAtEnd)))
 		{
-			entries.Add(LegendEntry.Drawing(RunsOnSays, TornWidth, (svg, left, middle) => ClockBar.WriteTorn(
+			entries.Add(LegendEntry.Drawing(lanes.Headers.Count > 0 ? RunsOnInPanelsSays : RunsOnSays, TornWidth, (svg, left, middle) => ClockBar.WriteTorn(
 				svg,
 				new ShapeBox(left, middle - (TornHeight / 2), left + TornWidth, middle + (TornHeight / 2)),
 				plain.Fill,
@@ -138,25 +145,18 @@ internal static class FigureLegend
 				"stm-legend-torn")));
 		}
 
-		return entries;
-	}
-
-	private static bool SpansRunOn(FigureDocument document) =>
-		document.Lanes.Exists(static lane => lane.Rows.Exists(static row => row.Spans.Exists(static span => span.End is null)));
-
-	/// <summary>The blocks of the spans of every lane.</summary>
-	private static List<FigureBlock> SpansOf(FigureDocument document)
-	{
-		var blocks = new List<FigureBlock>();
-		foreach (var lane in document.Lanes)
+		if (lanes is not null && lanes.Seams.Count > 0)
 		{
-			foreach (var row in lane.Rows)
-			{
-				row.Spans.ForEach(span => blocks.Add(span.Block));
-			}
+			entries.Add(LegendEntry.Drawing(LeavesOutSays, ZigzagWidth, (svg, left, middle) => FigureLanesRenderer.Zigzag(
+				svg,
+				left + (ZigzagWidth / 2),
+				middle - (TornHeight / 2),
+				middle + (TornHeight / 2),
+				colors.Line,
+				"stm-legend-zigzag")));
 		}
 
-		return blocks;
+		return entries;
 	}
 
 	/// <summary>The blocks of every track, with the ones beside them.</summary>

@@ -44,24 +44,24 @@ internal static class ClockBar
 		return Inside(box, 2 * inset);
 	}
 
-	/// <summary>Writes a bar that goes on past the picture, whose right edge is torn, and returns the box inside its outline and its teeth.</summary>
-	public static ShapeBox WriteTorn(SvgWriter svg, ShapeBox box, string fill, string outline, double outlineWidth, string @class)
+	/// <summary>Writes a bar that goes on past what is drawn, whose edge there is torn, and returns the box inside its outline and its teeth.</summary>
+	public static ShapeBox WriteTorn(SvgWriter svg, ShapeBox box, string fill, string outline, double outlineWidth, string @class, bool atStart = false, bool atEnd = true)
 	{
 		ArgumentNullException.ThrowIfNull(svg);
 		var inset = outlineWidth / 2;
-		WriteTorn(svg, Inside(box, inset), Radius, fill, outline, outlineWidth, @class);
+		WriteTorn(svg, Inside(box, inset), Radius, fill, outline, outlineWidth, @class, atStart, atEnd);
 		var inside = Inside(box, outlineWidth);
-		return new ShapeBox(inside.Left, inside.Top, inside.Right - ToothDepth, inside.Bottom);
+		return new ShapeBox(inside.Left + (atStart ? ToothDepth : 0), inside.Top, inside.Right - (atEnd ? ToothDepth : 0), inside.Bottom);
 	}
 
-	/// <summary>Writes a shape with round corners at its left and a torn edge at its right.</summary>
+	/// <summary>Writes a shape with a torn edge at its right, at its left or at both. An edge that is not torn has round corners.</summary>
 	/// <param name="outline">The colour of the outline, or <c>null</c> for none.</param>
-	public static void WriteTorn(SvgWriter svg, ShapeBox box, double radius, string fill, string? outline, double outlineWidth, string @class)
+	public static void WriteTorn(SvgWriter svg, ShapeBox box, double radius, string fill, string? outline, double outlineWidth, string @class, bool atStart = false, bool atEnd = true)
 	{
 		ArgumentNullException.ThrowIfNull(svg);
 		svg.StartElement(SvgName.Path);
 		svg.WriteAttribute(SvgName.Class, @class);
-		svg.WriteAttribute(SvgName.D, new ClosedPath(Torn(box, radius)));
+		svg.WriteAttribute(SvgName.D, new ClosedPath(Torn(box, radius, atStart, atEnd)));
 		WritePaint(svg, fill, outline, outlineWidth);
 		if (outline is not null)
 		{
@@ -105,19 +105,41 @@ internal static class ClockBar
 
 	private static double Round(double value) => FrameLayout.Round(value);
 
-	/// <summary>The outline of a torn shape, from the top left and down the teeth.</summary>
-	private static List<(string Command, double X, double Y)> Torn(ShapeBox box, double radius)
+	/// <summary>The outline of a torn shape, from the top left and down the right edge.</summary>
+	private static List<(string Command, double X, double Y)> Torn(ShapeBox box, double radius, bool atStart, bool atEnd)
 	{
 		var height = box.Bottom - box.Top;
 		var corner = Math.Min(radius, Math.Min(height / 2, (box.Right - box.Left) / 2));
-		var parts = new List<(string Command, double X, double Y)> { ("M", box.Left + corner, box.Top), ("L", box.Right, box.Top) };
+		var (left, right) = (atStart ? box.Left : box.Left + corner, atEnd ? box.Right : box.Right - corner);
+		var parts = new List<(string Command, double X, double Y)> { ("M", left, box.Top), ("L", right, box.Top) };
 		var edges = 2 * Math.Max(1, Math.Round(height / (2 * ToothHeight)));
-		for (var i = 1; i <= edges; i++)
+		if (atEnd)
 		{
-			parts.Add(("L", i % 2 == 0 ? box.Right : box.Right - ToothDepth, box.Top + (height * i / edges)));
+			for (var i = 1; i <= edges; i++)
+			{
+				parts.Add(("L", i % 2 == 0 ? box.Right : box.Right - ToothDepth, box.Top + (height * i / edges)));
+			}
+		}
+		else
+		{
+			parts.Add(("Q", box.Right, box.Top));
+			parts.Add((",", box.Right, box.Top + corner));
+			parts.Add(("L", box.Right, box.Bottom - corner));
+			parts.Add(("Q", box.Right, box.Bottom));
+			parts.Add((",", right, box.Bottom));
 		}
 
-		parts.Add(("L", box.Left + corner, box.Bottom));
+		parts.Add(("L", left, box.Bottom));
+		if (atStart)
+		{
+			for (var i = edges - 1; i > 0; i--)
+			{
+				parts.Add(("L", i % 2 == 0 ? box.Left : box.Left + ToothDepth, box.Top + (height * i / edges)));
+			}
+
+			return parts;
+		}
+
 		parts.Add(("Q", box.Left, box.Bottom));
 		parts.Add((",", box.Left, box.Bottom - corner));
 		parts.Add(("L", box.Left, box.Top + corner));
