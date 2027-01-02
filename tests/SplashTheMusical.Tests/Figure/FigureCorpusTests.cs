@@ -39,7 +39,7 @@ public class FigureCorpusTests
 	public static IEnumerable<string> Cases() =>
 		Directory.GetFiles(Repository.Resolve("corpus/figure"), "*.figure").Select(Path.GetFileNameWithoutExtension).Order(StringComparer.Ordinal)!;
 
-	/// <summary>The cases that a render draws, which are those with a path.</summary>
+	/// <summary>The cases that a render draws, which are those with a path or with tracks.</summary>
 	public static IEnumerable<string> DrawnCases() => Cases().Where(name => NotNull(FigureReaderTests.Parse(Source(name)).Document).Questions is null);
 
 	[VerifyTest]

@@ -4,8 +4,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// Writes a figure's body, the inverse of <see cref="FigureReader"/>, in one order: the frame's first lines, the
-/// definitions, the row, the path, the sides with their blocks before their edges, the outcomes, the questions, the notes, the sources and what was
-/// left out.
+/// definitions, the row, the path, the sides with their blocks before their edges, the outcomes, the questions, the trace,
+/// the stages, the tracks with their edges last, the table, the notes, the sources and what was left out.
 /// </summary>
 internal sealed class FigureWriter(FigureDocument document, StringBuilder output)
 {
@@ -55,6 +55,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		Side("left", document.Left);
 		Side("right", document.Right);
 		Questions();
+		Tracks();
 		if (document.Notes.Count > 0)
 		{
 			Part("notes", null);
@@ -188,6 +189,95 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		}
 	}
 
+	private void Tracks()
+	{
+		var stages = new Dictionary<string, FigureName>(StringComparer.Ordinal);
+		if (document.Stages is { } given)
+		{
+			Part("stages", given.Heading);
+			foreach (var stage in given.Stages)
+			{
+				Line(Indent, BlockName(stage.Name) + After(stage.Words));
+				foreach (var held in stage.Stages)
+				{
+					Line(RowIndent, BlockName(held.Name) + After(held.Words));
+				}
+			}
+
+			foreach (var stage in given.InOrder())
+			{
+				stages[stage.Name.Text] = stage.Name;
+			}
+		}
+
+		foreach (var track in document.Tracks)
+		{
+			_ = output.Append('\n');
+			Line("", FigureSyntax.Track + " " + BlockName(track.Name) + After(track.Sentence));
+			foreach (var station in track.Stations)
+			{
+				var (name, own) = (stages.GetValueOrDefault(station.Stage), station.Block.Names[0]);
+				var isRenamed = name is null || own.Text != name.Text || own.Code != name.Code;
+				Station(StageName(station.Stage) + (isRenamed ? FigureSyntax.As + BlockName(own) : ""), station.Block);
+				if (station.Beside is { } beside)
+				{
+					Station(FigureSyntax.Beside + " " + StageName(station.Stage) + FigureSyntax.As + BlockName(beside.Names[0]), beside);
+				}
+			}
+
+			foreach (var edge in track.Edges)
+			{
+				Chain(edge);
+			}
+		}
+
+		if (document.Table is { } table)
+		{
+			Part("table", table.Heading);
+			foreach (var row in table.Rows)
+			{
+				TableRow(row);
+			}
+		}
+	}
+
+	private void Station(string head, FigureBlock block)
+	{
+		Line(Indent, head + Tags(block) + After(block.Sentence));
+		Rows(block, inPath: false);
+	}
+
+	/// <summary>The name of a stage on a line of a track, which reads some names as another line that the stages do not.</summary>
+	private string StageName(string name)
+	{
+		var written = Name(name);
+		var needsQuotes = written == name
+			&& (name.Contains(FigureSyntax.As, StringComparison.Ordinal) || FigureSyntax.FirstWord(name).SequenceEqual(FigureSyntax.Beside));
+		return !needsQuotes ? written
+			: name.Contains('"') ? throw new ArgumentException($"The stage {name} of a figure needs double quotes and holds one.", nameof(name))
+			: "\"" + name + "\"";
+	}
+
+	private void TableRow(FigureTableRow row)
+	{
+		foreach (var cell in row.Cells)
+		{
+			_ = Text(cell);
+		}
+
+		var cells = string.Join(" | ", row.Cells);
+		var read = FigureSyntax.Cells(cells);
+		for (var i = 0; i < row.Cells.Count; i++)
+		{
+			if (read.Count != row.Cells.Count || read[i] != row.Cells[i])
+			{
+				throw new ArgumentException($"The row {row.Heading} of a figure's table would read with other cells.", nameof(row));
+			}
+		}
+
+		Row(Indent, new FigureText(row.Heading, cells));
+	}
+
 	private void Blocks(List<FigureBlock> blocks, bool inPath)
 	{
 		foreach (var block in blocks)
@@ -197,6 +287,13 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 	}
 
 	private void Block(FigureBlock block, bool inPath)
+	{
+		Line(Indent, string.Join(" + ", block.Names.ConvertAll(BlockName)) + Tags(block) + After(block.Sentence));
+		Rows(block, inPath);
+	}
+
+	/// <summary>The role and the marks of a block in their brackets, after a space, or nothing for a block without one.</summary>
+	private string Tags(FigureBlock block)
 	{
 		var tags = new List<string>();
 		if (block.End)
@@ -215,8 +312,11 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		}
 
 		tags.AddRange(block.Marks.ConvertAll(Name));
-		var names = string.Join(" + ", block.Names.ConvertAll(BlockName));
-		Line(Indent, names + (tags.Count == 0 ? "" : " [" + string.Join(", ", tags) + "]") + After(block.Sentence));
+		return tags.Count == 0 ? "" : " [" + string.Join(", ", tags) + "]";
+	}
+
+	private void Rows(FigureBlock block, bool inPath)
+	{
 		foreach (var row in block.Rows)
 		{
 			if (row.Heading == FigureSyntax.Note

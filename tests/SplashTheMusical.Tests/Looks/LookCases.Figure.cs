@@ -15,5 +15,22 @@ public static partial class LookCases
 		+ "right:\n  broken [form]: The blank broke.\n  dropped [end]: No key is made.\n  fail cut -> broken: it snaps\n  broken -> cut: a new blank\n  any -> dropped: the key turns up\n"
 		+ "notes:\n  Spare keys: One stays at the desk.\nsource: The notice at the desk\nleftout: The front door\n";
 
-	static partial void AddFigure(List<(string Name, string Source)> cases) => cases.Add(("figure", Figure));
+	/// <summary>
+	/// A figure of tracks with every part they can draw: a group of stages and a stage in none, a stage passed by, a role, a
+	/// mark, a wait and an end beside a stage, a line back in the tone of its kind and one with no kind, rows, and a table.
+	/// </summary>
+	public const string FigureTracks =
+		"figure Two ways to get a key\nsubtitle: A house with one locksmith.\nrole work = active: someone works on it\nmark form: Needs a form\n"
+		+ "stages: What a key passes\n  At the desk\n    asked for\n    agreed: The owner knows\n  cut\n  handed over\n"
+		+ "track A new key: The locksmith has no `pattern`.\n  asked for [form]: The tenant comes to the desk.\n  agreed\n  beside agreed as refused [end]: The tenant has **three** keys.\n"
+		+ "  cut [work]: The locksmith makes a pattern.\n    Takes: two days\n  beside cut as waiting for a blank [wait]: None is in the drawer.\n  handed over [end]\n"
+		+ "  fail cut -> asked for: it snaps, once at most\n  agreed -> agreed: asked again\n"
+		+ "track A copy: The old key is there.\n  asked for\n  cut as copied [work]: In the shop.\n  handed over\n"
+		+ "table: In words\n  It takes: 3 days | `10 min`\nnotes:\n  Spare keys: One stays at the desk.\n";
+
+	static partial void AddFigure(List<(string Name, string Source)> cases)
+	{
+		cases.Add(("figure", Figure));
+		cases.Add(("figure-tracks", FigureTracks));
+	}
 }

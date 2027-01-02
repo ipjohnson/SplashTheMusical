@@ -1,5 +1,9 @@
 figure/letter-round
 figure/library-loan
 figure/online-order
+figure/parcel-ways
 figure/pull-request
+figure/release-ways
 figure/repair-desk
+figure/six-breads
+figure/two-reviews

@@ -1,0 +1,58 @@
+figure Three ways to release a program
+subtitle: The same change, from the finished code to the day the old version is gone.
+
+role machine = active: a machine works on its own
+role person = ask: a person decides
+mark users: Some users have the new version
+kind back = other: the old version comes back
+
+stages: What a change passes
+  Before the release
+    built: The program is made from the code
+    tested: The tests run on what was built
+    approved: Someone says that it may go out
+  The release
+    a few users: One user in a hundred
+    half the users
+    every user
+  After it
+    watched: Errors are counted for a day
+    old version removed: No way back after this
+
+track All at once: Every user gets it in the same minute.
+  built [machine]: one package
+  tested [machine]: 40 minutes
+  approved [person]: in the weekly meeting
+  every user [machine, users]: The servers restart together.
+  watched [person]: by whoever is on duty
+  old version removed [end]: the next morning
+  fail tested -> built: a test fails
+  back watched -> approved: too many errors, and a fix is needed
+track In steps: More users get it each hour, as long as nothing breaks.
+  built [machine]: one package
+  tested [machine]: 40 minutes
+  a few users [machine, users]: the staff first
+  beside a few users as held back [wait]: The error count is above its limit.
+  half the users [machine, users]: 1 hour later
+  every user [machine, users]: 3 hours later
+  watched [machine]: a rule reads the error count
+  old version removed [end]: after 7 days
+  fail tested -> built: a test fails
+  back half the users -> a few users: errors rise, 3 times at most
+track Behind a switch: The code goes out switched off, and a switch turns it on.
+  built [machine]: with the switch
+  tested [machine]: with the switch on and off
+  every user as sent out while off [machine]: Nobody sees a change.
+  watched as switched on [person, users]: group by group, over a week
+  old version removed as switch removed [end]: one more release
+  fail tested -> built: a test fails
+  back watched -> watched: switched off within a minute
+
+table: The same three, in words
+  Time to every user: 1 minute | 4 hours | 1 week
+  To go back: Release the old version again, 50 minutes | Stop and send the users back, 5 minutes | Turn the switch off, 1 minute
+  It costs: a risk for every user at once | two versions that run side by side | code for both ways until the switch is gone
+
+notes:
+  Why the staff first: They report an error within minutes, and no customer is stopped by it.
+leftout: A change of the database, which needs a plan of its own

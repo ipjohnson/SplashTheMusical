@@ -12,7 +12,7 @@ internal sealed class FigureLayout(FigurePlaces places, FrameLayout frame, Figur
 
 	public FrameLayout Frame { get; } = frame;
 
-	/// <summary>The band behind the path, in the places' coordinates.</summary>
+	/// <summary>The band behind the path, in the places' coordinates, or an empty box for a figure without one.</summary>
 	public FigureBox Band { get; } = band;
 
 	/// <summary>The panel behind the notes that stand in the figure's room, in the places' coordinates, or <c>null</c> for none there.</summary>
@@ -45,7 +45,7 @@ internal sealed class FigureColors
 	private readonly DiagramTones _tones;
 	private readonly TonePaint _plain;
 
-	private FigureColors(DiagramTones tones, TonePaint plain, string band, string text, string quiet, string line)
+	private FigureColors(DiagramTones tones, TonePaint plain, string band, string text, string quiet, string line, string rule)
 	{
 		_tones = tones;
 		_plain = plain;
@@ -53,6 +53,7 @@ internal sealed class FigureColors
 		Text = text;
 		Quiet = quiet;
 		Line = line;
+		Rule = rule;
 	}
 
 	public TonePaint this[DiagramTone tone] => tone == DiagramTone.Plain ? _plain : _tones[tone];
@@ -65,8 +66,11 @@ internal sealed class FigureColors
 	/// <summary>The headings of the parts and the notes of the row.</summary>
 	public string Quiet { get; }
 
-	/// <summary>The line of the path.</summary>
+	/// <summary>The line of the path, and of a track.</summary>
 	public string Line { get; }
+
+	/// <summary>The thin line between two rows, which says no more than the gap between them.</summary>
+	public string Rule { get; }
 
 	public static FigureColors Of(DiagramRenderContext context, DiagramTones tones)
 	{
@@ -86,11 +90,12 @@ internal sealed class FigureColors
 			band.Hex,
 			SchemeColor.Readable(text, behind, DiagramTones.TextContrast).Hex,
 			SchemeColor.Readable(SchemeColor.Mix(text, background, 0.72), behind, DiagramTones.TextContrast).Hex,
-			SchemeColor.Readable(AnimationRoles.Opaque(AnimationRoles.Variable(variables, "lineColor"), text), behind, DiagramTones.LineContrast).Hex);
+			SchemeColor.Readable(AnimationRoles.Opaque(AnimationRoles.Variable(variables, "lineColor"), text), behind, DiagramTones.LineContrast).Hex,
+			SchemeColor.Mix(text, background, 0.18).Hex);
 	}
 }
 
-/// <summary>Places the frame around a routed figure, with the notes in the free room of its shorter side.</summary>
+/// <summary>Places the frame around a figure, with the notes in the free room of a path's shorter side.</summary>
 internal static class FigureLayoutStep
 {
 	/// <summary>How far the band reaches over the path at each side.</summary>
@@ -106,7 +111,9 @@ internal static class FigureLayoutStep
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		var places = FigureRouter.Route(document, context);
+		var places = document.Stages is { } stages && document.Tracks.Count > 0
+			? FigureTrackPlacer.Place(document, stages, context)
+			: FigureRouter.Route(document, context);
 		var tones = DiagramTones.Of(context);
 		var colors = FigureColors.Of(context, tones);
 		var band = BandOf(places);
@@ -119,7 +126,7 @@ internal static class FigureLayoutStep
 				IsMarked = true,
 				Title = document.ShownTitle,
 				Subtitle = document.Subtitle,
-				Legend = FigureLegend.Of(document, tones, colors[DiagramTone.Plain]),
+				Legend = FigureLegend.Of(document, tones, colors[DiagramTone.Plain], places.Tracks is { } tracks && tracks.Lines.Exists(static line => line.Passes) ? colors.Line : null),
 				Notes = document.Notes.ConvertAll(static note => new FrameNote(note.Text, note.Heading)),
 				Sources = document.Sources,
 				LeftOut = document.LeftOut,

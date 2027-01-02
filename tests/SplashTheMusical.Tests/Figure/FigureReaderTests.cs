@@ -83,7 +83,7 @@ public class FigureReaderTests
 		foreach (var source in fences)
 		{
 			var (document, problems) = Parse(source);
-			if (source.Contains("\npath:", StringComparison.Ordinal) || source.Contains("\nquestions:", StringComparison.Ordinal))
+			if (source.Contains("\npath:", StringComparison.Ordinal) || source.Contains("\nquestions:", StringComparison.Ordinal) || source.Contains("\nstages:", StringComparison.Ordinal))
 			{
 				built++;
 				problems.Should().BeEmpty($"{string.Join('\n', problems)}");
@@ -97,9 +97,10 @@ public class FigureReaderTests
 			}
 		}
 
-		built.Should().Be(3);
+		built.Should().Be(4);
 		fences.Should().HaveCount(7);
 		fences[0].Should().Be(FigureCorpusTests.Source("pull-request"), "corpus/figure/pull-request.figure is the example of docs/figure.md");
+		fences.Should().Contain(FigureCorpusTests.Source("parcel-ways"));
 	}
 
 	[VerifyTest]

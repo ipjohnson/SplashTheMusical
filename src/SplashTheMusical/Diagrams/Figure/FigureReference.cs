@@ -5,7 +5,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// The figure language on one page, which <c>stm figure --reference</c> prints for an agent's instructions. Its lines,
-/// tones, roles and kinds are the tables of <see cref="FigureSyntax"/>, and a test parses each form and the example.
+/// tones, roles and kinds are the tables of <see cref="FigureSyntax"/>, and a test parses each form and both examples.
 /// </summary>
 internal static class FigureReference
 {
@@ -20,6 +20,31 @@ internal static class FigureReference
 
 	/// <summary>The forms of a question, each as the lines a source has under <c>questions:</c>.</summary>
 	internal static readonly (string Form, string Says)[] QuestionForms = BuildQuestionForms();
+
+	/// <summary>The forms of a line under a <c>track</c>.</summary>
+	internal static readonly (string Form, string Says)[] TrackForms = BuildTrackForms();
+
+	/// <summary>The worked example of tracks, a whole source that has no problem.</summary>
+	internal const string TracksExample = """
+		figure Two ways to return a tool
+		role staff = active: staff do this
+		stages:
+		  At the desk
+		    brought
+		    checked
+		  shelved: The next person can take it.
+		track By hand: Someone is at the desk.
+		  brought
+		  checked [staff]: Staff look for damage.
+		  beside checked as in repair [wait]: A part is missing.
+		  shelved [end]
+		  fail checked -> brought: not clean, at most twice
+		track By the hatch: It opens at night.
+		  brought as dropped in
+		  shelved [staff]: The next morning.
+		table:
+		  It takes: 5 minutes | 1 night
+		""";
 
 	/// <summary>The worked example of a path, a whole source that has no problem.</summary>
 	internal const string Example = """
@@ -109,6 +134,14 @@ internal static class FigureReference
 		("What is asked?\n  answer -> outcome: text", "Asked from the top, and the first answer that fits decides.\nIt leads to one outcome. The text may be left out"),
 	];
 
+	private static (string Form, string Says)[] BuildTrackForms() =>
+	[
+		("stage [role, mark]: What happens.", "A stage it has, in the order of 'stages:'. Rows and notes as in a block"),
+		("stage as own name: What happens.", "The track's own name for the stage"),
+		("beside stage as name [wait]: Why.", "A block off the line that comes back to it, or does not as an [end]"),
+		("fail stage -> stage: text", "A way back, or one that skips stages. One arrow. A count is in the text"),
+	];
+
 	private static string Build()
 	{
 		var page = new StringBuilder();
@@ -117,9 +150,9 @@ internal static class FigureReference
 
 			Write a figure to explain how something goes from a start to an end when one way is the usual one and other things
 			happen off it, as in a life cycle: that is a path. Write one too for which case leads where: those are questions
-			over their outcomes. Otherwise write a Mermaid type: stateDiagram-v2 for what goes round between its states and
-			never ends, such as a lock, sequenceDiagram for messages, erDiagram for tables, gantt for dates, and flowchart for
-			a system's parts.
+			over their outcomes. And write one to compare processes stage by stage: those are tracks. Otherwise write a Mermaid
+			type: stateDiagram-v2 for what goes round between its states and never ends, such as a lock, sequenceDiagram for
+			messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts.
 
 			Write what things mean, with no colour, size, position or route. STM places and draws them.
 			'stm figure --check life.figure' prints each problem and what to write.
@@ -163,6 +196,15 @@ internal static class FigureReference
 			The words of an answer need double quotes only when they hold ' -> ' or ': '. The rows of the outcomes are one
 			table, so give each outcome the same headings. Every outcome needs an answer that leads to it.
 			""");
+
+		MockupReference.Heading(page, "TRACKS  under each 'track', in a figure with 'stages:' and no 'path:'");
+		Forms(page, TrackForms);
+		MockupReference.Lines(page, "  ", """
+			Leave out a stage that the process does not have: its line passes the stage thin. A stage needs no sentence, and a
+			track needs one. A cell with ' | ' in it stands in backticks.
+			""");
+		page.Append('\n');
+		MockupReference.Lines(page, "  ", TracksExample);
 
 		MockupReference.Heading(page, "TONES  for role and kind");
 		foreach (var (word, says) in FigureSyntax.ToneTable)

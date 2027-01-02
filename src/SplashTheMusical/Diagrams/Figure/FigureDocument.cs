@@ -4,8 +4,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// A parsed figure, STM's own type that <c>docs/figure.md</c> designs: the frame's words, the roles, kinds and marks, and
-/// one arrangement, which is a main path with the row above it and the blocks at its sides, or questions over their
-/// outcomes. Each text is as the source wrote it.
+/// one arrangement, which is a main path with the row above it and the blocks at its sides, questions over their outcomes,
+/// or tracks on shared stages. Each text is as the source wrote it.
 /// </summary>
 /// <remarks>A <c>Line</c> and a <c>Column</c> are where the source wrote the part, from 1, and 0 for a part no parse made.</remarks>
 internal sealed class FigureDocument : MermaidDocument
@@ -58,7 +58,7 @@ internal sealed class FigureDocument : MermaidDocument
 
 	public FigureRow? Row { get; set; }
 
-	/// <summary>The main path, or <c>null</c> for a figure of questions.</summary>
+	/// <summary>The main path, or <c>null</c> for a figure of questions or of tracks.</summary>
 	public FigurePath? Path { get; set; }
 
 	public FigureSide? Left { get; set; }
@@ -72,6 +72,15 @@ internal sealed class FigureDocument : MermaidDocument
 
 	/// <summary>The one real case that is followed through the questions, or <c>null</c>.</summary>
 	public FigureTrace? Trace { get; set; }
+
+	/// <summary>The stages that the tracks pass. A parse gives them with one track at least, or neither.</summary>
+	public FigureStages? Stages { get; set; }
+
+	/// <summary>The processes that are compared, in the order of the source.</summary>
+	public List<FigureTrack> Tracks { get; init; } = [];
+
+	/// <summary>What compares the tracks in words, or <c>null</c>.</summary>
+	public FigureTable? Table { get; set; }
 
 	/// <summary>The rows of <c>notes:</c>.</summary>
 	public List<FigureText> Notes { get; init; } = [];
@@ -258,6 +267,105 @@ internal sealed class FigureTrace(string answer, string? text = null, int line =
 	public string Answer { get; } = answer;
 
 	public string? Text { get; } = text;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>What every track of a figure passes, in order.</summary>
+internal sealed class FigureStages
+{
+	public string? Heading { get; set; }
+
+	/// <summary>The stages, and the groups that hold stages.</summary>
+	public List<FigureStage> Stages { get; init; } = [];
+
+	/// <summary>Each stage in the order the tracks pass them, without the groups.</summary>
+	public List<FigureStage> InOrder()
+	{
+		var stages = new List<FigureStage>();
+		foreach (var stage in Stages)
+		{
+			if (stage.Stages.Count == 0)
+			{
+				stages.Add(stage);
+			}
+			else
+			{
+				stages.AddRange(stage.Stages);
+			}
+		}
+
+		return stages;
+	}
+}
+
+/// <summary>A stage, or a group when it has stages of its own. Its name stands once among the stages and the groups.</summary>
+/// <param name="words">What the stage is, or <c>null</c>.</param>
+internal sealed class FigureStage(FigureName name, string? words = null, int line = 0, int column = 0)
+{
+	public FigureName Name { get; } = name;
+
+	public string? Words { get; } = words;
+
+	/// <summary>The stages of a group, which hold no other.</summary>
+	public List<FigureStage> Stages { get; init; } = [];
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>A process that passes the stages.</summary>
+internal sealed class FigureTrack(FigureName name, string? sentence = null, int line = 0, int column = 0)
+{
+	public FigureName Name { get; } = name;
+
+	public string? Sentence { get; } = sentence;
+
+	/// <summary>The stages that it has, in their order. It passes every other one by.</summary>
+	public List<FigureStation> Stations { get; init; } = [];
+
+	/// <summary>
+	/// The edges that do not go on to the next station. Each has two stops of one <see cref="FigureEndKind.Block"/>, which
+	/// names a stage or the track's own name for it.
+	/// </summary>
+	public List<FigureChain> Edges { get; init; } = [];
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>What a track does at a stage.</summary>
+/// <param name="stage">The text of the stage's name.</param>
+/// <param name="block">The block, whose one name is the track's own for the stage, or else the stage's.</param>
+internal sealed class FigureStation(string stage, FigureBlock block)
+{
+	public string Stage { get; } = stage;
+
+	public FigureBlock Block { get; } = block;
+
+	/// <summary>Where the track goes from here and comes back from, such as a wait, or <c>null</c>. One that is an end does not come back.</summary>
+	public FigureBlock? Beside { get; set; }
+}
+
+/// <summary>The rows that compare the tracks in words.</summary>
+internal sealed class FigureTable
+{
+	public string? Heading { get; set; }
+
+	public List<FigureTableRow> Rows { get; init; } = [];
+}
+
+/// <summary>A row of a <see cref="FigureTable"/>.</summary>
+/// <param name="cells">A text for each track, in the order of the tracks.</param>
+internal sealed class FigureTableRow(string heading, List<string> cells, int line = 0, int column = 0)
+{
+	public string Heading { get; } = heading;
+
+	public List<string> Cells { get; } = cells;
 
 	public int Line { get; } = line;
 
