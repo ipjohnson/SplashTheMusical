@@ -237,6 +237,16 @@ internal ref partial struct FigureReader
 			return new FigureEnd(FigureEndKind.Point, [point], line.Line, column);
 		}
 
+		return ReadBlockEnd(line, start, end, head, null);
+	}
+
+	/// <summary>Reads the name or the names of one block, and marks it as reached.</summary>
+	/// <param name="head">The edge or the words of the answer, as a message shows them.</param>
+	/// <param name="question">The question of an answer, or <c>null</c> for an edge.</param>
+	private FigureEnd? ReadBlockEnd(FigureLine line, int start, int end, string head, string? question)
+	{
+		start = Skip(start, end);
+		var column = ColumnOf(line, start);
 		var names = new List<string>();
 		FigureBlock? block = null;
 		while (true)
@@ -258,13 +268,27 @@ internal ref partial struct FigureReader
 					return null;
 				}
 
-				RefuseBlock(line, nameStart, length, name, head);
+				if (question is null)
+				{
+					RefuseBlock(line, nameStart, length, name, head);
+				}
+				else
+				{
+					RefuseOutcome(line, nameStart, length, name, head, question);
+				}
+
 				return null;
 			}
 
 			if (block is not null && !ReferenceEquals(found, block))
 			{
-				Error(FigureProblems.UnknownBlock, $"'{names[0]}' and '{name}' are two blocks. Join them with a comma: '{names[0]}, {name}'.", line, nameStart, length);
+				Error(
+					question is null ? FigureProblems.UnknownBlock : FigureProblems.UnknownOutcome,
+					question is null ? $"'{names[0]}' and '{name}' are two blocks. Join them with a comma: '{names[0]}, {name}'."
+						: $"'{names[0]}' and '{name}' are two outcomes, and an answer leads to one.",
+					line,
+					nameStart,
+					length);
 				return null;
 			}
 

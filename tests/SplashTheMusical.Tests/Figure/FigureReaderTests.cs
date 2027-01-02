@@ -74,7 +74,7 @@ public class FigureReaderTests
 		string.Join('|', document.Notes.Select(n => n.Heading ?? "-")).Should().Be("Why the goods are held so early|The two checks|-");
 	}
 
-	/// <summary>The figures of the design: the built arrangement has no problem, and every other says that it is not built.</summary>
+	/// <summary>The figures of the design: an arrangement that is read has no problem, and every other says that it is not built.</summary>
 	[VerifyTest]
 	public void EachFigureOfTheDesignParsesOrIsNotBuilt()
 	{
@@ -83,7 +83,7 @@ public class FigureReaderTests
 		foreach (var source in fences)
 		{
 			var (document, problems) = Parse(source);
-			if (source.Contains("\npath:", StringComparison.Ordinal))
+			if (source.Contains("\npath:", StringComparison.Ordinal) || source.Contains("\nquestions:", StringComparison.Ordinal))
 			{
 				built++;
 				problems.Should().BeEmpty($"{string.Join('\n', problems)}");
@@ -97,9 +97,94 @@ public class FigureReaderTests
 			}
 		}
 
-		built.Should().Be(2);
+		built.Should().Be(3);
 		fences.Should().HaveCount(7);
 		fences[0].Should().Be(FigureCorpusTests.Source("pull-request"), "corpus/figure/pull-request.figure is the example of docs/figure.md");
+	}
+
+	[VerifyTest]
+	public void TheQuestionsKeepWhatTheirSourceSaid()
+	{
+		var document = NotNull(Parse(FigureCorpusTests.Source("book-donation")).Document);
+
+		document.Path.Should().BeNull();
+		var outcomes = NotNull(document.Outcomes);
+		outcomes.Heading.Should().Be("What happens there");
+		string.Join('|', outcomes.Blocks.Select(b => b.Display)).Should().Be("paper bin|repair table|librarian's desk|reading room|shelf|school box|book sale");
+		outcomes.Blocks[3].Role.Should().Be("kept");
+		outcomes.Blocks[3].Marks.Should().Equal(["number"]);
+		string.Join('|', outcomes.Blocks[1].Rows.Select(r => $"{r.Heading}: {r.Text}")).Should().Be("Who does it: The bookbinder, on Tuesdays|Takes: 2 weeks");
+		outcomes.Blocks[2].Notes.Should().HaveCount(1);
+
+		var questions = NotNull(document.Questions);
+		(questions.Heading, questions.Line, questions.Column).Should().Be(("What the volunteer asks", 33, 1));
+		string.Join('|', questions.Questions.Select(q => $"{q.Text} {q.Answers.Count}")).Should().Be(
+			"Can it still be read? 4|Is it ours to keep? 4|Is it rare? 3|Who would read it? 4|Do we need it? 5");
+		string.Join('|', questions.Questions[1].Answers.Select(a => $"{a.Words} => {Text(a.Outcome)}, {a.Text}")).Should().Be(
+			"It has the stamp of another library => librarian's desk, |It has a name and a phone number in it => librarian's desk, |There is money, a letter or a photo in it => librarian's desk, with what was found|The first page says: not for resale => librarian's desk, ");
+		var trace = NotNull(document.Trace);
+		trace.Answer.Should().Be("We have 1 copy, and it is always out");
+		trace.Text.Should().Be("A cookbook with a clean cover and no name in it. The catalogue shows 9 readers in a queue for the one copy.");
+	}
+
+	/// <summary>A line may name what a later one gives, and the words of a question or an answer are text.</summary>
+	[VerifyTest]
+	public void TheQuestionsStandInAnyOrderAndTheirWordsAreText()
+	{
+		var (document, problems) = Parse("""
+			figure
+			trace " a -> b: c ": The case: a real one.
+			questions:
+			  Is it [a], "b -> c" (or d): yes?
+			    any, join [x] (y) -> `npm test`: at 8:30 -> later
+			    "a -> b: c" -> "x, y"
+			  "Does a -> b hold:"
+			    any, join [x] (y) -> packed + labelled
+			outcomes:
+			  packed + labelled: P.
+			  "x, y" [end]
+			  `npm test`: T.
+			""");
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		var figure = NotNull(document);
+		var questions = NotNull(figure.Questions).Questions;
+		questions.Select(q => $"{q.Line}:{q.Column} {q.Text}").Should().Equal(["4:3 Is it [a], \"b -> c\" (or d): yes?", "7:3 Does a -> b hold:"]);
+		questions.SelectMany(q => q.Answers).Select(a => $"{a.Line}:{a.Column} {a.Words} => {Text(a.Outcome)} | {a.Text}").Should().Equal([
+			"5:5 any, join [x] (y) => npm test | at 8:30 -> later",
+			"6:5 a -> b: c => x, y | ",
+			"8:5 any, join [x] (y) => packed + labelled | ",
+		]);
+		questions[0].Answers[1].Outcome.Column.Should().Be(20);
+		(NotNull(figure.Trace).Answer, figure.Trace!.Text).Should().Be(("a -> b: c", "The case: a real one."));
+		Mermaid.Default.Write(figure).Should().Be("""
+			figure
+
+			outcomes:
+			  packed + labelled: P.
+			  "x, y" [end]
+			  `npm test`: T.
+
+			questions:
+			  Is it [a], "b -> c" (or d): yes?
+			    any, join [x] (y) -> npm test: at 8:30 -> later
+			    "a -> b: c" -> "x, y"
+			  "Does a -> b hold:"
+			    any, join [x] (y) -> packed + labelled
+
+			trace "a -> b: c": The case: a real one.
+
+			""");
+	}
+
+	/// <summary>A question, an answer and an outcome count as elements.</summary>
+	[VerifyTest]
+	public void QuestionsAreHeldToTheLimits()
+	{
+		const string Source = "figure\noutcomes:\n  x: X.\nquestions:\n  Is it?\n    Yes -> x\n    No -> x\n";
+
+		Mermaid.Default.Parse(Source, new ParseOptions { Limits = ResourceLimits.Default with { MaxElements = 4 } }).Should().NotBeNull();
+		Throws<MermaidResourceLimitException>(() => Mermaid.Default.Parse(Source, new ParseOptions { Limits = ResourceLimits.Default with { MaxElements = 3 } })).Diagnostics[0].Line.Should().Be(7);
 	}
 
 	[VerifyTest]

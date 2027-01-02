@@ -12,6 +12,8 @@ public class FigureCliTests
 
 	private const string Bare = "figure Life of a loan\npath:\n  asked: The reader asks for a book.\n  ready\n  lent [end]\n";
 
+	private static readonly string Questions = FigureCorpusTests.Source("flat-dough");
+
 	[VerifyTest]
 	public void ReferencePrintsThePage()
 	{
@@ -36,6 +38,26 @@ public class FigureCliTests
 			"a.figure:4:3: warning NoSentence: The block 'ready' has no sentence. Say in one sentence what happens here.",
 			"a.figure:7:12: error UnknownBlock: The edge 'ready -> lnt' names no block 'lnt'. Did you mean 'lent'?",
 			"");
+	}
+
+	[VerifyTest]
+	public void CheckNamesTheQuestionWhoseOutcomeDoesNotExistAndTheNearestOutcome()
+	{
+		var source = Questions.Replace("No -> start again", "No -> start agian", StringComparison.Ordinal);
+
+		Run(source, "figure", "--check", "a.figure").Should().Be(
+			(1, "a.figure:16:11: error UnknownOutcome: The answer 'No' of the question 'Does a spoon of the yeast foam in warm water?' names no outcome 'start agian'. Did you mean 'start again'?\n", ""));
+	}
+
+	/// <summary>The check says what a render would, which refuses the figure, and the other commands read it.</summary>
+	[VerifyTest]
+	public void QuestionsAreCheckedAndFormattedAndNotDrawnYet()
+	{
+		Run(Questions, "figure", "--check", "a.figure").Should().Be(
+			(0, "a.figure:9:1: warning NotBuilt: STM reads and writes a figure with 'questions:', and does not draw it yet. Write a 'flowchart' where the picture is needed now.\n", ""));
+		Run(Questions, "render", "a.figure").Should().Be((1, "", "stm: STM parses and writes a figure with 'questions:' but does not draw it yet.\n"));
+		Run(Questions, "parse", "a.figure").Should().Be((0, "", ""));
+		Run(Questions, "format", "a.figure").Should().Be((0, Questions, ""));
 	}
 
 	[VerifyTest]

@@ -1,0 +1,16 @@
+figure The dough has not risen. What now?
+subtitle: Bread with dry yeast, an hour after it was mixed.
+
+outcomes:
+  wait: Cover the bowl and leave it for an hour.
+  move the bowl: Put it beside the oven and look again in an hour.
+  start again: This yeast is dead, and no time helps it.
+
+questions:
+  How warm is the bowl?
+    Cold -> move the bowl
+    Hot to the touch -> start again: heat kills yeast
+  Does a spoon of the yeast foam in warm water?
+    Yes, within 10 minutes -> wait
+    Yes, but slowly -> wait: give it 2 hours
+    No -> start again

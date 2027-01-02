@@ -49,7 +49,7 @@ Find the question your reader asks. One subject can raise several, and each ques
 | The reader asks | Subjects | Write |
 |---|---|---|
 | Who sends what to whom, in which order, how long did it take, and where did it fail? | A request that is sent again after a timeout. A declined payment that a second card saves. A login | `sequenceDiagram` with [comments](#sequence-diagram) |
-| Which case leads where? | What a shop does with a declined payment, by the bank's reason. Who gets a support ticket | `figure` with [`questions:`](figure.md#questions-over-outcomes), once it is built. Until then `flowchart` |
+| Which case leads where? | What a shop does with a declined payment, by the bank's reason. Who gets a support ticket | `figure` with [`questions:`](figure.md#questions-over-outcomes) |
 | Which states does one thing pass through, what is the usual way, and what happens off it? | The life of a payment, an order or a pull request. The states of a request with its tries and its waits | `figure` with [`path:`](figure.md#a-path-with-blocks-beside-it) |
 | Which states and transitions exist, with no usual way to point out? | A door lock. A parser's states | `stateDiagram-v2` |
 | What does a database hold, and how do its tables relate? | The tables of a shop. A new schema under review | `erDiagram` with [comments](#er-diagram) |
