@@ -54,6 +54,11 @@ internal static class FigureRenderer
 				_pen.Box(layout.Band, 12, _colors.Band, null, 0, "stm-figure-band");
 			}
 
+			foreach (var rule in _places.Rules)
+			{
+				_pen.Line(rule, _colors.Rule, 1, 0, null, "stm-figure-rule");
+			}
+
 			if (layout.Panel is { } panel)
 			{
 				_pen.Box(panel, 6, _colors.Band, null, 0, "stm-figure-panel");
@@ -90,7 +95,7 @@ internal static class FigureRenderer
 			Texts();
 		}
 
-		/// <summary>Draws what stands behind the tracks: the panels over them, the bands of the stages and the lines between rows.</summary>
+		/// <summary>Draws what stands behind the tracks: the panels over them and the bands of the stages.</summary>
 		private void Across(FigureTrackPlaces tracks)
 		{
 			foreach (var header in tracks.Headers)
@@ -101,11 +106,6 @@ internal static class FigureRenderer
 			foreach (var band in tracks.Bands)
 			{
 				_pen.Box(band, 8, _colors.Band, null, 0, "stm-figure-stages");
-			}
-
-			foreach (var rule in tracks.Rules)
-			{
-				_pen.Line(rule, _colors.Rule, 1, 0, null, "stm-figure-rule");
 			}
 		}
 

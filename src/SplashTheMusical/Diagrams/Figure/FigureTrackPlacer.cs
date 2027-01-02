@@ -28,9 +28,6 @@ internal sealed class FigureTrackPlacer
 
 	/// <summary>A block beside a station gets wider when it is higher than this and than its station.</summary>
 	private const double UsualBesideHeight = 96;
-	private const double LeastStageWidth = 88;
-	private const double UsualStageWidth = 152;
-	private const double MostStageWidth = 200;
 
 	/// <summary>The room over and under the blocks of a row.</summary>
 	private const double RowPadding = 16;
@@ -41,8 +38,6 @@ internal sealed class FigureTrackPlacer
 	private const double BandGap = 8;
 	private const double Padding = 12;
 	private const double HeaderPaddingY = 8;
-	private const double TableGap = 28;
-	private const double CellPaddingY = 7;
 
 	/// <summary>The gap between a block and the nearest lane, which an arrow's head needs.</summary>
 	private const double Stem = 20;
@@ -178,7 +173,7 @@ internal sealed class FigureTrackPlacer
 		void Add(FigureTextKind kind, List<FigureRun> runs)
 		{
 			word = Math.Max(word, WidestWord(kind, runs));
-			line = Math.Max(line, Math.Ceiling(_texts.Wrap(kind, runs, UsualStageWidth).Width));
+			line = Math.Max(line, Math.Ceiling(_texts.Wrap(kind, runs, FigureTablePlacer.UsualHeadingWidth).Width));
 		}
 
 		void AddStage(FigureStage stage, FigureTextKind kind)
@@ -203,7 +198,7 @@ internal sealed class FigureTrackPlacer
 			Add(FigureTextKind.Stage, FigureTexts.Runs(row.Heading));
 		}
 
-		return FigureCards.Up(Math.Clamp(Math.Max(line, word), LeastStageWidth, MostStageWidth), Grid);
+		return FigureCards.Up(Math.Clamp(Math.Max(line, word), FigureTablePlacer.LeastHeadingWidth, FigureTablePlacer.MostHeadingWidth), Grid);
 	}
 
 	private Column Measure(FigureTrack track)
@@ -705,38 +700,8 @@ internal sealed class FigureTrackPlacer
 			return _bandsEnd;
 		}
 
-		var y = _bandsEnd + TableGap;
-		var bottom = AddLines(FigureTextKind.Heading, FigureTexts.Runs(table.Heading), y);
-		foreach (var column in _columns)
-		{
-			bottom = Math.Max(bottom, AddCell(column, FigureTextKind.Stage, FigureTexts.Runs([column.Track.Name]), y));
-		}
-
-		foreach (var row in table.Rows)
-		{
-			_context.Checkpoint.Check();
-			y = FigureCards.Up(bottom + CellPaddingY, Grid);
-			_rules.Add(y);
-			y += CellPaddingY;
-			bottom = AddLines(FigureTextKind.Stage, FigureTexts.Runs(row.Heading), y);
-			for (var i = 0; i < _columns.Count; i++)
-			{
-				bottom = Math.Max(bottom, AddCell(_columns[i], FigureTextKind.Cell, FigureTexts.Runs(row.Cells[i]), y));
-			}
-		}
-
-		return bottom + CellPaddingY;
-	}
-
-	private double AddCell(Column column, FigureTextKind kind, List<FigureRun> runs, double y)
-	{
-		var lines = _texts.Wrap(kind, runs, column.Width - (2 * Padding));
-		if (lines.Lines.Count > 0)
-		{
-			_places.Labels.Add(new FigureLabel(lines, column.X + Padding, y));
-		}
-
-		return y + lines.Height;
+		var columns = _columns.ConvertAll(static column => new FigureTableColumn(column.X + Padding, column.Width - (2 * Padding), FigureTexts.Runs([column.Track.Name])));
+		return new FigureTablePlacer(table, _texts, _context.Checkpoint).Place(_places.Labels, _rules, Padding, _bandsEnd + FigureTablePlacer.Gap, _stageWidth, _stageWidth, columns);
 	}
 
 	/// <summary>Moves every part down by the height of the panels over the tracks, and draws the bands and the rules across the picture.</summary>
@@ -774,7 +739,7 @@ internal sealed class FigureTrackPlacer
 
 		foreach (var y in _rules)
 		{
-			_tracks.Rules.Add(RuleAt(y + _bandsTop));
+			_places.Rules.Add(RuleAt(y + _bandsTop));
 		}
 
 		_places.Height += _bandsTop;

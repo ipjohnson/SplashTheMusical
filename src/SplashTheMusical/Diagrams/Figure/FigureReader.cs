@@ -102,6 +102,10 @@ internal ref partial struct FigureReader
 	// The last time that the figure names, where the picture of a clock without an end stops.
 	private double _lastTime = double.NegativeInfinity;
 
+	// The cells and the line of the table's first row, which every other row of a path's table is held to, or 0.
+	private int _firstCells;
+	private int _firstRow;
+
 	private FigureReader(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		_source = source;
@@ -585,6 +589,28 @@ internal ref partial struct FigureReader
 	/// <summary>Adds an error for the first line that belongs to another arrangement than the figure's.</summary>
 	private void RefuseSecondArrangement(FigureLine line, ReadOnlySpan<char> word)
 	{
+		if (word.SequenceEqual("table") && _arrangement == FigureArrangement.Questions && !_hasTwoArrangements)
+		{
+			Error(
+				FigureProblems.TwoArrangements,
+				$"'table:' stands under a 'path:' or under tracks, and the '{Word(_arrangementLine).ToString()}' of line {_arrangementLine.Line} makes this a figure of questions, whose table is the rows of its outcomes. Write 'Heading: text' under each outcome.",
+				line,
+				line.Start,
+				word.Length);
+			return;
+		}
+
+		if (word.SequenceEqual("table") && _arrangement == FigureArrangement.Lanes && !_hasTwoArrangements)
+		{
+			Error(
+				FigureProblems.TwoArrangements,
+				$"'table:' stands under a 'path:' or under tracks, and the '{Word(_arrangementLine).ToString()}' of line {_arrangementLine.Line} makes this a figure of lanes, which has none. Write what it says as a 'note:' of a lane or under 'notes:'.",
+				line,
+				line.Start,
+				word.Length);
+			return;
+		}
+
 		var arrangement = FigureSyntax.ArrangementOf(word);
 		if (arrangement == FigureArrangement.None || arrangement == _arrangement || _hasTwoArrangements)
 		{
@@ -595,7 +621,7 @@ internal ref partial struct FigureReader
 		var first = Word(_arrangementLine).ToString();
 		Error(
 			FigureProblems.TwoArrangements,
-			$"'{word.ToString()}' and the '{first}' of line {_arrangementLine.Line} belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track' and 'table:', or 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout'. Write two figures.",
+			$"'{word.ToString()}' and the '{first}' of line {_arrangementLine.Line} belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', or 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout'. A 'table:' goes with the first and the third. Write two figures.",
 			line,
 			line.Start,
 			word.Length);

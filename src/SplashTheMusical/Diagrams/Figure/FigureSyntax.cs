@@ -119,7 +119,7 @@ internal static class FigureSyntax
 		("trace", " <answer>: <the case>", "One real case: the words of the answer that decided it, and what it was"),
 		("stages:", " <heading>", "What tracks pass, in order: 'name: words', or a group over its stages"),
 		("track", " <name>: <one sentence>", "One process: a line for each stage that it has. May repeat"),
-		("table:", " <heading>", "The tracks in words: 'Heading: cell | cell', a cell for each track"),
+		("table:", " <heading>", "Rows under tracks or a path: 'Heading: cell | cell'"),
 		("time", " <start> .. <end>, tick <length>", "The clock of lanes. Without an end it runs on. The tick may be left out"),
 		("strip", " <name>: <one sentence>", "One row over the lanes, to scale: its spans, which do not overlap"),
 		("panels:", " <heading>", "The parts of the clock to draw, each with a scale of its own"),
@@ -189,12 +189,12 @@ internal static class FigureSyntax
 		return words;
 	}
 
-	/// <summary>The arrangement that a line with no indent belongs to by its first word.</summary>
+	/// <summary>The arrangement that a line with no indent belongs to by its first word. A <c>table:</c> stands under two of them, and so decides none.</summary>
 	public static FigureArrangement ArrangementOf(ReadOnlySpan<char> word) => word switch
 	{
 		"row" or "path" or "left" or "right" => FigureArrangement.Path,
 		"outcomes" or "questions" or "trace" => FigureArrangement.Questions,
-		"stages" or Track or "table" => FigureArrangement.Tracks,
+		"stages" or Track => FigureArrangement.Tracks,
 		Time or Strip or Panels or Lane or Count or Callout => FigureArrangement.Lanes,
 		_ => FigureArrangement.None,
 	};
@@ -478,7 +478,7 @@ internal static class FigureProblems
 	/// <summary>A stage of a track that stands after a later one.</summary>
 	public const string StageOrder = "StageOrder";
 
-	/// <summary>A row of a <c>table:</c> that has not one cell for each track.</summary>
+	/// <summary>A row of a <c>table:</c> that has not one cell for each track or, under a path, not as many as the first row.</summary>
 	public const string TableCells = "TableCells";
 
 	/// <summary>A figure that compares one track with nothing.</summary>

@@ -1,0 +1,36 @@
+figure How a garden plot is let
+subtitle: One allotment garden with 60 plots and a waiting list.
+
+role office = active: the garden's office works on it
+role applicant = ask: waits on the applicant
+role lost = muted: ended without a plot
+
+path: From the request to the key
+  asked for: The applicant says which size they want.
+  > the list is read > (free plot)
+  offered [applicant]: The applicant looks at the plot within 2 weeks.
+  > the applicant says yes
+  let [office]: The office writes the contract.
+  > the first year is paid
+  handed over [end]: The applicant has the key to the gate.
+
+left: Comes back
+  on the list [wait]: No plot of this size is free.
+  (free plot) -> on the list: none is free
+  on the list -> offered: a plot comes free
+
+right: Ends early
+  given up [end, lost]: The next one on the list gets the offer.
+  fail offered -> given up: no answer in 2 weeks
+
+table: The three sizes of plot
+  Size: **Small** | **Middle** | **Large**
+  Area: 50 square metres | 120 square metres | 250 square metres
+  A year costs: 40 euros | 90 euros | 170 euros, and 2 mornings of work on the paths and the hedges that all the plots share
+  How long an applicant waits: 1 year | 3 years | 6 years
+  A shed: none | up to 6 square metres | up to 12 square metres
+
+notes:
+  Why 2 weeks: Most applicants who take a plot say so after their first visit.
+  A swap: A tenant who wants another size stands on the same list.
+leftout: How a contract ends

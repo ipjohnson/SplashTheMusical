@@ -229,6 +229,7 @@ internal static class FigureReference
 			only what you use. %% starts a comment line. '%% @look midnight' picks a look.
 			A figure has one of path:, outcomes: with questions:, stages: with track, and time with lane. row:, left: and right:
 			go with path:, and strip, panels:, count and callout with lane.
+			A table: has a cell for each track. Under a path every row has as many cells as the first, which may name them.
 			""");
 
 		MockupReference.Heading(page, "BLOCKS  under row:, path:, left:, right: and outcomes:");

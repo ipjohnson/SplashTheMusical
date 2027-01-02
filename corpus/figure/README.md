@@ -12,6 +12,7 @@ case is a `.figure` file, and its subject is made up.
 | `repair-desk` | A path to the right, with long texts on its hops and its edges |
 | `book-donation` | Questions over outcomes: 20 answers of 5 questions in groups, which lead to 7 outcomes with rows of two headings, a role and a mark, an answer in double quotes, and a `trace` |
 | `flat-dough` | The smallest use of questions: 5 answers of 2 questions, 3 outcomes, no role and no `trace` |
+| `garden-plot` | A path with a table under it: three columns, a first row that names them, a cell of two lines and notes under the table |
 | `letter-round` | Code and bold words in each kind of text: the subtitle, the legend, sentences, notes, hops, edges, the source and what is left out |
 | `parcel-ways` | The track example of docs/figure.md: 3 tracks with groups of stages, a track that passes three stages, a line back and a table |
 | `release-ways` | 3 ways to release a program: what waits and what ends beside a stage, 2 lines back in one track, and a stage with rows |
@@ -26,6 +27,7 @@ text again the second time. A new file needs no change to a test. `FigureReaderT
 `pull-request` and of `parcel-ways` to the examples in docs/figure.md. `FigureRoutesTests` and `FigureRenderTests` lay
 each path out down and to the right, without the frame and with it. `FigureTracksTests` lays out the cases with
 tracks, and `FigureQuestionsTests` the cases with questions. All hold the layout to `FigureLayoutCheck`.
-`FigureRenderTests` and `FigureQuestionsTests` draw each case in every look and both SVG outputs, and `FigureSvgs`
-writes the attribute output that the flutter probe draws. Lanes are not drawn yet, so these leave out the cases that
-have them, and `FigureLanesTests` holds what the reader keeps of them.
+`FigureTableTests` holds the table of `garden-plot` to its columns. `FigureRenderTests` and `FigureQuestionsTests`
+draw each case in every look and both SVG outputs, and `FigureSvgs` writes the attribute output that the flutter probe
+draws. Lanes are not drawn yet, so these leave out the cases that have them, and `FigureLanesTests` holds what the
+reader keeps of them.

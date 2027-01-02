@@ -91,7 +91,7 @@ public class FigureProblemTests
 	[Row("queued -> merged: a", "15:1: error UnknownKey: An edge has an indent, and stands under 'left:' or 'right:', the side it is drawn at.")]
 	[Row("patj: The way", "15:1: error UnknownKey: 'patj' starts no line of a figure. Did you mean 'path'? A line with no indent starts with figure, subtitle:, source:, leftout:, direction:, role, kind, mark, point:, row:, path:, left:, right:, outcomes:, questions:, trace, stages:, track, table:, time, strip, panels:, lane, count, callout or notes:, and a block stands indented under 'path:', 'left:' or 'right:'.")]
 	[Row("blocks:\n  A: Text.", "15:1: error NotBuilt: 'blocks' belongs to an arrangement that is not built yet. A figure has 'path:' now, with 'row:' above it and 'left:' and 'right:' beside it, 'questions:' with 'outcomes:', 'stages:' with a 'track' for each process, or 'time' with a 'lane' for each thing on the clock.")]
-	[Row("questions:\n  Did it pass?\n    Yes -> merged", "15:1: error TwoArrangements: 'questions' and the 'path' of line 5 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track' and 'table:', or 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout'. Write two figures.")]
+	[Row("questions:\n  Did it pass?\n    Yes -> merged", "15:1: error TwoArrangements: 'questions' and the 'path' of line 5 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', or 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout'. A 'table:' goes with the first and the third. Write two figures.")]
 	[Row("path:\n  a: First.", "15:1: error DuplicateLine: A figure has one 'path:', and it is on line 5. Write both as one.")]
 	[Row("figure Another", "15:1: error DuplicateLine: The source has one figure, whose keyword line is its first.")]
 	[Row("subtitle A word", "15:1: error InvalidLine: Write 'subtitle: <one sentence>', with a colon after the word and a space after the colon.")]
@@ -268,7 +268,7 @@ public class FigureProblemTests
 	[Row("trace", "13:1: error InvalidLine: The trace names no answer. Write 'trace <the words of an answer>: <the case>'.")]
 	[Row("trace \"No: On Monday.", "13:7: error InvalidLine: An answer in double quotes ends at its second quote, holds no other one and is not empty.")]
 	[Row("trace It was stolen: On Monday.\n  more", "14:3: error InvalidIndent: The line has more indent than 'trace' above it, which takes no lines. Give both the same indent.")]
-	[Row("path:\n  a: First.\nleft:\n  b: Later.", "13:1: error TwoArrangements: 'path' and the 'outcomes' of line 3 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track' and 'table:', or 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout'. Write two figures.")]
+	[Row("path:\n  a: First.\nleft:\n  b: Later.", "13:1: error TwoArrangements: 'path' and the 'outcomes' of line 3 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', or 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout'. A 'table:' goes with the first and the third. Write two figures.")]
 	public void AnErrorInTheQuestionsSaysWhatToWrite(string lines, string problem)
 	{
 		var (document, problems) = FigureReaderTests.Parse(Questions + lines + "\n");

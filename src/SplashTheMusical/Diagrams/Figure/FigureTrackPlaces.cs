@@ -12,9 +12,6 @@ internal sealed class FigureTrackPlaces
 	/// <summary>The bands across the tracks: one for each group, and one for the stages in a row that have none.</summary>
 	public List<FigureBox> Bands { get; } = [];
 
-	/// <summary>The level lines between two stages of a band and over each row of the table, with a gap at each text of an edge.</summary>
-	public List<FigureStroke> Rules { get; } = [];
-
 	/// <summary>The line of each track, in parts: one into each of its stations, and one past the stages after its last.</summary>
 	public List<FigureTrackLine> Lines { get; } = [];
 

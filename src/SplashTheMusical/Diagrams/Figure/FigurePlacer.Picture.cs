@@ -174,13 +174,13 @@ internal sealed partial class FigurePlacer
 	/// <param name="under">The room for lines under the row.</param>
 	private double PlaceRow(FigurePlaces places, double body, double under)
 	{
-		places.Width = body;
+		places.Width = Math.Max(body, FigureCards.Up(_tableWidth));
 		if (_document.Row is not { } row)
 		{
 			return 0;
 		}
 
-		var most = Math.Max(body, LeastRowWidth);
+		var most = Math.Max(places.Width, LeastRowWidth);
 		var columns = _nets.TouchesRow ? _row.Count : Math.Max(1, (int)Math.Floor((most + RowGap) / (RowBlockWidth + RowGap)));
 		var heading = Heading(row.Heading, most);
 		AddLabel(places, heading, 0, 0);
@@ -226,7 +226,7 @@ internal sealed partial class FigurePlacer
 			y = AddNotes(places, row.Notes, 0, y + HeadingGap, most, ref right);
 		}
 
-		places.Width = Math.Max(body, FigureCards.Up(Math.Max(right, heading.Width)));
+		places.Width = Math.Max(places.Width, FigureCards.Up(Math.Max(right, heading.Width)));
 		places.RowEnd = FigureCards.Up(y, Grid);
 		return places.RowEnd + PartGap + under;
 	}
@@ -265,7 +265,7 @@ internal sealed partial class FigurePlacer
 		return bottom;
 	}
 
-	/// <summary>The left at which what stands under a wider row is in the middle.</summary>
+	/// <summary>The left at which what stands under a wider row, or over a wider table, is in the middle.</summary>
 	private static double BodyLeft(FigurePlaces places, double body) => Math.Floor((places.Width - body) / 2 / Grid) * Grid;
 
 	private FigureLines Heading(string? text, double width) => _texts.Wrap(FigureTextKind.Heading, FigureTexts.Runs(text), width);

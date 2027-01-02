@@ -6,9 +6,9 @@ namespace SplashTheMusical.Tests.Generation;
 
 /// <summary>
 /// Random figures with a main path: names that need quotes and names that do not, blocks with two names, roles and marks
-/// of the source and the ones STM knows, hops with an event, a point, both or neither, and each form of an edge. Random
-/// figures with questions have the same blocks as their outcomes, random ones with tracks have them at their stages, and
-/// random ones with lanes have them as the spans of a clock of each form.
+/// of the source and the ones STM knows, hops with an event, a point, both or neither, each form of an edge, and a
+/// table or none. Random figures with questions have the same blocks as their outcomes, random ones with tracks have them
+/// at their stages, and random ones with lanes have them as the spans of a clock of each form.
 /// </summary>
 internal static class FigureGenerator
 {
@@ -56,6 +56,18 @@ internal static class FigureGenerator
 	private static readonly Gen<(int Form, int Kind, int[] Ends, bool Both, string?[] Texts)> Edge =
 		Gen.Select(Gen.Int[0, 5], Gen.Int[0, 5], Gen.Int[0, 99].Array[4], Gen.Bool, Text.Array[4], (form, kind, ends, both, texts) => (form, kind, ends, both, texts));
 
+	// A cell is refused when it holds a bar between spaces, and a backtick may start code that holds one.
+	private static readonly Gen<string> Cell = GenText.Line.Select(text => GenText.Without(text, "|`"));
+
+	/// <summary>A table of up to six columns with up to three rows, or none.</summary>
+	private static readonly Gen<FigureTable?> Table =
+		from columns in Gen.Int[1, 6]
+		from rows in Gen.Int[0, 3]
+		from cells in Cell.Array[columns * rows]
+		from headings in Heading.Array[rows]
+		from heading in Text
+		select rows == 0 ? null : new FigureTable { Heading = heading, Rows = [.. headings.Select((text, row) => new FigureTableRow(text, [.. cells[(row * columns)..((row + 1) * columns)]]))] };
+
 	public static Gen<FigureDocument> Document { get; } =
 		from names in Gen.OneOf(Names).HashSet[2, 9]
 		from cuts in Gen.Int[0, 9].Array[3]
@@ -68,7 +80,8 @@ internal static class FigureGenerator
 		from lists in GenText.Line.Array[0, 2].Array[3]
 		from notes in Row.Array[0, 3]
 		from across in Gen.Bool
-		select Build([.. names.Order(StringComparer.Ordinal)], cuts, tags, blocks, events, points, edges, frame, lists, notes, across);
+		from table in Table
+		select Build([.. names.Order(StringComparer.Ordinal)], cuts, tags, blocks, events, points, edges, frame, lists, notes, across, table);
 
 	// The words of a question or an answer may hold anything but a double quote, which a write refuses beside an arrow or a colon.
 	private static readonly Gen<string> Words = Gen.Select(GenText.Line, Gen.Int[0, 9], (text, form) => GenText.Without(text, "\"") + form switch
@@ -144,9 +157,6 @@ internal static class FigureGenerator
 
 		return document;
 	}
-
-	// A cell is refused when it holds a bar between spaces, and a backtick may start code that holds one.
-	private static readonly Gen<string> Cell = GenText.Line.Select(text => GenText.Without(text, "|`"));
 
 	/// <summary>Figures of two to six tracks. Each has some of the stages, which stand in groups or in none.</summary>
 	public static Gen<FigureDocument> Tracks { get; } =
@@ -357,7 +367,8 @@ internal static class FigureGenerator
 		string?[] frame,
 		string[][] lists,
 		FigureText[] notes,
-		bool across)
+		bool across,
+		FigureTable? table)
 	{
 		var document = new FigureDocument
 		{
@@ -373,6 +384,7 @@ internal static class FigureGenerator
 			LeftOut = [.. lists[1]],
 			Notes = [.. notes],
 			Path = new FigurePath { Heading = frame[6] },
+			Table = table,
 		};
 
 		// The first name is the path's, and the cuts share out the others.
