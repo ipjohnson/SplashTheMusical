@@ -461,7 +461,7 @@ internal sealed class AnimationStylesheet
 		string[] selectors = kind switch
 		{
 			AnimationElementKind.Node => [">g:not(.stm-shadow):not(.stm-glow)>:not(.label)", ">g:not(.stm-shadow):not(.stm-glow)>:not(.label) *"],
-			AnimationElementKind.Group => [">g>rect"],
+			AnimationElementKind.Group => [">g>rect", ">g>.stm-journey-band"],
 			AnimationElementKind.Participant => [">g>:not(text):not(.stm-shadow)", ">g>:not(text):not(.stm-shadow) *"],
 			AnimationElementKind.Edge => [">[data-edge]"],
 			AnimationElementKind.Overlay => [">g>path"],

@@ -4,8 +4,9 @@ Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with d
 Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
 drawing. [The gantt chart](#the-gantt-charts-layout), [the sequence diagram](#the-sequence-diagrams-layout),
-[the ER diagram](#the-er-diagrams-layout) and [the XY chart](#the-xy-charts-layout) have an enhanced layout, which draws
-a source's own statements, its comments and its animations, and which every look but `mermaid` draws.
+[the ER diagram](#the-er-diagrams-layout), [the XY chart](#the-xy-charts-layout) and
+[the user journey](#the-user-journeys-layout) have an enhanced layout, which draws a source's own statements, its
+comments and its animations, and which every look but `mermaid` draws.
 The section of each other type's layout says what it draws and whether a look turns it on, and
 [What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
 and when to write a [figure](figure.md), and it gives the words the two share.
@@ -216,14 +217,13 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. These are the
-gantt chart, the sequence diagram, the ER diagram, the XY chart and the user journey now. The git graph takes it once its
-parser reads annotations. In every other type such a note gets a warning, and a write leaves it out, as
-[What is read now](#what-is-read-now) says.
+gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. In every other type
+such a note gets a warning, and a write leaves it out, as [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-A type reads the annotations above its statements once its parser does, which the gantt chart's, the sequence diagram's,
-the ER diagram's, the XY chart's and the user journey's do so far. For every other Mermaid type
+The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph
+read the annotations above their statements. For every other Mermaid type
 `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
@@ -231,7 +231,7 @@ the ER diagram's, the XY chart's and the user journey's do so far. For every oth
 | `@title`, `@subtitle`, `@source`, `@leftout` and `@look`, anywhere | Kept above the keyword line | Kept above the keyword line |
 | `@note` above the keyword line | Kept | Kept |
 | `@note` above a statement | Kept above the statement, or above the keyword line for a setting | A warning says that it is not kept, and a write leaves it out |
-| One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | Kept when it stands above the keyword line or is about the whole diagram, and its value is not checked. Above a statement, a warning says that it is not kept |
+| One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | `@view` is kept above the keyword line, wherever it stands, and its value is not checked |
 | Any other word | A warning names the type's words. A write keeps the comment | A warning names the type's words. A write keeps the comment only when it stands above the keyword line |
 
 STM's own types, [mockup](mockup.md), [openapi](openapi.md), [asyncapi](asyncapi.md), [jsonschema](json-schema.md),
@@ -469,6 +469,8 @@ names stand under each other in the order the source names them.
 
 ### Git graph
 
+These words are read and written back, and not drawn yet.
+
 | Word | Above | Value | It says |
 |---|---|---|---|
 | `@about` | A `branch` | A text | What the branch is for. Above the keyword line it is about the main branch, which no statement makes |
@@ -497,6 +499,13 @@ gitGraph
     checkout main
     merge search tag: "v1.1"
 ```
+
+- **A `@date` is a day, or a day, a space and a time**, as `2027-02-09 14:30`. A day or a time that does not exist, such as
+  `2027-02-30` or `24:00`, is a warning.
+- **A branch takes one `@about`, and a commit, a merge or a cherry-pick takes one `@date`.** When one is given again above
+  the same statement, a warning says so, and the last one counts.
+- **A `@note` stands above any statement.** One above `title`, `accTitle` or `accDescr` is about the whole graph, and an
+  `@about` there is about the main branch. A write puts both above the keyword line.
 
 ## The words shared with a figure
 
@@ -600,8 +609,8 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
 - **`LookOptions.EnhancedTypes`** holds the diagram types that draw in the enhanced layout. It is empty in
   `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm`, every look a `LookDesign` makes, such as
   those of `StmLook.All`, and every `ColorSchemeLook` hold the types that are finished. They take them from
-  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt`, `sequence`, `er`
-  and `xychart` so far.
+  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt`, `sequence`, `er`,
+  `xychart` and `journey` so far.
 - **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
   well. Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are
   kept.
@@ -960,10 +969,9 @@ a bar, a point, a target, an event or a callout is not at its value. The unit te
 
 ### The user journey's layout
 
-`JourneyEnhancedLayoutStep` and `JourneyEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Journey` draw it. No look turns
-it on yet, so `EnhancedDiagrams.Types` does not hold `journey`. The animations are not drawn in it yet. The title, the frame's
-words and the words of [the comments](#user-journey) are. `JourneyDetails` reads what the comments say, and `JourneyQuotes`
-finds the places of the quotes.
+`JourneyEnhancedLayoutStep` and `JourneyEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Journey` draw it, with
+the title, the frame's words and the words of [the comments](#user-journey). `JourneyDetails` reads what the comments say, and
+`JourneyQuotes` finds the places of the quotes.
 
 - **The scores are one curve**, from left to right in the order of the tasks. It is the monotone cubic of d3's
   `curveMonotoneX`, so it is never over or under both of the scores it joins.
@@ -1001,6 +1009,23 @@ The comments add to it:
 - **A column is up to 224 wide** in a journey of one row where that keeps a quote, a fix or a cell to five lines. A longer text
   takes more lines, and none is cut.
 
+A journey plays every animation that mermaid.js's layout plays, as
+[animation.md](animation.md#gantt-charts-timelines-and-journeys) says. `JourneyAnimation` gives the places and the colours:
+
+- **A task is its face.** A mark rings the face with its number, and a raise and a paint act on the face alone.
+- **The curve comes to a task.** The part of the curve and of the coloured area from the task before, the arrow from the row
+  before, the name, the people, the quote, the fix and the cells fade with the face and stand still. They are in the follower
+  that `AnimationFollowers.TextsId` names.
+- **A badge and a count stand at the side of the face away from its quote.** Without a quote they stand under a smile and over
+  any other face, so they stay off the sections' bands.
+- **A callout stands under the journey.** When a row or a note stands under the task, its leader turns under the task's own row
+  and the callout stands at the right, so the leader crosses no text.
+- **A group outlines the columns of its tasks**, closer than other groups, because the next column is near. A quote that is
+  wider than its column may reach over the outline.
+- **A section is its bands**, in every row it goes through. A paint changes the first of them alone, because a layer of the
+  manifest holds the paint of one shape.
+- **The lines of the scores, the lines between two sections and the names of the lanes are always shown.**
+
 Of the `journey` config the layout reads `useWidth` and `useMaxWidth`. The sizes and the colours are its own, so the other keys,
 such as `width`, `taskFontSize`, `sectionFills` and `titleColor`, change nothing.
 
@@ -1009,6 +1034,49 @@ such as `width`, `taskFontSize`, `sectionFills` and `titleColor`, change nothing
 line, the curve, a face or another text, when a text has too little contrast, when a face is not at its score, and when the
 curve leaves the heights of the two scores it joins. It fails too when a card or a cell covers the curve, a line or a face, and
 when a quote, a fix, a cell or a note is missing or is not at its own task. The unit tests do the same for random journeys.
+
+### The git graph's layout
+
+`GitEnhancedLayoutStep` and `GitEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Git` draw it. No look turns it on yet,
+so `EnhancedDiagrams.Types` does not hold `gitGraph`. The title and the frame's words are drawn in it. The words of
+[the comments](#git-graph) and the animations are not yet.
+
+`GitHistory` runs the statements once more and gives each branch its start, its end and its lane. What mermaid.js refuses is
+refused here too, because `GitData` reads the document first.
+
+- **A branch is a lane**, from the commit it was made from to its last commit or its last merge. Its name stands at its start:
+  over the lane from left to right, and beside it in an upright graph.
+- **A finished branch frees its lane.** A branch is finished when its last commit was merged. The next branch may then have the
+  lane. A branch that was never merged keeps its lane to the end.
+- **The `order:` of the branches is the order of their lanes.** A branch never stands over one of a lower order that it is
+  beside. `mainBranchOrder` counts too.
+- **The commits stand in the order of the source.** With `parallelCommits` those at the same distance from the start stand side
+  by side.
+- **A line changes its lane only between two commits**, and never where a label or a name stands. A label moves its commit
+  along the lane until both have room. So no label touches another one, a commit or a lane.
+- **A label has up to four lines**, and up to 156 in width from left to right or 220 in an upright graph. A longer text has a
+  numbered mark in the graph, and stands under it.
+- **An id that mermaid.js makes up is left out.** A message, which mermaid.js does not draw, stands under the id, or alone where
+  the commit has no id.
+- **A merge, a cherry-pick, a highlight and a reverse each have a sign**, with its word in the legend. A merge with
+  `type: HIGHLIGHT` has both.
+- **A cherry-pick has a dashed line from its source**, which runs between two lanes. Without a `tag:` its label says where it
+  comes from, in place of mermaid.js's tag `cherry-pick:id`.
+- **A tag is a chip with a hole**, under the label or beside it in an upright graph.
+- **A long graph from left to right wraps into rows** of 1020 at most, or of `useWidth`. One that is up to a quarter wider than
+  1020 stays in one row. A lane that goes on leaves its row with an arrow, and has its name again in the next one. An upright
+  graph has no rows.
+- **A commit that takes the place of an earlier one with its id** stands where it was made, as in mermaid.js. A branch that
+  started at the earlier one starts at the last commit before it.
+
+Of the `gitGraph` config the layout reads `showBranches`, `showCommitLabel`, `mainBranchOrder`, `parallelCommits`, `useWidth` and
+`useMaxWidth`. No label is turned, so `rotateCommitLabel` changes nothing. The theme's `git0` to `git7` change nothing either,
+because the branches have the colours of a chart's series.
+
+`GitPicture` in the tests reads the commits, the lines, the names, the tags and the labels from an SVG. `GitEnhancedTests` of the
+conformance project draws the corpus in every look. It fails when a label, a name or a tag is cut or touches another one, a
+commit or a line, when a line goes over a commit that it does not end at, when a commit is not joined with its parents, and when
+a commit, a name, an id, a message or a tag of the source is missing. The unit tests do the same for random graphs.
 
 ## What was dropped, renamed and merged
 

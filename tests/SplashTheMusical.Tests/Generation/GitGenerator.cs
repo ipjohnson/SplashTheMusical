@@ -10,6 +10,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// references, which the writer leaves unquoted, or text, which it quotes. Text has quotes, backslashes, line breaks and
 /// entity codes, and no <c>&lt;</c>, which <c>sanitizeText</c> could change, and no <c>%</c>, which
 /// <c>removeDirectives</c> could take out. Commit ids are not reused, so no commit replaces another.
+/// Every second graph has annotations.
 /// </summary>
 public static class GitGenerator
 {
@@ -43,7 +44,33 @@ public static class GitGenerator
 				AccessibilityTitle = accTitle,
 				AccessibilityDescription = accDescr,
 				Statements = Statements(steps),
-			});
+			})
+			.SelectMany(document => Gen.Select(Gen.UInt, GenText.Line, (seed, text) => Annotated(document, seed, text)));
+
+	/// <summary>The graph with annotations the parser refuses none of, on every second seed.</summary>
+	private static GitDocument Annotated(GitDocument document, uint seed, string text)
+	{
+		if (seed % 2 == 0)
+		{
+			return document;
+		}
+
+		var random = new Random((int)seed);
+		document.DiagramAnnotations = Pick(random, new("subtitle", text), new("about", text), new("look", "mermaid"), new("note", text), new("source", text));
+		foreach (var statement in document.Statements)
+		{
+			statement.Annotations = statement switch
+			{
+				GitBranch => Pick(random, new("about", text), new("note", text), new("note", "Ask @ada first")),
+				GitCheckout => Pick(random, new MermaidAnnotation("note", text)),
+				_ => Pick(random, new("date", random.Next(2) == 0 ? "2028-02-29" : "2027-02-09 23:59"), new("note", text), new("note", "Who: \"Ada\" #1")),
+			};
+		}
+
+		return document;
+	}
+
+	private static MermaidAnnotation[] Pick(Random random, params MermaidAnnotation[] annotations) => [.. annotations.Where(_ => random.Next(3) == 0)];
 
 	private static List<GitStatement> Statements(List<(int Op, int Pick, string Text, List<string> Tags, GitCommitType? Type, bool Flag)> steps)
 	{

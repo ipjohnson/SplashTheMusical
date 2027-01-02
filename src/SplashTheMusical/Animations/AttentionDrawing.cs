@@ -13,10 +13,25 @@ namespace SplashTheMusical.Animations;
 /// <see cref="Foot"/> is a second part a leader must not cross, such as a participant's bottom box. <see cref="End"/> is
 /// the part a close focus moves in on instead when what runs to the element is lit too, such as a participant's card
 /// beside its message. <see cref="Beside"/> is what the element has next to its anchor, such as the text at a bar's end,
-/// which a leader that runs over it starts after.
+/// which a leader that runs over it starts after. With <see cref="Under"/>, the element is a column that runs down from its
+/// anchor to its foot, as a journey's task runs from its face to its texts: a callout stands under the diagram, with its
+/// leader from the foot, a note under the diagram is as wide as the feet, and a group's outline is close to its members.
+/// <see cref="Turn"/> is the height under the element where the leader turns to a callout at the right instead, because
+/// something else stands under the element.
 /// </summary>
-internal readonly struct AttentionPlace(ShapeBounds box, ShapeBounds anchor, ShapeBounds? foot = null, ShapeBounds? end = null, ShapeBounds? beside = null)
+internal readonly struct AttentionPlace(
+	ShapeBounds box,
+	ShapeBounds anchor,
+	ShapeBounds? foot = null,
+	ShapeBounds? end = null,
+	ShapeBounds? beside = null,
+	bool under = false,
+	double? turn = null)
 {
+	public bool Under { get; } = under;
+
+	public double? Turn { get; } = turn;
+
 	public ShapeBounds Box { get; } = box;
 
 	public ShapeBounds Anchor { get; } = anchor;
@@ -70,6 +85,7 @@ internal sealed class AttentionDrawing
 	private const double Clearance = 20;
 	private const double StackGap = 6;
 	private const double GroupPadding = 10;
+	private const double ColumnPadding = 4;
 	private const double PillHeight = 18;
 	private const double PillPadding = 7;
 	private const double ArrowLength = 9;
@@ -263,7 +279,7 @@ internal sealed class AttentionDrawing
 		ShapeBounds Bounds();
 	}
 
-	private sealed class PlacedCallout(ShapeBounds extent, ShapeBounds box, IReadOnlyList<string> lines, ShapePoint start, ShapePoint end) : IPlaced
+	private sealed class PlacedCallout(ShapeBounds extent, ShapeBounds box, IReadOnlyList<string> lines, ShapePoint start, ShapePoint end, double? turn) : IPlaced
 	{
 		public ShapeBounds Extent { get; } = extent;
 
@@ -274,6 +290,8 @@ internal sealed class AttentionDrawing
 		public ShapePoint Start { get; } = start;
 
 		public ShapePoint End { get; } = end;
+
+		public double? Turn { get; } = turn;
 
 		public ShapeBounds Bounds() => Extent;
 	}
@@ -356,8 +374,9 @@ internal sealed class AttentionDrawing
 	}
 
 	/// <summary>
-	/// A callout on the first side whose leader crosses no other node, right, left, above or below, or else on the side
-	/// whose leader crosses fewest, moved along its side past the callouts already placed that show at the same time.
+	/// A callout on the first side whose leader crosses no other node, right, left, above or below, or else on the side whose
+	/// leader crosses fewest, moved along its side past the callouts already placed that show at the same time. A column's
+	/// callout is under it, or at the right when <see cref="AttentionPlace.Turn"/> says so.
 	/// </summary>
 	private IPlaced PlaceCallout(
 		StateOverlay overlay,
@@ -382,6 +401,19 @@ internal sealed class AttentionDrawing
 		var width = widest + (2 * PadX);
 		var height = (lines.Count * LineHeight) + (2 * PadY);
 		var anchor = place.Anchor;
+		if (place.Under)
+		{
+			var foot = new ShapePoint(CenterX(anchor), place.Box.MaxY);
+			var beside = Stack(
+				place.Turn is { } level ? Rect(clear.MaxX + Clearance, level - (height / 2), width, height) : Rect(foot.X - (width / 2), clear.MaxY + Clearance, width, height),
+				place.Turn.HasValue ? Side.Right : Side.Below,
+				shown,
+				callouts);
+			var tip = place.Turn.HasValue ? new ShapePoint(beside.MinX, CenterY(beside)) : new ShapePoint(CenterX(beside), beside.MinY);
+			callouts.Add((beside, shown));
+			return new PlacedCallout(Grow(beside.Add(foot.X, foot.Y), Edge), beside, lines, foot, tip, place.Turn);
+		}
+
 		(ShapeBounds Box, ShapePoint Start, ShapePoint End, int Crossings)? best = null;
 		foreach (var side in (Side[])[Side.Right, Side.Left, Side.Above, Side.Below])
 		{
@@ -424,7 +456,7 @@ internal sealed class AttentionDrawing
 		var (chosen, leaves, arrives, _) = best!.Value;
 		callouts.Add((chosen, shown));
 		var extent = chosen.Add(leaves.X, leaves.Y).Add(arrives.X, arrives.Y);
-		return new PlacedCallout(Grow(extent, Edge), chosen, lines, leaves, arrives);
+		return new PlacedCallout(Grow(extent, Edge), chosen, lines, leaves, arrives, null);
 	}
 
 	/// <summary>The anchor, with what stands beside it when a leader that leaves it on <paramref name="side"/> runs over that.</summary>
@@ -472,11 +504,13 @@ internal sealed class AttentionDrawing
 	private IPlaced? PlaceGroup(StateOverlay overlay, Func<AnimationElement, AttentionPlace?> places, ITextMeasurer measurer)
 	{
 		var box = ShapeBounds.None;
+		var padding = GroupPadding;
 		foreach (var member in overlay.Members)
 		{
 			if (places(member) is { } place)
 			{
 				box = box.Union(place.Box);
+				padding = place.Under ? ColumnPadding : padding;
 			}
 		}
 
@@ -485,7 +519,7 @@ internal sealed class AttentionDrawing
 			return null;
 		}
 
-		var outline = Grow(box, GroupPadding);
+		var outline = Grow(box, padding);
 		ShapeBounds? label = null;
 		var extent = outline;
 		if (overlay.Text.Length > 0)
@@ -517,7 +551,7 @@ internal sealed class AttentionDrawing
 		{
 			if (places(member) is { } place)
 			{
-				span = span.Union(place.Box);
+				span = span.Union(place.Under ? place.Foot ?? place.Box : place.Box);
 			}
 		}
 
@@ -715,7 +749,9 @@ internal sealed class AttentionDrawing
 	private void WriteCallout(SvgWriter svg, PlacedCallout callout, RolePaint paint, string line)
 	{
 		svg.StartElement(SvgName.Path);
-		svg.WriteAttribute(SvgName.D, $"M{callout.Start.X},{callout.Start.Y}L{callout.End.X},{callout.End.Y}");
+		svg.WriteAttribute(SvgName.D, callout.Turn is { } turn
+			? $"M{callout.Start.X},{callout.Start.Y}L{callout.Start.X},{turn}L{callout.End.X - Clearance},{turn}L{callout.End.X},{callout.End.Y}"
+			: $"M{callout.Start.X},{callout.Start.Y}L{callout.End.X},{callout.End.Y}");
 		svg.WriteAttribute(SvgName.Fill, "none");
 		svg.WriteAttribute(SvgName.Stroke, line);
 		svg.WriteAttribute("stroke-width", 1.5);

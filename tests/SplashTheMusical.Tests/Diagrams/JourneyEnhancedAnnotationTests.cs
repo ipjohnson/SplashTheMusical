@@ -222,7 +222,7 @@ public class JourneyEnhancedAnnotationTests
 	public void AnAnnotationThatTheParseRefusesIsNotDrawn()
 	{
 		const string Plain = "journey\n  Join: 1\n  Leave: 2\n";
-		var host = JourneyEnhancedTests.HostOf(EnhancedJourneyLook.Instance);
+		var host = Mermaid.Default;
 		foreach (var comment in new[] { "%% @quote \"Too long\"", "%% @quote", "%% @lane Desk", "%% @fix", "%% @note", "%% @owner Ada" })
 		{
 			host.RenderSvg(Plain.Replace("  Leave", $"  {comment}\n  Leave", StringComparison.Ordinal)).Should().Be(host.RenderSvg(Plain));
@@ -251,7 +251,7 @@ public class JourneyEnhancedAnnotationTests
 	{
 		foreach (var look in StmLook.All)
 		{
-			JourneyEnhancedTests.Draw(Library, JourneyEnhancedTests.HostOf(new EnhancedJourneyLook("enhanced-" + look.Name, look)), look.Background);
+			JourneyEnhancedTests.Draw(Library, look.Name, look.Background);
 		}
 
 		foreach (var (theme, background) in new[] { ("dark", "#333333"), ("forest", "#ffffff"), ("neutral", "#ffffff"), ("base", "#ffffff") })

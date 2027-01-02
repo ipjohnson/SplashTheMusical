@@ -121,7 +121,7 @@ public class JourneyRenderTests
 		var name = new string('W', letters) + new string(filler, fillers) + "W";
 		var source = "journey\n  section S\n    T: 5: " + name + "\n";
 		var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-		var svg = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default }).RenderSvg(source);
+		var svg = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default }).RenderSvg(source, new RenderOptions { Look = "mermaid" });
 		stopwatch.Stop();
 
 		(stopwatch.Elapsed < ResourceLimits.Default.RenderDeadline!.Value).Should().BeTrue($"{stopwatch.Elapsed}");
@@ -135,7 +135,7 @@ public class JourneyRenderTests
 	public void AScoreThatIsNoNumberDrawsTheFaceAtZero()
 	{
 		// corpus/user-journey/e2e-journey-nightly-check-title-styling: "size: 2rem" puts the face's box at -15.
-		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("journey\n  section S\n    size: 2rem\n"));
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("journey\n  section S\n    size: 2rem\n", new RenderOptions { Look = "mermaid" }));
 		svg.Should().Contain("<circle cx=\"225\" cy=\"0\" class=\"face\" r=\"15\" stroke-width=\"2\"/>", $"{svg}");
 		svg.Should().Contain("<line class=\"mouth\" stroke=\"#666\" x1=\"220\" y1=\"0\" x2=\"230\" y2=\"0\" stroke-width=\"1px\"/>");
 	}
@@ -162,7 +162,7 @@ public class JourneyRenderTests
 	[VerifyTest]
 	public void TheSvgHasMermaidJsElementsAndStyles()
 	{
-		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(WorkingDay));
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(WorkingDay, new RenderOptions { Look = "mermaid" }));
 		svg.Should().Contain("<defs><marker id=\"mermaid-arrowhead\" refX=\"5\" refY=\"2\" markerWidth=\"6\" markerHeight=\"4\" orient=\"auto\"><path d=\"M 0,0 V 4 L6,2 Z\"/></marker></defs>", $"{svg}");
 		svg.Should().Contain("<circle cx=\"20\" cy=\"60\" class=\"actor-0\" fill=\"#8FBC8F\" stroke=\"#000\" r=\"7\"/><text x=\"40\" y=\"67\" class=\"legend\"><tspan x=\"50\">Cat</tspan></text>");
 		svg.Should().Contain("<rect x=\"150\" y=\"50\" fill=\"#191970\" stroke=\"#666\" width=\"550\" height=\"50\" rx=\"3\" ry=\"3\" class=\"journey-section section-type-0\"/>");
@@ -179,10 +179,10 @@ public class JourneyRenderTests
 	[VerifyTest]
 	public void TheOtherTextPlacementsAreByTspanAndByText()
 	{
-		var tspan = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  journey:\n    textPlacement: tspan\n---\njourney\n  section S\n    A<br>B: 5: Me\n"));
+		var tspan = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  journey:\n    textPlacement: tspan\n---\njourney\n  section S\n    A<br>B: 5: Me\n", new RenderOptions { Look = "mermaid" }));
 		tspan.Should().Contain("dominant-baseline=\"central\" alignment-baseline=\"central\" class=\"task\" text-anchor=\"middle\" font-size=\"14\" font-family=\"&quot;Open Sans&quot;, sans-serif\"><tspan x=\"225\" dy=\"-7\">A</tspan>", $"{tspan}");
 		tspan.Should().Contain("<tspan x=\"225\" dy=\"7\">B</tspan>");
-		var old = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  journey:\n    textPlacement: old\n---\njourney\n  section S\n    Task: 5: Me\n"));
+		var old = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  journey:\n    textPlacement: old\n---\njourney\n  section S\n    Task: 5: Me\n", new RenderOptions { Look = "mermaid" }));
 		old.Should().Contain("<text x=\"225\" y=\"140\" text-anchor=\"middle\" class=\"task\">Task</text>", $"{old}");
 	}
 
@@ -198,7 +198,7 @@ public class JourneyRenderTests
 	[VerifyTest]
 	public void TheAttributeOutputWritesEveryJourney()
 	{
-		var svg = Mermaid.Default.RenderSvg(WorkingDay, new RenderOptions { Output = SvgOutput.Attributes });
+		var svg = Mermaid.Default.RenderSvg(WorkingDay, new RenderOptions { Look = "mermaid", Output = SvgOutput.Attributes });
 		svg.Should().NotContain("<style");
 		svg.Should().NotContain("<marker");
 		svg.Should().Contain("Make tea");

@@ -641,9 +641,9 @@ public sealed class JourneyPicture
 		internal Face(XElement element)
 		{
 			Id = (string)element.Attribute("data-id")!;
-			var place = ((string)element.Attribute("transform")!)["translate(".Length..^1].Split(',');
-			(X, Y) = (Parse(place[0]), Parse(place[1]));
-			var circle = element.Elements().First();
+			// The attribute output writes an empty text for flutter_svg before the first shape.
+			var circle = element.Elements().First(e => e.Name.LocalName == "circle");
+			(X, Y) = (Number(circle, "cx"), Number(circle, "cy"));
 			Radius = Number(circle, "r") + (Number(circle, "stroke-width") / 2);
 			IsFull = (string)circle.Attribute("fill")! == (string)circle.Attribute("stroke")!;
 			var mouth = Numbers((string)element.Elements().Single(e => e.Name.LocalName == "path").Attribute("d")!);
@@ -723,20 +723,4 @@ public sealed class JourneyPicture
 
 		public override string ToString() => Box.ToString();
 	}
-}
-
-/// <summary>A look that draws user journeys in the enhanced layout, in the colours of another look.</summary>
-public sealed class EnhancedJourneyLook(string name = "enhanced-journey", IDiagramLook? colors = null) : IDiagramLook
-{
-	public static EnhancedJourneyLook Instance { get; } = new();
-
-	public string Name => name;
-
-	public MermaidValue? ConfigDefaults => colors?.ConfigDefaults;
-
-	public Themes.IThemeProvider? Themes => colors?.Themes;
-
-	public IReadOnlyList<LookClass> Classes => colors?.Classes ?? [];
-
-	public LookOptions Options { get; } = (colors?.Options ?? LookOptions.Default) with { EnhancedTypes = ["journey"] };
 }

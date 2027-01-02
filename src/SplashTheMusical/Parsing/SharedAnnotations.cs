@@ -9,9 +9,6 @@ namespace SplashTheMusical.Parsing;
 /// </summary>
 internal static class SharedAnnotations
 {
-	private const int Whole = 1 << AnnotationWords.Diagram;
-	private const int Statement = 1 << AnnotationWords.FirstStatement;
-
 	/// <summary>Reads the annotations of <paramref name="source"/> into <paramref name="document"/>, which its type's parser made of it.</summary>
 	public static void Read(ReadOnlySpan<char> source, DiagramParseContext context, MermaidDocument document)
 	{
@@ -38,7 +35,7 @@ internal static class SharedAnnotations
 	internal static AnnotationWords? WordsOf(string diagramType) => diagramType switch
 	{
 		"info" => Of("An info diagram"),
-		"flowchart-v2" or "flowchart-elk" => Of("A flowchart", Own("view", Whole)),
+		"flowchart-v2" or "flowchart-elk" => Of("A flowchart", Own("view")),
 		"swimlane" => Of("A swimlane diagram"),
 		"stateDiagram" => Of("A state diagram"),
 		"classDiagram" => Of("A class diagram"),
@@ -48,7 +45,7 @@ internal static class SharedAnnotations
 		"zenuml" => Of("A ZenUML diagram"),
 		"pie" => Of("A pie chart"),
 		"quadrantChart" => Of("A quadrant chart"),
-		"treemap" => Of("A treemap", Own("view", Whole)),
+		"treemap" => Of("A treemap", Own("view")),
 		"sankey" => Of("A Sankey diagram"),
 		"mindmap" => Of("A mindmap"),
 		"packet" => Of("A packet diagram"),
@@ -60,7 +57,6 @@ internal static class SharedAnnotations
 		"treeView" => Of("A tree view"),
 		"usecase" => Of("A use case diagram"),
 		"agentflow" => Of("An agent flow"),
-		"gitGraph" => Of("A git graph", Own("about", Whole | Statement), Own("date", Statement)),
 		"ishikawa" => Of("An Ishikawa diagram"),
 		"railroad" or "railroadEbnf" or "railroadAbnf" or "railroadPeg" => Of("A railroad diagram"),
 		"wardley" => Of("A Wardley map"),
@@ -71,6 +67,6 @@ internal static class SharedAnnotations
 
 	private static AnnotationWords Of(string subject, params AnnotationWord[] own) => new(subject, ["a statement"], own);
 
-	/// <summary>A word of the type's own list, which the type's parser will check.</summary>
-	private static AnnotationWord Own(string name, int places) => new(name, AnnotationValue.Unchecked, "", places, repeats: true);
+	/// <summary>A word of the type's own list, which is about the whole diagram and whose value is not checked.</summary>
+	private static AnnotationWord Own(string name) => new(name, AnnotationValue.Unchecked, "", 1 << AnnotationWords.Diagram, repeats: true);
 }

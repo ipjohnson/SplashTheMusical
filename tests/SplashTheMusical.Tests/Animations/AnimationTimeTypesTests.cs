@@ -198,7 +198,7 @@ public class AnimationTimeTypesTests
 	[VerifyTest]
 	public void AMarkOnAJourneyTaskRingsItsFace()
 	{
-		var animated = Render("animation:\n  steps:\n    - show: Make tea\n    - mark: { Do work: fail }", Journey);
+		var animated = Render("animation:\n  steps:\n    - show: Make tea\n    - mark: { Do work: fail }", "%% @look mermaid\n" + Corpus(Journey));
 		var ring = XDocument.Parse(animated.Layers.Single(l => l.Id == "task:3~mark-0").Svg);
 		var face = new[] { animated.Base }.Concat(animated.Layers.Select(l => l.Svg))
 			.SelectMany(svg => XDocument.Parse(svg).Descendants())

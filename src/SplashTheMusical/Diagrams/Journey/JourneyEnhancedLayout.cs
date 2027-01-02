@@ -1,3 +1,4 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -16,6 +17,12 @@ internal sealed class JourneyCurveDrawing(FrameLayout frame, JourneyColors color
 
 	/// <summary>The rows the tasks wrap into, from the top.</summary>
 	public List<JourneyRow> Rows { get; } = [];
+
+	/// <summary>Each task by its id.</summary>
+	public Dictionary<string, JourneyStop> Stops { get; } = new(StringComparer.Ordinal);
+
+	/// <summary>The bands of each section by its id, in the order of the source.</summary>
+	public Dictionary<string, List<JourneyBand>> Sections { get; } = new(StringComparer.Ordinal);
 }
 
 /// <summary>What the enhanced layout draws in besides the people, each as <c>#rrggbb</c>.</summary>
@@ -57,29 +64,64 @@ internal sealed class JourneyRow
 	/// <summary>The upright lines between two sections.</summary>
 	public List<JourneyStroke> Borders { get; } = [];
 
-	/// <summary>The lines from a point down to its task.</summary>
-	public List<JourneyStroke> Drops { get; } = [];
-
 	/// <summary>The areas between the curve and the score 3.</summary>
 	public List<JourneyArea> Areas { get; } = [];
 
 	/// <summary>The parts of the curve. A task without a score, and nothing else, ends one.</summary>
 	public List<List<JourneyBezier>> Curves { get; } = [];
 
-	/// <summary>The end of the curve at the right of the row, when it goes on in the next one.</summary>
-	public (double X, double Y)? Onward { get; set; }
+	/// <summary>The end of the curve at the right of the row, when it goes on to a task of the next one.</summary>
+	public (double X, double Y, string Task)? Onward { get; set; }
 
-	public List<JourneyPoint> Points { get; } = [];
+	public List<JourneyStop> Stops { get; } = [];
+
+	/// <summary>The scores at the left and the names of the lanes.</summary>
+	public List<JourneyText> Texts { get; } = [];
+}
+
+/// <summary>A task of the journey: its point on the curve, and what stands around the point and under it.</summary>
+/// <param name="id">The id of <see cref="JourneyAnimation.TaskId"/>.</param>
+/// <param name="head">The face, or the words of a task without a score.</param>
+internal sealed class JourneyStop(string id, ShapeBounds head)
+{
+	public string Id { get; } = id;
+
+	public ShapeBounds Head { get; } = head;
+
+	/// <summary>The face, or <c>null</c> for a task without a score.</summary>
+	public JourneyPoint? Point { get; set; }
+
+	/// <summary>The words of a task without a score.</summary>
+	public JourneyText? Missing { get; set; }
+
+	/// <summary>The number of a score that stands out, over the face or under it.</summary>
+	public ShapeBounds Score { get; set; } = ShapeBounds.None;
+
+	/// <summary>The height under the row where the leader of a callout turns right, or <c>null</c> when nothing stands under it.</summary>
+	public double? Turn { get; set; }
+
+	/// <summary>Where a badge, a meter and a count have room: away from the quote, or else from the edge the face is near.</summary>
+	public StateStack Stack => Quote.IsEmpty ? Point is { Mood: JourneyMood.Smile } ? StateStack.Below : StateStack.Above
+		: Quote.MaxY <= Head.MinY ? StateStack.Below : StateStack.Above;
+
+	/// <summary>What stands under the curve: the name, the people, the fix and the cells, as wide as the task's column.</summary>
+	public ShapeBounds Foot { get; set; }
+
+	/// <summary>The card of the quote.</summary>
+	public ShapeBounds Quote { get; set; } = ShapeBounds.None;
+
+	/// <summary>The line from the point down to the name, in parts that leave room for the quotes.</summary>
+	public List<JourneyStroke> Drops { get; } = [];
+
+	/// <summary>The line from the point to its quote.</summary>
+	public JourneyStroke? Stem { get; set; }
+
+	/// <summary>The cards of the quote and the fix, and the cells of the lanes.</summary>
+	public List<JourneyPanel> Panels { get; } = [];
 
 	public List<JourneyPersonMark> Marks { get; } = [];
 
-	/// <summary>The lines from a point to its quote.</summary>
-	public List<JourneyStroke> Stems { get; } = [];
-
-	/// <summary>The cards of the quotes and the fixes, and the cells of the lanes.</summary>
-	public List<JourneyPanel> Panels { get; } = [];
-
-	/// <summary>The numbered marks of the notes about a section or a task, each by its middle.</summary>
+	/// <summary>The numbered marks of the notes about the task, each by its middle.</summary>
 	public List<(int Number, double X, double Y)> Notes { get; } = [];
 
 	public List<JourneyText> Texts { get; } = [];
@@ -98,6 +140,11 @@ internal sealed class JourneyBand(string? id, ShapeBounds box, bool opens, bool 
 	public bool Opens { get; } = opens;
 
 	public bool Closes { get; } = closes;
+
+	public JourneyText? Name { get; set; }
+
+	/// <summary>The numbered marks of the notes about the section, each by its middle.</summary>
+	public List<(int Number, double X, double Y)> Notes { get; } = [];
 }
 
 /// <summary>A level or an upright line.</summary>
@@ -118,8 +165,11 @@ internal readonly struct JourneyStroke(double x1, double y1, double x2, double y
 /// <summary>
 /// A cubic Bézier curve whose controls stand at thirds of its width, so its parameter runs evenly from left to right.
 /// </summary>
-internal readonly struct JourneyBezier(double x1, double y1, double c1, double c2, double x2, double y2)
+/// <param name="task">The id of the task that the curve runs to, which it shows with.</param>
+internal readonly struct JourneyBezier(double x1, double y1, double c1, double c2, double x2, double y2, string task)
 {
+	public string Task { get; } = task;
+
 	public double X1 { get; } = x1;
 
 	public double Y1 { get; } = y1;
@@ -159,7 +209,8 @@ internal readonly struct JourneyBezier(double x1, double y1, double c1, double c
 			y1 + (third * SlopeAt(from)),
 			y2 - (third * SlopeAt(to)),
 			to < 1 ? X1 + ((X2 - X1) * to) : X2,
-			y2);
+			y2,
+			Task);
 	}
 
 	private double SlopeAt(double t)
@@ -181,12 +232,9 @@ internal sealed class JourneyArea(bool isGood, double middle)
 }
 
 /// <summary>The face at a task's score.</summary>
-/// <param name="id">The id of <see cref="JourneyAnimation.TaskId"/>.</param>
 /// <param name="isFull">Whether the face is filled: a highest score that is not sad, or a lowest that does not smile.</param>
-internal sealed class JourneyPoint(string id, double x, double y, double radius, JourneyMood mood, bool isFull)
+internal sealed class JourneyPoint(double x, double y, double radius, JourneyMood mood, bool isFull)
 {
-	public string Id { get; } = id;
-
 	public double X { get; } = x;
 
 	public double Y { get; } = y;

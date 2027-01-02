@@ -39,6 +39,7 @@ internal ref struct GitParser
 	private readonly GitDocument _document;
 	private ResourceGuard _guard;
 	private SourceCursor _cursor;
+	private AnnotationReader _annotations;
 	private int _at;
 	private string? _error;
 	private int _errorAt;
@@ -49,13 +50,14 @@ internal ref struct GitParser
 	private PooledChars _value;
 	private PooledChars _restored;
 
-	private GitParser(ReadOnlySpan<char> text, ReadOnlySpan<GitToken> tokens, DiagramParseContext context, GitDocument document)
+	private GitParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<GitToken> tokens, DiagramParseContext context, GitDocument document)
 	{
 		_text = text;
 		_tokens = tokens;
 		_document = document;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, GitAnnotations.Words);
 		_db = GitDb.Start();
 	}
 
@@ -69,7 +71,7 @@ internal ref struct GitParser
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			var lexerError = GitLexer.Lex(text.AsSpan(), 0, ref tokens);
 			var document = new GitDocument();
-			var parser = new GitParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			var parser = new GitParser(source, text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				var parsed = parser.ParseGitGraph();
@@ -86,6 +88,8 @@ internal ref struct GitParser
 					return null;
 				}
 
+				parser._annotations.Finish(document);
+				GitAnnotations.Check(document, context);
 				return document;
 			}
 			finally
@@ -106,6 +110,7 @@ internal ref struct GitParser
 		_names.Dispose();
 		_value.Dispose();
 		_restored.Dispose();
+		_annotations.Dispose();
 	}
 
 	private readonly GitToken Current => _tokens[_at];
@@ -122,6 +127,7 @@ internal ref struct GitParser
 	private bool ParseGitGraph()
 	{
 		SkipNewLines();
+		_annotations.ReadPreamble();
 		if (!ParseHeader())
 		{
 			return false;
@@ -135,6 +141,7 @@ internal ref struct GitParser
 					_ = Take();
 					continue;
 				case Kind.AccDescr or Kind.AccTitle or Kind.Title:
+					_ = _annotations.Above(Current.Start, AnnotationWords.Setting);
 					if (!ParseTitleOrAccessibility())
 					{
 						return false;
@@ -142,11 +149,13 @@ internal ref struct GitParser
 
 					break;
 				case Kind.Commit or Kind.Branch or Kind.Merge or Kind.Checkout or Kind.Switch or Kind.CherryPick:
+					var above = _annotations.Above(Current.Start, GitAnnotations.PlaceOf(Peek));
 					if (ParseStatement() is not { } statement)
 					{
 						return false;
 					}
 
+					statement.Annotations = above;
 					_document.Statements.Add(statement);
 					_guard.Elements(_document.Statements.Count, _cursor);
 					if (_dbError is null)

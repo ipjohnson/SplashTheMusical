@@ -4,7 +4,8 @@ namespace SplashTheMusical.Diagrams.Git;
 /// A git graph: the header's direction, a title and the statements of <c>gitGraph.langium</c> in source order, which
 /// <c>gitGraphAst.ts</c> runs one after another. Text keeps entity codes such as <c>#quot;</c> as written. The db
 /// reads branch names, commit ids, the tags of a commit or cherry-pick and a cherry-pick's parent through
-/// <c>sanitizeText</c>, and compares the results.
+/// <c>sanitizeText</c>, and compares the results. An <c>@about</c> of <see cref="MermaidDocument.DiagramAnnotations"/>
+/// is about the main branch, which no statement makes.
 /// </summary>
 public sealed class GitDocument : MermaidDocument
 {
@@ -37,7 +38,13 @@ public enum GitCommitType
 }
 
 /// <summary>A statement of a git graph.</summary>
-public abstract class GitStatement;
+public abstract class GitStatement
+{
+	/// <summary>
+	/// The annotations above the statement, such as <c>%% @date 2027-02-01</c>, in source order. A write puts them above it again.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+}
 
 /// <summary>
 /// <c>commit</c> with any of <c>id:</c>, <c>msg:</c> or a bare string, <c>tag:</c> and <c>type:</c>, in any order. A

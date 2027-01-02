@@ -685,6 +685,10 @@ public class AnimationSvgsTests
 		("enhanced/gantt-steps", $"---\nanimation:\n  steps:\n    - highlight: Build UI\n      badge: {{ at: Design the API, text: late, as: warn }}\n    - mark: {{ des1: ok, ship: fail }}\n    - highlight: Launch\n      callout: {{ at: ui, text: Waits for the texts }}\n    - highlight: freeze\n      focus: {{ at: ui, close: true }}\n    - note: {{ span: task:1..task:2, text: two weeks }}\n---\n{EnhancedGanttChart}"),
 		("enhanced/gantt-compact-sweep", $"---\ndisplayMode: compact\nanimation:\n  steps:\n    - sweep: 2024-01-06\n    - sweep: 2024-01-16\n      badge: {{ at: Build UI, text: early, as: ok }}\n    - sweep: end\n---\n{EnhancedGanttChart}"),
 		.. new[] { "auto", "build", "walk", "flow", "tour" }.Select(preset => ($"enhanced/sequence-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedSequence}")),
+		.. new[] { "auto", "build", "walk", "tour", "point" }.Select(preset => ($"enhanced/journey-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedJourney}")),
+		("enhanced/journey-steps", $"---\nanimation:\n  steps:\n    - mark: {{ Fill in the form: fail }}\n      badge: {{ at: Take a book home, text: two days late, as: warn }}\n    - callout: {{ at: Fill in the form, text: the slow part of the visit }}\n      note: {{ span: task:1..task:3, text: 11 minutes }}\n    - group: {{ nodes: [Get the card, Take a book home], label: At the desk, as: info }}\n    - callout: {{ at: Look up the hours, text: open late on Thursday }}\n    - focus: {{ at: Fill in the form, close: true }}\n    - focus: all\n---\n{EnhancedJourney}"),
+		("enhanced/journey-rows-paint", $"---\nanimation:\n  duration: 2s\n  tracks:\n    - target: section:1\n      fill:\n        - {{ at: 0s, value: inherit }}\n        - {{ at: 1s, value: \"#ffd166\" }}\n    - target: task:5\n      fill:\n        - {{ at: 0s, value: inherit }}\n        - {{ at: 2s, value: \"#118ab2\" }}\n---\n{EnhancedJourneyInRows}"),
+		.. new[] { "build", "tour" }.Select(preset => ($"enhanced/journey-rows-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedJourneyInRows}")),
 		("enhanced/sequence-steps", $"---\nanimation:\n  steps:\n    - travel: Browser -> API\n      mark: {{ msg:2: ok, D: warn }}\n    - travel: {{ route: API -> API, token: token }}\n      badge: {{ at: D, text: busy, as: warn }}\n    - focus: {{ at: msg:3, close: true }}\n      callout: {{ at: msg:3, text: the slow part }}\n    - play: msg:3..msg:5\n      note: {{ span: msg:3..msg:4, text: 38 ms }}\n    - because: {{ route: D -> API, text: the index is missing }}\n      group: {{ nodes: [API, D], label: Backend, as: info }}\n---\n{EnhancedSequence}"),
 		.. new[] { "auto", "build", "walk", "flow", "tour" }.Select(preset => ($"enhanced/er-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedEr}")),
 		("enhanced/er-steps", $"---\nanimation:\n  steps:\n    - highlight: ORDER\n      badge: {{ at: CUSTOMER, text: new, as: ok }}\n    - travel: {{ route: CUSTOMER -> ORDER, token: basket }}\n      mark: {{ LINE_ITEM: warn }}\n    - focus: {{ at: ORDER -> LINE_ITEM, close: true }}\n      callout: {{ at: ORDER -> LINE_ITEM, text: one or more }}\n    - travel: CLERK -> CLERK\n      group: {{ nodes: [ORDER, LINE_ITEM], label: Kept ten years, as: info }}\n---\n{EnhancedEr}"),
@@ -707,6 +711,46 @@ public class AnimationSvgsTests
 		  section Launch
 		  Freeze :vert, freeze, 2024-01-12, 0d
 		  Ship :crit, milestone, ship, after ui, 0d
+		""";
+
+	private const string EnhancedJourney = """
+		journey
+		    title Joining the town library
+		    section Find it
+		        %% @quote It is open when I finish work.
+		        %% @lane Where: Phone
+		        Look up the hours: 4: Dana
+		    %% @note The library must see a proof of address by law.
+		    section Join
+		        %% @quote Two pages, for one book?
+		        %% @fix Ask for the address on the second visit.
+		        %% @lane Where: Front desk
+		        Fill in the form: 1: Dana, Librarian
+		        %% @note It is printed in two minutes.
+		        Get the card: 3: Dana, Librarian
+		    section Borrow
+		        %% @quote I found two more on the way.
+		        %% @lane Where: Second floor
+		        Take a book home: 5: Dana
+		""";
+
+	/// <summary>A journey of two rows, with a section in both, one that is written twice and a task without a score.</summary>
+	private const string EnhancedJourneyInRows = """
+		journey
+		    section Morning
+		        Wake up: 2: Ada
+		        Make tea: 4: Ada
+		        Walk to the bus: 3: Ada, Ben
+		    section Work
+		        Read the post: 3: Ben
+		        Write the report: 1: Ada
+		        Talk it over: none: Ada, Ben
+		        Eat lunch: 5: Ada, Ben
+		        Send the report: 4: Ada
+		    section Morning
+		        Plan the next day: 3: Ada
+		        Water the plants: 4: Ben
+		        Lock the door: 2: Ben
 		""";
 
 	private const string EnhancedSequence = """
