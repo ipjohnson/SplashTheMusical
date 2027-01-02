@@ -2,7 +2,7 @@
 
 A look decides how STM draws every diagram: its colours, line weights, corners, spacing and the styles of a few class
 names. With no look named, STM draws in the look `stm`, which has mermaid.js's colours and, outside gantt charts, sequence
-diagrams and ER diagrams, its shapes.
+diagrams, ER diagrams, XY charts and user journeys, its shapes.
 [The look `mermaid`](#the-default-and-mermaid-js-s-drawing) draws what mermaid.js draws. Every `Mermaid` also knows ten
 looks with a design of their own: three looks each in a light and a dark palette, and four that draw shadows, glows and
 sheens:
@@ -51,7 +51,7 @@ void main() {
 
 | Look | What it draws |
 |---|---|
-| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram, the ER diagram and the XY chart. It draws every other type as `mermaid` does |
+| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram, the ER diagram, the XY chart and the user journey. It draws every other type as `mermaid` does |
 | `mermaid` | What mermaid.js draws, in every type |
 
 Every look of STM's own draws a gantt chart in the enhanced layout too. Each task's name stands in a column at the left,
@@ -88,6 +88,13 @@ side. Each line has its name at its end. Comments draw a target, name what happe
 <<< @/.vitepress/theme/diagrams/library-loans.mmd{mermaid}
 
 <LookDiagram look="calm" diagram="loans" />
+
+A user journey is drawn in the enhanced layout as well. The scores are one curve over the sections, with a face at each, and
+the best and the worst stand out. Comments add what the person said and what would help:
+
+<<< @/.vitepress/theme/diagrams/library-visit.mmd{mermaid}
+
+<LookDiagram look="calm" diagram="library" />
 
 [The enhanced layouts](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/enhanced-diagrams.md#each-types-words)
 list the words of each type.

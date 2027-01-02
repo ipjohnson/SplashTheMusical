@@ -51,10 +51,14 @@ internal static class JourneyAnimation
 		return null;
 	}
 
-	/// <summary>The tasks in source order, then the sections, with the tasks the lowest and the highest score pick.</summary>
+	/// <summary>
+	/// The tasks in source order, then the sections, with the tasks the lowest and the highest score pick. A task's follower is
+	/// what the enhanced layout draws of it beside its face.
+	/// </summary>
 	public static AnimationScope Scope(JourneyDocument document)
 	{
 		var elements = new List<(string, ScopeElement)>();
+		var followers = new List<ScopeFollower>();
 		var scores = new List<(ScopeElement Task, double Score)>();
 		foreach (var statement in document.Statements)
 		{
@@ -65,6 +69,7 @@ internal static class JourneyAnimation
 
 			var element = new ScopeElement(new AnimationElement(TaskId(elements.Count), AnimationElementKind.Node), null, task.Name.Trim(), null, null, []);
 			elements.Add((TaskPrefix, element));
+			followers.Add(new ScopeFollower(new AnimationElement(AnimationFollowers.TextsId(element.Element.Id), AnimationElementKind.Node), element));
 			if (double.TryParse(task.Score, NumberStyles.Float, CultureInfo.InvariantCulture, out var score) && double.IsFinite(score))
 			{
 				scores.Add((element, score));
@@ -107,7 +112,8 @@ internal static class JourneyAnimation
 			notesBelow: true,
 			lowest: Scored(lowest),
 			biggest: Scored(highest),
-			arrives: true);
+			arrives: true,
+			followers: followers);
 	}
 
 	/// <summary>Each task a position, in source order, and each section with its first task.</summary>
@@ -173,6 +179,44 @@ internal static class JourneyAnimation
 
 		return null;
 	}
+
+	/// <summary>
+	/// Where the enhanced layout draws a task or a section. A task is its face, with its number when the score stands out, and
+	/// what stands around it and under it. A section is its band, in the first row that has one.
+	/// </summary>
+	public static AttentionPlace? Place(JourneyCurveDrawing drawing, AnimationElement element)
+	{
+		ArgumentNullException.ThrowIfNull(drawing);
+		if (drawing.Stops.TryGetValue(element.Id, out var stop))
+		{
+			var anchor = Ringed(stop);
+			return new AttentionPlace(anchor.Union(stop.Foot).Union(stop.Quote), anchor, stop.Foot, under: true, turn: stop.Turn);
+		}
+
+		return drawing.Sections.TryGetValue(element.Id, out var bands) ? new AttentionPlace(bands[0].Box, bands[0].Box) : null;
+	}
+
+	/// <summary>The fill and the outline of a task's face or a section's band in the enhanced layout.</summary>
+	public static AnimationTarget Target(JourneyCurveDrawing drawing, AnimationElement element)
+	{
+		ArgumentNullException.ThrowIfNull(drawing);
+		if (drawing.Stops.TryGetValue(element.Id, out var stop))
+		{
+			if (stop.Point is not { } point)
+			{
+				return default;
+			}
+
+			var paint = drawing.Colors.Paint(point.Mood);
+			return new(JourneyEnhancedRenderer.Colors(point, paint).Ground, paint.Outline, null);
+		}
+
+		var plain = drawing.Colors.Tones[Looks.DiagramTone.Plain];
+		return drawing.Sections.ContainsKey(element.Id) ? new(plain.Fill, plain.Outline, null) : default;
+	}
+
+	/// <summary>The box a mark rings on a task of the enhanced layout: its face with the number of a score that stands out.</summary>
+	public static ShapeBounds Ringed(JourneyStop stop) => stop.Head.Union(stop.Score);
 
 	/// <summary>The box a mark rings on a task: its face.</summary>
 	public static ShapeBounds Face(JourneyFace face)

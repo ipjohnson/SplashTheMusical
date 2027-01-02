@@ -4,8 +4,9 @@ Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with d
 Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
 drawing. [The gantt chart](#the-gantt-charts-layout), [the sequence diagram](#the-sequence-diagrams-layout),
-[the ER diagram](#the-er-diagrams-layout) and [the XY chart](#the-xy-charts-layout) have an enhanced layout, which draws
-a source's own statements, its comments and its animations, and which every look but `mermaid` draws.
+[the ER diagram](#the-er-diagrams-layout), [the XY chart](#the-xy-charts-layout) and
+[the user journey](#the-user-journeys-layout) have an enhanced layout, which draws a source's own statements, its
+comments and its animations, and which every look but `mermaid` draws.
 The section of each other type's layout says what it draws and whether a look turns it on, and
 [What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
 and when to write a [figure](figure.md), and it gives the words the two share.
@@ -608,8 +609,8 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
 - **`LookOptions.EnhancedTypes`** holds the diagram types that draw in the enhanced layout. It is empty in
   `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm`, every look a `LookDesign` makes, such as
   those of `StmLook.All`, and every `ColorSchemeLook` hold the types that are finished. They take them from
-  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt`, `sequence`, `er`
-  and `xychart` so far.
+  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt`, `sequence`, `er`,
+  `xychart` and `journey` so far.
 - **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
   well. Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are
   kept.
@@ -968,10 +969,9 @@ a bar, a point, a target, an event or a callout is not at its value. The unit te
 
 ### The user journey's layout
 
-`JourneyEnhancedLayoutStep` and `JourneyEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Journey` draw it. No look turns
-it on yet, so `EnhancedDiagrams.Types` does not hold `journey`. The animations are not drawn in it yet. The title, the frame's
-words and the words of [the comments](#user-journey) are. `JourneyDetails` reads what the comments say, and `JourneyQuotes`
-finds the places of the quotes.
+`JourneyEnhancedLayoutStep` and `JourneyEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Journey` draw it, with
+the title, the frame's words and the words of [the comments](#user-journey). `JourneyDetails` reads what the comments say, and
+`JourneyQuotes` finds the places of the quotes.
 
 - **The scores are one curve**, from left to right in the order of the tasks. It is the monotone cubic of d3's
   `curveMonotoneX`, so it is never over or under both of the scores it joins.
@@ -1008,6 +1008,23 @@ The comments add to it:
   starts. The texts stand under the journey.
 - **A column is up to 224 wide** in a journey of one row where that keeps a quote, a fix or a cell to five lines. A longer text
   takes more lines, and none is cut.
+
+A journey plays every animation that mermaid.js's layout plays, as
+[animation.md](animation.md#gantt-charts-timelines-and-journeys) says. `JourneyAnimation` gives the places and the colours:
+
+- **A task is its face.** A mark rings the face with its number, and a raise and a paint act on the face alone.
+- **The curve comes to a task.** The part of the curve and of the coloured area from the task before, the arrow from the row
+  before, the name, the people, the quote, the fix and the cells fade with the face and stand still. They are in the follower
+  that `AnimationFollowers.TextsId` names.
+- **A badge and a count stand at the side of the face away from its quote.** Without a quote they stand under a smile and over
+  any other face, so they stay off the sections' bands.
+- **A callout stands under the journey.** When a row or a note stands under the task, its leader turns under the task's own row
+  and the callout stands at the right, so the leader crosses no text.
+- **A group outlines the columns of its tasks**, closer than other groups, because the next column is near. A quote that is
+  wider than its column may reach over the outline.
+- **A section is its bands**, in every row it goes through. A paint changes the first of them alone, because a layer of the
+  manifest holds the paint of one shape.
+- **The lines of the scores, the lines between two sections and the names of the lanes are always shown.**
 
 Of the `journey` config the layout reads `useWidth` and `useMaxWidth`. The sizes and the colours are its own, so the other keys,
 such as `width`, `taskFontSize`, `sectionFills` and `titleColor`, change nothing.

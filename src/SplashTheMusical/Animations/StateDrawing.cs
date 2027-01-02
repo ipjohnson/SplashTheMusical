@@ -5,6 +5,19 @@ using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Animations;
 
+/// <summary>The sides of an element that its badge, its meter and its count stand on.</summary>
+internal enum StateStack
+{
+	/// <summary>The badge over the element, and the meter and the count under it.</summary>
+	Split,
+
+	/// <summary>All over the element, for one with something of its own under it.</summary>
+	Above,
+
+	/// <summary>All under the element, for one with something of its own over it.</summary>
+	Below,
+}
+
 /// <summary>
 /// Draws the <see cref="StateOverlay"/>s of an element after the element, each in a layer of its own id and, in the
 /// stylesheet output, in a group of its animated class. A ring is 4 units outside the element's box with the role's
@@ -134,7 +147,16 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 	/// <param name="texts">
 	/// The boxes of the texts of a chart, which a badge above the box, a meter and a count under it go past, or <c>null</c>.
 	/// </param>
-	public void WriteOn(SvgWriter svg, string ownerId, double cx, double cy, double width, double height, IReadOnlyList<ShapeBounds>? texts = null)
+	/// <param name="stack">The side of the box the badge, the meter and the count stand on.</param>
+	public void WriteOn(
+		SvgWriter svg,
+		string ownerId,
+		double cx,
+		double cy,
+		double width,
+		double height,
+		IReadOnlyList<ShapeBounds>? texts = null,
+		StateStack stack = StateStack.Split)
 	{
 		var overlays = states.Of(ownerId);
 		var top = cy - (height / 2);
@@ -165,10 +187,11 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 						WriteRing(svg, overlay, cx, cy, width, height);
 						break;
 					case StateOverlayKind.Meter or StateOverlayKind.Slot:
-						WriteSlots(svg, overlay, cx, under, width);
+						WriteSlots(svg, overlay, cx, stack == StateStack.Above ? above - SlotHeight : under, width);
 						break;
 					case StateOverlayKind.Badge:
-						WritePill(svg, overlay, cx, above - (PillHeight / 2));
+						var first = stack != StateStack.Split && meter ? SlotHeight + Gap : 0;
+						WritePill(svg, overlay, cx, stack == StateStack.Below ? under + first + (PillHeight / 2) : above - first - (PillHeight / 2));
 						break;
 					case StateOverlayKind.Ghost:
 						svg.StartElement(SvgName.Rect);
@@ -188,8 +211,8 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 						WritePill(svg, overlay, cx - (width / 2) - TagOverhang + (PillWidth(overlay.Text) / 2), bottom);
 						break;
 					default:
-						var below = under + (meter ? SlotHeight + Gap : 0);
-						WritePill(svg, overlay, cx, below + (PillHeight / 2));
+						var before = (meter ? SlotHeight + Gap : 0) + (stack != StateStack.Split && Has(overlays, StateOverlayKind.Badge) ? PillHeight + Gap : 0);
+						WritePill(svg, overlay, cx, stack == StateStack.Above ? above - before - (PillHeight / 2) : under + before + (PillHeight / 2));
 						break;
 				}
 
