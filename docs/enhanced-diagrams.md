@@ -629,8 +629,10 @@ the words `@title`, `@subtitle`, `@note`, `@source` and `@leftout` for the whole
 - **No text is lost with the title's room.** A pie, a radar chart, a Wardley map, a Cynefin diagram and mermaid.js's gantt
   chart keep a fixed room for their title. With `@title` their picture starts at the highest thing they draw, such as a label
   moved up into that room.
-- **A diagram that plays an animation has no frame yet**, and draws its own title. ipjohnson/SplashTheMusical#1246 tracks
-  it. With its animation off it is a still, and has the frame.
+- **An animation plays inside the frame.** The picture's box grows for the callouts, the groups and the badges beside the
+  diagram, and the frame stands around them, so none covers a word. The module, the overlays and the view of a close focus
+  are in the picture's group, so each place the animation gives moves with it, and the frame is outside. It is never
+  dimmed, moved or enlarged. [animation.md](animation.md#attention-actions) says what a close focus does there.
 - **A source with none of these words draws the same bytes as without the frame.**
 
 `FramedDiagramTests` in the conformance project draws cases of each corpus folder with these words, in every look and both

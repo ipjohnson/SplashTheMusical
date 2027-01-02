@@ -1,0 +1,33 @@
+---
+animation:
+  steps:
+    - label: A member borrows a copy
+      travel: Member -> Loan
+    - label: The loan holds one copy of a book
+      travel: Loan -> Copy
+      callout: { at: Copy, text: The barcode names one copy }
+    - label: A late loan has a fine
+      focus: { at: [Loan, Fine], close: true }
+      mark: { Fine: warn }
+    - focus: all
+---
+%% @title A loan joins a member to one copy
+%% @subtitle The classes of the library's loans desk.
+%% @note Fines: A fine starts on the first day after the due date.
+%% @source The loans desk
+classDiagram
+  Member --> Loan : takes
+  Loan --> Copy : of
+  Loan --> Fine : may have
+  class Member {
+    +String name
+  }
+  class Loan {
+    +Date due
+  }
+  class Copy {
+    +String barcode
+  }
+  class Fine {
+    +int cents
+  }

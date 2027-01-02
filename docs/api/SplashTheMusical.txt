@@ -11,6 +11,7 @@ public sealed record AnimatedLayer : IEquatable<AnimatedLayer>
   public AnimatedLayer(string Id, string FileName, string Svg)
   public AnimatedShape? Shape { get; init; }
   public AnimationBox? Box { get; init; }
+  public bool Fixed { get; init; }
   public string FileName { get; init; }
   public string Id { get; init; }
   public string Svg { get; init; }
@@ -95,6 +96,7 @@ public sealed record AnimationShapePaint : IEquatable<AnimationShapePaint>
   public string? Fill { get; init; }
   public string? Stroke { get; init; }
 public sealed record AnimationView : IEquatable<AnimationView>
+  public AnimationBox? Box { get; init; }
   public AnimationView(double X, double Y, double Scale)
   public double Scale { get; init; }
   public double X { get; init; }

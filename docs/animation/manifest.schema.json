@@ -54,9 +54,21 @@
       "items": { "$ref": "#/$defs/track" }
     },
     "view": {
-      "description": "Present only when a close focus moves the view. A point p of the diagram is drawn at (x, y) + scale p in the viewBox, the base and every layer alike. The keys read as a track's keys, the first at 0 without an ease, and each number is interpolated on its own.",
+      "description": "Present only when a close focus moves the view. A point p of the diagram is drawn at (x, y) + scale p in the viewBox, the base and every layer alike but for the layers that are fixed. The keys read as a track's keys, the first at 0 without an ease, and each number is interpolated on its own.",
       "type": "object",
       "properties": {
+        "box": {
+          "description": "Present only when a title, notes or sources stand around the picture: min-x, min-y, width and height of the picture, in the viewBox's coordinates. What the view moves is cut off at its edge. It does not move with the view.",
+          "type": "array",
+          "prefixItems": [
+            { "type": "number" },
+            { "type": "number" },
+            { "type": "number", "minimum": 0 },
+            { "type": "number", "minimum": 0 }
+          ],
+          "minItems": 4,
+          "items": false
+        },
         "keys": {
           "type": "array",
           "minItems": 2,
@@ -225,6 +237,10 @@
           "description": "The bundle form: the layer's SVG text.",
           "type": "string",
           "minLength": 1
+        },
+        "fixed": {
+          "description": "true on a layer the view does not move: the title, the notes and the sources around a picture. Missing on every other layer, and on every layer when the manifest has no view.",
+          "const": true
         },
         "path": {
           "description": "SVG path data in diagram coordinates.",
