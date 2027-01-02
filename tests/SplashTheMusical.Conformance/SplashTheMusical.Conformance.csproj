@@ -41,6 +41,8 @@
     <Compile Include="../SplashTheMusical.Tests/Diagrams/JourneyPicture.cs" Link="Diagrams/JourneyPicture.cs" />
     <!-- The check of a git graph in the enhanced layout, which GitEnhancedTests runs over the corpus. -->
     <Compile Include="../SplashTheMusical.Tests/Diagrams/GitPicture.cs" Link="Diagrams/GitPicture.cs" />
+    <!-- The check of a sankey in the enhanced layout, which SankeyEnhancedTests runs over the corpus. -->
+    <Compile Include="../SplashTheMusical.Tests/Diagrams/SankeyPicture.cs" Link="Diagrams/SankeyPicture.cs" />
     <!-- The check of a treemap as bars, which TreemapBarsTests runs over the corpus. -->
     <Compile Include="../SplashTheMusical.Tests/Diagrams/TreemapBarsPicture.cs" Link="Diagrams/TreemapBarsPicture.cs" />
     <!-- The check of a flowchart as a matrix, which FlowchartMatrixTests runs over the corpus. -->
