@@ -5,9 +5,10 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// The module of the diagram type <c>figure</c>, STM's own type that <c>docs/figure.md</c> designs. It parses and writes
-/// a figure with a main path, with questions over their outcomes, with tracks on shared stages or with a map.
+/// a figure with a main path, with questions over their outcomes, with tracks on shared stages, with lanes on one clock or
+/// with a map.
 /// <see cref="FigureLayoutStep"/> lays it out with the frame around it, and <see cref="FigureRenderer"/> draws it, the
-/// same in every look, and not yet the routes of a map.
+/// same in every look. Lanes are not drawn yet, and neither are the routes of a map.
 /// </summary>
 internal sealed class FigureModule : DiagramModule<FigureDocument, FigureLayout>
 {
@@ -37,7 +38,14 @@ internal sealed class FigureModule : DiagramModule<FigureDocument, FigureLayout>
 
 	internal override bool DrawsFrame(DiagramRenderContext context) => true;
 
-	public override FigureLayout Layout(FigureDocument document, DiagramRenderContext context) => FigureLayoutStep.Run(document, context);
+	/// <exception cref="DiagramNotDrawnException">The figure has lanes.</exception>
+	public override FigureLayout Layout(FigureDocument document, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		return document.Clock is null
+			? FigureLayoutStep.Run(document, context)
+			: throw new DiagramNotDrawnException(DiagramType, "a figure with 'lane'");
+	}
 
 	public override void Render(FigureDocument document, FigureLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{

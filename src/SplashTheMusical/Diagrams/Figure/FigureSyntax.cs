@@ -33,6 +33,39 @@ internal static class FigureSyntax
 	/// <summary>What stands between a stage and the track's own name for it.</summary>
 	public const string As = " as ";
 
+	public const string Time = "time";
+
+	public const string Lane = "lane";
+
+	public const string Strip = "strip";
+
+	public const string Panels = "panels";
+
+	public const string Count = "count";
+
+	public const string Callout = "callout";
+
+	/// <summary>The word before the time of a moment in a lane.</summary>
+	public const string At = "at";
+
+	/// <summary>The word of what is not drawn between two panels.</summary>
+	public const string Break = "break";
+
+	/// <summary>The word before the distance between two ticks.</summary>
+	public const string Tick = "tick";
+
+	/// <summary>What stands between a start and an end.</summary>
+	public const string Dots = "..";
+
+	/// <summary>What stands between the place of a callout and its lane.</summary>
+	public const string In = " in ";
+
+	/// <summary>The heading of the row of a count that names its lane.</summary>
+	public const string Of = "of";
+
+	/// <summary>The heading of the row of a count that gives its limit.</summary>
+	public const string FullAt = "full at";
+
 	public const string Map = "map";
 
 	public const string Route = "route";
@@ -97,6 +130,12 @@ internal static class FigureSyntax
 		("stages:", " <heading>", "What tracks pass, in order: 'name: words', or a group over its stages"),
 		("track", " <name>: <one sentence>", "One process: a line for each stage that it has. May repeat"),
 		("table:", " <heading>", "Rows under tracks or a path: 'Heading: cell | cell'"),
+		("time", " <start> .. <end>, tick <length>", "The clock of lanes. Without an end it runs on. The tick may be left out"),
+		("strip", " <name>: <one sentence>", "One row over the lanes, to scale: its spans, which do not overlap"),
+		("panels:", " <heading>", "The parts of the clock to draw, each with a scale of its own"),
+		("lane", " <name>: <one sentence>", "What shares a place: its spans, moments and notes. May repeat"),
+		("count", " <name>: <what it says>", "How many spans of a lane run at once. May repeat"),
+		("callout", " <time or span> in <lane>: <text>", "A numbered text, 'Heading: text' or text alone. May repeat"),
 		("map:", " <heading>", "A system's parts in their groups. Needs a route"),
 		("route", " <name>: <what it shows>", "One way through the map: a line for each step. May repeat"),
 		("notes:", "", "Notes on the whole figure, each 'Heading: text' or text alone"),
@@ -125,7 +164,7 @@ internal static class FigureSyntax
 	}
 
 	private static string[] BuildUnbuiltWords() =>
-		["time", "lane", "strip", "panels", "count", "callout", "nest", "blocks"];
+		["nest", "blocks"];
 
 	private static (string Word, string Says)[] BuildShapeTable() => [("store", "things are kept here"), ("folder", "files are kept here")];
 
@@ -170,11 +209,12 @@ internal static class FigureSyntax
 		"row" or "path" or "left" or "right" => FigureArrangement.Path,
 		"outcomes" or "questions" or "trace" => FigureArrangement.Questions,
 		"stages" or Track => FigureArrangement.Tracks,
+		Time or Strip or Panels or Lane or Count or Callout => FigureArrangement.Lanes,
 		Map or Route => FigureArrangement.Map,
 		_ => FigureArrangement.None,
 	};
 
-	private static string[] BuildLineStarts() => [Any, "at", "break", Join, Note];
+	private static string[] BuildLineStarts() => [Any, At, Break, Join, Note];
 
 	public static DiagramTone? ToneOf(string word)
 	{
@@ -387,6 +427,21 @@ internal static class FigureSyntax
 		return -1;
 	}
 
+	/// <summary>The offset of the last <c>..</c> outside quoted names with a space or an end of the text at each side, or -1.</summary>
+	public static int DotsIn(ReadOnlySpan<char> text, int from)
+	{
+		var last = -1;
+		for (var at = IndexOutsideQuotes(text, from, Dots); at >= 0; at = IndexOutsideQuotes(text, at + 1, Dots))
+		{
+			if ((at == 0 || IsBlank(text[at - 1])) && (at + Dots.Length == text.Length || IsBlank(text[at + Dots.Length])))
+			{
+				last = at;
+			}
+		}
+
+		return last;
+	}
+
 	/// <summary>The offset after the character at <paramref name="at"/>, or after the quoted name that starts there.</summary>
 	private static int Next(ReadOnlySpan<char> text, int at)
 	{
@@ -421,6 +476,9 @@ internal enum FigureArrangement
 
 	/// <summary>The parts of a system in their groups, and the routes through them.</summary>
 	Map,
+
+	/// <summary>Lanes that share one clock.</summary>
+	Lanes,
 }
 
 /// <summary>The codes of a figure's problems.</summary>
@@ -433,8 +491,9 @@ internal static class FigureProblems
 	public const string UnknownKey = "UnknownKey";
 
 	/// <summary>
-	/// A line of an arrangement that <c>docs/figure.md</c> designs and STM does not have yet, or, as a warning that a render
-	/// gives, the routes of a map, which STM reads and does not draw yet.
+	/// A line of an arrangement that <c>docs/figure.md</c> designs and STM does not have yet. As a warning, it is an
+	/// arrangement that STM reads and does not draw yet, which <c>stm figure --check</c> gives for lanes, or the routes of a
+	/// map, which a render gives.
 	/// </summary>
 	public const string NotBuilt = "NotBuilt";
 	public const string UnknownRole = "UnknownRole";
@@ -461,11 +520,32 @@ internal static class FigureProblems
 	/// <summary>A figure that compares one track with nothing.</summary>
 	public const string OneTrack = "OneTrack";
 
+	/// <summary>A text that is no time, or none in the form of the figure's <c>time</c> line, or ticks that are too close.</summary>
+	public const string InvalidTime = "InvalidTime";
+
+	/// <summary>A span, a panel or a clock that does not end after it starts, or a panel that starts before the one above it ends.</summary>
+	public const string TimeOrder = "TimeOrder";
+
+	/// <summary>A time outside the figure's <c>time</c>.</summary>
+	public const string OutsideTime = "OutsideTime";
+
+	/// <summary>A span that starts before the one before it in its row ends.</summary>
+	public const string SpansOverlap = "SpansOverlap";
+
+	/// <summary>A moment, a count or a callout that names no lane.</summary>
+	public const string UnknownLane = "UnknownLane";
+
+	/// <summary>A callout that names no span of its lane.</summary>
+	public const string UnknownSpan = "UnknownSpan";
+
+	/// <summary>A span, a moment or a callout that lies in none of the figure's panels.</summary>
+	public const string NotShown = "NotShown";
+
 	/// <summary>A role or a kind of the author's with no tone.</summary>
 	public const string MissingTone = "MissingTone";
 	public const string MarkWithoutWords = "MarkWithoutWords";
 
-	/// <summary>A name that stands for two blocks, points, stages, tracks, routes, roles, kinds, marks or answers, or for a role and a mark.</summary>
+	/// <summary>A name that stands for two blocks, points, stages, tracks, lanes, rows, counts, routes, roles, kinds, marks or answers, or for a role and a mark.</summary>
 	public const string DuplicateName = "DuplicateName";
 
 	/// <summary>A line of which a figure has one, given twice.</summary>

@@ -24,6 +24,43 @@ internal static class FigureReference
 	/// <summary>The forms of a line under a <c>track</c>.</summary>
 	internal static readonly (string Form, string Says)[] TrackForms = BuildTrackForms();
 
+	/// <summary>The forms of a line under a <c>lane</c>.</summary>
+	internal static readonly (string Form, string Says)[] LaneForms = BuildLaneForms();
+
+	/// <summary>The forms of a line under <c>panels:</c>, which has two panels with the last form between them.</summary>
+	internal static readonly (string Form, string Says)[] PanelForms = BuildPanelForms();
+
+	/// <summary>The form of the lines under a <c>count</c>.</summary>
+	internal static readonly (string Form, string Says)[] CountForms = BuildCountForms();
+
+	/// <summary>The worked example of lanes, a whole source that has no problem.</summary>
+	internal const string LanesExample = """
+		figure Why Ben waits for a haircut
+		role cut = active: hair is cut
+		time 09:00 .. 12:00, tick 30 min
+		strip Ben's hour:
+		  waits [wait] 09:10 .. 09:40: 30 min
+		  hair is cut [cut] .. 10:10: 30 min
+		panels:
+		  09:00 .. 10:20, tick 10 min
+		  break: 1 h 10 min, and no one comes
+		  11:30 .. 12:00, tick 10 min
+		lane The bench: Who waits
+		  Ben [wait] 09:10 .. 09:40
+		lane The chairs: Two
+		  Left
+		    Ada [cut] 09:00 .. 09:40
+		    Ben [cut] .. 10:10
+		  Right
+		    Cleo [cut] 09:05 .. 09:55
+		    Dan [cut] 11:40 ..
+		  at 09:40 -> The bench: a chair is free
+		count People in a chair: both are taken
+		  of: The chairs
+		  full at: 2
+		callout Ben in The bench: Ten minutes late: He comes when both chairs are taken.
+		""";
+
 	/// <summary>The forms of a group and a part, each as the lines a source has under <c>map:</c>.</summary>
 	internal static readonly (string Form, string Says)[] MapForms = BuildMapForms();
 
@@ -162,6 +199,27 @@ internal static class FigureReference
 		("fail stage -> stage: text", "A way back, or one that skips stages. One arrow. A count is in the text"),
 	];
 
+	private static (string Form, string Says)[] BuildLaneForms() =>
+	[
+		("name [role, mark] 08:10 .. 08:30: text", "A span: whose time it is. Rows and notes as in a block. '08:10 ..' runs on"),
+		("name [role] .. 08:45: text", "Starts where the span above it ends"),
+		("at 08:20: text", "A moment"),
+		("fail at 08:30 -> other lane: text", "What starts or stops something in another lane. The kind may be left out"),
+		("place: text\n  name 08:10 .. 08:30", "A row of the lane, with its spans"),
+		("note: text", "A note beside the lane"),
+	];
+
+	private static (string Form, string Says)[] BuildPanelForms() =>
+	[
+		("08:00 .. 08:30, tick 5 min: text", "A part of the clock. The tick and the text may be left out"),
+		("break: what is not drawn", "Between two panels"),
+	];
+
+	private static (string Form, string Says)[] BuildCountForms() =>
+	[
+		("of: lane\nfull at: 2", "The lane whose spans are counted, and a limit or none"),
+	];
+
 	private static (string Form, string Says)[] BuildMapForms() =>
 	[
 		("group [role, mark]: What its parts share.\n  part [role, mark]: What it does.\n    note: text", "\nA group may stand in a group"),
@@ -184,8 +242,9 @@ internal static class FigureReference
 			happen off it, as in a life cycle: that is a path. Write one too for which case leads where: those are questions
 			over their outcomes. And write one to compare processes stage by stage: those are tracks. Otherwise write a Mermaid
 			type: stateDiagram-v2 for what goes round between its states and never ends, such as a lock, sequenceDiagram for
-			messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts. A figure's map: is for those
-			parts too, and STM draws its groups and its parts so far, and not yet the routes through them.
+			messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts. Lanes on one clock show how
+			things hold each other up. STM checks them and does not draw them yet, so write a gantt where the picture is needed.
+			A map: shows a system's parts too. STM draws its groups and its parts so far, and not yet the routes through them.
 
 			Write what things mean, with no colour, size or position. STM places and draws them.
 			'stm figure --check life.figure' prints each problem and what to write.
@@ -201,9 +260,10 @@ internal static class FigureReference
 			Everything else is indented under a part, two spaces a level, with no tab. What follows a line's first ': '
 			is text and needs no quotes. In it `code` is monospaced and **words** are bold. Headings may be left out. Define
 			only what you use. %% starts a comment line. '%% @look midnight' picks a look.
-			A figure has one of path:, questions: with outcomes:, stages: with track, and map: with route. row:, left: and
-			right: go with path:. A table: goes with a path or with tracks. It has a cell for each track, or under a path as
-			many in every row as in the first, which may name them.
+			A figure has one of path:, outcomes: with questions:, stages: with track, time with lane, and map: with route.
+			row:, left: and right: go with path:, and strip, panels:, count and callout with lane.
+			A table: goes with a path or with tracks. It has a cell for each track. Under a path every row has as many cells as
+			the first, which may name them.
 			""");
 
 		MockupReference.Heading(page, "BLOCKS  under row:, path:, left:, right: and outcomes:");
@@ -240,6 +300,20 @@ internal static class FigureReference
 			""");
 		page.Append('\n');
 		MockupReference.Lines(page, "  ", TracksExample);
+
+		MockupReference.Heading(page, "LANES  under each 'lane', in a figure with 'time'");
+		Forms(page, LaneForms);
+		MockupReference.Lines(page, "  ", $"""
+			A time is 08:30, 2027-03-03 08:30, or a number as in 'time 0 .. 30 min' with {string.Join(", ", FigureTimes.Units)}: one form in a figure.
+			An end on its start's day needs no date. Spans of one row do not overlap. In a lane with no rows those of different
+			names may. A strip has spans alone.
+			""");
+		page.Append("\n  Under panels:\n");
+		Forms(page, PanelForms);
+		page.Append("\n  Under a count\n");
+		Forms(page, CountForms);
+		page.Append('\n');
+		MockupReference.Lines(page, "  ", LanesExample);
 
 		MockupReference.Heading(page, "MAPS  under 'map:', in a figure with no 'path:'");
 		Forms(page, MapForms);

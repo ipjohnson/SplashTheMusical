@@ -57,7 +57,7 @@ public class FigureTableTests
 	[Row("table:\n  1 | 2", "6:3: error InvalidLine: A row of the table starts with what it compares: 'It takes: 1 day | 2 days'.")]
 	[Row("table: In words", "5:1: error InvalidLine: 'table:' has no row. Write each on an indented line, 'Heading: cell | cell', with as many cells in each, or leave the line out.")]
 	[Row("table:\n  A: 1\ntable:\n  B: 1", "7:1: error DuplicateLine: A figure has one 'table:', and it is on line 5. Write both as one.")]
-	[Row("table:\n  A: 1\nstages:\n  a\ntrack One: 1.\n  a", "7:1: error TwoArrangements: 'stages' and the 'path' of line 2 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', or 'map:' with 'route'. A 'table:' goes with the first and the third. Write two figures.")]
+	[Row("table:\n  A: 1\nstages:\n  a\ntrack One: 1.\n  a", "7:1: error TwoArrangements: 'stages' and the 'path' of line 2 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout', or 'map:' with 'route'. A 'table:' goes with the first and the third. Write two figures.")]
 	public void AnErrorSaysWhatToWrite(string lines, string expected)
 	{
 		var (document, problems) = FigureReaderTests.Parse(Start + lines + "\n");
@@ -81,7 +81,7 @@ public class FigureTableTests
 
 	[VerifyTest]
 	public void ATableAloneIsNoFigure() =>
-		Single(FigureReaderTests.Parse("figure\ntable:\n  A: 1 | 2\n").Problems).Should().StartWith("1:1: error NoArrangement: The figure has no 'path:', no 'questions:', no 'stages:' and no 'map:'.");
+		Single(FigureReaderTests.Parse("figure\ntable:\n  A: 1 | 2\n").Problems).Should().StartWith("1:1: error NoArrangement: The figure has no 'path:', no 'questions:', no 'stages:', no 'lane' and no 'map:'.");
 
 	[VerifyTest]
 	[RowSource(nameof(Tables))]
