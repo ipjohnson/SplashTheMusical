@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6558b1bd954df54d
+accept	yes
+attribute	AVeryLongNameOfAClassThatHoldsTheYearlyReport	+Map<StationIdentifier, ListOfReadings> readingsByStationOfTheWholeYear
+class	AVeryLongNameOfAClassThatHoldsTheYearlyReport	AVeryLongNameOfAClassThatHoldsTheYearlyReport
+class	Station	Station
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	AVeryLongNameOfAClassThatHoldsTheYearlyReport	+compute(StationIdentifier station, DateRange range, boolean includeMissing) : Map<String, Double>
+relation	AVeryLongNameOfAClassThatHoldsTheYearlyReport	Station	diamond	none	solid	gathers the readings of each station at midnight	one report of a whole year	every station of the region
+type	classDiagram

@@ -1,0 +1,104 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 995b1ce77bd428f9
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	DOWN
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	Shop	root
+option	node	Shop		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	Shop		nodeSize.minimum	(53.375, 0)
+option	node	Shop		spacing.baseValue	24
+option	node	Shop		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	Shop		elk.spacing.edgeEdge	20
+option	node	Shop		spacing.nodeNode	50
+option	node	Shop		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	Shop		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	Shop		elk.layered.mergeEdges	false
+option	node	Shop		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	Shop		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	Shop		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	Shop		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	Shop		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	Shop		elk.hierarchyHandling	INCLUDE_CHILDREN
+label	node	Shop	0	Shop	37.375	22
+node	Baker	Shop	228.1171875	144
+option	node	Baker		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	Loaf	Shop	156.9375	168
+option	node	Loaf		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	Customer	root	156.953125	144
+node	Order	root	180.5546875	168
+option	node	Order		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	note0	root	232.9375	36
+edge	edgeNote0	root	note0	Order
+label	edge	edgeNote0	0		0	0
+option	edge-label	edgeNote0	0	edgeLabels.inline	true
+option	edge-label	edgeNote0	0	edgeLabels.placement	CENTER
+edge	id_Customer_Order_1	root	Customer	Order
+label	edge	id_Customer_Order_1	0	places	46.25	24
+option	edge-label	id_Customer_Order_1	0	edgeLabels.inline	true
+option	edge-label	id_Customer_Order_1	0	edgeLabels.placement	CENTER
+label	edge	id_Customer_Order_1	1	1	6.125	16.5
+option	edge-label	id_Customer_Order_1	1	edgeLabels.placement	TAIL
+label	edge	id_Customer_Order_1	2	0..*	28.515625	28.5
+option	edge-label	id_Customer_Order_1	2	edgeLabels.placement	HEAD
+edge	id_Order_Loaf_2	root	Order	Loaf
+label	edge	id_Order_Loaf_2	0	holds	38.25	24
+option	edge-label	id_Order_Loaf_2	0	edgeLabels.inline	true
+option	edge-label	id_Order_Loaf_2	0	edgeLabels.placement	CENTER
+label	edge	id_Order_Loaf_2	1	1	18.125	28.5
+option	edge-label	id_Order_Loaf_2	1	edgeLabels.placement	TAIL
+label	edge	id_Order_Loaf_2	2	1..*	16.515625	16.5
+option	edge-label	id_Order_Loaf_2	2	edgeLabels.placement	HEAD
+edge	id_Baker_Order_3	root	Order	Baker
+label	edge	id_Baker_Order_3	0		0	0
+option	edge-label	id_Baker_Order_3	0	edgeLabels.inline	true
+option	edge-label	id_Baker_Order_3	0	edgeLabels.placement	CENTER
+edge	id_Customer_Customer_4	root	Customer	Customer
+label	edge	id_Customer_Customer_4	0	recommends	92.484375	24
+option	edge-label	id_Customer_Customer_4	0	edgeLabels.inline	true
+option	edge-label	id_Customer_Customer_4	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	532.302734375	933.4
+place	Shop	root	37.248046875	659.5	483.0546875	261.9
+place-label	node	Shop	0	222.83984375	5	37.375	22
+place	Baker	Shop	24	69.9	228.1171875	144
+place	Loaf	Shop	302.1171875	69.9	156.9375	168
+place	Customer	root	128.484375	12	156.953125	144
+place	Order	root	206.29296875	325	180.5546875	168
+place	note0	root	269.7109375	216.5	232.9375	36
+route	edgeNote0	root	root
+section	edgeNote0	edgeNote0_s0	386.1796875,252.5	323.3294270833333,325	386.1796875,272.5 323.3294270833333,272.5	note0	Order
+place-label	edge	edgeNote0	0	0	0	0	0
+route	id_Customer_Order_1	root	root
+section	id_Customer_Order_1	id_Customer_Order_1_s0	206.9609375,156	269.8111979166667,325	206.9609375,272.5 269.8111979166667,272.5	Customer	Order
+place-label	edge	id_Customer_Order_1	0	183.4609375	222.5	46.25	24
+place-label	edge	id_Customer_Order_1	1	211.9609375	160	6.125	16.5
+place-label	edge	id_Customer_Order_1	2	274.81119791666663	292.5	28.515625	28.5
+route	id_Order_Loaf_2	root	root
+section	id_Order_Loaf_2	id_Order_Loaf_2_s0	269.8111979166667,493	417.833984375,729.4	269.8111979166667,545.5 277.1953125,545.5 277.1953125,629.5 417.833984375,629.5 417.833984375,649.5	Order	Loaf
+place-label	edge	id_Order_Loaf_2	0	257.6953125	565.5	38.25	24
+place-label	edge	id_Order_Loaf_2	1	274.81119791666663	497	18.125	28.5
+place-label	edge	id_Order_Loaf_2	2	421.233984375	710.5	16.515625	16.5
+route	id_Baker_Order_3	root	root
+section	id_Baker_Order_3	id_Baker_Order_3_s0	323.3294270833333,493	175.306640625,729.4	323.3294270833333,545.5 315.9453125,545.5 315.9453125,577.5 315.9453125,609.5 175.306640625,609.5 175.306640625,649.5	Order	Baker
+place-label	edge	id_Baker_Order_3	0	0	0	0	0
+route	id_Customer_Customer_4	root	root
+section	id_Customer_Customer_4	id_Customer_Customer_4_s0	128.484375,64	128.484375,104	108.484375,64 108.484375,104	Customer	Customer
+place-label	edge	id_Customer_Customer_4	0	12	72	92.484375	24

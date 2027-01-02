@@ -5,12 +5,16 @@ namespace SplashTheMusical.Rendering;
 
 /// <summary>
 /// The frame of a diagram whose module draws none itself: the title, the subtitle, the notes, the sources and what was
-/// left out that the document's annotations give, around the picture the module's layout gives.
+/// left out that the document's annotations give, around the picture the module's layout gives, and the numbered marks of
+/// the notes above its statements.
 /// </summary>
 internal sealed class FramedPicture
 {
 	// The height CSS gives an svg element without one, which a layout that gives no height leaves it to.
 	private const double DefaultHeight = 150;
+
+	/// <summary>The room between a mark and the edge of the picture.</summary>
+	private const double MarkRoom = 1;
 
 	private readonly FrameLayout _frame;
 	private readonly SvgViewBox _picture;
@@ -20,7 +24,8 @@ internal sealed class FramedPicture
 
 	/// <summary>Places <paramref name="frame"/> around the picture of <paramref name="layout"/>.</summary>
 	/// <param name="margin">How far the picture grows past the layout's view box, for the overlays of the animation's actions.</param>
-	public FramedPicture(DiagramFrame frame, DiagramLayout layout, (double Top, double Right, double Bottom, double Left) margin, DiagramRenderContext context)
+	/// <param name="marks">The marks whose texts are in the frame, or <c>null</c>. The picture grows for one that reaches past it.</param>
+	public FramedPicture(DiagramFrame frame, DiagramLayout layout, (double Top, double Right, double Bottom, double Left) margin, DiagramRenderContext context, PartMarks? marks = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 
@@ -28,6 +33,13 @@ internal sealed class FramedPicture
 		var picture = layout.ViewBox ?? new SvgViewBox(0, 0, layout.Width, layout.Height ?? DefaultHeight);
 		var (top, right, bottom, left) = margin;
 		picture = new SvgViewBox(picture.X - left, picture.Y - top, picture.Width + left + right, picture.Height + top + bottom);
+		if (marks is { Bounds: { IsEmpty: false } reach })
+		{
+			(left, top) = (Math.Min(picture.X, Math.Floor(reach.MinX - MarkRoom)), Math.Min(picture.Y, Math.Floor(reach.MinY - MarkRoom)));
+			(right, bottom) = (Math.Max(picture.X + picture.Width, Math.Ceiling(reach.MaxX + MarkRoom)), Math.Max(picture.Y + picture.Height, Math.Ceiling(reach.MaxY + MarkRoom)));
+			picture = new SvgViewBox(left, top, right - left, bottom - top);
+		}
+
 		_picture = picture;
 		_clipId = context.SvgId + "-framed-picture";
 		_frame = FrameLayout.Of(frame, picture.Width, picture.Height, context);
@@ -58,20 +70,31 @@ internal sealed class FramedPicture
 	public (double X, double Y) InPicture(double x, double y, double scale) => (x - (_moveX * (1 - scale)), y - (_moveY * (1 - scale)));
 
 	/// <summary>
+	/// The notes above the statements of <paramref name="document"/>, or none when <paramref name="module"/> draws them
+	/// itself and in a look that keeps mermaid.js's drawing of every type.
+	/// </summary>
+	public static IReadOnlyList<PartNote> NotesOf(MermaidDocument document, IDiagramModule module, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		return context.Look.EnhancedTypes.Count > 0 && module is DiagramModuleBase own && !own.DrawsFrame(document, context) ? own.PartNotes(document) : [];
+	}
+
+	/// <summary>
 	/// The frame of <paramref name="document"/>, or <c>null</c> when it has no word of the frame, when
 	/// <paramref name="module"/> draws them itself, and in a look that keeps mermaid.js's drawing of every type.
 	/// </summary>
-	public static DiagramFrame? FrameOf(MermaidDocument document, IDiagramModule module, DiagramRenderContext context)
+	/// <param name="marks">The marks whose texts the frame has, with the notes it found no place for, or <c>null</c>.</param>
+	public static DiagramFrame? FrameOf(MermaidDocument document, IDiagramModule module, DiagramRenderContext context, PartMarks? marks = null)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		if (document.DiagramAnnotations.Count == 0 || context.Look.EnhancedTypes.Count == 0 || (module is DiagramModuleBase own && own.DrawsFrame(document, context)))
+		if ((document.DiagramAnnotations.Count == 0 && marks is null) || context.Look.EnhancedTypes.Count == 0 || (module is DiagramModuleBase own && own.DrawsFrame(document, context)))
 		{
 			return null;
 		}
 
-		var frame = DiagramFrame.Of(document.DiagramAnnotations, null, [], [], []);
-		return frame.HasWords ? frame : null;
+		var frame = DiagramFrame.Of(document.DiagramAnnotations, null, [], marks?.Texts ?? [], marks?.Unplaced ?? []);
+		return (marks is not null && marks.Texts.Count > 0) || frame.HasWords ? frame : null;
 	}
 
 	/// <summary>

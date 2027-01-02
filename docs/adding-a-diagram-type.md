@@ -59,6 +59,14 @@ Reuse what is shared rather than copy it:
   with blocks. The writer calls `src/SplashTheMusical/Writing/AnnotationWriter.cs` above each statement. For a type whose
   parser reads none, `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the ones of the whole diagram. A new Mermaid type gets an
   entry in its `WordsOf`, and a type whose parser starts to read annotations loses its entry.
+- Notes on a part of the picture: a type without an enhanced layout whose parser keeps the `@note` above a statement
+  overrides `DiagramModuleBase.PartNotes`. It gives each note with the element its statement draws, by the id and the kind
+  that the type's `AnimationScope` names it with, and the element's name. `src/SplashTheMusical/Rendering/PartMarks.cs` then
+  draws the numbered marks and `FrameLayout` their texts. The mark stands at the corner of the box that `Place` gives. A
+  module whose element does not fill its box, such as a slice, overrides `MarkPlace`, and `MarkPlace.Around`, `AroundArea`,
+  `Beside` and `On` make the usual places. `MarkSurroundings` gives the texts and the shapes a mark keeps off.
+  `ClassModule.cs` in `src/SplashTheMusical/Diagrams/Class` is the example. A type that is drawn from a `FlowchartDrawing`
+  takes all of it from `src/SplashTheMusical/Diagrams/Flowchart/FlowchartMarks.cs`.
 - Writing: `src/SplashTheMusical/Writing/PreambleWriter.cs` writes the front matter, the directives and the annotations of
   the whole diagram. A module writes only the body.
 - Rendering: `src/SplashTheMusical/Rendering/SvgWriter.cs`, `src/SplashTheMusical/Rendering/MermaidStylesheet.cs`,

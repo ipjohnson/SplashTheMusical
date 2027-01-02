@@ -8,7 +8,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// labels, css classes, annotations and members, generic and backquoted names, relations with every end, line and
 /// cardinality, namespaces nested two levels, and notes. Quoted text and labels come from <see cref="GenText"/>
 /// without the characters the writer writes as entity codes, so the generator finds writer bugs in the statements and
-/// in the text rules.
+/// in the text rules. Every second diagram has notes above its statements and members.
 /// </summary>
 public static class ClassGenerator
 {
@@ -144,7 +144,46 @@ public static class ClassGenerator
 				AccessibilityTitle = accTitle,
 				AccessibilityDescription = accDescr,
 				Statements = statements,
-			}).Select(Valid);
+			}).Select(Valid).SelectMany(document => Gen.Select(Gen.UInt, GenText.Line, (seed, text) => Annotated(document, seed, text)));
+
+	/// <summary>The document with annotations the parser refuses none of, on every second seed.</summary>
+	private static ClassDocument Annotated(ClassDocument document, uint seed, string text)
+	{
+		if (seed % 2 == 0)
+		{
+			return document;
+		}
+
+		var random = new Random((int)seed);
+		document.DiagramAnnotations = Pick(random, new("subtitle", text), new("look", "mermaid"), new("note", text), new("source", text));
+		Above(document.Statements);
+		return document;
+
+		void Above(List<ClassStatement> statements)
+		{
+			foreach (var statement in statements)
+			{
+				// A note above one of these reads back as one of the whole diagram.
+				if (statement is ClassDirection or ClassStyleDefinition)
+				{
+					continue;
+				}
+
+				statement.Annotations = Pick(random, new("note", text), new("note", "Made once: Ask @ada first"));
+				if (statement is ClassDefinition { Members: { Count: > 0 } members } definition)
+				{
+					var above = members.Select((_, i) => new ClassMemberAnnotations(i, Pick(random, new("note", text), new("note", "In grams")))).Where(a => a.Annotations.Count > 0).ToList();
+					definition.MemberAnnotations = above.Count == 0 ? null : above;
+				}
+				else if (statement is ClassNamespace space)
+				{
+					Above(space.Statements);
+				}
+			}
+		}
+	}
+
+	private static MermaidAnnotation[] Pick(Random random, params MermaidAnnotation[] annotations) => [.. annotations.Where(_ => random.Next(3) == 0)];
 
 	private static Gen<List<string>?> OrNullList(this Gen<List<string>> members) =>
 		Gen.Frequency((1, Gen.Const((List<string>?)null)), (2, members.Select(m => (List<string>?)m)));

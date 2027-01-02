@@ -10,7 +10,9 @@ draws a source's own statements, its comments and its animations, and which ever
 `%% @view bars` is drawn as [sorted bars](#the-treemaps-bars) in the same looks, and a flowchart with `%% @view matrix` as
 [a matrix](#the-flowcharts-matrix). Around the picture of
 [every other Mermaid type](#the-frame-of-the-other-types) stand the title, the subtitle, the notes and the sources of its
-comments. The section of each other type's layout says what it draws and whether a look turns it on, and
+comments. In a [class diagram](#class-diagram) a note can also be about one part of the picture, and
+[a numbered mark](#the-marks-on-the-parts-of-a-picture) stands at that part. The section of each other type's layout says
+what it draws and whether a look turns it on, and
 [What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
 and when to write a [figure](figure.md), and it gives the words the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
@@ -225,13 +227,13 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. These are the
-gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. In every other type
-such a note gets a warning, and a write leaves it out, as [What is read now](#what-is-read-now) says.
+gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and the class diagram. In
+every other type such a note gets a warning, and a write leaves it out, as [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph
-read the annotations above their statements. For every other Mermaid type
+The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and the
+class diagram read the annotations above their statements. For every other Mermaid type
 `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram. The parsers of the treemap and
 the flowchart read the same words, and they check the value of `@view` too:
 
@@ -575,6 +577,45 @@ title What fills the disk, in GB
 
 [The treemap's bars](#the-treemaps-bars) says what is drawn.
 
+### Class diagram
+
+A class diagram has no word of its own. It takes the words of every type, and a `@note` above a statement or a member.
+
+```mermaid
+%% @title A bakery's orders
+classDiagram
+    %% @note The shop's own part, which the web page never writes to.
+    namespace Shop {
+        class Loaf {
+            %% @note In grams, before it is baked.
+            +int weight
+            +isFresh() bool
+        }
+    }
+    %% @note Paid first: An order is paid before its loaves are baked.
+    class Order {
+        +int id
+    }
+    %% @note One order in nine has more than ten.
+    Order "1" *-- "1..*" Loaf : holds
+    note for Order "Kept for seven years"
+```
+
+| The note stands above | It is about | Its heading, when it gives none |
+|---|---|---|
+| A `class`, a `style`, a `cssClass`, a `click`, a `link`, a `callback` or an annotation such as `<<interface>> Loaf` | The class. Of several classes, the first one the statement names | The class's label |
+| A member, in a class's body or in its own statement `Loaf : +int weight` | The member | The class and the member, such as `Loaf: int weight` |
+| A relation | The relation | Both classes, and the label when it has one, such as `Order and Loaf: holds` |
+| A `namespace` | The namespace | Its label |
+| A `note` or a `note for` | The box that the statement draws | None |
+| A `direction`, a `classDef`, `accTitle` or `accDescr` | The whole diagram. A write puts it above the keyword line | None |
+
+- **Mermaid's own `note for` stays what it is**, a box in the picture that every host draws. A `@note` is a number in the
+  picture and a text under it.
+- **A note above the `}` of a class or a namespace** has no statement under it, and gets a warning.
+
+[The marks on the parts of a picture](#the-marks-on-the-parts-of-a-picture) says where each number stands.
+
 ### Flowchart
 
 A flowchart takes the words of [every type](#the-words-of-every-type), and one of them asks for another picture of it:
@@ -651,8 +692,8 @@ From top to bottom:
 7. **The left-out line**, which starts with "Left out".
 
 A note about a statement stands beside what the statement draws. When there is no room for it, a numbered mark stands
-there instead, and its text goes to part 5. The numbers follow the reading order of the picture. The author writes no
-number.
+there instead, and its text goes to part 5. In a type without an enhanced layout it is always a mark. The numbers follow
+the reading order of the picture. The author writes no number.
 
 A narrow picture widens to a least width, so the title stays readable. Text wraps and is never cut.
 
@@ -692,6 +733,34 @@ the words `@title`, `@subtitle`, `@note`, `@source` and `@leftout` for the whole
   are in the picture's group, so each place the animation gives moves with it, and the frame is outside. It is never
   dimmed, moved or enlarged. [animation.md](animation.md#attention-actions) says what a close focus does there.
 - **A source with none of these words draws the same bytes as without the frame.**
+
+#### The marks on the parts of a picture
+
+A note above a statement in a type without an enhanced layout is a numbered mark at the part the statement draws, with its
+text under the picture. A note with no heading of its own has the part's name as its heading. `PartMarks` in
+`src/SplashTheMusical/Rendering` numbers, places and draws the marks of every such type. The class diagram is the first
+whose parser keeps the notes.
+
+- **A mark stands at the top right corner of its part**, half over the edge. A mark of a class's member stands at the right
+  edge of the class, at the member's row. A mark of a relation stands beside its label, or on the middle of its line when it
+  has none.
+- **Two marks at one part stand side by side**, in the order of the source.
+- **A mark moves along the edge of its part** when it would cover a text, another mark, another part or an arrowhead. When
+  every place covers something, it stands where it covers the least, and a text counts a thousand times as much as a shape.
+- **The numbers follow the order of the picture.** `PartMarks` splits it into rows, each row into columns and so on, and
+  reads them from the top left. A namespace comes before its classes, and a class before its members.
+- **The picture grows for a mark at its edge**, and nothing else in it moves.
+- **In an animation a mark comes and fades with its part**, and stands still while the part is raised. It keeps off the signs
+  that the actions `mark`, `badge`, `count`, `fill`, `cut` and `scale` draw at the parts. The texts under the picture are
+  always shown.
+- **A note about something the picture does not draw**, such as a `style` of a class that no statement adds, keeps its text
+  under the picture, without a number.
+
+A module says what its notes are about, where a mark can stand and what it keeps off, as
+[adding-a-diagram-type.md](adding-a-diagram-type.md) describes.
+
+`PartMarkTests` in the conformance project draws every case of the class corpus with notes above its statements and its
+members, in both outputs. It fails when a mark covers a text or another mark, is cut, or has no text with its number.
 
 `FramedDiagramTests` in the conformance project draws cases of each corpus folder with these words, in every look and both
 outputs. It also holds that no text of a picture is cut with `@title` that is whole without it.
@@ -1442,7 +1511,7 @@ them.
 | 8 | The words shared with a figure | One meaning and one drawing for each, in [one table](#the-words-shared-with-a-figure) | This document's |
 | 9 | Colours | A closed set of tones that the looks draw | The plan's |
 | 10 | Where a `@note` above a statement is taken | Only in a type whose parser reads annotations | The owner's, Dec 31, 2026, chosen on a card. The card's words were "Limit it: a statement's @note is for the types that read annotations" |
-| 11 | The frame of a type without an enhanced layout | It stands around mermaid.js's own drawing, and `@title` takes the place of the type's title. A `@note` above a statement comes to a type with the step that reads it there | The plan's, which answers what was open question 2 |
+| 11 | The frame of a type without an enhanced layout | It stands around mermaid.js's own drawing, and `@title` takes the place of the type's title. A `@note` above a statement is [a numbered mark at its part](#the-marks-on-the-parts-of-a-picture) in a class diagram, and comes to each other type with the step that reads it there | The plan's, which answers what was open question 2 |
 
 ## Open questions
 

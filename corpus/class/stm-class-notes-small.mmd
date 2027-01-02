@@ -1,0 +1,8 @@
+classDiagram
+  %% @note Every order is paid before it is baked.
+  class Order {
+    +int id
+    %% @note Cents, never a fraction.
+    +int total
+    +place() bool
+  }
