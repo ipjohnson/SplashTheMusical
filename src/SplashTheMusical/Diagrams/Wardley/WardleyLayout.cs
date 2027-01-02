@@ -6,10 +6,10 @@ namespace SplashTheMusical.Diagrams.Wardley;
 /// </summary>
 public sealed class WardleyLayout : DiagramLayout
 {
-	internal WardleyLayout(double width, double height, bool useMaxWidth, WardleyGroup map, string? evolutionStroke, string? linkStroke)
-		: base(width, useMaxWidth ? null : height)
+	internal WardleyLayout(double top, double width, double height, bool useMaxWidth, WardleyGroup map, string? evolutionStroke, string? linkStroke)
+		: base(width, useMaxWidth ? null : height - top)
 	{
-		ViewBox = new SvgViewBox(0, 0, width, height);
+		ViewBox = new SvgViewBox(0, top, width, height - top);
 		Map = map;
 		EvolutionStroke = evolutionStroke;
 		LinkStroke = linkStroke;

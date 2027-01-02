@@ -4,7 +4,8 @@ namespace SplashTheMusical.Diagrams.Treemap;
 
 /// <summary>
 /// The layout of a treemap, as <c>draw</c> in <c>renderer.ts</c> places it: the title, then a group translated below
-/// it that holds a group per section and then a group per leaf, each at its d3 treemap rectangle.
+/// it that holds a group per section and then a group per leaf, each at its d3 treemap rectangle. With
+/// <c>%% @view bars</c> in an enhanced look it holds <see cref="Bars"/> instead.
 /// </summary>
 public sealed class TreemapLayout : DiagramLayout
 {
@@ -15,6 +16,9 @@ public sealed class TreemapLayout : DiagramLayout
 	{
 		ViewBox = viewBox;
 	}
+
+	/// <summary>The treemap as bars, whose <see cref="Sections"/> and <see cref="Leaves"/> are empty, or <c>null</c>.</summary>
+	internal TreemapBarsDrawing? Bars { get; init; }
 
 	/// <summary>The title's text, or <c>null</c> when the diagram has none.</summary>
 	internal string? Title { get; init; }

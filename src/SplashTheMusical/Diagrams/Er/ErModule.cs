@@ -73,6 +73,8 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 
 	public override void Write(ErDocument document, StringBuilder output) => ErWriter.Write(document, output);
 
+	internal override bool DrawsFrame(DiagramRenderContext context) => context.Look.Enhances(DiagramType) && context.Config.Look != "handDrawn";
+
 	/// <summary>
 	/// <c>erRenderer-unified.ts</c>'s <c>draw</c> with the layout <see cref="GraphLayoutChoice"/> picks for the
 	/// <c>layout</c> config: subgraphs are compound nodes. In a look that enhances the type it is the enhanced layout,
@@ -82,7 +84,7 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return context.Look.Enhances(DiagramType) && context.Config.Look != "handDrawn"
+		return DrawsFrame(context)
 			? ErEnhancedLayoutStep.Run(document, context)
 			: ErLayoutStep.Run(document, context);
 	}

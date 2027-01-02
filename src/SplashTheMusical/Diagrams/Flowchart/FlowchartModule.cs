@@ -220,11 +220,11 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		}
 
 		FlowchartTitle? title = null;
-		if (!string.IsNullOrEmpty(document.Title))
+		if (context.OwnTitle(document.Title) is { Length: > 0 } titleText)
 		{
 			var y = -(Truthy(flowchart.TitleTopMargin) ? flowchart.TitleTopMargin!.Value : 0);
-			title = new FlowchartTitle(document.Title, bounds.MinX + (bounds.Width / 2), y);
-			var metrics = context.TextMeasurer.Measure(document.Title, new Text.FontSpec(measure.Font.Family, TitleFontSize));
+			title = new FlowchartTitle(titleText, bounds.MinX + (bounds.Width / 2), y);
+			var metrics = context.TextMeasurer.Measure(titleText, new Text.FontSpec(measure.Font.Family, TitleFontSize));
 			bounds = bounds.Union(new ShapeBounds(title.X - (metrics.Width / 2), y - metrics.Ascent, title.X + (metrics.Width / 2), y + metrics.Descent));
 		}
 

@@ -99,6 +99,8 @@ public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout
 
 	public override void Write(XyChartDocument document, StringBuilder output) => XyChartWriter.Write(document, output);
 
+	internal override bool DrawsFrame(DiagramRenderContext context) => context.Look.Enhances(DiagramType);
+
 	/// <summary>
 	/// Fails where <c>xychartRenderer.ts</c>'s <c>draw</c> fails: on a chart with no plot, whose first plot's
 	/// <c>data</c> it reads before it builds the chart, and on a data label whose value the first plot lacks.
@@ -112,9 +114,9 @@ public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, NoPlotMessage, 0, 0));
 		}
 
-		return context.Look.Enhances(DiagramType)
+		return DrawsFrame(context)
 			? XyChartEnhancedLayoutStep.Run(document, context)
-			: XyChartLayoutStep.Run(document, context.Config, context.TextMeasurer);
+			: XyChartLayoutStep.Run(document, context);
 	}
 
 	public override void Render(XyChartDocument document, XyChartLayout layout, SvgWriter svg, DiagramRenderContext context)

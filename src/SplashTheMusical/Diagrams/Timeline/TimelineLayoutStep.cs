@@ -419,7 +419,7 @@ internal static class TimelineLayoutStep
 
 		/// <summary>The title of the db: the <c>title</c> statement's text after <c>setDiagramTitle</c>'s <c>sanitizeText</c>.</summary>
 		private string Title() =>
-			string.IsNullOrEmpty(_document.DiagramTitle) ? "" : FlowchartLabels.Sanitized(_document.DiagramTitle);
+			_context.OwnTitle(_document.DiagramTitle) is { Length: > 0 } title ? FlowchartLabels.Sanitized(title) : "";
 
 		/// <summary>The <c>getBBox</c> of the parts: each node's background and text, and each line, but <paramref name="skip"/>.</summary>
 		private static TimelineBounds Bounds(List<TimelinePart> parts, TimelinePart? skip = null)

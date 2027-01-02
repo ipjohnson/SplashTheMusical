@@ -215,7 +215,7 @@ internal static class VennLayoutStep
 			var width = venn.Width ?? 800;
 			var height = venn.Height ?? 450;
 			var scale = width / ReferenceWidth;
-			var title = document.DiagramTitle;
+			var title = context.OwnTitle(document.DiagramTitle);
 			var titleHeight = string.IsNullOrEmpty(title) ? 0 : 48 * scale;
 			var chartHeight = height - titleHeight;
 

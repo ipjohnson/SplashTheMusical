@@ -239,6 +239,7 @@ internal sealed class C4LayoutStep
 	private readonly Dictionary<C4DbItem, C4BoundaryDrawing> _boundaries = [];
 	private readonly List<C4Drawing> _drawings = [];
 	private readonly HashSet<C4DbItem> _drawing = [];
+	private readonly string _title;
 	private double _globalMaxX;
 	private double _globalMaxY;
 
@@ -250,6 +251,7 @@ internal sealed class C4LayoutStep
 		var c4 = _config.C4;
 		_c4 = c4.ToValue();
 		_measurer = context.TextMeasurer;
+		_title = context.OwnTitle(db.Title) ?? "";
 		_marginX = c4.DiagramMarginX ?? 50;
 		_marginY = c4.DiagramMarginY ?? 10;
 		_shapeMargin = c4.C4ShapeMargin ?? 50;
@@ -295,10 +297,10 @@ internal sealed class C4LayoutStep
 		var boxWidth = _globalMaxX - boxStartX;
 		var width = boxWidth + (2 * _marginX);
 		C4TextLine? title = null;
-		if (_db.Title.Length > 0)
+		if (_title.Length > 0)
 		{
 			var font = new FontSpec((config.FontFamily ?? "").TrimEnd(';'), config.FontSize ?? 16);
-			title = new C4TextLine(_db.Title, (boxWidth / 2) - (4 * _marginX), boxStartY + _marginY, 0, font, "");
+			title = new C4TextLine(_title, (boxWidth / 2) - (4 * _marginX), boxStartY + _marginY, 0, font, "");
 		}
 
 		var extra = title is null ? 0 : 60;

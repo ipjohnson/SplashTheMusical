@@ -25,7 +25,7 @@ internal static class PacketLayoutStep
 		var descending = packet.BitOrder == "descending";
 
 		var words = PacketData.Words(document, bitsPerRow);
-		var title = Title(document);
+		var title = context.OwnTitle(Title(document)) ?? "";
 		var totalRowHeight = rowHeight + paddingY;
 		var svgHeight = (totalRowHeight * (words.Count + 1)) - (title.Length > 0 ? 0 : rowHeight);
 		var svgWidth = (bitWidth * bitsPerRow) + 2;

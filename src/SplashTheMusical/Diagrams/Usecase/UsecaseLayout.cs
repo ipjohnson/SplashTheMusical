@@ -116,11 +116,11 @@ internal static class UsecaseLayoutStep
 		}
 
 		FlowchartTitle? title = null;
-		if (!string.IsNullOrEmpty(document.Title))
+		if (context.OwnTitle(document.Title) is { Length: > 0 } titleText)
 		{
 			const double y = 0;
-			title = new FlowchartTitle(document.Title, bounds.MinX + (bounds.Width / 2), y, "usecaseDiagramTitleText");
-			var metrics = context.TextMeasurer.Measure(document.Title, new FontSpec(measure.Font.Family, measure.Font.Size));
+			title = new FlowchartTitle(titleText, bounds.MinX + (bounds.Width / 2), y, "usecaseDiagramTitleText");
+			var metrics = context.TextMeasurer.Measure(titleText, new FontSpec(measure.Font.Family, measure.Font.Size));
 			bounds = bounds.Union(new ShapeBounds(title.X - (metrics.Width / 2), y - Math.Floor(metrics.Ascent + 0.5), title.X + (metrics.Width / 2), y + Math.Floor(metrics.Descent + 0.5)));
 		}
 
