@@ -1,0 +1,77 @@
+figure Six breads, step by step
+subtitle: Read along a row to see which breads have a step and which pass it by.
+
+role hand = active: the baker works
+role rest = muted: the dough rests
+role oven = other: the oven works
+mark cold: In the cold room
+
+stages:
+  The dough
+    mixed
+    kneaded
+    first rise
+    cold rest: Overnight, for taste
+  The loaf
+    shaped
+    second rise
+    brushed: With egg, oil or water
+  The oven
+    baked
+    cooled
+
+track Tin loaf: White and soft.
+  mixed [hand]
+  kneaded [hand]: 10 min
+  first rise [rest]: 1 h
+  shaped [hand]: into a tin
+  second rise [rest]: 45 min
+  baked [oven]: 35 min at 220 °C
+  cooled [end]: out of the tin
+track Sourdough: With a starter and no yeast.
+  mixed [hand]
+  first rise [rest]: 4 h, and folded every hour
+  cold rest [rest, cold]: 12 h
+  shaped [hand]: round
+  second rise [rest]: 2 h
+  baked [oven]: 45 min at 240 °C
+  cooled [end]: 2 h at least
+  second rise -> shaped: it runs flat, once at most
+track Baguette: A thin crust.
+  mixed [hand]
+  kneaded [hand]: 6 min
+  first rise [rest]: 1 h
+  cold rest [rest, cold]: 12 h
+  shaped [hand]: long
+  second rise [rest]: 40 min
+  baked [oven]: 22 min with steam
+  cooled [end]: 20 min
+track Flatbread: No yeast at all.
+  mixed [hand]
+  kneaded [hand]: 3 min
+  shaped [hand]: rolled thin
+  brushed [hand]: oil
+  baked [oven]: 4 min in a pan
+track Rye: Dense and dark.
+  mixed [hand]
+  first rise [rest]: 3 h
+  shaped [hand]: with wet hands
+  brushed [hand]: water
+  baked [oven]: 70 min, and the heat falls
+  cooled [end]: 1 day before the first cut
+track Brioche: Butter and eggs.
+  mixed [hand]
+  kneaded [hand]: 15 min
+  first rise [rest]: 90 min
+  cold rest [rest, cold]: 8 h
+  shaped [hand]: a plait
+  second rise [rest]: 2 h
+  brushed [hand]: egg
+  baked [oven]: 30 min at 180 °C
+  cooled [end]: 30 min
+
+table: The same six, in words
+  From flour to bread: 3 h 30 min | 20 h | 16 h | 30 min | 1 day and a half | 14 h
+  It keeps: 4 days | 6 days | 1 day | 1 day | 10 days | 3 days
+  Good for: toast | soup | butter and jam | whatever you wrap in it | fish and strong cheese | breakfast
+source: The notebook of the bakery's night shift

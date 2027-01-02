@@ -1,0 +1,30 @@
+figure Two kinds of review for a museum label
+subtitle: A short text beside an object, from the draft to the wall.
+
+role writer = active: the writer works on it
+role reader = ask: someone else reads it
+
+stages:
+  drafted
+  read by a colleague
+  read by the curator
+  translated
+  printed
+
+track A new label: The object has never been shown.
+  drafted [writer]: 60 words at most
+  read by a colleague [reader]: for what a visitor does not know
+  read by the curator [reader]: for what is true
+  beside read by the curator as source missing [wait]: A claim has no source yet.
+  translated [writer]: into 2 languages
+  printed [end]: on card
+  fail read by the curator -> drafted: a fact is wrong
+  read by a colleague -> drafted: too long, 2 times on average
+track A changed word: The label hangs on the wall already.
+  drafted [writer]: only the word that changes
+  read by the curator [reader]
+  printed [end]: the same day
+
+table: How they differ
+  It takes: 3 weeks | 1 day
+  Who signs: the curator | the curator

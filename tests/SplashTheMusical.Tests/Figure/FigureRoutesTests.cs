@@ -15,8 +15,9 @@ public class FigureRoutesTests
 	/// <summary>A path of four blocks with two at each side, for the edges of a test.</summary>
 	private const string Four = "figure\npath:\n  a: A.\n  b: B.\n  c: C.\n  d: D.\nleft:\n  p: P.\n  q: Q.\nright:\n  x: X.\n  y: Y.\n";
 
+	/// <summary>The cases of the corpus with a path. <see cref="FigureTracksTests"/> has those with tracks.</summary>
 	public static IEnumerable<(string Name, string Source)> Cases() =>
-		FigureCorpusTests.DrawnCases().Select(name => (name, FigureCorpusTests.Source(name)));
+		FigureCorpusTests.DrawnCases().Select(name => (Name: name, Source: FigureCorpusTests.Source(name))).Where(item => item.Source.Contains("\npath:", StringComparison.Ordinal));
 
 	/// <summary>Every case of the corpus that has a path, with the path down and to the right.</summary>
 	public static IEnumerable<(string Name, string Source)> BothWays() => Cases().Concat(Cases().Select(item => (item.Name + " turned", Turned(item.Source))));

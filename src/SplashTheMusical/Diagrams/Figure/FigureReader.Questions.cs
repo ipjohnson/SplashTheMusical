@@ -9,6 +9,7 @@ internal enum FigureBlockPart
 	Beside,
 	Path,
 	Outcomes,
+	Track,
 }
 
 internal ref partial struct FigureReader

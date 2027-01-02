@@ -120,6 +120,12 @@ public class FigureReferenceTests
 			Check(form, Scaffold.Replace("a: First.", "a [role, mark]: First.", StringComparison.Ordinal) + "left:\n" + Indented(form) + "right:\n  (rule) -> d\n");
 		}
 
+		foreach (var (form, _) in FigureReference.TrackForms)
+		{
+			Check(form, "figure T\nrole role = plain\nmark mark: m\nstages:\n  stage\n  next\ntrack One: First.\n" + (form.StartsWith("stage", StringComparison.Ordinal) ? "" : "  stage\n") + Indented(form)
+				+ "  next [role, mark]\ntrack Two: Second.\n  next\n");
+		}
+
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
@@ -189,14 +195,30 @@ public class FigureReferenceTests
 		figure.Trace.Should().NotBeNull();
 	}
 
+	[VerifyTest]
+	public void TheExampleOfTracksHasNoProblemAndUsesEveryPart()
+	{
+		var (document, problems) = FigureReaderTests.Parse(FigureReference.TracksExample);
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		FigureReference.Text.Should().Contain("\n\n" + string.Concat(FigureReference.TracksExample.ReplaceLineEndings("\n").Split('\n').Select(line => $"  {line}\n")));
+		var figure = NotNull(document);
+		figure.Stages!.Stages.Any(stage => stage.Stages.Count > 0).Should().BeTrue();
+		figure.Stages.Stages.Any(stage => stage.Words is not null).Should().BeTrue();
+		figure.Tracks.Any(track => track.Stations.Exists(station => station.Beside is not null)).Should().BeTrue();
+		figure.Tracks.Any(track => track.Stations.Exists(station => station.Block.Display != station.Stage)).Should().BeTrue();
+		figure.Tracks.Any(track => track.Edges.Count > 0).Should().BeTrue();
+		figure.Table.Should().NotBeNull();
+	}
+
 	/// <summary>
-	/// A host puts the page in every session, so it stays under about 1,900 tokens. The bound is in characters, and the
+	/// A host puts the page in every session, so it stays under about 2,400 tokens. The bound is in characters, and the
 	/// page has about four of them to a token.
 	/// </summary>
 	[VerifyTest]
 	public void ThePageIsShortAndNoWiderThanAPage()
 	{
-		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(7500);
+		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(9500);
 		FigureReference.Text.Split('\n').Where(line => line.Length > 118).Should().BeEmpty();
 	}
 

@@ -83,7 +83,7 @@ public class LookSvgsTests
 						? TestLook.PrimaryBorderColor
 						: name.EndsWith("/wardley", StringComparison.Ordinal)
 							? Stylesheet.ResolveStyles("wardley", options).Config.ThemeVariables!["primaryTextColor"]!.String
-							: name.EndsWith("/figure", StringComparison.Ordinal)
+							: name.Contains("/figure", StringComparison.Ordinal)
 								? TestLook.LineColor
 								: TestLook.PrimaryColor;
 			svg.Should().Contain(colour, $"{name} lacks the look's colour {colour}");
