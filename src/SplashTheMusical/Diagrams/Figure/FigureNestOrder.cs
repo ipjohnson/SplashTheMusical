@@ -35,6 +35,24 @@ internal static class FigureChains
 		return shared;
 	}
 
+	/// <summary>The blocks that outlive a block which holds them. One that no block holds is not among them, whatever its brackets say.</summary>
+	public static HashSet<FigureBlock> Outliving(List<FigureNest> nests)
+	{
+		ArgumentNullException.ThrowIfNull(nests);
+		var outliving = new HashSet<FigureBlock>();
+		Visit(nests, nested =>
+		{
+			foreach (var held in nested.Held)
+			{
+				if (held.Block.Outlives)
+				{
+					_ = outliving.Add(held.Block);
+				}
+			}
+		});
+		return outliving;
+	}
+
 	private static void Visit(List<FigureNest> nests, Action<FigureNested> visit)
 	{
 		foreach (var nest in nests)

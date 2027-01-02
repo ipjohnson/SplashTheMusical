@@ -178,6 +178,11 @@ internal static class FigureGenerator
 		string?[] texts)
 	{
 		var made = names.Select((name, i) => Make(name, blocks[i], tags)).ToList();
+		for (var i = 0; i < made.Count; i++)
+		{
+			made[i].Outlives = picks[i] % 3 == 0;
+		}
+
 		var document = new FigureDocument { FigureTitle = texts[0], Subtitle = texts[1], Roles = [.. tags.Tags[..tags.Roles]], Marks = [.. tags.Tags[tags.Roles..]] };
 
 		// The last blocks are in both chains, each under one of a chain's own. An order that puts them in the order of their

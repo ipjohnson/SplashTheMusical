@@ -5,7 +5,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// The legend of a figure: the roles, the point, the marks and the kinds that it uses, each in the order of the source's
-/// definitions and then of the ones STM knows, and the shapes of a map's parts after the roles. Last is the line of a track past a stage that it does not have.
+/// definitions and then of the ones STM knows, and the shapes of a map's parts after the roles. The dashed outline of a
+/// block that outlives its holder comes after the marks. Last is the line of a track past a stage that it does not have.
 /// </summary>
 /// <remarks>
 /// A traced case adds how the answers that were asked and those that were not are drawn.
@@ -20,6 +21,8 @@ internal static class FigureLegend
 	private const string PointSays = "a rule with more than one answer";
 	private const string PassingSays = "Thin line: the track does not have this stage";
 	private const double PassingWidth = 28;
+	private const double OutlivesWidth = 28;
+	private const double OutlivesHeight = 16;
 	private const double NumberRadius = 6;
 	private const double TrailWidth = 34;
 
@@ -73,6 +76,12 @@ internal static class FigureLegend
 		foreach (var (name, words) in Used(document.Marks, [], marks.Contains))
 		{
 			entries.Add(LegendEntry.Mark(words ?? name, name, plain));
+		}
+
+		if (FigureChains.Outliving(document.Nests).Count > 0)
+		{
+			entries.Add(LegendEntry.Drawing(FigureSyntax.OutlivesSays, OutlivesWidth, (svg, left, middle) =>
+				FigurePen.Box(svg, new FigureBox(left, middle - (OutlivesHeight / 2), OutlivesWidth, OutlivesHeight), 3, plain.Fill, plain.Outline, 1.5, "stm-figure-outlives", FigureNestRenderer.OutlivesDash)));
 		}
 
 		var kinds = new HashSet<string>(StringComparer.Ordinal);
