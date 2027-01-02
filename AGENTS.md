@@ -61,6 +61,7 @@ Build output goes to `.artifacts/`.
 | The ELK seam `IElkLayoutEngine` and mermaid's ELK glue | [docs/elk-layout.md](docs/elk-layout.md) |
 | STM's own layout engine, `layout: dread`, and its levels layout `dread.levels`: what it draws, how to pick it, its settings and what it does not do | [docs/death-rattle-dazzle-layout.md](docs/death-rattle-dazzle-layout.md) |
 | The engine `layout: dread` picks, on mermaid 13's `layered`: its stages, its rules and their switches, what was measured and what the owner decided | [docs/decisions/dread-on-pele.md](docs/decisions/dread-on-pele.md) |
+| The native library with its C interface, and the Python package over it: the options, the errors, the platforms and the wheels | [docs/native-library.md](docs/native-library.md) |
 | The PNG package `SplashTheMusical.Raster`: what it draws, its fonts and what it does not draw | [docs/raster.md](docs/raster.md) |
 | Moving to another mermaid version | [docs/upstream-updates.md](docs/upstream-updates.md) |
 | Where CI's time goes | [docs/ci-speed.md](docs/ci-speed.md) |
@@ -81,8 +82,10 @@ Build output goes to `.artifacts/`.
 | `src/SplashTheMusical.Viewer` | The viewer kernel: the camera, the hit index, the animation player's timing, the collapse state and the plan of a collapse's motion that `<stm-diagram>` and `StmDiagram` share, transpiled into the npm and pub packages as the unit `viewer`. It references the core and is not a NuGet package. |
 | `src/SplashTheMusical.Commands` | The `stm` command: its usage, options, messages and exit codes over `IStmHost`. InauguralSwim transpiles it, and the npm package `splash-the-musical-cli` runs it over a node host. Not packed to NuGet. |
 | `src/SplashTheMusical.Cli` | .NET's host of the `stm` command, with animate and mockup, published with native AOT. |
+| `src/SplashTheMusical.Native` | STM as a shared library with the C interface of `bindings/c/stm.h`, published with native AOT. It references the core and is not a NuGet package. |
 | `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical` and the layout `sugiyama`. CI publishes it with native AOT and runs it. |
 | `site/wasm` | STM for the browser, which the site's playground page runs in a worker. |
+| `bindings/python` | The Python package `splash-the-musical`, whose wheels hold the native library. `mise run python` builds the wheel for this machine and tests it. |
 | `viewers/editor-web` | The npm package `splash-the-musical-editor`, a CodeMirror 6 editor of STM source coloured by the viewer kernel's `SourceClassifier`, with lint marks of the diagnostics and a pairing with `<stm-diagram>`. It depends on the npm package of `mise run transpiled`, and `mise run editor-web` builds, measures and tests it. |
 | `viewers/flutter` | The pub package `splash_the_musical_viewer`, the Flutter viewer `StmDiagram`, with its example app. It depends on the pub package of `mise run transpiled` by path, and `mise run flutter-viewer` checks it. |
 | `tests/SplashTheMusical.Tests` | Unit tests. |

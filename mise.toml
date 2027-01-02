@@ -555,6 +555,10 @@ run = "bash tools/swim/check.sh PickwickTriplets"
 description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools.json, swim check and swim build tools/swim/mockup.swim.json, the layout project, the core and the mockup probe, compile the TypeScript with tsc, and run the probe with node on each mockup case of the corpus, failing on any SVG that differs from .NET's lines in mockup-probe.txt"
 run = "bash tools/swim/mockup.sh"
 
+[tasks.python]
+description = "Publish the native library for this machine, write the wheel of the Python package with it, install the wheel in an environment of its own and hold its SVGs to .NET's. Writes .artifacts/python"
+run = ["bash bindings/python/build.sh", "bash bindings/python/test.sh"]
+
 [tasks.transpiled]
 description = "Write the npm package splash-the-musical and the pub package splash_the_musical from the core, the layout project and the stm command with InauguralSwim.Tool, the npm package splash-the-musical-icons from the packs of SplashTheMusical.IconPacks, and the npm package splash-the-musical-cli, and check them with tsc, dart analyze, npm pack and dart pub publish --dry-run. Writes .artifacts/transpiled, with the tarballs in npm and the pub package in pub"
 run = "bash tools/packages/transpiled.sh"
