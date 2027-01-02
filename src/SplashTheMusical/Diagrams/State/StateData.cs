@@ -105,7 +105,7 @@ internal sealed class StateData
 				notes,
 				statement.Annotations,
 				new AnimationElement(id, isGroup ? AnimationElementKind.Group : AnimationElementKind.Node),
-				statement is StateNote or StateDivider ? null : NameOf(id));
+				statement is StateNote or StateDivider ? null : StateNotes.StateOf(statement) == StateRef.StartOrEnd ? "Start" : NameOf(id));
 		}
 
 		return notes;
@@ -605,7 +605,8 @@ internal sealed class StateData
 				}
 				else if (child.Kind == StmtKind.Direction)
 				{
-					Remark(child, itemId);
+					// Translate moved the statement into a region when the composite state has a `--`.
+					Remark(child, item.Type == "divider" && parent is not null ? parent.Id : itemId);
 				}
 				else if (child.Source is { } source && source.Annotations.Count > 0 && StateNotes.StateOf(source) is { } about)
 				{

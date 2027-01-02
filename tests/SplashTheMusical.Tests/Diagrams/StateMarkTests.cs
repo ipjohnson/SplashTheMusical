@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using SplashTheMusical.Looks;
 using Box = SplashTheMusical.Tests.Diagrams.SequencePicture.Box;
 
@@ -64,8 +65,13 @@ public class StateMarkTests
 	[Row("A\n%% @note N\nstyle A fill:#fff\n", "A")]
 	[Row("A\nB\n%% @note N\nclass B,A old\n", "B")]
 	[Row("A\n%% @note N\nclick A href \"https://example.com\"\n", "A")]
+	[Row("[*] --> A\n%% @note N\nclick [*] href \"https://example.com\"\n", "Start")]
 	[Row("%% @note N\nstate \"The loan\" as S {\nA\n}\n", "The loan")]
 	[Row("state S {\n%% @note N\ndirection LR\nA --> B\n}\n", "S")]
+	[Row("state S {\n%% @note N\ndirection LR\nA --> B\n--\nC\n}\n", "S")]
+	[Row("state S {\nA --> B\n--\n%% @note N\ndirection LR\nC\n}\n", "S")]
+	[Row("state S {\nA\n--\n%% @note N\ndirection LR\nC\n--\nD\n}\n", "S")]
+	[Row("state \"The loan\" as S {\nstate T {\n%% @note N\ndirection LR\nA\n--\nB\n}\n--\nC\n}\n", "T")]
 	[Row("state S {\nA\n%% @note N\n--\nB\n}\n", "")]
 	[Row("A\n%% @note N\nnote left of A : Ask\n", "")]
 	[Row("%% @note N\nstate A <<fork>>\n", "A")]
@@ -99,6 +105,30 @@ public class StateMarkTests
 			x.Should().BeInRange(text.Left - 30, text.Right + 30, note);
 			y.Should().BeInRange(text.Top - 30, text.Bottom + 30, note);
 		}
+	}
+
+	/// <summary>A statement about a start that no transition draws has no part, and its text does not name the start's own id.</summary>
+	[VerifyTest]
+	public void ANoteAboutAStartThatIsNotDrawnNamesNoGeneratedId()
+	{
+		const string Source = "stateDiagram-v2\nA\n%% @note N\nclick [*] href \"https://example.com\"\n";
+		var texts = XDocument.Parse(Mermaid.Default.RenderSvg(Source, new RenderOptions { Output = SvgOutput.Attributes }))
+			.Descendants().Where(e => e.Name.LocalName == "text").Select(e => e.Value).ToList();
+
+		texts.Should().Contain("Start");
+		texts.Should().Contain("N");
+		texts.Where(t => t.Contains("_start", StringComparison.Ordinal)).Should().BeEmpty();
+	}
+
+	/// <summary>A <c>direction</c> is the composite state's, in whichever of its regions it stands.</summary>
+	[VerifyTest]
+	[Row("%% @note N\ndirection LR\nA --> B\n--\nC\n")]
+	[Row("A --> B\n--\n%% @note N\ndirection LR\nC\n")]
+	public void ANoteAboveADirectionStandsAtTheCompositeStateWithRegions(string statements)
+	{
+		var picture = Draw($"stateDiagram-v2\nstate S {{\n{statements}}}\n", 1);
+
+		ShouldBeAtCorner(picture[1], picture.Part("S"));
 	}
 
 	/// <summary>The note above <c>--</c> is about the region under it, and not about the one that ends there.</summary>
