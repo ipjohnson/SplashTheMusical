@@ -462,17 +462,15 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 		svg.EndElement();
 	}
 
-	private static double SlotWidth(int slots, double width) => Math.Clamp((width - 8 - ((slots - 1) * SlotGap)) / slots, 4, 12);
-
 	/// <summary>The width of the slots of a meter on an element of the width.</summary>
-	public static double SlotsWidth(int slots, double width) => (slots * SlotWidth(slots, width)) + ((slots - 1) * SlotGap);
+	public static double SlotsWidth(int slots, double width) => RowWidth(slots, SlotWidth(slots, width));
 
 	// A meter's empty slots, or one filled slot, in a row centred under the box.
 	private void WriteSlots(SvgWriter svg, StateOverlay overlay, double cx, double y, double width)
 	{
 		var slots = overlay.Slots;
 		var slotWidth = SlotWidth(slots, width);
-		var left = cx - (SlotsWidth(slots, width) / 2);
+		var left = cx - (RowWidth(slots, slotWidth) / 2);
 		var (first, last) = overlay.Kind == StateOverlayKind.Slot ? (overlay.Slot, overlay.Slot) : (1, slots);
 		var paint = roles.Of(overlay.Role);
 		for (var slot = first; slot <= last; slot++)
@@ -491,6 +489,10 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 		}
 	}
 
+	private static double SlotWidth(int slots, double width) => Math.Clamp((width - 8 - ((slots - 1) * SlotGap)) / slots, 4, 12);
+
+	private static double RowWidth(int slots, double slotWidth) => (slots * slotWidth) + ((slots - 1) * SlotGap);
+
 	private double PillWidth(string text) => PillWidth(text, measurer, fontFamily);
 
 	/// <summary>The width of the pill of a badge or a count with the text.</summary>
@@ -498,6 +500,63 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 	{
 		ArgumentNullException.ThrowIfNull(measurer);
 		return measurer.Measure(text, new FontSpec(fontFamily, FontSize)).Width + (2 * PillPadding);
+	}
+
+	/// <summary>
+	/// The boxes of the signs that stand at an element in some state of the cycle: the glyph of a ring, the badges, the
+	/// meter, the counts, the replica tags and the cut of a link. A numbered mark keeps off them, whether or not the output
+	/// draws them, so it has one place in every output.
+	/// </summary>
+	/// <param name="places">Where an element stands.</param>
+	/// <param name="pillWidth">The width of the pill of a text.</param>
+	public static List<ShapeBounds> Signs(AnimationStates states, Func<AnimationElement, AttentionPlace?> places, Func<string, double> pillWidth)
+	{
+		ArgumentNullException.ThrowIfNull(states);
+		ArgumentNullException.ThrowIfNull(places);
+		ArgumentNullException.ThrowIfNull(pillWidth);
+		var signs = new List<ShapeBounds>();
+		var seen = new HashSet<AnimationElement>();
+		foreach (var owned in states.Overlays)
+		{
+			if (!owned.OnElement || owned.InElement || !seen.Add(owned.Owner) || places(owned.Owner) is not { } place)
+			{
+				continue;
+			}
+
+			var box = place.Box;
+			var (cx, cy) = ((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2);
+			var overlays = states.Of(owned.Owner.Id);
+			var pills = new StatePills(overlays, cx, cy, box.Width, box.Height, null, StateStack.Split, pillWidth);
+			foreach (var overlay in overlays)
+			{
+				var width = pillWidth(overlay.Text);
+				switch (overlay.Kind)
+				{
+					case StateOverlayKind.Ring:
+						signs.Add(Around(box.MaxX + RingGap, box.MinY - RingGap, 2 * (GlyphRadius + 1), 2 * (GlyphRadius + 1)));
+						break;
+					case StateOverlayKind.Badge:
+						signs.Add(Around(pills.BadgeX(width), pills.BadgeY, width, PillHeight));
+						break;
+					case StateOverlayKind.Count:
+						signs.Add(Around(pills.CountX(width), pills.CountY, width, PillHeight));
+						break;
+					case StateOverlayKind.Meter:
+						signs.Add(Around(cx, pills.SlotTop + (SlotHeight / 2), RowWidth(overlay.Slots, SlotWidth(overlay.Slots, box.Width)), SlotHeight));
+						break;
+					case StateOverlayKind.Replicas:
+						signs.Add(Around(box.MinX - TagOverhang + (width / 2), box.MaxY, width, PillHeight));
+						break;
+					case StateOverlayKind.Cut:
+						signs.Add(Around((place.Anchor.MinX + place.Anchor.MaxX) / 2, (place.Anchor.MinY + place.Anchor.MaxY) / 2, 2 * (CutRadius + 1), 2 * (CutRadius + 1)));
+						break;
+				}
+			}
+		}
+
+		return signs;
+
+		static ShapeBounds Around(double x, double y, double width, double height) => new(x - (width / 2), y - (height / 2), x + (width / 2), y + (height / 2));
 	}
 
 	// A badge's or a count's text on a pill centred at (cx, cy).

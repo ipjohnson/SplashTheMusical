@@ -257,7 +257,7 @@ internal static class FigureReference
 
 	private static (string Form, string Says)[] BuildNestForms() =>
 	[
-		("holder [role, mark]: What it is.\n  inner: What it is.", "A block around another one, to any depth"),
+		("holder [role, mark]: What it is.\n  inner [outlives]: What it is.", "A block around another one, to any depth\nStays without its holder. The word may be left out"),
 		("name", "The block in both chains. Its words stand once, best under 'blocks:'"),
 	];
 

@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 995b1ce77bd428f9
+box	class	Baker	61.248	729.4	228.117	144
+box	class	Customer	128.484	12	156.953	144
+box	class	Loaf	339.365	729.4	156.938	168
+box	class	Order	206.293	325	180.555	168
+box	namespace	Shop	37.248	659.5	483.055	261.9
+box	note	Mermaid's own note stays here	269.711	216.5	232.937	36
+box	relation	Baker --> Order	175.307	499	148.022	230.4
+box	relation	Customer --> Customer	108.484	64	20	40
+box	relation	Customer --> Order	206.961	156	62.85	163
+box	relation	Order --> Loaf	269.811	510.25	148.023	219.15
+box	relation-label	Customer --> Customer	12	72	92.484	24
+box	relation-label	Customer --> Order	183.461	222.5	46.25	24
+box	relation-label	Order --> Loaf	257.695	565.5	38.25	24
+canvas	4	4	524.303	925.4
+font	Liberation Sans	454

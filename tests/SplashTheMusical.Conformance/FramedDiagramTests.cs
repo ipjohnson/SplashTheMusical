@@ -63,6 +63,13 @@ public class FramedDiagramTests
 		("stm-frame-left-out", "Left out: A part that is not drawn"),
 	];
 
+	/// <summary>Whether the type has no enhanced layout. The parsers of a class diagram and a treemap read their words themselves.</summary>
+	private static bool IsFramed(string type) => SharedAnnotations.WordsOf(type) is not null || type is "classDiagram" or "treemap";
+
+	/// <summary>The source without the notes on its parts, whose texts stand under the picture too.</summary>
+	private static string WithoutAnnotations(string source) =>
+		string.Join('\n', source.Split('\n').Where(line => !line.TrimStart().StartsWith("%% @", StringComparison.Ordinal)));
+
 	[VerifyTest]
 	public void EveryTypeWithoutAnEnhancedLayoutHasTheFrameInEveryLook()
 	{
@@ -78,8 +85,8 @@ public class FramedDiagramTests
 			var cases = folder.ToArray();
 			foreach (var name in cases.Where((c, i) => i % Math.Max(1, cases.Length / CasesPerFolder) == 0 || c == PegCase))
 			{
-				var source = CorpusComparison.Source(CorpusCheck.CorpusRoot, name);
-				if (!host.TryParse(source, out var parsed, out _) || SharedAnnotations.WordsOf(NotNull(parsed).DiagramType) is null)
+				var source = WithoutAnnotations(CorpusComparison.Source(CorpusCheck.CorpusRoot, name));
+				if (!host.TryParse(source, out var parsed, out _) || !IsFramed(NotNull(parsed).DiagramType))
 				{
 					continue;
 				}
@@ -117,7 +124,7 @@ public class FramedDiagramTests
 		pictures.Should().BeGreaterThan(0);
 
 		// No case of the corpus is a flowchart-elk.
-		VerifyEquivalent(framed, Mermaid.CoreModules.Select(m => m.DiagramType).Where(t => SharedAnnotations.WordsOf(t) is not null && t != "flowchart-elk").ToHashSet());
+		VerifyEquivalent(framed, Mermaid.CoreModules.Select(m => m.DiagramType).Where(t => IsFramed(t) && t != "flowchart-elk").ToHashSet());
 	}
 
 	/// <summary>
@@ -156,7 +163,7 @@ public class FramedDiagramTests
 			var cases = folder.ToArray();
 			foreach (var name in cases.Where((_, i) => all || i % Math.Max(1, cases.Length / CasesPerFolder) == 0))
 			{
-				if (host.TryParse(CorpusComparison.Source(CorpusCheck.CorpusRoot, name), out var parsed, out _) && (all || SharedAnnotations.WordsOf(NotNull(parsed).DiagramType) is not null))
+				if (host.TryParse(CorpusComparison.Source(CorpusCheck.CorpusRoot, name), out var parsed, out _) && (all || IsFramed(NotNull(parsed).DiagramType)))
 				{
 					Compare(name, parsed!);
 				}

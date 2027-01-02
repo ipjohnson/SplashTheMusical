@@ -339,3 +339,6 @@ parser-classdiagram-125	L3
 parser-classdiagram-styles-003	L3
 parser-classdiagram-styles-005	L3
 parser-classdiagram-styles-006	L3
+stm-class-notes-bakery	L3
+stm-class-notes-dark	L3
+stm-class-notes-long	L3

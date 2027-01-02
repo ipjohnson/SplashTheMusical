@@ -18,7 +18,15 @@ public sealed class ClassDocument : MermaidDocument
 }
 
 /// <summary>One statement of a class diagram's body or of a namespace.</summary>
-public abstract class ClassStatement;
+public abstract class ClassStatement
+{
+	/// <summary>
+	/// The annotations above the statement, such as <c>%% @note Made once a day</c>, in source order. A write puts them
+	/// above it again. Those above a <c>direction</c> or a <c>classDef</c>, which set something of the whole diagram, are in
+	/// <see cref="MermaidDocument.DiagramAnnotations"/>.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+}
 
 /// <summary>The end of a relation, as <c>relationType</c> names it, or <see cref="None"/> for a plain line end.</summary>
 public enum ClassRelationEnd
@@ -116,8 +124,29 @@ public sealed class ClassDefinition : ClassStatement
 	/// </summary>
 	public List<string>? Members { get; set; }
 
+	/// <summary>The annotations above members of <see cref="Members"/>, in the order of the members, or <c>null</c> when no member has one.</summary>
+	public List<ClassMemberAnnotations>? MemberAnnotations { get; set; }
+
 	/// <summary>Where the parser found each member of <see cref="Members"/> with a <c>&lt;</c>.</summary>
 	internal List<ClassMemberPosition>? MemberPositions { get; set; }
+}
+
+/// <summary>The annotations above one member of a <see cref="ClassDefinition"/>.</summary>
+public sealed class ClassMemberAnnotations
+{
+	/// <param name="index">The index of the member in <see cref="ClassDefinition.Members"/>.</param>
+	/// <param name="annotations">The annotations, in source order.</param>
+	public ClassMemberAnnotations(int index, IReadOnlyList<MermaidAnnotation> annotations)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(index);
+		ArgumentNullException.ThrowIfNull(annotations);
+		Index = index;
+		Annotations = annotations;
+	}
+
+	public int Index { get; }
+
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; }
 }
 
 /// <summary>

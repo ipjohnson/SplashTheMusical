@@ -252,6 +252,8 @@ both of them name stands in the middle.
 | What is this chain about? | The heading after `nest` |
 | What is in both? | The same name in each chain |
 | What is it, and what is true of it? | Its line under `blocks:`, with the sentence after its colon and rows under it |
+| What may this thing do with each block, and where are the exceptions? | A role for each: what may be read, what may be changed, and the exceptions, each inside the block it is an exception to |
+| What stays when the block around it is gone? | `outlives` in its brackets, `Report [write, outlives]: Kept for a year.` Its outline is dashed, and the legend says so |
 | What else is there, to compare with? | One or two more blocks in a holder. Name the rest in `leftout:` |
 
 ```figure
@@ -375,8 +377,8 @@ with 1 on an error. Fix the warnings too. Each one is something a reader misses:
 - `OneTrack` says that there is nothing to compare. One process is a `path:`.
 - `OneChain` says that the figure is a tree, and `NoSharedBlock` that two chains have nothing in common. Look for the
   name that belongs in both, or write the type the message names.
-- `UnusedWords` names a line of the legend that the figure does not use. Leave the line out. Do not add a block or a
-  point to use it.
+- `UnusedWords` names a line of the legend that the figure does not use, or an `outlives` on a block that no other one
+  holds. Leave it out. Do not add a block or a point to use it.
 - `NotShown` names a span, a moment or a callout that lies in no panel. Write a panel that shows it, or leave it out.
 - `NotBuilt` names what STM reads and does not draw yet. For lanes, write a `gantt`. As a warning at a `route` it says
   that the routes of a map are not drawn. It is the one that stays when the map is what you want. As an error it refuses

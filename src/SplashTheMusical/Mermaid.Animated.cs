@@ -135,7 +135,7 @@ public sealed partial class Mermaid
 		}
 
 		checkpoint.Check();
-		var layered = new LayeredDocument(bytes, capture.Recording!, capture.FontFamily!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, plays, capture.States, capture.Messages, capture.Attention?.View, capture.Framed);
+		var layered = new LayeredDocument(bytes, capture.Recording!, capture.FontFamily!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document, capture.Followers), checkpoint, plays, capture.States, capture.Messages, capture.Attention?.View, capture.Framed);
 		var @base = layered.PartSvg(layered.Parts[0]);
 		long total = @base.Length;
 		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);
@@ -230,6 +230,9 @@ public sealed partial class Mermaid
 
 		/// <summary>The frame around the picture, or <c>null</c>.</summary>
 		public FramedPicture? Framed { get; set; }
+
+		/// <summary>The followers that hold the numbered marks of the notes, or <c>null</c>.</summary>
+		public IReadOnlyList<ScopeFollower>? Followers { get; set; }
 
 		public LayerRecording? Recording { get; set; }
 

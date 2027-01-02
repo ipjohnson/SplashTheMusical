@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 995b1ce77bd428f9
+layout	1
+graph	TB	50	20	50	8	8
+node	Shop		0	0
+node	Baker	Shop	228.1171875	144
+node	Loaf	Shop	156.9375	168
+node	Customer		156.953125	144
+node	Order		180.5546875	168
+node	note0		232.9375	36
+node	Customer---Customer---1		0.10000000149011612	0.10000000149011612
+node	Customer---Customer---2		0.10000000149011612	0.10000000149011612
+edge	note0	Order	edgeNote0	1	1	0	0	10	r
+edge	Customer	Order	id_Customer_Order_1	1	1	46.25	24	10	c
+edge	Order	Loaf	id_Order_Loaf_2	1	1	38.25	24	10	c
+edge	Baker	Order	id_Baker_Order_3	1	1	0	0	10	c
+edge	Customer	Customer---Customer---1	Customer-cyclic-special-0	1	1	0	0	10	c
+edge	Customer---Customer---1	Customer---Customer---2	Customer-cyclic-special-1	1	1	92.484375	24	10	c
+edge	Customer---Customer---2	Customer	Customer-cyclic-special-2	1	1	0	0	10	c
+size	789.0078125	694
+place	Shop	157.05859375	347	298.1171875	678
+place	Baker	157.05859375	105	228.1171875	144
+place	Loaf	157.05859375	577	156.9375	168
+place	Customer	702.53125	105	156.953125	144
+place	Order	457.5859375	335	180.5546875	168
+place	note0	457.5859375	105	232.9375	36
+place	Customer---Customer---1	669.41015625	335	0.10000000149011612	0.10000000149011612
+place	Customer---Customer---2	702.53125	577	0.10000000149011612	0.10000000149011612
+route	note0	Order	edgeNote0			457.5859375,123 457.5859375,214 457.5859375,251
+route	Customer	Order	id_Customer_Order_1	580.05859375	214	624.0546875,174.84371511498102 580.05859375,214 542.608277376033,251
+route	Order	Loaf	id_Order_Loaf_2	157.05859375	456	367.30859375,371.34796906479494 157.05859375,456 157.05859375,493
+route	Baker	Order	id_Baker_Order_3			157.05859375,177 157.05859375,214 367.30859375,298.65203093520506
+route	Customer	Customer---Customer---1	Customer-cyclic-special-0			680.6530963302753,177 669.41015625,214 669.41015625,334.94999999925494
+route	Customer---Customer---1	Customer---Customer---2	Customer-cyclic-special-1	669.41015625	456	669.41015625,335.05000000074506 669.41015625,456 702.51756359742,576.9499999992549
+route	Customer---Customer---2	Customer	Customer-cyclic-special-2			702.54493640258,576.9499999992549 735.65234375,456 735.65234375,335 735.65234375,214 724.4094036697247,177

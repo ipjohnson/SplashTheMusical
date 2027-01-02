@@ -88,17 +88,18 @@ internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontF
 	}
 
 	/// <param name="outline">The width of the outline, or <c>null</c> for that of a block on the path or beside it.</param>
-	/// <param name="line">The colour of a card's outline, or <c>null</c> for that of the block's tone.</param>
-	public void Block(FigurePlacedBlock block, double? outline = null, string? line = null)
+	/// <param name="nested">The colours of a block inside another one, or <c>null</c> for those of the block's tone.</param>
+	/// <param name="dash">The <c>stroke-dasharray</c> of a card's outline, or <c>null</c> for a solid one.</param>
+	public void Block(FigurePlacedBlock block, double? outline = null, TonePaint? nested = null, string? dash = null)
 	{
 		var card = block.Card;
-		var paint = _colors[card.Tone];
+		var paint = nested ?? _colors[card.Tone];
 		Start("stm-figure-block");
 		svg.WriteAttribute(SvgName.Transform, $"translate({Round(block.Box.X)}, {Round(block.Box.Y)})");
 		var (box, width) = (new FigureBox(0, 0, block.Box.Width, block.Box.Height), outline ?? (card.Number > 0 ? 1.5 : 1));
 		if (card.Block.Shape == FigureShape.Card)
 		{
-			Box(box, card.Radius, paint.Fill, line ?? paint.Outline, width, "stm-figure-card");
+			Box(box, card.Radius, paint.Fill, paint.Outline, width, "stm-figure-card", dash);
 		}
 		else
 		{
@@ -110,16 +111,16 @@ internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontF
 			NumberedMark.Write(svg, _tones, card.Number, card.NumberBox.MiddleX, card.NumberBox.MiddleY, fontFamily, measurer);
 		}
 
-		Contents(card, paint.Text);
+		Contents(card, paint);
 		svg.EndElement();
 	}
 
 	/// <summary>Writes what stands in a block without its card, for a block around others.</summary>
-	public void Words(FigurePlacedBlock block, string color)
+	public void Words(FigurePlacedBlock block, TonePaint paint)
 	{
 		Start("stm-figure-block");
 		svg.WriteAttribute(SvgName.Transform, $"translate({Round(block.Box.X)}, {Round(block.Box.Y)})");
-		Contents(block.Card, color);
+		Contents(block.Card, paint);
 		svg.EndElement();
 	}
 
@@ -131,36 +132,41 @@ internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontF
 		Start("stm-figure-group");
 		svg.WriteAttribute(SvgName.Transform, $"translate({Round(box.X)}, {Round(box.Y)})");
 		Box(new FigureBox(0, 0, box.Width, box.Height), GroupRadius, paint.Fill, paint.Outline, 1, "stm-figure-frame");
-		Contents(card, paint.Text);
+		Contents(card, paint);
 		svg.EndElement();
 	}
 
 	/// <summary>Writes the sign, the marks and the texts of a card.</summary>
-	private void Contents(FigureCard card, string color)
+	private void Contents(FigureCard card, TonePaint paint)
 	{
-		ToneDrawing.WriteSign(svg, _colors[card.Tone], Round(card.SignBox.MiddleX), Round(card.SignBox.MiddleY), card.SignBox.Width / 2);
+		ToneDrawing.WriteSign(svg, paint, Round(card.SignBox.MiddleX), Round(card.SignBox.MiddleY), card.SignBox.Width / 2);
 		foreach (var mark in card.Marks)
 		{
-			Mark(mark);
+			Mark(mark, _colors.MarkOutline(paint.Fill));
 		}
 
 		foreach (var label in card.Labels)
 		{
-			Label(label, color);
+			Label(label, paint.Text);
 		}
 	}
 
-	public void Mark(FigurePlacedMark mark)
+	/// <param name="outline">The colour of the pill's outline, or <c>null</c> for that of a plain block.</param>
+	public void Mark(FigurePlacedMark mark, string? outline = null)
 	{
 		var plain = _colors[DiagramTone.Plain];
-		Box(mark.Box, Math.Min(mark.Box.Height / 2, 8), plain.Fill, plain.Outline, 1, "stm-figure-mark");
+		Box(mark.Box, Math.Min(mark.Box.Height / 2, 8), plain.Fill, outline ?? plain.Outline, 1, "stm-figure-mark");
 		Label(mark.Label, plain.Text);
 	}
 
 	public void Label(FigureLabel label, string color) => FigureTextDrawing.Write(svg, label, fontFamily, measurer, color, ClassOf(label.Text.Kind));
 
 	/// <summary>Writes a box whose outline stands inside it, so a line that ends at the box meets it.</summary>
-	public void Box(FigureBox box, double radius, string fill, string? outline, double outlineWidth, string @class)
+	public void Box(FigureBox box, double radius, string fill, string? outline, double outlineWidth, string @class, string? dash = null) =>
+		Box(svg, box, radius, fill, outline, outlineWidth, @class, dash);
+
+	/// <summary>Writes the same box for the legend, which has no pen.</summary>
+	public static void Box(SvgWriter svg, FigureBox box, double radius, string fill, string? outline, double outlineWidth, string @class, string? dash)
 	{
 		var inset = outlineWidth / 2;
 		svg.StartElement(SvgName.Rect);
@@ -176,6 +182,10 @@ internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontF
 		{
 			svg.WriteAttribute(SvgName.Stroke, outline);
 			svg.WriteAttribute("stroke-width", outlineWidth);
+			if (dash is not null)
+			{
+				svg.WriteAttribute("stroke-dasharray", dash);
+			}
 		}
 
 		svg.EndElement();

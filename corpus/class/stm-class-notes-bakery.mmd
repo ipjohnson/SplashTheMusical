@@ -1,0 +1,40 @@
+%% @title A bakery's orders
+%% @subtitle What the shop keeps of an order, and who changes it.
+%% @source The shop's handbook
+classDiagram
+  direction TB
+  %% @note The shop's own part, which the web page never writes to.
+  namespace Shop {
+    class Baker {
+      +String name
+      +bake(Order order) Loaf
+    }
+    %% @note Made once: A loaf is never changed after it is baked.
+    %% @note Ask the baker for the recipe.
+    class Loaf {
+      %% @note In grams.
+      +int weight
+      +Date baked
+      %% @note Counts the days since it was baked.
+      +isFresh() bool
+    }
+  }
+  %% @note Somebody who buys bread
+  class Customer {
+    +String name
+    +String email
+  }
+  class Order {
+    +int id
+    +List~Loaf~ loaves
+    %% @note The card is charged here.
+    +place() bool
+  }
+  %% @note One customer in nine has two open orders.
+  Customer "1" --> "0..*" Order : places
+  Order "1" *-- "1..*" Loaf : holds
+  %% @note Only in the morning.
+  Baker ..> Order
+  %% @note The same customer can recommend another.
+  Customer --> Customer : recommends
+  note for Order "Mermaid's own note stays here"

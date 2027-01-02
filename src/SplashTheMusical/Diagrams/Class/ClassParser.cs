@@ -44,6 +44,7 @@ internal ref struct ClassParser
 	private string? _expected;
 	private int _errorAt;
 
+	private AnnotationReader _annotations;
 	private PooledStringTable _ids;
 	private PooledChars _scratch;
 	private PooledChars _name;
@@ -57,6 +58,7 @@ internal ref struct ClassParser
 		_document = document;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, ClassNotes.Words);
 	}
 
 	public static ClassDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -77,6 +79,8 @@ internal ref struct ClassParser
 					parser.Report(source, context);
 					return null;
 				}
+
+				parser._annotations.Finish(document);
 			}
 			finally
 			{
@@ -101,6 +105,7 @@ internal ref struct ClassParser
 
 	private void Dispose()
 	{
+		_annotations.Dispose();
 		_ids.Dispose();
 		_scratch.Dispose();
 		_name.Dispose();
@@ -130,6 +135,7 @@ internal ref struct ClassParser
 			return Fail("'CLASS_DIAGRAM'");
 		}
 
+		_annotations.ReadPreamble();
 		_document.Keyword = Take().Text(_text).ToString();
 		if (Peek != Kind.Newline)
 		{
@@ -176,7 +182,24 @@ internal ref struct ClassParser
 		}
 	}
 
+	/// <summary>Parses one statement, and keeps the annotations above it with it.</summary>
 	private bool ParseStatement(List<ClassStatement> statements)
+	{
+		var above = _annotations.Above(Current.Start, ClassNotes.PlaceOf(Peek));
+		if (!ParseUnannotated(statements))
+		{
+			return false;
+		}
+
+		if (above.Count > 0)
+		{
+			statements[^1].Annotations = above;
+		}
+
+		return true;
+	}
+
+	private bool ParseUnannotated(List<ClassStatement> statements)
 	{
 		var token = Current;
 		switch (token.Kind)
@@ -415,31 +438,14 @@ internal ref struct ClassParser
 		_guard.Depth(_depth, _cursor);
 		while (true)
 		{
-			switch (Peek)
+			if (Peek is not (Kind.Class or Kind.NoteFor or Kind.Note or Kind.Namespace))
 			{
-				case Kind.Class:
-					if (!ParseClass(space.Statements))
-					{
-						return false;
-					}
+				return Fail("'CLASS', 'NOTE', 'NAMESPACE'");
+			}
 
-					break;
-				case Kind.NoteFor or Kind.Note:
-					if (!ParseNote(space.Statements))
-					{
-						return false;
-					}
-
-					break;
-				case Kind.Namespace:
-					if (!ParseNamespace(space.Statements))
-					{
-						return false;
-					}
-
-					break;
-				default:
-					return Fail("'CLASS', 'NOTE', 'NAMESPACE'");
+			if (!ParseStatement(space.Statements))
+			{
+				return false;
 			}
 
 			_cursor.Advance(Math.Min(Current.Start, _text.Length) - _cursor.Position);
@@ -461,6 +467,7 @@ internal ref struct ClassParser
 			return Fail("'STRUCT_STOP'");
 		}
 
+		_annotations.End(Current.Start);
 		_ = Take();
 		_depth--;
 		statements.Add(space);
@@ -529,6 +536,11 @@ internal ref struct ClassParser
 				{
 					var text = Plain(member);
 					members.Add(text);
+					if (_annotations.Above(token.Start, ClassNotes.Statement) is { Count: > 0 } above)
+					{
+						(definition.MemberAnnotations ??= []).Add(new ClassMemberAnnotations(members.Count - 1, above));
+					}
+
 					if (text.Contains('<', StringComparison.Ordinal))
 					{
 						(definition.MemberPositions ??= []).Add(Position(text, members.Count - 1, token.Start));
@@ -546,6 +558,7 @@ internal ref struct ClassParser
 				return Fail("'STRUCT_STOP', 'MEMBER'");
 			}
 
+			_annotations.End(Current.Start);
 			_ = Take();
 			definition.Members = members;
 		}

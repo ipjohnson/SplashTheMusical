@@ -1,4 +1,6 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Class;
 
@@ -14,6 +16,9 @@ internal sealed class ClassData
 
 	private readonly Stack<string> _namespaceStack = new();
 	private readonly DiagramRenderContext? _context;
+
+	// Null until a statement or a member has an annotation, which most diagrams have none of.
+	private List<ClassRemark>? _remarks;
 
 	private ClassData(DiagramRenderContext? context) => _context = context;
 
@@ -118,6 +123,106 @@ internal sealed class ClassData
 
 	private bool Read(ClassStatement statement)
 	{
+		if (!Apply(statement))
+		{
+			return false;
+		}
+
+		if (statement.Annotations.Count > 0)
+		{
+			Remark(statement);
+		}
+
+		return true;
+	}
+
+	/// <summary>Keeps the annotations above the statement with the element it draws. A namespace's are kept when it starts.</summary>
+	private void Remark(ClassStatement statement)
+	{
+		ClassRemark? remark = statement switch
+		{
+			ClassRelation => new ClassRemark(new AnimationElement(ClassLayoutStep.RelationId(Relations[^1], Relations.Count), AnimationElementKind.Edge), statement.Annotations) { Relation = Relations[^1] },
+			ClassNote => new ClassRemark(new AnimationElement(Notes[^1].Id, AnimationElementKind.Node), statement.Annotations) { IsNote = true },
+			ClassDefinition definition => OnClass(definition.Name, statement.Annotations),
+
+			// A statement with a member keeps its own when it adds the member.
+			ClassMemberStatement { Member: null } member => OnClass(member.ClassName, statement.Annotations),
+			ClassAnnotation annotation => OnClass(annotation.ClassName, statement.Annotations),
+			ClassInteraction interaction => OnClass(ClassNotes.First(interaction.ClassName), statement.Annotations),
+			ClassStyle style => OnClass(style.Id, statement.Annotations),
+			ClassCssClass cssClass => OnClass(ClassNotes.First(cssClass.Ids), statement.Annotations),
+			_ => null,
+		};
+		if (remark is not null)
+		{
+			(_remarks ??= []).Add(remark);
+		}
+	}
+
+	private static ClassRemark OnClass(string name, IReadOnlyList<MermaidAnnotation> annotations, ClassMemberText? member = null) =>
+		new(new AnimationElement(SplitClassName(name).Name, AnimationElementKind.Node), annotations) { Member = member };
+
+	/// <summary>
+	/// The notes above the statements and the members, in source order but for a class's own after those of its members. A
+	/// member's <see cref="PartNote.Part"/> is its index among the class's attributes and then its methods.
+	/// </summary>
+	public List<PartNote> PartNotes()
+	{
+		var notes = new List<PartNote>();
+		if (_remarks is null)
+		{
+			return notes;
+		}
+
+		foreach (var remark in _remarks)
+		{
+			var node = remark.Element.Kind == AnimationElementKind.Node && Classes.TryGetValue(remark.Element.Id, out var found) ? found : null;
+			var name = NameOf(remark, node);
+			var part = PartNote.Whole;
+			if (node is not null && remark.Member is { } member)
+			{
+				name = $"{name}: {ClassNotes.Plain(member.Text.StartsWith('\\') ? member.Text[2..] : member.Text)}";
+				part = member.IsMethod ? node.Attributes.Count + node.Methods.IndexOf(member) : node.Attributes.IndexOf(member);
+			}
+
+			foreach (var annotation in remark.Annotations)
+			{
+				if (annotation is { Word: "note", Ignored: false, Value: { } value } && !string.IsNullOrWhiteSpace(value))
+				{
+					notes.Add(new PartNote(remark.Element, value, name, part));
+				}
+			}
+		}
+
+		return notes;
+	}
+
+	private string? NameOf(ClassRemark remark, ClassDataNode? node)
+	{
+		if (remark.Relation is { } relation)
+		{
+			var ends = $"{End(relation.Id1)} and {End(relation.Id2)}";
+			return string.IsNullOrWhiteSpace(relation.Title) ? ends : $"{ends}: {ClassNotes.Plain(relation.Title)}";
+		}
+
+		return remark.IsNote ? null
+			: remark.Element.Kind == AnimationElementKind.Group ? ClassNotes.Plain(Namespaces[remark.Element.Id].Label)
+			: ClassNotes.Plain(node?.Text ?? remark.Element.Id);
+
+		string End(string id)
+		{
+			if (Classes.TryGetValue(id, out var end))
+			{
+				return ClassNotes.Plain(end.Text);
+			}
+
+			var face = Interfaces.Find(i => i.Id == id);
+			return ClassNotes.Plain(face?.Label ?? id);
+		}
+	}
+
+	private bool Apply(ClassStatement statement)
+	{
 		switch (statement)
 		{
 			case ClassRelation relation:
@@ -129,7 +234,17 @@ internal sealed class ClassData
 				// cleanupLabel sanitizes the text after the colon before addMember reads it.
 				var position = ClassMemberPosition.Of(memberStatement.MemberPosition, memberStatement.Member);
 				var cleaned = SanitizedMember(memberStatement.Member, SplitClassName(memberStatement.ClassName).Name, position);
-				return AddMember(memberStatement.ClassName, cleaned, null);
+				if (!AddMember(memberStatement.ClassName, cleaned, null, out var stated))
+				{
+					return false;
+				}
+
+				if (memberStatement.Annotations.Count > 0)
+				{
+					(_remarks ??= []).Add(OnClass(memberStatement.ClassName, memberStatement.Annotations, stated));
+				}
+
+				return true;
 			case ClassMemberStatement:
 				return true;
 			case ClassAnnotation annotation:
@@ -197,9 +312,22 @@ internal sealed class ClassData
 		{
 			for (var i = 0; i < members.Count; i++)
 			{
-				if (!AddMember(definition.Name, members[i], ClassMemberPosition.Of(definition.MemberPositions, i)))
+				if (!AddMember(definition.Name, members[i], ClassMemberPosition.Of(definition.MemberPositions, i), out var added))
 				{
 					return false;
+				}
+
+				if (definition.MemberAnnotations is not { } annotated)
+				{
+					continue;
+				}
+
+				foreach (var above in annotated)
+				{
+					if (above.Index == i)
+					{
+						(_remarks ??= []).Add(OnClass(definition.Name, above.Annotations, added));
+					}
 				}
 			}
 		}
@@ -210,8 +338,13 @@ internal sealed class ClassData
 	private bool ReadNamespace(ClassNamespace space)
 	{
 		var id = AddNamespace(space.Name, space.Label);
+		if (space.Annotations.Count > 0)
+		{
+			(_remarks ??= []).Add(new ClassRemark(new AnimationElement(id, AnimationElementKind.Group), space.Annotations));
+		}
+
 		var classes = new List<string>();
-		var notes = new List<string>();
+		List<string>? notes = null;
 		foreach (var statement in space.Statements)
 		{
 			var noteCount = Notes.Count;
@@ -226,7 +359,7 @@ internal sealed class ClassData
 					classes.Add(definition.Name);
 					break;
 				case ClassNote when Notes.Count > noteCount:
-					notes.Add(Notes[^1].Id);
+					(notes ??= []).Add(Notes[^1].Id);
 					break;
 			}
 		}
@@ -239,11 +372,14 @@ internal sealed class ClassData
 			target.Classes.Add(node.Id);
 		}
 
-		foreach (var noteId in notes)
+		if (notes is not null)
 		{
-			var note = Notes.Find(n => n.Id == noteId)!;
-			note.Parent = id;
-			target.Notes.Add(noteId);
+			foreach (var noteId in notes)
+			{
+				var note = Notes.Find(n => n.Id == noteId)!;
+				note.Parent = id;
+				target.Notes.Add(noteId);
+			}
 		}
 
 		_ = _namespaceStack.Pop();
@@ -284,9 +420,11 @@ internal sealed class ClassData
 	/// The member's line and column in the source, for the warnings of <see cref="SanitizedMember"/>, or <c>null</c> for a
 	/// member that is sanitized already.
 	/// </param>
-	private bool AddMember(string className, string member, (int Line, int Column)? position)
+	/// <param name="added">The member or the method, or <c>null</c> when the text is an annotation or empty.</param>
+	private bool AddMember(string className, string member, (int Line, int Column)? position, out ClassMemberText? added)
 	{
 		AddClass(className);
+		added = null;
 		var node = Classes[SplitClassName(className).Name];
 		var text = ClassMemberText.Trim(member);
 		if (text.StartsWith("<<", StringComparison.Ordinal) && text.EndsWith(">>", StringComparison.Ordinal) && text.Length >= 4)
@@ -303,10 +441,12 @@ internal sealed class ClassData
 			}
 
 			node.Methods.Add(method);
+			added = method;
 		}
 		else if (text.Length > 0)
 		{
-			node.Attributes.Add(ClassMemberText.Attribute(Sanitized(text)));
+			added = ClassMemberText.Attribute(Sanitized(text));
+			node.Attributes.Add(added);
 		}
 
 		return true;
@@ -566,6 +706,22 @@ internal sealed class ClassData
 
 		return qualified;
 	}
+}
+
+/// <summary>The annotations above a statement or a member, with the element it draws.</summary>
+internal sealed class ClassRemark(AnimationElement element, IReadOnlyList<MermaidAnnotation> annotations)
+{
+	public AnimationElement Element { get; } = element;
+
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; } = annotations;
+
+	/// <summary>The member of the class that they are about, or <c>null</c> for all of the class.</summary>
+	public ClassMemberText? Member { get; init; }
+
+	public ClassDataRelation? Relation { get; init; }
+
+	/// <summary>Whether the element is the box of a <c>note</c> statement, which has no name.</summary>
+	public bool IsNote { get; init; }
 }
 
 /// <summary>A class of <see cref="ClassData"/>, the db's <c>ClassNode</c>.</summary>
