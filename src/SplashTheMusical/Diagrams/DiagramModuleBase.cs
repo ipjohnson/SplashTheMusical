@@ -31,6 +31,9 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	/// </summary>
 	internal virtual bool DrawsFrame(DiagramRenderContext context) => false;
 
+	/// <summary>As the other overload, for a module whose layout a comment of <paramref name="document"/> picks too.</summary>
+	internal virtual bool DrawsFrame(MermaidDocument document, DiagramRenderContext context) => DrawsFrame(context);
+
 	/// <summary>
 	/// Whether an animation block can play on the module's diagrams. A module that sets it gives their scope with
 	/// <see cref="AnimationScope"/>, their natural order with <see cref="NaturalOrder"/> and <see cref="Auto"/>, and what

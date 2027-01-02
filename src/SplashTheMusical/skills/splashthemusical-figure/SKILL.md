@@ -29,7 +29,7 @@ Pick before you write. Find the question your reader asks:
 | What sits inside what, in one tree? | A folder. A topic with its parts | `treeView-beta` or `mindmap` |
 | What depends on what, with no usual way to point out? | The packages of a repository | `flowchart` |
 | How did a number change, and what caused it? | The response time of a year | `xychart-beta` |
-| How is a whole shared out? | What fills a disk | `treemap-beta` or `pie` |
+| How is a whole shared out? | What fills a disk | `treemap-beta` with `%% @view bars` to compare sizes, or `pie` |
 | How did a person feel at each step, and what would help? | A first week with a product | `journey` |
 | What was each branch for, and which commits matter? | A release with a hotfix | `gitGraph` |
 

@@ -353,6 +353,57 @@ internal static class AppProbe
 			    "Laptops": 30
 
 			""",
+			// Treemap as bars, with joined values, shares, a class and a wrapped name.
+			"""
+			---
+			config:
+			  treemap:
+			    valueFormat: "$,.1f"
+			---
+			%% @view bars
+			%% @subtitle What the library spent
+			%% @source The accounts of 2027
+			treemap-beta
+			title Spending
+			"Rooms"
+			    "Rent": 1200.5
+			    "Cleaning and repairs of the two reading rooms": 310:::hot
+			    "Heating"
+			        "Gas": 90
+			        "Power": 0.2
+			"Books"
+			    "Novels": 90
+			    "Maps": 80
+			    "Comics": 70
+			    "Poems": 60
+			    "Plays": 50
+			    "Atlases": 40
+			    "Scores": 30
+			    "Letters": 20
+			    "Guides": 10
+			    "Games": 5
+			"Nothing": 0
+			classDef hot fill:#f96,stroke:#333
+
+			""",
+			// Treemap as bars with an animation.
+			"""
+			---
+			animation:
+			  steps:
+			    - show: [Phones, Laptops]
+			    - mark: { Phones: ok }
+			      badge: { at: Laptops, text: late, as: warn }
+			    - count: { at: Services, from: 1, to: 9, unit: teams }
+			---
+			%% @view bars
+			treemap-beta
+			"Products"
+			    "Phones": 50
+			    "Laptops": 30
+			"Services": 35
+
+			""",
 			// C4.
 			"""
 			C4Context

@@ -29,9 +29,10 @@ internal static class EnhancedDiagrams
 {
 	/// <summary>
 	/// Each type by its <see cref="Diagrams.IDiagramModule.DiagramType"/>, such as <c>gantt</c>. The last step of a
-	/// type's enhanced layout adds the type here, and every look that turns the layouts on takes it from here.
+	/// type's enhanced layout adds the type here, and every look that turns the layouts on takes it from here. A
+	/// <c>treemap</c> is enhanced only where its source has <c>%% @view bars</c>.
 	/// </summary>
 	public static string[] Types { get; } = BuildTypes();
 
-	private static string[] BuildTypes() => ["gantt", "sequence", "er", "xychart", "journey", "gitGraph"];
+	private static string[] BuildTypes() => ["gantt", "sequence", "er", "xychart", "journey", "gitGraph", "treemap"];
 }

@@ -20,8 +20,8 @@ writes mermaid.js's scoped stylesheet.
   holds no `style`, `marker` or `filter` element, no animation and no baseline attribute. `flutter_svg` draws it as
   Chromium draws the stylesheet output, shadows aside.
 - With no choice made, a host gets the look `stm` in the stylesheet output. It draws as mermaid.js's look does, apart
-  from the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph,
-  the types of `LookOptions.EnhancedTypes` so far, which
+  from the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and
+  a treemap with `%% @view bars`, the types of `LookOptions.EnhancedTypes` so far, which
   [enhanced-diagrams.md](enhanced-diagrams.md#the-default-and-the-way-back) describes. The corpus, the ledgers and the
   parity report name the look `mermaid`, so they do not change.
 - A diagram type added later gets both outputs and every look without code of its own.

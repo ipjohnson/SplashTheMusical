@@ -90,6 +90,7 @@ internal ref struct TreemapParser
 				parser.CloseSections(0);
 				document.Nodes.AddRange(parser._pending.AsSpan());
 				document.ClassDefs.AddRange(parser._classDefs.AsSpan());
+				TreemapAnnotations.Read(source, context, document);
 				return document;
 			}
 			finally
