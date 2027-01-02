@@ -86,7 +86,7 @@ public class FigureReferenceTests
 	}
 
 	[VerifyTest]
-	public void EachFormOfABlockAHopAnEdgeAndAQuestionIsOnThePageAndParses()
+	public void EachFormOfABlockAHopAnEdgeAQuestionATrackAndAMapIsOnThePageAndParses()
 	{
 		var problems = new List<string>();
 		void Check(string form, string source)
@@ -124,6 +124,16 @@ public class FigureReferenceTests
 		{
 			Check(form, "figure T\nrole role = plain\nmark mark: m\nstages:\n  stage\n  next\ntrack One: First.\n" + (form.StartsWith("stage", StringComparison.Ordinal) ? "" : "  stage\n") + Indented(form)
 				+ "  next [role, mark]\ntrack Two: Second.\n  next\n");
+		}
+
+		foreach (var (form, _) in FigureReference.MapForms)
+		{
+			Check(form, "figure T\nrole role = plain\nmark mark: m\nmap:\n  other: O.\n    one [role, mark]: 1.\n    two: 2.\n" + Indented(form) + "route R\n  one -> two: Goes.\n");
+		}
+
+		foreach (var (form, _) in FigureReference.RouteForms)
+		{
+			Check(form, "figure T\nmap:\n  part one: 1.\n  part two: 2.\nroute R\n" + Indented(form).Replace("part -> part", "part one -> part two", StringComparison.Ordinal));
 		}
 
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
@@ -211,14 +221,27 @@ public class FigureReferenceTests
 		figure.Table.Should().NotBeNull();
 	}
 
+	[VerifyTest]
+	public void TheExampleOfAMapHasNoProblemAndUsesItsParts()
+	{
+		var (document, problems) = FigureReaderTests.Parse(FigureReference.MapExample);
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		FigureReference.Text.Should().Contain("\n\n" + string.Concat(FigureReference.MapExample.ReplaceLineEndings("\n").Split('\n').Select(line => $"  {line}\n")));
+		var figure = NotNull(document);
+		figure.Map!.Parts.Should().HaveCount(2);
+		figure.Map.Parts.SelectMany(group => group.Parts).Any(part => part.Block.Shape == FigureShape.Store).Should().BeTrue();
+		Single(figure.Routes).Steps.Should().HaveCount(2);
+	}
+
 	/// <summary>
-	/// A host puts the page in every session, so it stays under about 2,400 tokens. The bound is in characters, and the
+	/// A host puts the page in every session, so it stays under about 2,800 tokens. The bound is in characters, and the
 	/// page has about four of them to a token.
 	/// </summary>
 	[VerifyTest]
 	public void ThePageIsShortAndNoWiderThanAPage()
 	{
-		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(9500);
+		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(11000);
 		FigureReference.Text.Split('\n').Where(line => line.Length > 118).Should().BeEmpty();
 	}
 

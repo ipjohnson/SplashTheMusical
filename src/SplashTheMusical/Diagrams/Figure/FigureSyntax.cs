@@ -33,6 +33,13 @@ internal static class FigureSyntax
 	/// <summary>What stands between a stage and the track's own name for it.</summary>
 	public const string As = " as ";
 
+	public const string Map = "map";
+
+	public const string Route = "route";
+
+	/// <summary>What stands between a group of a map and the one it stands under.</summary>
+	public const string Below = " below ";
+
 	/// <summary>
 	/// The lines with no indent: the word as a message shows it, what stands after it, and what the line says.
 	/// <see cref="FigureReference"/> prints them in this order.
@@ -50,6 +57,9 @@ internal static class FigureSyntax
 
 	/// <summary>The words of <see cref="KnownRoleTable"/>.</summary>
 	public static readonly string[] KnownRoles = Words(KnownRoleTable);
+
+	/// <summary>The words in the brackets of a part of a map that give it a shape, with what each says, in the order of <see cref="FigureShape"/> after the card.</summary>
+	public static readonly (string Word, string Says)[] ShapeTable = BuildShapeTable();
 
 	/// <summary>The kinds STM knows without a <c>kind</c> line, each with its tone and what it says.</summary>
 	public static readonly (string Word, DiagramTone Tone, string Says)[] KnownKindTable = BuildKnownKindTable();
@@ -87,6 +97,8 @@ internal static class FigureSyntax
 		("stages:", " <heading>", "What tracks pass, in order: 'name: words', or a group over its stages"),
 		("track", " <name>: <one sentence>", "One process: a line for each stage that it has. May repeat"),
 		("table:", " <heading>", "Rows under tracks or a path: 'Heading: cell | cell'"),
+		("map:", " <heading>", "A system's parts in their groups. Needs a route"),
+		("route", " <name>: <what it shows>", "One way through the map: a line for each step. May repeat"),
 		("notes:", "", "Notes on the whole figure, each 'Heading: text' or text alone"),
 	];
 
@@ -113,7 +125,9 @@ internal static class FigureSyntax
 	}
 
 	private static string[] BuildUnbuiltWords() =>
-		["time", "lane", "strip", "panels", "count", "callout", "map", "route", "nest", "blocks"];
+		["time", "lane", "strip", "panels", "count", "callout", "nest", "blocks"];
+
+	private static (string Word, string Says)[] BuildShapeTable() => [("store", "things are kept here"), ("folder", "files are kept here")];
 
 	private static (string Word, DiagramTone Tone, string Says)[] BuildKnownRoleTable() =>
 	[
@@ -156,6 +170,7 @@ internal static class FigureSyntax
 		"row" or "path" or "left" or "right" => FigureArrangement.Path,
 		"outcomes" or "questions" or "trace" => FigureArrangement.Questions,
 		"stages" or Track => FigureArrangement.Tracks,
+		Map or Route => FigureArrangement.Map,
 		_ => FigureArrangement.None,
 	};
 
@@ -168,6 +183,23 @@ internal static class FigureSyntax
 	}
 
 	public static string WordOf(DiagramTone tone) => Tones[(int)tone];
+
+	/// <summary>The shape that a word in the brackets of a part of a map gives, or <see cref="FigureShape.Card"/> for a word that gives none.</summary>
+	public static FigureShape ShapeOf(string word)
+	{
+		for (var i = 0; i < ShapeTable.Length; i++)
+		{
+			if (ShapeTable[i].Word == word)
+			{
+				return (FigureShape)(i + 1);
+			}
+		}
+
+		return FigureShape.Card;
+	}
+
+	/// <summary>The word of a shape that is not the card.</summary>
+	public static string WordOf(FigureShape shape) => ShapeTable[(int)shape - 1].Word;
 
 	/// <summary>The text up to its first space.</summary>
 	public static ReadOnlySpan<char> FirstWord(ReadOnlySpan<char> text)
@@ -386,6 +418,9 @@ internal enum FigureArrangement
 
 	/// <summary>Several processes side by side, on the stages that they share.</summary>
 	Tracks,
+
+	/// <summary>The parts of a system in their groups, and the routes through them.</summary>
+	Map,
 }
 
 /// <summary>The codes of a figure's problems.</summary>
@@ -397,7 +432,10 @@ internal static class FigureProblems
 	/// <summary>A line with no indent that starts with a word no figure has.</summary>
 	public const string UnknownKey = "UnknownKey";
 
-	/// <summary>A line of an arrangement that <c>docs/figure.md</c> designs and STM does not have yet.</summary>
+	/// <summary>
+	/// A line of an arrangement that <c>docs/figure.md</c> designs and STM does not have yet, or, as a warning that a render
+	/// gives, the routes of a map, which STM reads and does not draw yet.
+	/// </summary>
 	public const string NotBuilt = "NotBuilt";
 	public const string UnknownRole = "UnknownRole";
 	public const string UnknownTone = "UnknownTone";
@@ -427,7 +465,7 @@ internal static class FigureProblems
 	public const string MissingTone = "MissingTone";
 	public const string MarkWithoutWords = "MarkWithoutWords";
 
-	/// <summary>A name that stands for two blocks, points, stages, tracks, roles, kinds, marks or answers, or for a role and a mark.</summary>
+	/// <summary>A name that stands for two blocks, points, stages, tracks, routes, roles, kinds, marks or answers, or for a role and a mark.</summary>
 	public const string DuplicateName = "DuplicateName";
 
 	/// <summary>A line of which a figure has one, given twice.</summary>
