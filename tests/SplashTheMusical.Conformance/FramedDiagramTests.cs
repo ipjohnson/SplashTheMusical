@@ -1,9 +1,12 @@
 using System.Globalization;
 using System.Xml.Linq;
+using SplashTheMusical.Animations;
+using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Architecture;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Cynefin;
+using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Packet;
 using SplashTheMusical.Diagrams.Pie;
@@ -83,7 +86,7 @@ public class FramedDiagramTests
 
 				var document = parsed!;
 				document.DiagramAnnotations = words;
-				GiveTitle(document);
+				GiveTitle(document, OwnTitle);
 
 				// A theme that the source names takes the place of the look's own, with its background.
 				var themed = source.Contains("theme", StringComparison.OrdinalIgnoreCase);
@@ -117,27 +120,184 @@ public class FramedDiagramTests
 		VerifyEquivalent(framed, Mermaid.CoreModules.Select(m => m.DiagramType).Where(t => SharedAnnotations.WordsOf(t) is not null && t != "flowchart-elk").ToHashSet());
 	}
 
-	/// <summary>Gives the document the title of its front matter and of its <c>title</c> statement.</summary>
-	private static void GiveTitle(MermaidDocument document)
+	/// <summary>
+	/// Sources of the types whose picture starts lower when the frame has the title, each with a text in the room the type's
+	/// own title leaves.
+	/// </summary>
+	private static readonly (string Name, string Source)[] HighTexts =
+	[
+		("a pie with its percentages on its edge", "---\nconfig:\n  pie:\n    textPosition: 1\n---\npie\n\"Small\" : 4\n\"Big\" : 92\n\"Last\" : 4\n"),
+		("a radar with its legend over its rings", "---\nconfig:\n  radar:\n    width: 200\n  themeVariables:\n    radar:\n      legendFontSize: 30\n---\nradar-beta\naxis a, b, c\ncurve x[\"Beds\"]{1, 2, 3}\n"),
+		("a Wardley map with a label moved up", "wardley-beta\ncomponent Tea [0.99, 0.70] label [-20, -35]\n"),
+		("a Wardley map with a note at its top", "wardley-beta\ncomponent Tea [0.5, 0.7]\nnote \"Dry beds\" [1.0, 0.3]\n"),
+		("a Wardley map with a steep link's label at its top", "wardley-beta\ncomponent Tea [1.0, 0.5]\ncomponent Cup [0.99, 0.51]\nTea -> Cup; a label as long as this one is\n"),
+		("a low Cynefin diagram", "---\nconfig:\n  cynefin:\n    height: 80\n---\ncynefin-beta\ncomplex\n\"Beds\"\n"),
+		("a Cynefin diagram with an arrow over its domains", "---\nconfig:\n  cynefin:\n    height: 200\n---\ncynefin-beta\ncomplicated --> complex : \"Water\"\n"),
+		("a gantt chart with a section of many lines", "---\nconfig:\n  gantt:\n    topPadding: 30\n---\ngantt\ndateFormat YYYY-MM-DD\nsection a<br>b<br>c<br>d<br>e\nDig : 2024-01-01, 1d\n"),
+	];
+
+	[VerifyTest]
+	public void TheFramesTitleCutsNoTextOfThePicture()
 	{
-		document.Title = OwnTitle;
+		var host = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited });
+		var words = host.Parse(Words).DiagramAnnotations;
+		var untitled = host.Parse(Words.Replace($"%% @title {Title}", "", StringComparison.Ordinal)).DiagramAnnotations;
+		var problems = new List<string>();
+		var texts = 0;
+		foreach (var (name, source) in HighTexts)
+		{
+			Compare(name, host.Parse(source)).Should().BeTrue($"{name} is drawn");
+		}
+
+		foreach (var folder in CorpusCheck.Cases(CorpusCheck.CorpusRoot).GroupBy(name => name[..(name.IndexOf('/') + 1)]))
+		{
+			// These types start their picture at a place of their own when the frame has the title, and the others at their first mark.
+			var all = folder.Key is "pie/" or "radar/" or "wardley/" or "cynefin/" or "gantt/";
+			var cases = folder.ToArray();
+			foreach (var name in cases.Where((_, i) => all || i % Math.Max(1, cases.Length / CasesPerFolder) == 0))
+			{
+				if (host.TryParse(CorpusComparison.Source(CorpusCheck.CorpusRoot, name), out var parsed, out _) && (all || SharedAnnotations.WordsOf(NotNull(parsed).DiagramType) is not null) && !host.Plays(NotNull(parsed), null))
+				{
+					Compare(name, parsed!);
+				}
+			}
+		}
+
+		problems.Should().BeEmpty($"{problems.Count} problems\n{string.Join('\n', problems.Take(60))}");
+		texts.Should().BeGreaterThan(0);
+
+		bool Compare(string name, MermaidDocument document)
+		{
+			try
+			{
+				var options = new RenderOptions { DiagramLook = NoneOfThese.Instance, Output = SvgOutput.Attributes };
+				GiveTitle(document, "");
+				document.DiagramAnnotations = untitled;
+				var without = PictureTexts(XDocument.Parse(host.RenderSvg(document, options)).Root!);
+				document.DiagramAnnotations = words;
+				var with = PictureTexts(XDocument.Parse(host.RenderSvg(document, options)).Root!);
+				if (!with.Select(t => t.Text).SequenceEqual(without.Select(t => t.Text)))
+				{
+					problems.Add($"{name} draws other texts");
+					return true;
+				}
+
+				for (var i = 0; i < with.Count; i++)
+				{
+					texts++;
+
+					// Coordinates are written with two decimals.
+					if (with[i].Cut > without[i].Cut + 0.05)
+					{
+						problems.Add($"{name}: '{with[i].Text}' is cut by {with[i].Cut}, and by {without[i].Cut} without the title");
+					}
+				}
+
+				return true;
+			}
+			catch (Exception e) when (e is MermaidParseException or DiagramNotDrawnException)
+			{
+				// mermaid.js refuses the case too, or STM does not draw it.
+				return false;
+			}
+		}
+	}
+
+	/// <summary>The texts of the picture, each with how much of its height is outside the canvas of the picture.</summary>
+	private static List<(string Text, double Cut)> PictureTexts(XElement root)
+	{
+		var found = new List<(string Text, double Cut)>();
+		if (root.Elements().SingleOrDefault(e => (string?)e.Attribute("class") == "stm-framed-picture") is { } picture)
+		{
+			var canvas = Canvas(root)!.Value;
+			Add(picture, Affine.Identity, canvas);
+		}
+
+		return found;
+
+		void Add(XElement element, Affine parent, Rect canvas)
+		{
+			var toRoot = (string?)element.Attribute("transform") is { } transform ? parent.Then(Affine.Parse(transform)!.Value) : parent;
+			if (element.Name.LocalName != "text")
+			{
+				foreach (var child in element.Elements().Where(e => e.Name.LocalName is not ("defs" or "clipPath")))
+				{
+					Add(child, toRoot, canvas);
+				}
+
+				return;
+			}
+
+			if (string.IsNullOrWhiteSpace(element.Value))
+			{
+				return;
+			}
+
+			// The attribute output writes each text at its alphabetic baseline and gives it its font.
+			var font = new FontSpec((string?)element.Attribute("font-family") ?? "sans-serif", Inherited(element, "font-size", 16), (int)Inherited(element, "font-weight", 400));
+			var metrics = TextMeasurer.Default.Measure(element.Value, font);
+			var x = (string?)element.Attribute("x") is { } at ? Parse(at) : 0;
+			var left = (string?)element.AncestorsAndSelf().Select(e => e.Attribute("text-anchor")).FirstOrDefault(a => a is not null) switch
+			{
+				"middle" => x - (metrics.Width / 2),
+				"end" => x - metrics.Width,
+				_ => x,
+			};
+			var lines = element.DescendantNodes().OfType<XText>().Where(t => !string.IsNullOrWhiteSpace(t.Value))
+				.Select(t => (string?)t.Ancestors().Select(e => e.Attribute("y")).FirstOrDefault(a => a is not null) is { } y ? Parse(y) : 0).ToList();
+			double[] corners =
+			[
+				toRoot.Apply(left, lines.Min() - metrics.Ascent).Y,
+				toRoot.Apply(left + metrics.Width, lines.Min() - metrics.Ascent).Y,
+				toRoot.Apply(left, lines.Max() + metrics.Descent).Y,
+				toRoot.Apply(left + metrics.Width, lines.Max() + metrics.Descent).Y,
+			];
+			found.Add((element.Value, Math.Max(0, canvas.Y - corners.Min()) + Math.Max(0, corners.Max() - canvas.Bottom)));
+		}
+	}
+
+	private static double Inherited(XElement element, string name, double missing) =>
+		(string?)element.AncestorsAndSelf().Select(e => e.Attribute(name)).FirstOrDefault(a => a is not null) switch
+		{
+			null or "normal" => missing,
+			"bold" or "bolder" => 700,
+			var value => Parse(value.EndsWith("px", StringComparison.Ordinal) ? value[..^2] : value),
+		};
+
+	/// <summary>A look with the frame that gives no type of these an enhanced layout, so a gantt chart is mermaid.js's too.</summary>
+	private sealed class NoneOfThese : IDiagramLook
+	{
+		public static NoneOfThese Instance { get; } = new();
+
+		public string Name => "none-of-these";
+
+		public MermaidValue? ConfigDefaults => null;
+
+		public LookOptions Options { get; } = new() { EnhancedTypes = ["figure"] };
+	}
+
+	/// <summary>Gives the document the title of its front matter and of its <c>title</c> statement.</summary>
+	private static void GiveTitle(MermaidDocument document, string title)
+	{
+		document.Title = title;
 		switch (document)
 		{
-			case ArchitectureDocument d: d.DiagramTitle = OwnTitle; break;
-			case C4Document d: d.DiagramTitle = OwnTitle; break;
-			case CynefinDocument d: d.DiagramTitle = OwnTitle; break;
-			case InfoDocument d: d.DiagramTitle = OwnTitle; break;
-			case PacketDocument d: d.DiagramTitle = OwnTitle; break;
-			case PieDocument d: d.DiagramTitle = OwnTitle; break;
-			case QuadrantDocument d: d.DiagramTitle = OwnTitle; break;
-			case RadarDocument d: d.DiagramTitle = OwnTitle; break;
-			case RailroadDocument d: d.DiagramTitle = OwnTitle; break;
-			case TimelineDocument d: d.DiagramTitle = OwnTitle; break;
-			case TreeViewDocument d: d.DiagramTitle = OwnTitle; break;
-			case TreemapDocument d: d.DiagramTitle = OwnTitle; break;
-			case VennDocument d: d.DiagramTitle = OwnTitle; break;
-			case WardleyDocument d: d.DiagramTitle = OwnTitle; break;
-			case ZenUmlDocument d: d.DiagramTitle = OwnTitle; break;
+			case ArchitectureDocument d: d.DiagramTitle = title; break;
+			case C4Document d: d.DiagramTitle = title; break;
+			case CynefinDocument d: d.DiagramTitle = title; break;
+			case GanttDocument d: d.DiagramTitle = title; break;
+			case InfoDocument d: d.DiagramTitle = title; break;
+			case PacketDocument d: d.DiagramTitle = title; break;
+			case PieDocument d: d.DiagramTitle = title; break;
+			case QuadrantDocument d: d.DiagramTitle = title; break;
+			case RadarDocument d: d.DiagramTitle = title; break;
+			case RailroadDocument d: d.DiagramTitle = title; break;
+			case TimelineDocument d: d.DiagramTitle = title; break;
+			case TreeViewDocument d: d.DiagramTitle = title; break;
+			case TreemapDocument d: d.DiagramTitle = title; break;
+			case VennDocument d: d.DiagramTitle = title; break;
+			case WardleyDocument d: d.DiagramTitle = title; break;
+			case ZenUmlDocument d: d.DiagramTitle = title; break;
 			default: break;
 		}
 	}

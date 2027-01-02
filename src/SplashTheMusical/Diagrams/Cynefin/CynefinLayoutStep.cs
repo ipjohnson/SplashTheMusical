@@ -5,6 +5,7 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Parsing;
+using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Diagrams.Cynefin;
@@ -137,11 +138,15 @@ internal static class CynefinLayoutStep
 			});
 		}
 
-		// The title stands in the padding above the domains, which goes when the frame has the title.
-		var top = context.TitleInFrame ? padding : 0;
 		var title = context.OwnTitle(Title(document)) ?? "";
 		var domainFontSize = CynefinStyles.FontSize(CynefinStyles.Text(theme?["domainFontSize"]));
 		var labelFontSize = CynefinStyles.FontSize(CynefinStyles.Minus(theme?["itemFontSize"], 1));
+
+		// The title stands in the padding above the domains, which goes when the frame has the title. What is drawn above the
+		// domains stays.
+		var labelFont = new FontSpec(family, domainFontSize, 700);
+		var subtitleFont = new FontSpec(family, labelFontSize, 400, FontStyle.Italic);
+		var top = context.TitleInFrame ? Math.Max(0, padding + Top(context, labels, labelFont, subtitles, subtitleFont, arrows)) : 0;
 		return new CynefinLayout(totalWidth, cynefin.UseMaxWidth ?? true ? null : totalHeight - top, new(0, top, totalWidth, totalHeight - top))
 		{
 			Padding = padding,
@@ -166,12 +171,41 @@ internal static class CynefinLayoutStep
 			LabelFontSize = labelFontSize,
 			TitleFontSize = CynefinStyles.FontSize(CynefinStyles.Plus(theme?["domainFontSize"], 2)),
 			FontFamily = family,
-			DomainExtents = Extents(context.TextMeasurer, labels, new FontSpec(family, domainFontSize, 700), subtitles, new FontSpec(family, labelFontSize, 400, FontStyle.Italic)),
+			DomainExtents = Extents(context.TextMeasurer, labels, labelFont, subtitles, subtitleFont),
 		};
 	}
 
 	/// <summary>The text of confusion's badge of the <paramref name="count"/> items past its third.</summary>
 	internal static string OverflowText(int count) => "+" + JsNumber.ToString(count) + " more";
+
+	/// <summary>The top of the domains, or of a label, a description or an arrow that is drawn above them in a low diagram.</summary>
+	private static double Top(DiagramRenderContext context, List<CynefinText> labels, FontSpec labelFont, List<CynefinText> subtitles, FontSpec subtitleFont, List<CynefinArrow> arrows)
+	{
+		double Ascent(string text, FontSpec font) => Math.Ceiling(context.TextMeasurer.Measure(text, font).Ascent);
+		var top = 0.0;
+		foreach (var label in labels)
+		{
+			top = Math.Min(top, label.Y - Ascent(label.Text, labelFont));
+		}
+
+		foreach (var subtitle in subtitles)
+		{
+			top = Math.Min(top, subtitle.Y - Ascent(subtitle.Text, subtitleFont));
+		}
+
+		// An arrow's head is six strokes wide.
+		var head = 3 * CynefinAnimation.ArrowWidth(context.Config);
+		foreach (var arrow in arrows)
+		{
+			top = Math.Min(top, PathBounds.Measure(CynefinAnimation.PathData(arrow)).MinY - head);
+			if (arrow.Label is { } text)
+			{
+				top = Math.Min(top, arrow.ControlY - 6 - Ascent(text, subtitleFont));
+			}
+		}
+
+		return top;
+	}
 
 	/// <summary>The box of each domain's label and descriptions, each centred on its point and as high as its font.</summary>
 	private static Dictionary<string, Rendering.Shapes.ShapeBounds> Extents(ITextMeasurer measurer, List<CynefinText> labels, FontSpec labelFont, List<CynefinText> subtitles, FontSpec subtitleFont)

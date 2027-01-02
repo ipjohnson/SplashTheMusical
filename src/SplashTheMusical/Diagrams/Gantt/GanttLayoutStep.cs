@@ -232,8 +232,8 @@ internal static class GanttLayoutStep
 			var today = Today(out var todayRules);
 			var title = Title();
 
-			// The chart starts where the today line does when the frame has the title, unless it has an axis on top.
-			var start = _context.TitleInFrame && !(_conf.TopAxis ?? false) ? Math.Min(_titleTopMargin, _topPadding) : 0;
+			// The chart starts at the highest thing it draws when the frame has the title, unless it has an axis on top.
+			var start = _context.TitleInFrame && !(_conf.TopAxis ?? false) ? Math.Max(0, Top(excludes, bottom, bands, bars, titles)) : 0;
 			var drawing = new GanttDrawing(excludes, bottom, top, bands, bars, titles, today, title);
 			return new GanttLayout(
 				_width,
@@ -245,6 +245,42 @@ internal static class GanttLayoutStep
 				Time = new GanttTimeAxis(_scale, _leftPadding, _titleTopMargin, _height - _titleTopMargin),
 				Sections = _db.Sections,
 			};
+		}
+
+		/// <summary>The top of what the chart draws under its title: the today line's, or that of a mark or a text above it.</summary>
+		/// <remarks>The box of a text has its ascent rounded, which can be half a pixel low.</remarks>
+		private double Top(List<GanttExcludeRange> excludes, GanttAxis axis, List<GanttBand> bands, List<GanttBar> bars, List<GanttSectionTitle> titles)
+		{
+			var top = Math.Min(_titleTopMargin, axis.TranslateY + Math.Min(0, axis.TickSize));
+			foreach (var range in excludes)
+			{
+				top = Math.Min(top, range.Y);
+			}
+
+			foreach (var band in bands)
+			{
+				top = Math.Min(top, band.Y);
+			}
+
+			foreach (var bar in bars)
+			{
+				// A milestone is the bar's square on its corner, which is higher than the bar, and a bar's stroke is two wide.
+				top = Math.Min(top, bar.Y - 1 - (bar.Task.Milestone ? 0.07 * bar.Height : 0));
+				if (bar.Text.Box.Width > 0)
+				{
+					top = Math.Min(top, bar.Text.Box.Y - 0.5);
+				}
+			}
+
+			foreach (var title in titles)
+			{
+				if (title.Box.Width > 0)
+				{
+					top = Math.Min(top, title.Box.Y - 0.5);
+				}
+			}
+
+			return top;
 		}
 
 		/// <summary><c>categoryHeights[name] = height</c>, which keeps the place of a name it already has.</summary>

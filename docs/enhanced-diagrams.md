@@ -591,12 +591,15 @@ the words `@title`, `@subtitle`, `@note`, `@source` and `@leftout` for the whole
   picture, and the frame has none. The accessible title and description are the source's in both cases.
 - **The picture is moved and not changed.** It is cut off at the edge of its own canvas, as the root `svg` cuts it off when
   there is no frame, so nothing it draws covers a text of the frame.
+- **No text is lost with the title's room.** A pie, a radar chart, a Wardley map, a Cynefin diagram and mermaid.js's gantt
+  chart keep a fixed room for their title. With `@title` their picture starts at the highest thing they draw, such as a label
+  moved up into that room.
 - **A diagram that plays an animation has no frame yet**, and draws its own title. ipjohnson/SplashTheMusical#1246 tracks
   it. With its animation off it is a still, and has the frame.
 - **A source with none of these words draws the same bytes as without the frame.**
 
 `FramedDiagramTests` in the conformance project draws cases of each corpus folder with these words, in every look and both
-outputs.
+outputs. It also holds that no text of a picture is cut with `@title` that is whole without it.
 
 ## The tones
 

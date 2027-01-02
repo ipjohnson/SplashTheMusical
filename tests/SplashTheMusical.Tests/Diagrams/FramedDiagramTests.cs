@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Tests.Rendering;
 
@@ -254,6 +255,44 @@ public class FramedDiagramTests
 
 		// The line is two wide.
 		Number(Clip(root), "y").Should().Be(center - Number(circle, "r") - 1);
+	}
+
+	[VerifyTest]
+	[Row("---\nconfig:\n  pie:\n    textPosition: 1\n---\npie\n\"Small\" : 4\n\"Big\" : 92\n\"Last\" : 4\n", "4%")]
+	[Row("wardley-beta\ncomponent Tea [0.99, 0.70] label [-20, -35]\n", "Tea")]
+	[Row("wardley-beta\ncomponent Tea [0.5, 0.7]\nnote \"Dry beds\" [1.0, 0.3]\n", "Dry beds")]
+	[Row("---\nconfig:\n  cynefin:\n    height: 80\n---\ncynefin-beta\ncomplex\n\"Beds\"\n", "Complex")]
+	[Row("---\nconfig:\n  gantt:\n    topPadding: 30\n---\ngantt\ndateFormat YYYY-MM-DD\nsection a<br>b<br>c<br>d<br>e\nDig : 2024-01-01, 1d\n", "abcde")]
+	public void ATextWhereTheTypesOwnTitleStoodIsNotCut(string source, string text)
+	{
+		// This look gives a gantt chart no enhanced layout.
+		var host = new Mermaid(looks: [PieAlone.Instance]);
+		var options = new RenderOptions { Output = SvgOutput.Attributes, Look = PieAlone.Instance.Name };
+		var root = XDocument.Parse(SvgDocuments.Checked(host.RenderSvg(With("%% @title What the garden gave\n", source), options))).Root!;
+		var clip = Number(Clip(root), "y");
+		var found = root.Descendants().Where(e => e.Name.LocalName == "text" && e.Value == text).ToList();
+		found.Should().NotBeEmpty();
+		foreach (var element in found)
+		{
+			var y = Parse((string)(element.Elements().FirstOrDefault()?.Attribute("y") ?? element.Attribute("y"))!);
+			foreach (var moved in element.AncestorsAndSelf().TakeWhile(e => (string?)e.Attribute("class") != "stm-framed-picture"))
+			{
+				y += (string?)moved.Attribute("transform") is { } transform ? Affine.Parse(transform)!.Value.F : 0;
+			}
+
+			(y - (0.7 * Parse((string)element.Attribute("font-size")!))).Should().BeGreaterThan(clip, text);
+		}
+	}
+
+	[VerifyTest]
+	[Row("circle")]
+	[Row("polygon")]
+	public void ARadarWhoseValuesAreAllZeroHasItsPicture(string graticule)
+	{
+		var root = XDocument.Parse(Mermaid.Default.RenderSvg($"%% @title The hall\nradar-beta\naxis a, b, c\ncurve x{{0, 0, 0}}\ngraticule {graticule}\n", new RenderOptions { Look = "stm" })).Root!;
+
+		// The chart starts at the label over its rings.
+		Number(Clip(root), "y").Should().BeGreaterThan(0);
 	}
 
 	[VerifyTest]

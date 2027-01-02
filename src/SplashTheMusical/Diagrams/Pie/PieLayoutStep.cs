@@ -146,6 +146,8 @@ internal static class PieLayoutStep
 
 		string? Color(string label) => palette[domain[label] % palette.Length];
 
+		var percentFont = new FontSpec(family, CssPixels(Option("pieSectionTextSize")) ?? rootSize);
+		var percentTop = double.PositiveInfinity;
 		var slicesDrawn = new List<PieSliceDrawing>(slices.Count);
 		foreach (var (index, arc, highlighted, className) in slices)
 		{
@@ -156,13 +158,19 @@ internal static class PieLayoutStep
 			var originX = Center + pieOffset.X;
 			var originY = Center + pieOffset.Y;
 			var box = new PieBox(originX + (minX * scale), originY + (minY * scale), (maxX - minX) * scale, (maxY - minY) * scale);
+			var percent = Percent(value, sum) + "%";
+			if (context.TitleInFrame)
+			{
+				percentTop = Math.Min(percentTop, originY + cy - Math.Ceiling(context.TextMeasurer.Measure(percent, percentFont).Ascent));
+			}
+
 			slicesDrawn.Add(new PieSliceDrawing(
 				label,
 				PieArc.Path(innerRadius, radius, arc),
 				Color(label),
 				className,
 				highlighted,
-				Percent(value, sum) + "%",
+				percent,
 				"translate(" + N(cx) + "," + N(cy) + ")",
 				box)
 			{
@@ -199,8 +207,9 @@ internal static class PieLayoutStep
 		var titleBaseline = Center - ((Height - 50) / 2);
 		PieBox? titleBox = titleWidth > 0 ? new PieBox(titleLeft, titleBaseline - titleMetrics.Ascent, titleWidth, titleMetrics.Height) : null;
 
-		// The title stands over the chart, which starts at its first slice or legend entry when the frame has the title.
-		var viewBoxY = context.TitleInFrame ? Top(Center + pieOffset.Y - radius, outerStrokeWidth, slicesDrawn, legend) : 0;
+		// The title stands over the chart, which starts at the highest thing it draws when the frame has the title.
+		var stroke = Math.Max(outerStrokeWidth, (ParseFontSize(Option("pieStrokeWidth")) ?? 2) / 2);
+		var viewBoxY = context.TitleInFrame ? Math.Max(0, Math.Min(percentTop, Top(Center + pieOffset.Y - radius, stroke, slicesDrawn, legend))) : 0;
 		var viewBoxX = Math.Min(0, titleLeft);
 		var viewBoxRight = Math.Max(chartAndLegendWidth, titleRight);
 		var totalWidth = viewBoxRight - viewBoxX;
@@ -230,10 +239,11 @@ internal static class PieLayoutStep
 
 		foreach (var entry in legend)
 		{
-			top = Math.Min(top, entry.Box.Y);
+			// The stroke of the swatch is one wide.
+			top = Math.Min(top, entry.Box.Y - 0.5);
 		}
 
-		return Math.Max(0, top);
+		return top;
 	}
 
 	/// <summary>
