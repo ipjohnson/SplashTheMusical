@@ -59,7 +59,7 @@ internal sealed class FramedPicture
 	public static IReadOnlyList<PartNote> NotesOf(MermaidDocument document, IDiagramModule module, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		return context.Look.EnhancedTypes.Count > 0 && module is DiagramModuleBase own && !own.DrawsFrame(context) ? own.PartNotes(document) : [];
+		return context.Look.EnhancedTypes.Count > 0 && module is DiagramModuleBase own && !own.DrawsFrame(document, context) ? own.PartNotes(document) : [];
 	}
 
 	/// <summary>
@@ -71,7 +71,7 @@ internal sealed class FramedPicture
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		if ((document.DiagramAnnotations.Count == 0 && marks is null) || context.Look.EnhancedTypes.Count == 0 || (module is DiagramModuleBase own && own.DrawsFrame(context)))
+		if ((document.DiagramAnnotations.Count == 0 && marks is null) || context.Look.EnhancedTypes.Count == 0 || (module is DiagramModuleBase own && own.DrawsFrame(document, context)))
 		{
 			return null;
 		}

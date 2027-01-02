@@ -63,8 +63,8 @@ public class FramedDiagramTests
 		("stm-frame-left-out", "Left out: A part that is not drawn"),
 	];
 
-	/// <summary>Whether the type has no enhanced layout. The parser of a class diagram reads the notes on its parts itself.</summary>
-	private static bool IsFramed(string type) => SharedAnnotations.WordsOf(type) is not null || type == "classDiagram";
+	/// <summary>Whether the type has no enhanced layout. The parsers of a class diagram and a treemap read their words themselves.</summary>
+	private static bool IsFramed(string type) => SharedAnnotations.WordsOf(type) is not null || type is "classDiagram" or "treemap";
 
 	/// <summary>The source without the notes on its parts, whose texts stand under the picture too.</summary>
 	private static string WithoutAnnotations(string source) =>

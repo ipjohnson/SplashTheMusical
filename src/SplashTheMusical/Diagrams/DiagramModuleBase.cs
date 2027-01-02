@@ -31,6 +31,9 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	/// </summary>
 	internal virtual bool DrawsFrame(DiagramRenderContext context) => false;
 
+	/// <summary>As the other overload, for a module whose layout a comment of <paramref name="document"/> picks too.</summary>
+	internal virtual bool DrawsFrame(MermaidDocument document, DiagramRenderContext context) => DrawsFrame(context);
+
 	/// <summary>
 	/// The notes above the statements of <paramref name="document"/>, in source order, each with the element its statement
 	/// draws. <see cref="Rendering.PartMarks"/> draws a numbered mark at each, around the picture of a module that does not

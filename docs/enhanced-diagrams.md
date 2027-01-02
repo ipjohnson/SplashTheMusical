@@ -6,10 +6,12 @@ written back, and [the default look with its way back](#the-default-and-the-way-
 drawing. [The gantt chart](#the-gantt-charts-layout), [the sequence diagram](#the-sequence-diagrams-layout),
 [the ER diagram](#the-er-diagrams-layout), [the XY chart](#the-xy-charts-layout),
 [the user journey](#the-user-journeys-layout) and [the git graph](#the-git-graphs-layout) have an enhanced layout, which
-draws a source's own statements, its comments and its animations, and which every look but `mermaid` draws. Around the
-picture of [every other Mermaid type](#the-frame-of-the-other-types) stand the title, the subtitle, the notes and the
-sources of its comments. In a [class diagram](#class-diagram) a note can also be about one part of the picture, and
-[a numbered mark](#the-marks-on-the-parts-of-a-picture) stands at that part. The section of each other type's layout says what it draws and whether a look turns it on, and
+draws a source's own statements, its comments and its animations, and which every look but `mermaid` draws. A treemap with
+`%% @view bars` is drawn as [sorted bars](#the-treemaps-bars) in the same looks. Around the picture of
+[every other Mermaid type](#the-frame-of-the-other-types) stand the title, the subtitle, the notes and the sources of its
+comments. In a [class diagram](#class-diagram) a note can also be about one part of the picture, and
+[a numbered mark](#the-marks-on-the-parts-of-a-picture) stands at that part. The section of each other type's layout says
+what it draws and whether a look turns it on, and
 [What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
 and when to write a [figure](figure.md), and it gives the words the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
@@ -17,7 +19,8 @@ ipjohnson/SplashTheMusical#1132 tracks it.
 ## Summary
 
 - **STM draws a Mermaid type in a layout that says more**, and it is the default. The types are the gantt chart, the
-  sequence diagram, the ER diagram, the XY chart, the user journey and the git graph.
+  sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. A treemap is drawn as bars when its
+  source asks for them.
 - **A comment adds a detail to the statement under it.** `%% @owner Ada` above a task says who does the task.
   mermaid.js strips comments, so the source draws in every Mermaid host.
 - **A comment never adds a part to the picture.** A picture that needs a part Mermaid has no statement for is a
@@ -226,20 +229,21 @@ every other type such a note gets a warning, and a write leaves it out, as [What
 
 The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and the
 class diagram read the annotations above their statements. For every other Mermaid type
-`src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
+`src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram. The treemap's parser reads the same
+words, and it checks the value of `@view` too:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
 |---|---|---|
 | `@title`, `@subtitle`, `@source`, `@leftout` and `@look`, anywhere | Kept above the keyword line | Kept above the keyword line |
 | `@note` above the keyword line | Kept | Kept |
 | `@note` above a statement | Kept above the statement, or above the keyword line for a setting | A warning says that it is not kept, and a write leaves it out |
-| One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | `@view` is kept above the keyword line, wherever it stands, and its value is not checked |
+| One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | `@view` is kept above the keyword line, wherever it stands. A treemap's value is checked, and a flowchart's is not |
 | Any other word | A warning names the type's words. A write keeps the comment | A warning names the type's words. A write keeps the comment only when it stands above the keyword line |
 
 **What is drawn.** A word that is kept above the keyword line is drawn in [the frame](#the-frame) by every Mermaid type, in
 every look but `mermaid`. A type that has an enhanced layout draws the frame with it, and
-[the frame of the other types](#the-frame-of-the-other-types) stands around mermaid.js's drawing. `@look` picks the look,
-and `@view` draws nothing yet.
+[the frame of the other types](#the-frame-of-the-other-types) stands around mermaid.js's drawing. `@look` picks the look.
+`@view` draws [a treemap's bars](#the-treemaps-bars), and nothing yet in a flowchart.
 
 STM's own types, [mockup](mockup.md), [openapi](openapi.md), [asyncapi](asyncapi.md), [jsonschema](json-schema.md),
 [avro](avro.md), [graphql](graphql.md), [protobuf](protobuf.md), [xsd](xsd.md), [wsdl](xsd.md#wsdl), [sql](sql.md) and the
@@ -515,6 +519,37 @@ gitGraph
 
 [The git graph's layout](#the-git-graphs-layout) says how each word is drawn.
 
+### Treemap
+
+A treemap takes the words of [every type](#the-words-of-every-type), and one of them asks for another picture of it:
+
+| Word | Above | Value | It says |
+|---|---|---|---|
+| `@view` | The keyword line | `bars` | Draw the treemap as sorted bars |
+
+```mermaid
+%% @view bars
+%% @subtitle The films alone take almost half of the disk.
+treemap-beta
+title What fills the disk, in GB
+"Music"
+    "Albums": 61
+    "Podcasts": 22.5
+"Videos"
+    "Films": 212
+    "Holidays"
+        "Alps": 48
+        "Lake": 31
+"Documents": 9.5
+```
+
+- **Write it when a reader compares sizes.** Lengths from one line are easier to compare than areas. A treemap shows better
+  that the parts fill a whole.
+- **Without the word the source draws the treemap.** The bars are never the default.
+- **Any other value is a warning**, and so is a missing one. The treemap is drawn then.
+
+[The treemap's bars](#the-treemaps-bars) says what is drawn.
+
 ### Class diagram
 
 A class diagram has no word of its own. It takes the words of every type, and a `@note` above a statement or a member.
@@ -625,7 +660,8 @@ the words `@title`, `@subtitle`, `@note`, `@source` and `@leftout` for the whole
 
 - **It is for a look that enhances a type**, which is every look but `mermaid` and a host's look with no
   `EnhancedTypes`. A module that draws the frame itself says so in `DiagramModuleBase.DrawsFrame`. An ER diagram with
-  `look: handDrawn` has no enhanced layout, so it takes this frame too.
+  `look: handDrawn` has no enhanced layout, so it takes this frame too. So does a treemap without `%% @view bars`, and the
+  bars draw their own.
 - **A diagram has one title.** With `@title` the frame has the title, and the type draws neither its own nor the room for
   it. `DiagramRenderContext.OwnTitle` gives a layout the title to draw. Without `@title` the type draws its own title in its
   picture, and the frame has none. The accessible title and description are the source's in both cases.
@@ -706,7 +742,7 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
   `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm`, every look a `LookDesign` makes, such as
   those of `StmLook.All`, and every `ColorSchemeLook` hold the types that are finished. They take them from
   `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt`, `sequence`, `er`,
-  `xychart`, `journey` and `gitGraph`.
+  `xychart`, `journey`, `gitGraph` and `treemap`. A treemap is the one type that also needs a comment, `%% @view bars`.
 - **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
   well. Until then a comment of the type is drawn only when it is one of
   [the frame's](#the-frame-of-the-other-types), and [What is read now](#what-is-read-now) says which comments are kept.
@@ -733,7 +769,7 @@ the frame's among them.
 
 The conformance levels, the fuzzing, the L4 rasters, the same-picture tests and the budgets name the look `mermaid`, as
 `StmFactsProvider.OracleLook` and `StmBenchmarks.Stm`. They go on comparing STM with mermaid.js. `DefaultLookTests`
-holds the look `stm` to the look `mermaid` in the types that have no enhanced layout.
+holds the look `stm` to the look `mermaid` in the types that have no enhanced layout, and in a treemap without `@view`.
 
 ## What a plain source gets
 
@@ -748,6 +784,7 @@ hold.
 | XY chart | Quiet grid lines, round steps on the axis, and a line's name at its end |
 | User journey | The scores as a curve over the sections |
 | Git graph | Branches as named rows, with commit labels that do not touch |
+| Treemap | mermaid.js's treemap. The bars need `%% @view bars` |
 
 - **Nothing is guessed.** STM draws no owner, no phase and no reason that the source does not state. A relation whose
   column is not clear ends at the card.
@@ -1222,6 +1259,44 @@ stands before an earlier one, and when a break does not say its time. The unit t
 - **With `parallelCommits`** only commits of one date stand side by side.
 - **A merged branch goes on to its merge**, so its lane shows how long it lived.
 - **A graph in rows goes on with the time.** What a gap has at the end of a row counts for the start of the next one.
+
+### The treemap's bars
+
+`TreemapBarsLayoutStep` and `TreemapBarsRenderer` in `src/SplashTheMusical/Diagrams/Treemap` draw a treemap with
+[`%% @view bars`](#treemap), with the title and the frame's words. `TreemapAnnotations` reads the comments. The sums and the order
+are those of the treemap itself, so both pictures of a source agree.
+
+- **The largest part comes first.** Each group has a bar for its sum, and the bars of what it holds stand under it, further
+  in, the largest first again.
+- **Every bar starts at one line and has one scale**, so the bars under a group add up to the group's own bar. A bar is 1.5 long
+  at least, so a zero can be told from a missing value.
+- **A group's bar is full and its name is bold.** A value's bar is pale with an outline.
+- **At the end of a bar stand its value and its share of the whole.** The value has the source's `valueFormat`. Every share has
+  one decimal, or none has when all of them are whole numbers. A share under 0.05% is "<0.1%". A treemap whose values are all
+  zero has no shares.
+- **The values of a group past the eighth join into one bar** when there are two of them or more. It is striped, stands last in
+  its group and says how many it holds, as "4 more", with their sum and their share. A group never joins. The values outside every
+  group join in the same way.
+- **A treemap with an `animation` block joins no values**, because a step may name each of them.
+- **The names stand in a column at the left**, which is up to 240 wide. A longer name wraps, and none is cut.
+- **A `classDef` paints the bar** with its fill and its stroke. Its text colour is left out, because the texts stand beside the
+  bar and not in it.
+
+A treemap as bars plays every animation that the treemap plays, as
+[animation.md](animation.md#treemaps-venn-diagrams-packets-and-sankeys) says. `TreemapAnimation` gives the places and the colours:
+
+- **A tile is its bar with its texts**, and so is a section. They fade, move and are scaled together.
+- **A mark rings the bar with its value and its share.** A badge and a count stand at the right of them.
+- **A paint acts on the bar alone.**
+
+Of the `treemap` config the layout reads `valueFormat`, `showValues` and `useMaxWidth`. Without `showValues` the bars keep their
+shares. The sizes are the layout's own, so `nodeWidth`, `nodeHeight`, `padding`, `diagramPadding` and the sizes of the texts
+change nothing.
+
+`TreemapBarsPicture` in the tests reads the bars and the texts from an SVG. `TreemapBarsTests` of the conformance project draws
+every treemap of the corpus as bars in every look. It fails when a text is cut, when one covers another text or a bar, when a
+text has too little contrast, when a bar is missing, is out of order or is not at its value, and when the bars of a group do not
+add up to its own. The unit tests do the same for random treemaps.
 
 ## What was dropped, renamed and merged
 
