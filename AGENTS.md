@@ -88,6 +88,7 @@ Build output goes to `.artifacts/`.
 | `tests/SplashTheMusical.Tests` | Unit tests. |
 | `tests/SplashTheMusical.Conformance` | The harness that compares STM with the mermaid.js oracle. |
 | `tests/SplashTheMusical.Benchmarks` | BenchmarkDotNet. |
+| `tests/SplashTheMusical.Benchmarks.Tests` | The benchmarks that are tests, with VerificationGlue.Tests.Benchmarks. They hold the enhanced layouts to `docs/benchmarks/enhanced-budget.txt`. It is not in the solution, because it measures for minutes in a Release build. `mise run bench-enhanced` and CI's `budget` job run it. |
 | `tools/SplashTheMusical.Upstream` | Generates code: the `MermaidConfig` classes from a mermaid checkout's `config.schema.yaml`, and the font width tables from font files. |
 | `tools/oracle` | Node: runs the pinned mermaid.js in headless Chromium and writes the facts STM is compared against. |
 | `tools/mermaid-mockup` | The npm package `splash-the-musical-mermaid`, the mockup type for mermaid.js's `registerExternalDiagrams`, over the npm package of `mise run transpiled`. `mise run mermaid-mockup` builds it and holds what the oracle's mermaid.js draws with it to .NET's SVGs. |

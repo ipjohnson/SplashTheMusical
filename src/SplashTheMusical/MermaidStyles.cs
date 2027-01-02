@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
@@ -21,6 +22,7 @@ public sealed class MermaidStyles
 	private ScopedMarkup? _markers;
 	private ScopedMarkup? _lookDefinitions;
 	private object? _layoutValue;
+	private DiagramTones? _tones;
 	private AttributeStyles.CompiledRules[]? _compiledRules;
 	private ThemeStyles? _ownTheme;
 
@@ -120,6 +122,21 @@ public sealed class MermaidStyles
 
 		Interlocked.CompareExchange(ref _layoutValue, create(state), null);
 		return read(_layoutValue!) ?? throw new InvalidOperationException("The styles keep a layout value of another class.");
+	}
+
+	/// <summary>The tones of the look and the theme, made on first use. The config and the site's look give them alone.</summary>
+	internal DiagramTones Tones
+	{
+		get
+		{
+			if (Volatile.Read(ref _tones) is { } tones)
+			{
+				return tones;
+			}
+
+			Interlocked.CompareExchange(ref _tones, DiagramTones.From(Config.ThemeVariables, Key.Site.LookRoles), null);
+			return _tones;
+		}
 	}
 
 	/// <summary>

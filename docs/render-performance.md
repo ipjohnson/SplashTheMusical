@@ -1001,6 +1001,30 @@ in the same process and no change to STM moves Mermaider's. A row's time line is
 of one render. Each row starts with an `open` line, a mockup's under #847 and a figure's under #1122.
 [docs/mockup.md's Cost section](mockup.md#cost) gives the local measurements of the mockups.
 
+### The enhanced layouts
+
+Every row above renders in the look `mermaid`, which is what Mermaider draws too. The default look draws the types of
+`EnhancedDiagrams.Types` in an enhanced layout, so none of those rows holds what a host gets by default for a gantt
+chart, a sequence, an entity relationship diagram, an XY chart, a journey or a git graph.
+
+`mise run bench-enhanced` holds them. `tests/SplashTheMusical.Benchmarks.Tests` is a test of
+VerificationGlue.Tests.Benchmarks, which runs BenchmarkDotNet on the cases of those types and fails on a case over its
+line of `docs/benchmarks/enhanced-budget.txt`. A line holds the bytes of one render in the default look, and the time of
+that render divided by the time of the same source in the look `mermaid`. The bytes are the strict limit, 2% over what
+CI's runner measured. The ratio is of the fastest iterations, because other work on the machine only adds time, and its
+limit is twice what was measured and 1.50 at least, because a shared runner still moves it by half. So a layout that
+becomes twice as slow fails, and a smaller loss of time shows only in the job summary. CI's `budget` job runs it on each
+pull request after the JIT rows, and its job summary has the lines it measured. A case without a line fails, so a type
+that joins `EnhancedDiagrams.Types` needs one. The treemap and the flowchart draw their enhanced layout only for a
+source with `%% @view`, which no case of the benchmark set has, so `EnhancedBudget.ByView` leaves them out.
+
+A change that makes a layout cheaper lowers its line to the one of the job summary, with the room the file's header
+gives. A change that makes one dearer on purpose raises the line and says in the pull request what it buys.
+
+An enhanced layout reads the theme's colours through `MermaidStyles.Tones` and its own through
+`MermaidStyles.LayoutValue`, so both are computed once for each config and theme and not once for each render. A colour
+that depends on the document, as a sequence's and an entity relationship diagram's do, is computed for each render.
+
 ## Tests
 
 `StyleCacheTests` in `tests/SplashTheMusical.Tests` covers the cache: one resolution per type, shared entries for front

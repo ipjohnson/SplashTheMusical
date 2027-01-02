@@ -273,7 +273,10 @@ internal static partial class GanttEnhancedLayoutStep
 			_tones = DiagramTones.Of(context);
 			_background = AnimationRoles.Opaque(AnimationRoles.Variable(context.Config.ThemeVariables, "background"), SchemeColor.White);
 			_ink = SchemeColor.FromKhroma(_tones[DiagramTone.Plain].Text);
-			_colors = Colors(context.Config.ThemeVariables, _tones, _background, _ink);
+			_colors = context.Styles.LayoutValue(
+				(Variables: context.Config.ThemeVariables, Tones: _tones, Background: _background, Ink: _ink),
+				static s => Colors(s.Variables, s.Tones, s.Background, s.Ink),
+				static value => value as GanttColors);
 		}
 
 		public GanttLayout Run()

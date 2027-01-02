@@ -87,7 +87,7 @@ internal sealed class GitParts
 }
 
 /// <summary>What the enhanced layout draws in, each as <c>#rrggbb</c>.</summary>
-internal sealed class GitColors(DiagramTones tones, string background, string text, string quiet, List<GitBranchPaint> branches)
+internal sealed class GitColors(DiagramTones tones, string background, string text, string quiet, GitBranchPaint[] branches)
 {
 	public DiagramTones Tones { get; } = tones;
 
@@ -99,9 +99,9 @@ internal sealed class GitColors(DiagramTones tones, string background, string te
 	public string Quiet { get; } = quiet;
 
 	/// <summary>The paints of the branches. After the last one they repeat from the second, so no branch looks like the main one.</summary>
-	public List<GitBranchPaint> Branches { get; } = branches;
+	public GitBranchPaint[] Branches { get; } = branches;
 
-	public GitBranchPaint Of(GitHistoryBranch branch) => Branches[branch.Index < Branches.Count ? branch.Index : 1 + ((branch.Index - 1) % (Branches.Count - 1))];
+	public GitBranchPaint Of(GitHistoryBranch branch) => Branches[branch.Index < Branches.Length ? branch.Index : 1 + ((branch.Index - 1) % (Branches.Length - 1))];
 }
 
 /// <summary>The paint of a branch.</summary>

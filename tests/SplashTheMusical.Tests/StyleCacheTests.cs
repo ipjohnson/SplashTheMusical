@@ -1,7 +1,9 @@
 using System.Text;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Text;
 using SplashTheMusical.Themes;
 
@@ -13,6 +15,8 @@ namespace SplashTheMusical.Tests;
 public class StyleCacheTests
 {
 	private const string Flowchart = "flowchart LR\n  A --> B\n";
+
+	private const string Gantt = "gantt\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  section Garden\n  Dig : crit, 2026-01-05, 3d\n  Plant : 2d\n";
 
 	private const string Dark = "---\ntitle: One\nconfig:\n  theme: dark\n---\nflowchart LR\n  A --> B\n";
 
@@ -90,6 +94,52 @@ public class StyleCacheTests
 		kept.ToString().Should().Be("first");
 		Throws<InvalidOperationException>(() => styles.LayoutValue(0, static _ => new int[1], static value => value as int[]));
 	}
+
+	[VerifyTest]
+	public void StylesKeepTheirTones()
+	{
+		var mermaid = new Mermaid(styleCache: new MermaidStyleCache());
+		mermaid.RenderSvg(Gantt);
+		var styles = mermaid.ResolveStyles(mermaid.Parse(Gantt));
+
+		var tones = styles.Tones;
+		var colors = KeptColors(styles);
+		mermaid.RenderSvg(Gantt);
+
+		styles.Tones.Should().BeSameAs(tones);
+		KeptColors(styles).Should().BeSameAs(colors);
+	}
+
+	[VerifyTest]
+	public void EachThemeAndEachLookHasTonesOfItsOwn()
+	{
+		var mermaid = new Mermaid(styleCache: new MermaidStyleCache());
+		RenderOptions[] options =
+		[
+			new() { SiteConfig = Site("default") },
+			new() { SiteConfig = Site("dark") },
+			new() { Look = "midnight" },
+			new() { Look = "calm" },
+		];
+
+		foreach (var option in options)
+		{
+			mermaid.RenderSvg(Gantt, option).Should().Be(new Mermaid(styleCache: MermaidStyleCache.None).RenderSvg(Gantt, option));
+			var styles = mermaid.ResolveStyles("gantt", option);
+			var made = DiagramTones.From(styles.Config.ThemeVariables, styles.Key.Site.LookRoles);
+			foreach (var tone in Enum.GetValues<DiagramTone>())
+			{
+				styles.Tones[tone].Fill.Should().Be(made[tone].Fill);
+				styles.Tones[tone].Outline.Should().Be(made[tone].Outline);
+			}
+		}
+
+		options.Select(o => mermaid.ResolveStyles("gantt", o).Tones[DiagramTone.Active].Fill).Distinct().Should().HaveCount(options.Length);
+	}
+
+	// Throws when the chart's render kept no colours.
+	private static GanttColors KeptColors(MermaidStyles styles) =>
+		styles.LayoutValue(0, static _ => throw new InvalidOperationException("The render kept no colours."), static value => value as GanttColors);
 
 	[VerifyTest]
 	public void PassedInStylesThatDoNotFitAreLeftForTheCache()

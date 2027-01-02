@@ -228,7 +228,7 @@ internal static partial class XyChartEnhancedLayoutStep
 			_checkpoint = context.Checkpoint;
 			_family = Mermaid.FontFamily(context.Config);
 			_horizontal = _db.Horizontal;
-			_colors = Colors(context);
+			_colors = context.Styles.LayoutValue(context.Styles, static styles => Colors(styles), static value => value as XyChartColors);
 			_names = _db.XAxis.Categories is { Count: > 0 } categories ? categories.ConvertAll(XyChartText.ShownOf) : null;
 			_counted = _names is null && !document.Statements.Exists(s => s is XyChartAxis { Axis: XyChartAxisKind.X, Range: not null });
 			ReadSeries();
@@ -317,26 +317,26 @@ internal static partial class XyChartEnhancedLayoutStep
 
 		private static bool IsHidden(bool? show) => show == false;
 
-		private string? Theme(string name) => Theme(_context, name);
+		private string? Theme(string name) => Theme(_context.Config, name);
 
-		private static string? Theme(DiagramRenderContext context, string name) =>
-			context.Config.ThemeVariables?["xyChart"] is { Kind: MermaidValueKind.Mapping } chart ? AnimationRoles.Variable(chart, name) : null;
+		private static string? Theme(MermaidConfig config, string name) =>
+			config.ThemeVariables?["xyChart"] is { Kind: MermaidValueKind.Mapping } chart ? AnimationRoles.Variable(chart, name) : null;
 
 		/// <summary>The colours of the theme, and those of its <c>xyChart</c> that an author gave, each moved until it can be read.</summary>
-		private static XyChartColors Colors(DiagramRenderContext context)
+		private static XyChartColors Colors(MermaidStyles styles)
 		{
-			var variables = context.Config.ThemeVariables;
+			var variables = styles.Config.ThemeVariables;
 			var page = AnimationRoles.Opaque(AnimationRoles.Variable(variables, "background"), SchemeColor.White);
-			var background = Khroma.TryRgba((Theme(context, "backgroundColor") ?? "").Trim(), out var r, out var g, out var b, out var a)
+			var background = Khroma.TryRgba((Theme(styles.Config, "backgroundColor") ?? "").Trim(), out var r, out var g, out var b, out var a)
 				? SchemeColor.Mix(SchemeColor.FromRgb(r, g, b), page, Math.Clamp(a, 0, 1))
 				: page;
 			var filled = background.Hex != page.Hex;
-			var tones = DiagramTones.Of(context);
+			var tones = styles.Tones;
 			if (filled)
 			{
 				var own = variables is { Kind: MermaidValueKind.Mapping } ? new OrderedDictionary<string, MermaidValue>(variables.Entries, StringComparer.Ordinal) : new(StringComparer.Ordinal);
 				own["background"] = MermaidValue.FromString(background.Hex);
-				tones = DiagramTones.From(MermaidValue.FromEntries(own), context.Styles.Key.Site.LookRoles);
+				tones = DiagramTones.From(MermaidValue.FromEntries(own), styles.Key.Site.LookRoles);
 			}
 
 			var ink = SchemeColor.FromKhroma(tones[DiagramTone.Plain].Text);
@@ -345,14 +345,14 @@ internal static partial class XyChartEnhancedLayoutStep
 			// Every theme gives the texts its text colour, which is quieter here. Another colour is an author's.
 			var usual = AnimationRoles.Variable(variables, "primaryTextColor");
 			string Given(string name, double weight) =>
-				Theme(context, name) is { } color && color != usual && Khroma.TryRgba(color.Trim(), out var red, out var green, out var blue, out _)
+				Theme(styles.Config, name) is { } color && color != usual && Khroma.TryRgba(color.Trim(), out var red, out var green, out var blue, out _)
 					? Word(SchemeColor.FromRgb(red, green, blue))
 					: Word(SchemeColor.Mix(ink, background, weight));
 
 			return new XyChartColors(tones)
 			{
 				Background = background.Hex,
-				Filled = filled || page.Hex != SitePage(context).Hex,
+				Filled = filled || page.Hex != SitePage(styles).Hex,
 				Text = ink.Hex,
 				Names = Given("xAxisLabelColor", 0.85),
 				Values = Given("yAxisLabelColor", 0.72),
@@ -364,8 +364,8 @@ internal static partial class XyChartEnhancedLayoutStep
 		}
 
 		/// <summary>The background of the theme that the host and the look give, which the page around the chart has.</summary>
-		private static SchemeColor SitePage(DiagramRenderContext context) =>
-			AnimationRoles.Opaque(AnimationRoles.Variable(context.Styles.Key.Site.Initialized.Site["themeVariables"], "background"), SchemeColor.White);
+		private static SchemeColor SitePage(MermaidStyles styles) =>
+			AnimationRoles.Opaque(AnimationRoles.Variable(styles.Key.Site.Initialized.Site["themeVariables"], "background"), SchemeColor.White);
 
 		/// <summary>
 		/// Whether the chart has no word and no number: the config hides them, or the source gives none and the chart is

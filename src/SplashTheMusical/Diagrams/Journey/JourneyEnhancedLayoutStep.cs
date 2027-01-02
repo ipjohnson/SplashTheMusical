@@ -249,7 +249,7 @@ internal static class JourneyEnhancedLayoutStep
 			_measurer = context.TextMeasurer;
 			_checkpoint = context.Checkpoint;
 			_family = Mermaid.FontFamily(context.Config);
-			_colors = Colors(context);
+			_colors = context.Styles.LayoutValue(context.Styles, static styles => Colors(styles), static value => value as JourneyColors);
 		}
 
 		public JourneyLayout Run()
@@ -324,10 +324,10 @@ internal static class JourneyEnhancedLayoutStep
 			}
 		}
 
-		private static JourneyColors Colors(DiagramRenderContext context)
+		private static JourneyColors Colors(MermaidStyles styles)
 		{
-			var tones = DiagramTones.Of(context);
-			var background = AnimationRoles.Opaque(AnimationRoles.Variable(context.Config.ThemeVariables, "background"), SchemeColor.White);
+			var tones = styles.Tones;
+			var background = AnimationRoles.Opaque(AnimationRoles.Variable(styles.Config.ThemeVariables, "background"), SchemeColor.White);
 			var ink = SchemeColor.FromKhroma(tones[DiagramTone.Plain].Text);
 			SchemeColor[] areas = [background, SchemeColor.FromKhroma(tones[DiagramTone.Good].Fill), SchemeColor.FromKhroma(tones[DiagramTone.Fail].Fill)];
 			return new JourneyColors(tones, background.Hex)
