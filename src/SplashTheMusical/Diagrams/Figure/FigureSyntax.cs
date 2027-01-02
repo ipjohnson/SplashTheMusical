@@ -23,6 +23,8 @@ internal static class FigureSyntax
 
 	public const string Note = "note";
 
+	public const string Trace = "trace";
+
 	public const string Track = "track";
 
 	/// <summary>The word before the stage of a station that stands off the track's line.</summary>
@@ -79,6 +81,9 @@ internal static class FigureSyntax
 		("path:", " <heading>", "The usual way: its blocks in order, with hops"),
 		("left:", " <heading>", "Blocks beside the path, and edges. Best for what comes back to the path"),
 		("right:", " <heading>", "The same. Best for what goes wrong or ends early"),
+		("outcomes:", " <heading>", "Where the answers lead: a block for each. Needs questions:"),
+		("questions:", " <heading>", "What is asked, in order, with its answers. Needs outcomes:"),
+		("trace", " <answer>: <the case>", "One real case: the words of the answer that decided it, and what it was"),
 		("stages:", " <heading>", "What tracks pass, in order: 'name: words', or a group over its stages"),
 		("track", " <name>: <one sentence>", "One process: a line for each stage that it has. May repeat"),
 		("table:", " <heading>", "The tracks in words: 'Heading: cell | cell', a cell for each track"),
@@ -108,7 +113,7 @@ internal static class FigureSyntax
 	}
 
 	private static string[] BuildUnbuiltWords() =>
-		["questions", "outcomes", "trace", "time", "lane", "strip", "panels", "count", "callout", "map", "route", "nest", "blocks"];
+		["time", "lane", "strip", "panels", "count", "callout", "map", "route", "nest", "blocks"];
 
 	private static (string Word, DiagramTone Tone, string Says)[] BuildKnownRoleTable() =>
 	[
@@ -149,6 +154,7 @@ internal static class FigureSyntax
 	public static FigureArrangement ArrangementOf(ReadOnlySpan<char> word) => word switch
 	{
 		"row" or "path" or "left" or "right" => FigureArrangement.Path,
+		"outcomes" or "questions" or "trace" => FigureArrangement.Questions,
 		"stages" or Track or "table" => FigureArrangement.Tracks,
 		_ => FigureArrangement.None,
 	};
@@ -375,6 +381,9 @@ internal enum FigureArrangement
 	/// <summary>A main path, with the row above it and the blocks at its sides.</summary>
 	Path,
 
+	/// <summary>Questions over the outcomes that their answers lead to.</summary>
+	Questions,
+
 	/// <summary>Several processes side by side, on the stages that they share.</summary>
 	Tracks,
 }
@@ -388,13 +397,22 @@ internal static class FigureProblems
 	/// <summary>A line with no indent that starts with a word no figure has.</summary>
 	public const string UnknownKey = "UnknownKey";
 
-	/// <summary>A line of an arrangement that <c>docs/figure.md</c> designs and STM does not have yet.</summary>
+	/// <summary>
+	/// A line of an arrangement that <c>docs/figure.md</c> designs and STM does not have yet, or, as a warning of
+	/// <c>stm figure --check</c>, an arrangement that STM reads and does not draw yet.
+	/// </summary>
 	public const string NotBuilt = "NotBuilt";
 	public const string UnknownRole = "UnknownRole";
 	public const string UnknownTone = "UnknownTone";
 	public const string UnknownKind = "UnknownKind";
 	public const string UnknownBlock = "UnknownBlock";
 	public const string UnknownPoint = "UnknownPoint";
+
+	/// <summary>An answer that leads to no outcome of the figure.</summary>
+	public const string UnknownOutcome = "UnknownOutcome";
+
+	/// <summary>A <c>trace</c> that names no answer.</summary>
+	public const string UnknownAnswer = "UnknownAnswer";
 
 	/// <summary>A line of a track that names no stage of the figure, or an edge of a track that names no stage of that track.</summary>
 	public const string UnknownStage = "UnknownStage";
@@ -412,7 +430,7 @@ internal static class FigureProblems
 	public const string MissingTone = "MissingTone";
 	public const string MarkWithoutWords = "MarkWithoutWords";
 
-	/// <summary>A name that stands for two blocks, points, stages, tracks, roles, kinds or marks, or for a role and a mark.</summary>
+	/// <summary>A name that stands for two blocks, points, stages, tracks, roles, kinds, marks or answers, or for a role and a mark.</summary>
 	public const string DuplicateName = "DuplicateName";
 
 	/// <summary>A line of which a figure has one, given twice.</summary>
@@ -447,7 +465,7 @@ internal static class FigureProblems
 	/// <summary>An edge whose text covers a block, a line or another text wherever it stands, which a render gives.</summary>
 	public const string NoRoomForText = "NoRoomForText";
 
-	/// <summary>A side block that no edge touches, a point that no edge leaves, or a stage that no track has.</summary>
+	/// <summary>A side block that no edge touches, a point that no edge leaves, an outcome that no answer leads to, or a stage that no track has.</summary>
 	public const string Unreached = "Unreached";
 	public const string UnusedWords = "UnusedWords";
 

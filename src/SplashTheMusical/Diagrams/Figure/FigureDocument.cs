@@ -4,8 +4,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// A parsed figure, STM's own type that <c>docs/figure.md</c> designs: the frame's words, the roles, kinds and marks, and
-/// one arrangement, which is a main path with the row above it and the blocks at its sides, or tracks on shared stages.
-/// Each text is as the source wrote it.
+/// one arrangement, which is a main path with the row above it and the blocks at its sides, questions over their outcomes,
+/// or tracks on shared stages. Each text is as the source wrote it.
 /// </summary>
 /// <remarks>A <c>Line</c> and a <c>Column</c> are where the source wrote the part, from 1, and 0 for a part no parse made.</remarks>
 internal sealed class FigureDocument : MermaidDocument
@@ -58,12 +58,20 @@ internal sealed class FigureDocument : MermaidDocument
 
 	public FigureRow? Row { get; set; }
 
-	/// <summary>The main path, or <c>null</c> for a figure of tracks.</summary>
+	/// <summary>The main path, or <c>null</c> for a figure of questions or of tracks.</summary>
 	public FigurePath? Path { get; set; }
 
 	public FigureSide? Left { get; set; }
 
 	public FigureSide? Right { get; set; }
+
+	/// <summary>Where the answers lead. A parse gives it with <see cref="Questions"/>, or neither.</summary>
+	public FigureOutcomes? Outcomes { get; set; }
+
+	public FigureQuestions? Questions { get; set; }
+
+	/// <summary>The one real case that is followed through the questions, or <c>null</c>.</summary>
+	public FigureTrace? Trace { get; set; }
 
 	/// <summary>The stages that the tracks pass. A parse gives them with one track at least, or neither.</summary>
 	public FigureStages? Stages { get; set; }
@@ -199,6 +207,70 @@ internal sealed class FigureSide
 	public List<FigureBlock> Blocks { get; init; } = [];
 
 	public List<FigureEdge> Edges { get; init; } = [];
+}
+
+/// <summary>The outcomes of a figure's questions, in the order of the source.</summary>
+internal sealed class FigureOutcomes
+{
+	public string? Heading { get; set; }
+
+	/// <summary>The outcomes. What a row of one says stands beside the rows of the others with its heading.</summary>
+	public List<FigureBlock> Blocks { get; init; } = [];
+}
+
+/// <summary>The questions, in the order they are asked.</summary>
+internal sealed class FigureQuestions
+{
+	public string? Heading { get; set; }
+
+	public List<FigureQuestion> Questions { get; init; } = [];
+
+	public int Line { get; init; }
+
+	public int Column { get; init; }
+}
+
+/// <summary>A question with the answers that lead somewhere.</summary>
+internal sealed class FigureQuestion(string text, int line = 0, int column = 0)
+{
+	public string Text { get; } = text;
+
+	public List<FigureAnswer> Answers { get; init; } = [];
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>An answer, which is a row of the figure.</summary>
+/// <param name="outcome">The outcome it leads to, of the kind <see cref="FigureEndKind.Block"/>.</param>
+/// <param name="text">What stands at the end of its row, or <c>null</c>.</param>
+internal sealed class FigureAnswer(string words, FigureEnd outcome, string? text = null, int line = 0, int column = 0)
+{
+	/// <summary>The answer as a reader sees it. They stand once in their question, and once in the figure when a <see cref="FigureTrace"/> names them.</summary>
+	public string Words { get; } = words;
+
+	public FigureEnd Outcome { get; } = outcome;
+
+	public string? Text { get; } = text;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>One real case: the answers above the one that decided were asked, and those under it were not.</summary>
+/// <param name="answer">The <see cref="FigureAnswer.Words"/> of the answer that decided.</param>
+/// <param name="text">What the case was, or <c>null</c>.</param>
+internal sealed class FigureTrace(string answer, string? text = null, int line = 0, int column = 0)
+{
+	public string Answer { get; } = answer;
+
+	public string? Text { get; } = text;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
 }
 
 /// <summary>What every track of a figure passes, in order.</summary>

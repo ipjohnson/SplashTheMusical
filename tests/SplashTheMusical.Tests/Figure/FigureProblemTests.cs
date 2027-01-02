@@ -89,8 +89,9 @@ public class FigureProblemTests
 	[Row("  late: Text.\n\t  Takes: a day", "16:1: error InvalidIndent: The line is indented with something other than spaces. Write two spaces for each level, and no tab.")]
 	[Row("  late: 100%%{x}", "15:12: error InvalidLine: '%%{' starts a directive, which stands on a line of its own.")]
 	[Row("queued -> merged: a", "15:1: error UnknownKey: An edge has an indent, and stands under 'left:' or 'right:', the side it is drawn at.")]
-	[Row("patj: The way", "15:1: error UnknownKey: 'patj' starts no line of a figure. Did you mean 'path'? A line with no indent starts with figure, subtitle:, source:, leftout:, direction:, role, kind, mark, point:, row:, path:, left:, right:, stages:, track, table: or notes:, and a block stands indented under 'path:', 'left:' or 'right:'.")]
-	[Row("questions:\n  Did it pass?\n    Yes -> merged", "15:1: error NotBuilt: 'questions' belongs to an arrangement that is not built yet. A figure has 'path:' now, with 'row:' above it and 'left:' and 'right:' beside it, or 'stages:' with a 'track' for each process.")]
+	[Row("patj: The way", "15:1: error UnknownKey: 'patj' starts no line of a figure. Did you mean 'path'? A line with no indent starts with figure, subtitle:, source:, leftout:, direction:, role, kind, mark, point:, row:, path:, left:, right:, outcomes:, questions:, trace, stages:, track, table: or notes:, and a block stands indented under 'path:', 'left:' or 'right:'.")]
+	[Row("lane The bar\n  Ada 08:00 .. 08:10", "15:1: error NotBuilt: 'lane' belongs to an arrangement that is not built yet. A figure has 'path:' now, with 'row:' above it and 'left:' and 'right:' beside it, 'questions:' with 'outcomes:', or 'stages:' with a 'track' for each process.")]
+	[Row("questions:\n  Did it pass?\n    Yes -> merged", "15:1: error TwoArrangements: 'questions' and the 'path' of line 5 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', or 'stages:' with 'track' and 'table:'. Write two figures.")]
 	[Row("path:\n  a: First.", "15:1: error DuplicateLine: A figure has one 'path:', and it is on line 5. Write both as one.")]
 	[Row("figure Another", "15:1: error DuplicateLine: The source has one figure, whose keyword line is its first.")]
 	[Row("subtitle A word", "15:1: error InvalidLine: Write 'subtitle: <one sentence>', with a colon after the word and a space after the colon.")]
@@ -108,10 +109,11 @@ public class FigureProblemTests
 
 	[VerifyTest]
 	[Row("figure: A title\npath:\n  a: First.", "1:1: error InvalidLine: The title stands after the keyword with no colon between them. Write 'figure <title>'.")]
-	[Row("figure A\nnotes:\n  One.", "1:1: error NoArrangement: The figure has no 'path:' and no 'stages:'. Write 'path:' with a line under it for each block of the usual way, or 'stages:' with a 'track' for each process that the figure compares. Write a 'flowchart' when neither fits.")]
+	[Row("figure A\nnotes:\n  One.", "1:1: error NoArrangement: The figure has no 'path:', no 'questions:' and no 'stages:'. Write 'path:' with a line under it for each block of the usual way, 'outcomes:' and 'questions:' to say which case leads where, or 'stages:' with a 'track' for each process that the figure compares. Write a 'flowchart' when none of them fits.")]
+	[Row("figure A\nleft:\n  a [end]", "1:1: error NoArrangement: The figure has no 'path:'. Write 'path:' with a line under it for each block of the usual way, or write a 'flowchart' when no way is the usual one.")]
 	[Row("figure A\npath:", "2:1: error NoArrangement: The path has no blocks. Write each on an indented line, 'name [role, mark]: what happens there'.")]
 	[Row("figure A\n  path:\nrow:", "2:3: error InvalidIndent: The line has an indent, and no line above it takes one. Write it under 'path:', 'left:' or 'right:', or with no indent.")]
-	[Row("figure A\npatj:\n  a: 1", "2:1: error UnknownKey: 'patj' starts no line of a figure. Did you mean 'path'? A line with no indent starts with figure, subtitle:, source:, leftout:, direction:, role, kind, mark, point:, row:, path:, left:, right:, stages:, track, table: or notes:, and a block stands indented under 'path:', 'left:' or 'right:'.")]
+	[Row("figure A\npatj:\n  a: 1", "2:1: error UnknownKey: 'patj' starts no line of a figure. Did you mean 'path'? A line with no indent starts with figure, subtitle:, source:, leftout:, direction:, role, kind, mark, point:, row:, path:, left:, right:, outcomes:, questions:, trace, stages:, track, table: or notes:, and a block stands indented under 'path:', 'left:' or 'right:'.")]
 	[Row("figure A\npath:\n  a: 1\n  b: 2\n  a: 3", "5:3: error PathRepeats: The path visits 'a' twice, first on line 3. A path goes one way. Write a way back as an edge under 'left:', such as 'b -> a: <what happens>'.")]
 	[Row("figure A\npath:\n  a: 1\n  a -> b: on\n  b: 2", "4:3: error MisplacedEdge: An edge stands under 'left:' or 'right:', the side it is drawn at. The blocks of a path and of a row are joined in their order without one.")]
 	[Row("figure A\npath:\n  > on\n  a: 1", "3:3: error InvalidLine: A hop stands between two blocks of the path, and no block stands above this one.")]
@@ -214,6 +216,110 @@ public class FigureProblemTests
 		]);
 	}
 
+	// Lines 1 to 12. The cases put their lines after it, from line 13 on, as answers of the second question.
+	private const string Questions = """
+		figure A card is declined
+		role over = muted: the order ends
+		outcomes: What happens
+		  same card: The shop tries once more.
+		  another card: The page asks for one.
+		  cancel [over]: The goods go back.
+		questions:
+		  Did the bank answer?
+		    No -> same card: after 2 s
+		    No, for the third time -> another card
+		  What is the reason?
+		    It was stolen -> cancel
+
+		""";
+
+	[VerifyTest]
+	public void TheStartOfTheQuestionsHasNoProblem() => FigureReaderTests.Parse(Questions).Problems.Should().BeEmpty();
+
+	[VerifyTest]
+	[Row("    It has expired -> another crad", "13:23: error UnknownOutcome: The answer 'It has expired' of the question 'What is the reason?' names no outcome 'another crad'. Did you mean 'another card'?")]
+	[Row("    It has expired -> zebra: now", "13:23: error UnknownOutcome: The answer 'It has expired' of the question 'What is the reason?' names no outcome 'zebra'. The outcomes are same card, another card and cancel. Write one of them, or a line for it under 'outcomes:': 'zebra: <what happens there>'.")]
+	[Row("    None -> Did the bank answer?", "13:13: error UnknownOutcome: The answer 'None' of the question 'What is the reason?' names no outcome 'Did the bank answer?'. An answer leads to an outcome and not to a question. The questions are asked in order, so leave out an answer that only goes on to the next one.")]
+	[Row("    None -> same card + cancel", "13:25: error UnknownOutcome: 'same card' and 'cancel' are two outcomes, and an answer leads to one.")]
+	[Row("    None -> same card, cancel", "13:13: error InvalidLine: An answer leads to one outcome, 'answer -> outcome: text'. Put a name that holds a comma in double quotes, and the words of an answer that hold ' -> '.")]
+	[Row("    None -> same card -> cancel", "13:13: error InvalidLine: An answer leads to one outcome, 'answer -> outcome: text'. Put a name that holds a comma in double quotes, and the words of an answer that hold ' -> '.")]
+	[Row("    None ->: text", "13:10: error InvalidLine: The answer 'None' leads nowhere. Write the name of an outcome after its '->'.")]
+	[Row("    -> cancel", "13:5: error InvalidLine: The answer has no words before its '->'. Write 'answer -> outcome: text'.")]
+	[Row("    None: cancel", "13:5: error InvalidLine: An answer is written 'answer -> outcome: text', with a space at each side of '->'. Put its words in double quotes when they hold ' -> ' or ': '.")]
+	[Row("    None->cancel", "13:5: error InvalidLine: An answer is written 'answer -> outcome: text', with a space at each side of '->'. Put its words in double quotes when they hold ' -> ' or ': '.")]
+	[Row("    None <-> cancel", "13:5: error InvalidLine: An answer is written 'answer -> outcome: text', with a space at each side of '->'. Put its words in double quotes when they hold ' -> ' or ': '.")]
+	[Row("    The note says: no -> cancel", "13:5: error InvalidLine: An answer is written 'answer -> outcome: text', with a space at each side of '->'. Put its words in double quotes when they hold ' -> ' or ': '.")]
+	[Row("    \"No\" or so -> cancel", "13:5: error InvalidLine: An answer in double quotes ends at its second quote, holds no other one and is not empty.")]
+	[Row("    It was stolen -> same card", "13:5: error DuplicateName: 'It was stolen' is an answer of this question already, on line 12. Give this one other words.")]
+	[Row("    None -> cancel\n      more", "14:7: error InvalidIndent: The line has more indent than an answer above it, which takes no lines. Give both the same indent.")]
+	[Row("  None -> cancel", "13:3: error InvalidLine: An answer has more indent than its question, and stands on a line under it. Write the question on the line above it.")]
+	[Row("  Is a -> b so?\n    None -> cancel", "13:3: error InvalidLine: The question holds an arrow, which its line reads as an answer's. Write the question in double quotes.")]
+	[Row("  \"Is it\" so?\n    None -> cancel", "13:3: error InvalidLine: A question in double quotes ends at its second quote, holds no other one and is not empty.")]
+	[Row("  Is it late?:\n    None -> cancel", "13:14: error InvalidLine: A question ends with no colon. Write 'Is it late?', and its answers on lines under it.")]
+	[Row("  Is it late?", "13:3: error InvalidLine: The question 'Is it late?' has no answer. Write each on a line with more indent under it, 'answer -> outcome: text'.")]
+	[Row("None -> cancel", "13:1: error UnknownKey: An answer has more indent than its question, and stands on a line under it.")]
+	[Row("questions:\n  Is it late?\n    None -> cancel", "13:1: error DuplicateLine: A figure has one 'questions:', and it is on line 7. Write both as one.")]
+	[Row("outcomes:\n  late: L.", "13:1: error DuplicateLine: A figure has one 'outcomes:', and it is on line 3. Write both as one.")]
+	[Row("trace It was stoln: On Monday.", "13:7: error UnknownAnswer: The trace names no answer 'It was stoln'. Did you mean 'It was stolen'?")]
+	[Row("trace 7-10: On Monday.", "13:7: error UnknownAnswer: The trace names no answer '7-10'. Write the words of the answer that decided as they stand under its question.")]
+	[Row("    No -> cancel\ntrace No: On Monday.", "14:7: error DuplicateName: 'No' is an answer on line 9 and on line 13, and the trace could mean either. Give the answer it follows words of its own.")]
+	[Row("trace It was stolen: On Monday.\ntrace No: On Friday.", "14:1: error DuplicateLine: A figure follows one case, and its 'trace' is on line 13. Leave one of them out.")]
+	[Row("trace: On Monday.", "13:1: error InvalidLine: The trace names no answer. Write 'trace <the words of an answer>: <the case>'.")]
+	[Row("trace", "13:1: error InvalidLine: The trace names no answer. Write 'trace <the words of an answer>: <the case>'.")]
+	[Row("trace \"No: On Monday.", "13:7: error InvalidLine: An answer in double quotes ends at its second quote, holds no other one and is not empty.")]
+	[Row("trace It was stolen: On Monday.\n  more", "14:3: error InvalidIndent: The line has more indent than 'trace' above it, which takes no lines. Give both the same indent.")]
+	[Row("path:\n  a: First.\nleft:\n  b: Later.", "13:1: error TwoArrangements: 'path' and the 'outcomes' of line 3 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', or 'stages:' with 'track' and 'table:'. Write two figures.")]
+	public void AnErrorInTheQuestionsSaysWhatToWrite(string lines, string problem)
+	{
+		var (document, problems) = FigureReaderTests.Parse(Questions + lines + "\n");
+
+		document.Should().BeNull();
+		problems.Should().Equal([problem]);
+	}
+
+	[VerifyTest]
+	[Row("figure\nquestions:\n  Is it?\n    Yes -> x", "2:1: error NoArrangement: The figure has no 'outcomes:', where its answers lead. Write 'outcomes:' with an indented line under it for each, 'name [role, mark]: what happens there'.")]
+	[Row("figure\noutcomes:\n  x: X.", "2:1: error NoArrangement: The figure has no 'questions:', which lead to its outcomes. Write 'questions:' with an indented line under it for each, and under each question its answers, 'answer -> outcome: text'.")]
+	[Row("figure\nquestions:\noutcomes:\n  x: X.", "2:1: error NoArrangement: 'questions:' has no question. Write each on an indented line, and its answers on lines with more indent under it, 'answer -> outcome: text'.")]
+	[Row("figure\nquestions:\n  Is it?\n    Yes -> x\noutcomes:", "5:1: error NoArrangement: 'outcomes:' has no outcome. Write each on an indented line, 'name [role, mark]: what happens there'.")]
+	[Row("figure\nquestion:\n  Is it?\n    Yes -> x\noutcomes:\n  x: X.", "2:1: error UnknownKey: 'question' starts no line of a figure. Did you mean 'questions'? A line with no indent starts with figure, subtitle:, source:, leftout:, direction:, role, kind, mark, point:, row:, path:, left:, right:, outcomes:, questions:, trace, stages:, track, table: or notes:, and a block stands indented under 'outcomes:' or 'questions:'.")]
+	[Row("figure\noutcomes What happens\n  x: X.\nquestions:\n  Is it?\n    Yes -> x", "2:1: error InvalidLine: Write 'outcomes: <heading>', with a colon after the word and a space after the colon.")]
+	[Row("figure\noutcomes:\n  x: X.\n  any time: Y.\nquestions:\n  Is it?\n    Yes -> x\n    No -> any time", "4:3: error NameNeedsQuotes: 'any' starts a line of its own kind. Give the block another name, or write \"any time\" in double quotes here and in its answers.")]
+	[Row("figure\noutcomes:\n  x: X.\n  x: Y.\nquestions:\n  Is it?\n    Yes -> x", "4:3: error DuplicateName: The name 'x' is the block of line 3 already. An answer could mean either, so give this block another name.")]
+	[Row("figure\noutcomes:\n  x: X.\n  Yes -> x\nquestions:\n  Is it?\n    Yes -> x", "4:3: error MisplacedEdge: An outcome has no arrow. Write where an answer leads under its question in 'questions:', 'answer -> outcome: text'.")]
+	[Row("figure\noutcomes:\n  x: X.\n    Yes -> x: on\nquestions:\n  Is it?\n    Yes -> x", "4:5: error MisplacedEdge: A row of an outcome has no arrow before its colon. Write where an answer leads under its question in 'questions:', 'answer -> outcome: text'.")]
+	[Row("figure\noutcomes:\n  x: X.\n  > on\nquestions:\n  Is it?\n    Yes -> x", "4:3: error InvalidLine: A hop stands between two blocks of 'path:'. Write an outcome here: 'name [role, mark]: what happens there'.")]
+	[Row("figure\n  outcomes:\nquestions:\n  Is it?\n    Yes -> x", "2:3: error InvalidIndent: The line has an indent, and no line above it takes one. Write it under 'outcomes:' or 'questions:', or with no indent.")]
+	public void AnErrorOfAWholeFigureOfQuestionsSaysWhatToWrite(string source, string problem)
+	{
+		var (document, problems) = FigureReaderTests.Parse(source);
+
+		document.Should().BeNull();
+		problems.Should().Equal([problem]);
+	}
+
+	/// <summary>A trace may name an answer that is refused, or stand in a figure whose answers are, and gets no error of its own.</summary>
+	[VerifyTest]
+	[Row("    It has expired -> zebra\ntrace It has expired: On Monday.")]
+	[Row("    It has expired: zebra\ntrace It has expired: On Monday.")]
+	public void ATraceOfARefusedAnswerIsOneProblem(string lines) => FigureReaderTests.Parse(Questions + lines + "\n").Problems.Should().HaveCount(1);
+
+	[VerifyTest]
+	[Row("outcomes-late", "  late: The shop waits.\n", "7:3: warning Unreached: No answer leads to the outcome 'late'. Write one under its question, such as '<answer> -> late', or leave the outcome out.")]
+	[Row("outcomes-bare", "  late\n", "7:3: warning NoSentence: The block 'late' has no sentence. Say in one sentence what happens here.|7:3: warning Unreached: No answer leads to the outcome 'late'. Write one under its question, such as '<answer> -> late', or leave the outcome out.")]
+	[Row("end", "trace It was stolen\n", "13:1: warning NoSentence: The trace does not say which case it follows. Write 'trace <the words of an answer>: <the case>'.")]
+	[Row("end", "direction: right\n", "13:1: warning UnusedWords: Only a path has a direction, and this figure has none. Leave the line out.")]
+	[Row("end", "point: a rule decides\n", "13:1: warning UnusedWords: The legend has no entry for 'point:', because only a path has points. Leave the line out.")]
+	[Row("end", "role late = ask\n", "13:6: warning UnusedWords: The legend has no entry for the role 'late', because no block has it. Use it or leave the line out.")]
+	public void AWarningComesWithTheQuestions(string place, string lines, string expected)
+	{
+		var source = place == "end" ? Questions + lines : Questions.Replace("questions:\n", lines + "questions:\n", StringComparison.Ordinal);
+		var (document, problems) = FigureReaderTests.Parse(source);
+
+		document.Should().NotBeNull();
+		problems.Should().Equal(expected.Split('|'));
+	}
+
 	[VerifyTest]
 	public void EveryProblemIsReportedInTheOrderOfTheSource()
 	{
@@ -237,7 +343,7 @@ public class FigureProblemTests
 	[VerifyTest]
 	public void AnyMixOfLinesIsReadOrRefused()
 	{
-		string[] heads = ["path:", "left:", "right:", "row: r", "notes:", "role w = ask", "kind k = fail: no", "mark m: yes", "subtitle: s", "", "%% c", "zebra"];
+		string[] heads = ["path:", "left:", "right:", "row: r", "questions: q", "outcomes:", "trace b: t", "trace a", "notes:", "role w = ask", "kind k = fail: no", "mark m: yes", "subtitle: s", "", "%% c", "zebra"];
 		string[] parts = ["a", "b", "\"", "\"c, d\"", " + ", ",", " -> ", " <-> ", "->", "(", ")", "[", "]", ":", ": ", " ", ">", "> ", "any", "join", "fail ", "k ", "note: ", "note", " : ", "[w, m]", "=", "%%", "`", "`c`", "\t"];
 		var line = Gen.Select(Gen.Int[0, 3], Gen.OneOf(heads), Gen.OneOf(parts).Array[1, 6], (indent, head, rest) =>
 			indent == 0 ? head : new string(' ', indent * 2) + string.Concat(rest));
@@ -246,13 +352,16 @@ public class FigureProblemTests
 			line.Array[0, 8],
 			lines =>
 			{
-				var source = "figure t\npath:\n  a: A.\n  b: B.\n" + string.Join('\n', lines.Where(l => l != "path:"));
-				var (document, problems) = FigureReaderTests.Parse(source);
-				(document is null).Should().Be(problems.Exists(p => p.Contains(" error ", StringComparison.Ordinal)), source);
-				if (document is not null)
+				foreach (var start in new[] { "path:\n  a: A.\n  b: B.\n", "outcomes:\n  a: A.\n  b: B.\nquestions:\n  Is it?\n    b -> a\n" })
 				{
-					_ = Interlocked.Increment(ref read);
-					Generation.RoundTripPropertyTests.AssertRoundTrips(document);
+					var source = "figure t\n" + start + string.Join('\n', lines.Where(l => l != "path:"));
+					var (document, problems) = FigureReaderTests.Parse(source);
+					(document is null).Should().Be(problems.Exists(p => p.Contains(" error ", StringComparison.Ordinal)), source);
+					if (document is not null)
+					{
+						_ = Interlocked.Increment(ref read);
+						Generation.RoundTripPropertyTests.AssertRoundTrips(document);
+					}
 				}
 			},
 			iter: 20_000);
@@ -280,10 +389,22 @@ public class FigureProblemTests
 			"  a: A.\n  b: B.\nkind {0} = ask\n",
 			"  a: A.\n  b: B.\nmark {0}: M\n",
 		];
+		string[] questions =
+		[
+			"  {0}\nquestions:\n  Is it?\n    Yes -> a\n",
+			"questions:\n  {0}\n    Yes -> a\n",
+			"questions:\n  Is it?\n    {0}\n",
+			"questions:\n  Is it?\n    {0} -> a\n",
+			"questions:\n  Is it?\n    Yes -> {0}\n",
+			"questions:\n  Is it?\n    a \"{0} -> a\n",
+			"questions:\n  Is it?\n    Yes -> a\ntrace {0}: t\n",
+			"questions:\n  Is it?\n    a -> a\n    a : -> a\ntrace {0}\n",
+		];
 		var lines = new HashSet<string>(from a in parts from b in parts from c in parts select a + b + c, StringComparer.Ordinal);
 		var problems = new System.Collections.Concurrent.ConcurrentQueue<string>();
 		var read = 0;
-		Parallel.ForEach(from place in places from line in lines select "figure t\nrole w = ask\npath:\n" + place.Replace("{0}", line, StringComparison.Ordinal), source =>
+		var sources = places.Select(place => "path:\n" + place).Concat(questions.Select(place => "outcomes:\n  a: A.\n" + place));
+		Parallel.ForEach(from place in sources from line in lines select "figure t\nrole w = ask\n" + place.Replace("{0}", line, StringComparison.Ordinal), source =>
 		{
 			if (FigureReaderTests.Parse(source).Document is not { } document)
 			{

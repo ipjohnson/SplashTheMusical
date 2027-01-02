@@ -2,15 +2,6 @@ using SplashTheMusical.Mockups;
 
 namespace SplashTheMusical.Diagrams.Figure;
 
-/// <summary>The part that a block stands in, where the lines of one differ from those of another.</summary>
-internal enum FigureBlockPart
-{
-	/// <summary>A row, or a side of the path.</summary>
-	Beside,
-	Path,
-	Track,
-}
-
 internal ref partial struct FigureReader
 {
 	private const string StageForm = "name: what the stage is";

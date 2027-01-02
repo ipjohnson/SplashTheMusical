@@ -5,9 +5,11 @@ arrangement a figure can have, the rules of its drawing, what an agent is given 
 ipjohnson/SplashTheMusical#1122 tracks it.
 
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it) or with
-[tracks](#tracks-on-shared-stages), in `src/SplashTheMusical/Diagrams/Figure`. `FigureBuilder` there builds one with a
-path in code. It [lays one out](#the-layout), with its lines, and [draws it](#what-a-render-draws) in every look and
-in both SVG outputs. `stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
+[tracks](#tracks-on-shared-stages) or [questions over outcomes](#questions-over-outcomes), in
+`src/SplashTheMusical/Diagrams/Figure`. It [lays a path and tracks out](#the-layout), with their lines, and
+[draws them](#what-a-render-draws) in every look and in both SVG outputs. `FigureBuilder` there builds a figure with a
+path in code. Questions are not drawn yet: a render refuses them, and `stm figure --check` gives the warning `NotBuilt`.
+`stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
 `src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The
 skill `splashthemusical-figure` says when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds
 the figures that tests read. The other arrangements are not built.
@@ -419,9 +421,10 @@ A figure has one arrangement, which its first line of the kind decides.
 | [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | **No rule yet** |
 | [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | **No rule yet** |
 
-The path and the tracks are built. Until another arrangement is built, the parser knows its lines and says that it is
-not built yet. A source with the lines of two arrangements is an error, and so is a source with none, which is told to
-write a `flowchart` when neither fits.
+The path, the questions and the tracks are read. Until another arrangement is built, the parser knows its lines and
+says that it is not built yet. A source with the lines of two arrangements is an error, and so is a source with none,
+which is told to write a `flowchart` when none of them fits. `direction:` and `point:` say nothing of questions or
+tracks, and get the warning `UnusedWords` there.
 
 ### A path with blocks beside it
 
@@ -516,12 +519,16 @@ questions:
 trace The amount is over the card's limit: An order of 96 euros. The bank answered at once, so its reason decided.
 ```
 
+- **`outcomes:` and `questions:`** have a heading or none, and a figure has both. They stand in any order.
 - **An outcome is a block.** Its rows are the rows of the table, and outcomes that share a heading share the row.
-- **A question holds its answers.** An answer is its words, `->`, an outcome and a text or none. The words may
+- **A question holds its answers.** An answer is its words, `->`, one outcome and a text or none. The words may
   hold commas and brackets, and they are in double quotes only when they hold ` -> ` or a colon with a space after it.
+- **A question is the whole line.** It may hold a colon and not end with one. It is in double quotes only when it holds
+  ` -> ` or ends with a colon.
+- **The words of an answer stand once in their question.** Two questions may have the same answer, such as `No`.
 - **STM numbers the answers** through the whole list.
-- **`trace`** follows one real case. It names the answer that decided, by its words. The answers above it are drawn as
-  asked, and those under it as not asked.
+- **`trace`** follows one real case, and a figure has one at most. It names the answer that decided, by its words, which
+  stand once in the figure then. The answers above it are drawn as asked, and those under it as not asked.
 - **The columns** stand in the order that gives the fewest crossings, which STM works out.
 
 **Not known yet:**
@@ -530,6 +537,7 @@ trace The amount is over the card's limit: An order of 96 euros. The bank answer
   form yet.
 - What to do with more outcomes than fit a page's width. The spike had nine.
 - Whether an answer that several questions share should be one row.
+- How long the words and the text of an answer may be. No warning holds them yet.
 
 ### Tracks on shared stages
 
@@ -793,6 +801,7 @@ pr.figure:6:6: error MarkWithoutWords: The mark 'runner' has no words. Write 'ma
 pr.figure:26:18: error UnknownBlock: The edge 'queued -> conflict' names no block 'conflict'. Did you mean 'conflicted'?
 pr.figure:16:3: warning NoSentence: The block 'queued' has no sentence. Say in one sentence what happens here.
 pr.figure:25:32: warning LongLabel: The text of 'review -> changes-requested' has 12 words. An edge's text is 8 or fewer.
+pay.figure:24:29: error UnknownOutcome: The answer 'The card has expired' of the question 'What is the bank's reason?' names no outcome 'another crad'. Did you mean 'another card'?
 ```
 
 Every problem of a source is reported at once, in the order of its lines. A name close to one the figure has is
@@ -808,15 +817,18 @@ suggested.
   - a line of a track that names no stage, one it has already or one that comes before the stage above it, and a track
     with no stage
   - a line of `blocks:` that names no block or repeats its role or its sentence
+  - an answer that names no outcome or several, a question with no answer, an answer that stands twice in its question,
+    and a `trace` that names no answer or one that several questions have
   - a callout that names no lane, or a span that its lane does not have or has twice
   - a row of `table:` with the wrong number of cells
-  - a source with no arrangement or with two
-- **Warnings** come with the picture: `NoSentence`, `LongText` for a sentence of more than three lines, `LongLabel`,
-  `Unreached` for a side block no edge touches, a point no edge leaves, a stage no track has or an outcome no answer
-  leads to, `OneTrack` for tracks with nothing to compare, and `UnusedWords` for a role, a kind, a mark or words of
-  `point:` that the figure does not use, and for a `direction:` without a path. Three lines are 120 characters, the
-  width of a side block in the picture above. `Unreached` and `UnusedWords` wait until the source has no error.
-  `NoRoomForText` is a warning of the layout: an edge whose text covers something wherever it stands.
+  - a source with no arrangement or with two, `questions:` without `outcomes:` or the other way round, and `stages:`
+    without a `track` or the other way round
+- **Warnings** come with the picture: `NoSentence` for a block, a track or a `trace`, `LongText` for a sentence of more
+  than three lines, `LongLabel`, `Unreached` for a side block no edge touches, a point no edge leaves, a stage no track
+  has or an outcome no answer leads to, `OneTrack` for tracks with nothing to compare, and `UnusedWords` for a role, a
+  kind, a mark or words of `point:` that the figure does not use, and for a `direction:` without a path. Three lines are
+  120 characters, the width of a side block in the picture above. `Unreached` and `UnusedWords` wait until the source
+  has no error. `NoRoomForText` is a warning of the layout: an edge whose text covers something wherever it stands.
 - **The codes** are in `FigureProblems`, in `src/SplashTheMusical/Diagrams/Figure/FigureSyntax.cs`.
 - **Limits** are `ResourceLimits`', as for every type.
 
@@ -829,11 +841,11 @@ stage.
 An agent has not seen this language where it learned to write, as `mockup`'s design says of that type. So it comes
 from STM, in the three forms a mockup has:
 
-- **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by
-  a test. It says first when to write a figure and when which Mermaid type, and gives the lines, the forms of a block,
-  a hop, an edge, a `join` and a line of a track, the tones, and a worked example of a path and of tracks. It names
-  only what the parser takes, so it has no arrangement that is not built. A host puts it in every session, so a test
-  keeps it to 8,000 characters, which are about 2,000 tokens.
+- **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by a
+  test. It says first when to write a figure and when which Mermaid type, and gives the lines, the forms of a block, a
+  hop, an edge, a `join`, a question and a line of a track, the tones, and a worked example of each arrangement. It
+  names only what the parser takes, so it has the path, the questions and the tracks alone. A host puts it in every
+  session, so a test keeps it to 9,500 characters, which are about 2,400 tokens. It was 6,000 for the path alone.
 - **Problems that say what to write**, `stm figure --check [input] [--json]`, in the form above. It exits with 1
   on an error and with 0 on warnings alone. A source whose first line is no keyword gets `NoKeyword`.
 - **A skill**, `src/SplashTheMusical/skills/splashthemusical-figure/SKILL.md`, beside the animation's. It says how to
@@ -1047,7 +1059,7 @@ that contradicts the text. The check finds no wrong sentence.
 
 **Does an agent pick the right type?** 96 replies to eight requests matched
 [the table](enhanced-diagrams.md#which-one-to-write) in 80 cases. 10 of the 16 misses drew questions with outcomes as a
-`flowchart`, which is what the table now says until `questions:` is built. 5 drew a door lock as a figure.
+`flowchart`, which is what the table said until `questions:` was read. 5 drew a door lock as a figure.
 
 **What it changed** is decisions 14 to 20.
 

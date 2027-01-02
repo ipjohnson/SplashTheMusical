@@ -1,14 +1,14 @@
 ---
 name: splashthemusical-figure
-description: Pick the right picture to explain something, and write it as a SplashTheMusical figure when it is a life cycle, a pipeline or a procedure with one usual way and other things that happen off it, or when it compares processes stage by stage. Use it when the user asks for a diagram or a picture that explains how something works, before you choose between a figure and a Mermaid type such as a gantt chart, a sequence, state or ER diagram or a flowchart, and when `stm figure --check` reports a problem.
+description: Pick the right picture to explain something, and write it as a SplashTheMusical figure when it is a life cycle, a pipeline or a procedure with one usual way and other things that happen off it, a list of questions whose answers lead to outcomes, or a comparison of processes stage by stage. Use it when the user asks for a diagram or a picture that explains how something works, before you choose between a figure and a Mermaid type such as a gantt chart, a sequence, state or ER diagram or a flowchart, and when `stm figure --check` reports a problem.
 ---
 
 # Writing a figure
 
-A `figure` is a diagram type of SplashTheMusical (STM). It explains how something works, in one of two arrangements: a
-path straight through with what happens off it at the sides, or tracks that stand beside each other on shared stages. It
-has a sentence in its blocks, a legend and notes. Its source says what things mean and holds no colour, size, position
-or route.
+A `figure` is a diagram type of SplashTheMusical (STM). It explains how something works, in one of three arrangements: a
+path straight through with what happens off it at the sides, questions in order with the outcomes that their answers
+lead to, or tracks that stand beside each other on shared stages. Each has sentences in its blocks, a legend and notes.
+The source says what things mean and holds no colour, size, position or route.
 
 ## When to write one, and when a Mermaid type
 
@@ -17,7 +17,7 @@ Pick before you write. Find the question your reader asks:
 | The reader asks | Subjects | Write |
 |---|---|---|
 | Who sends what to whom, in which order, how long did it take, and where did it fail? | One login. One request that is sent again after a timeout | `sequenceDiagram` |
-| Which case leads where? | What a shop does with a declined payment, by the bank's reason | `flowchart` |
+| Which case leads where? | What a shop does with a declined payment, by the bank's reason | `figure` |
 | Which states does one thing pass through, what is the usual way, and what happens off it? | The life of a payment, an order or a pull request. A nightly job. A procedure with its exceptions | `figure` |
 | Which states and transitions exist, with no usual way to point out? | A door lock. A parser's states | `stateDiagram-v2` |
 | What does a database hold, and how do its tables relate? | The tables of a shop | `erDiagram` |
@@ -43,14 +43,17 @@ Three pairs are easy to mix up:
   one.
 - **A figure or a sequence.** One run with its messages and times is a `sequenceDiagram`. Every state that a request
   can be in is a figure.
-- **A figure or a flowchart.** Questions whose answers each lead to another outcome have no usual way, so they are a
-  `flowchart`. So are the parts of a system: a path of steps is not a map of parts.
+- **A figure or a flowchart.** Questions whose answers each lead to an outcome are a figure with `questions:`. A tree, where
+  an answer leads to another question and not to the next one, is a `flowchart`. So are the parts of a system: a path of
+  steps is not a map of parts.
 
 ## How to write one
 
 1. **Read the subject first**: the code, the document or what the user said. A figure holds more than a graph, and what
    it holds comes from there.
-2. **Write down what a reader would ask**, and answer each in the place that fits:
+2. **Pick the arrangement.** One usual way is a `path:`. Cases that lead to different outcomes are `questions:` with
+   `outcomes:`. A figure has one of the two.
+3. **Write down what a reader would ask**, and answer each in the place that fits:
 
    | The reader asks | Where the answer goes |
    |---|---|
@@ -66,17 +69,22 @@ Three pairs are easy to mix up:
    | What is true of several blocks, whatever their role is? | A `mark` |
    | Why is it so? Why 15 minutes? | `notes:`, or a `note:` under the block |
    | What led up to it? | `row:` |
+   | Which case is this, and in which order is it asked? | The questions of `questions:`, with their answers |
+   | Where does this case lead? | The outcome after the answer's arrow, `The card has expired -> another card` |
+   | What happens there, and until when? | The sentence of the outcome, and rows with the same headings under each |
+   | What was it in a real case? | `trace`, with the words of the answer that decided |
    | What did you leave out? | `leftout:` |
    | Where can I read more? | `source:`, when there is a file, a page or a person to go to |
 
-3. **Print the language with `stm figure --reference`** and keep to it. It is one page, with every line and a worked
+4. **Print the language with `stm figure --reference`** and keep to it. It is one page, with every line and a worked
    example.
-4. **Write the path alone first**, with its sentences and hops. Then add what happens off it, and then the notes.
-5. **Check it until nothing is printed**, as [Check it](#check-it) says.
-6. **Read it once against the subject.** Every fact is there, and no line says more than the subject does. The check
+5. **Write the path alone first**, with its sentences and hops. Then add what happens off it, and then the notes. For
+   questions, write the outcomes first, and then the questions in the order they are asked.
+6. **Check it until nothing is printed**, as [Check it](#check-it) says.
+7. **Read it once against the subject.** Every fact is there, and no line says more than the subject does. The check
    cannot see a wrong sentence.
 
-**When there is a flowchart already** and the table says `figure`, start from it. `stm figure --from-flowchart flow.mmd`
+**When there is a flowchart already** and the subject has one usual way, start from it. `stm figure --from-flowchart flow.mmd`
 prints a figure with the flowchart's longest chain as its path. On stderr it says what it did not keep and which blocks
 have no sentence. Write those sentences, give each mark its words, and check that the path is the usual way.
 
@@ -173,6 +181,42 @@ notes:
 leftout: Groups of more than 8, which the restaurant takes by phone
 ```
 
+## An example of questions
+
+```figure
+figure A guest asks for another table. Where do they sit?
+subtitle: The host asks from the top, and the first answer that fits decides.
+
+role moves = active: the guest sits somewhere else
+role asks = ask: a person decides
+mark drink: The guest gets a drink while they wait
+
+outcomes: What happens then
+  window table [moves]: The host leads the guest there at once.
+    How long: no wait
+  bar [moves, drink]: The guest waits at the bar for the next free table.
+    How long: 20 minutes at most
+  manager [asks]: The manager comes to the table.
+    How long: 5 minutes
+  same table: The host says why, and brings the menu.
+    How long: no wait
+
+questions:
+  Why does the guest ask?
+    Someone at the next table is loud -> manager
+    There is a draught, or the sun is in their eyes -> window table: when one is free
+  Is another table free?
+    Yes, and nobody has booked it -> window table
+    Yes, but it is booked within the hour -> same table
+    No, but one pays now -> bar
+    No -> same table
+
+trace No, but one pays now: Two guests by the kitchen door on a full Saturday. They had a table 15 minutes later.
+```
+
+An answer leads to one outcome, and the questions are asked in order. So leave out an answer that only goes on to the
+next question.
+
 ## Check it
 
 ```sh
@@ -184,10 +228,13 @@ The command prints each problem with its line, its column and what to write, and
 with 1 on an error. Fix the warnings too. Each one is something a reader misses:
 
 - `NoSentence` asks for the sentence that says what happens in a block.
-- `Unreached` names a side block that no edge reaches, a point that no edge leaves, or a stage that no track has.
+- `Unreached` names a side block that no edge reaches, a point that no edge leaves, an outcome that no answer leads to,
+  or a stage that no track has.
 - `OneTrack` says that there is nothing to compare. One process is a `path:`.
 - `UnusedWords` names a line of the legend that the figure does not use. Leave the line out. Do not add a block or a
   point to use it.
+- `NotBuilt` names an arrangement that this version of STM does not draw. Write a Mermaid type, which is a `flowchart` for
+  questions.
 
 `stm render life.figure -o life.svg` draws the figure. `NoRoomForText` is a warning of the drawing: the text of an edge
 found no place and is left out. Make the text shorter, or take out an edge that says what another one says.
@@ -203,7 +250,10 @@ found no place and is left out. Make the text shorter, or take out an edge that 
 - **A block named after a kind**, such as `pay machine` beside `kind pay`. Name it `machine`.
 - **A hop after the last block.** A hop stands between two blocks. Write when it ends in the last block's sentence.
 - **An edge for a hop.** The path joins its own blocks.
-- **A `path:` and `stages:` in one figure.** A figure has one of them. Write two figures.
+- **An answer that leads to a question.** It names an outcome. What no answer of a question fits goes on to the next one.
+- **Two questions with the answer `Yes`, and a `trace` of it.** Give the answer that decided words of its own, such as
+  `Yes, and nobody has booked it`.
+- **Two arrangements in one figure**, such as `path:` and `stages:`. Write two figures.
 - **A stage that only says a process does not have it.** Leave the line out of the track, and its line passes the stage
   thin.
 - **An edge to a track's next stage.** The track joins its own stages.

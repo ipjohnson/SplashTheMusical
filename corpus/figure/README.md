@@ -10,6 +10,8 @@ case is a `.figure` file, and its subject is made up.
 | `online-order` | A large life cycle with a row above the path, a block with two names, a block with rows and a note, edges that split, and an edge that leaves a joined line |
 | `library-loan` | The edges that need a way of their own: from a block of the row, from one side to the other, from a block to itself, between neighbours of a side and back, and from `any` into the path |
 | `repair-desk` | A path to the right, with long texts on its hops and its edges |
+| `book-donation` | Questions over outcomes: 20 answers of 5 questions in groups, which lead to 7 outcomes with rows of two headings, a role and a mark, an answer in double quotes, and a `trace` |
+| `flat-dough` | The smallest use of questions: 5 answers of 2 questions, 3 outcomes, no role and no `trace` |
 | `letter-round` | Code and bold words in each kind of text: the subtitle, the legend, sentences, notes, hops, edges, the source and what is left out |
 | `parcel-ways` | The track example of docs/figure.md: 3 tracks with groups of stages, a track that passes three stages, a line back and a table |
 | `release-ways` | 3 ways to release a program: what waits and what ends beside a stage, 2 lines back in one track, and a stage with rows |
@@ -19,7 +21,8 @@ case is a `.figure` file, and its subject is made up.
 `FigureCorpusTests` in `tests/SplashTheMusical.Tests/Figure` reads every `.figure` file here. Each one parses without an
 error or a warning, and is written back as the same figure by the writer and by `stm format`, which prints its own text
 again the second time. A new file needs no change to a test. `FigureReaderTests` there holds the text of `pull-request`
-and of `parcel-ways` to the examples in docs/figure.md. `FigureRoutesTests` and `FigureRenderTests` lay each path out down
-and to the right, without the frame and with it, and hold the layout to `FigureLayoutCheck`. `FigureTracksTests` does so
-for the cases with tracks. `FigureRenderTests` draws each one
+and of `parcel-ways` to the examples in docs/figure.md. Questions are not drawn yet, so the next tests and `FigureSvgs`
+leave out the cases that have them. `FigureRoutesTests` and `FigureRenderTests` lay each path out down and to the right,
+without the frame and with it, and hold the layout to `FigureLayoutCheck`. `FigureTracksTests` does so for the cases with
+tracks. `FigureRenderTests` draws each one
 in every look and both SVG outputs, and `FigureSvgs` writes the attribute output that the flutter probe draws.

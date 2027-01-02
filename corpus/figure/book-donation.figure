@@ -1,0 +1,67 @@
+figure A box of books is given to the library. Where does each book go?
+subtitle: A volunteer asks from the top for each book, and the first answer that fits decides.
+
+role kept = good: it stays in the library
+role passed on = other: someone else gets it
+role asked = ask: a person decides
+role over = muted: nobody reads it again
+mark number: Gets a number and a place in the catalogue
+
+outcomes: What happens there
+  paper bin [over]: It goes out with the old paper on Friday.
+    Who does it: A volunteer
+    Takes: 1 minute
+  repair table [kept]: A bookbinder glues the cover and the loose pages.
+    Who does it: The bookbinder, on Tuesdays
+    Takes: 2 weeks
+  librarian's desk [asked]: The librarian calls the giver or the owner.
+    Who does it: The librarian
+    Takes: 3 days
+    note: A book that nobody claims comes back to the top of the list.
+  reading room [kept, number]: It is read at a table and never lent.
+    Who does it: The librarian
+    Takes: 1 week
+  shelf [kept, number]: It stands with the others of its subject.
+    Who does it: A volunteer
+    Takes: 1 week
+  school box [passed on]: The primary school fetches the box each month.
+    Who does it: The school
+  book sale [passed on]: It costs 1 euro on the table at the door.
+    Who does it: A volunteer
+    Takes: 1 day
+
+questions: What the volunteer asks
+  Can it still be read?
+    The pages are mouldy -> paper bin: in a closed bag
+    Pages are missing -> paper bin
+    The cover is off, and every page is there -> repair table
+    A page is loose -> repair table: with the page in an envelope
+  Is it ours to keep?
+    It has the stamp of another library -> librarian's desk
+    It has a name and a phone number in it -> librarian's desk
+    There is money, a letter or a photo in it -> librarian's desk: with what was found
+    "The first page says: not for resale" -> librarian's desk
+  Is it rare?
+    It was printed before 1900 -> reading room
+    It is about this town -> reading room: also when there is a copy
+    The author has signed it -> librarian's desk
+  Who would read it?
+    It is for children under 6 -> school box
+    It is for children, and we have a copy -> school box
+    It is for children, and we have none -> shelf: in the children's corner
+    It is a school book -> school box
+  Do we need it?
+    It is in a language we have no shelf for -> book sale
+    We have 2 copies or more -> book sale
+    We have 1 copy, and it is always out -> shelf
+    It is a guide that is older than 5 years -> book sale
+    None of these -> shelf
+
+trace We have 1 copy, and it is always out: A cookbook with a clean cover and no name in it. The catalogue shows 9 readers in a queue for the one copy.
+
+notes:
+  Why the order: A book that makes others mouldy must leave first, and a rare one must not reach the sale.
+  In one evening: Two volunteers get through about 80 books.
+
+source: The sheet over the sorting table
+leftout: Films and records, which the music room takes

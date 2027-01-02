@@ -18,6 +18,9 @@ internal static class FigureReference
 	/// <summary>The forms of an edge, each as the lines a source has under <c>left:</c> or <c>right:</c>.</summary>
 	internal static readonly (string Form, string Says)[] EdgeForms = BuildEdgeForms();
 
+	/// <summary>The forms of a question, each as the lines a source has under <c>questions:</c>.</summary>
+	internal static readonly (string Form, string Says)[] QuestionForms = BuildQuestionForms();
+
 	/// <summary>The forms of a line under a <c>track</c>.</summary>
 	internal static readonly (string Form, string Says)[] TrackForms = BuildTrackForms();
 
@@ -79,6 +82,24 @@ internal static class FigureReference
 		leftout: Loans between branches
 		""";
 
+	/// <summary>The worked example of questions, a whole source that has no problem.</summary>
+	internal const string QuestionsExample = """
+		figure A reader brings a book back late. What does it cost?
+		role pays = ask: the reader pays
+		outcomes:
+		  nothing: The desk takes the book back.
+		    Next loan: at once
+		  fee [pays]: 1 euro for each week.
+		    Next loan: when it is paid
+		questions:
+		  Was the branch open on the last day?
+		    No, it was closed -> nothing
+		  How late is it?
+		    3 days or less -> nothing: as a courtesy
+		    More than 3 days -> fee
+		trace 3 days or less: Due on Friday, and back on Monday.
+		""";
+
 	public static string Text { get; } = Build();
 
 	private static (string Form, string Says)[] BuildBlockForms() =>
@@ -108,6 +129,11 @@ internal static class FigureReference
 		("fail join -> c: text\n  a: its own text\n  b: its own text\n  -> d: text", "Edges of one meaning in one line. The kind and the line's text may be\nleft out. '->' leaves the line for another block"),
 	];
 
+	private static (string Form, string Says)[] BuildQuestionForms() =>
+	[
+		("What is asked?\n  answer -> outcome: text", "Asked from the top, and the first answer that fits decides.\nIt leads to one outcome. The text may be left out"),
+	];
+
 	private static (string Form, string Says)[] BuildTrackForms() =>
 	[
 		("stage [role, mark]: What happens.", "A stage it has, in the order of 'stages:'. Rows and notes as in a block"),
@@ -123,9 +149,10 @@ internal static class FigureReference
 			figure: the .figure format on one page
 
 			Write a figure to explain how something goes from a start to an end when one way is the usual one and other things
-			happen off it, as in a life cycle, or to compare processes stage by stage. Otherwise write a Mermaid type:
-			stateDiagram-v2 for what goes round between its states and never ends, such as a lock, sequenceDiagram for messages,
-			erDiagram for tables, gantt for dates, and flowchart for which case leads where or for a system's parts.
+			happen off it, as in a life cycle: that is a path. Write one too for which case leads where: those are questions
+			over their outcomes. And write one to compare processes stage by stage: those are tracks. Otherwise write a Mermaid
+			type: stateDiagram-v2 for what goes round between its states and never ends, such as a lock, sequenceDiagram for
+			messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts.
 
 			Write what things mean, with no colour, size, position or route. STM places and draws them.
 			'stm figure --check life.figure' prints each problem and what to write.
@@ -141,14 +168,15 @@ internal static class FigureReference
 			Everything else is indented under a part, two spaces a level, with no tab. What follows a line's first ': '
 			is text and needs no quotes. In it `code` is monospaced and **words** are bold. Headings may be left out. Define
 			only what you use. %% starts a comment line. '%% @look midnight' picks a look.
+			A figure has either path: or outcomes: with questions:, and not both. row:, left: and right: go with path:.
 			""");
 
-		MockupReference.Heading(page, "BLOCKS  under row:, path:, left: and right:");
+		MockupReference.Heading(page, "BLOCKS  under row:, path:, left:, right: and outcomes:");
 		Forms(page, BlockForms);
 		MockupReference.Lines(page, "  ", $"""
 			Every block but an end needs a sentence, of at most {FigureReader.LongestSentence} characters.
-			A name stands once in a figure. Put it in double quotes, here and in edges, when it holds a comma, a bracket, ' + ',
-			'->' or ': ', or starts with the word {string.Join(", ", FigureSyntax.LineStarts)} or a kind.
+			A name stands once in a figure. Put it in double quotes, here and where a line uses it, when it holds a comma, a
+			bracket, ' + ', '->' or ': ', or starts with the word {string.Join(", ", FigureSyntax.LineStarts)} or a kind.
 			""");
 
 		MockupReference.Heading(page, "HOPS  between two blocks of the path, or left out");
@@ -160,6 +188,13 @@ internal static class FigureReference
 		MockupReference.Lines(page, "  ", $"""
 			An edge names any block of the figure. Its text is at most {FigureReader.LongestLabel} words. Every side block needs an edge, and a
 			hop needs none.
+			""");
+
+		MockupReference.Heading(page, "QUESTIONS  under questions:");
+		Forms(page, QuestionForms);
+		MockupReference.Lines(page, "  ", """
+			The words of an answer need double quotes only when they hold ' -> ' or ': '. The rows of the outcomes are one
+			table, so give each outcome the same headings. Every outcome needs an answer that leads to it.
 			""");
 
 		MockupReference.Heading(page, "TRACKS  under each 'track', in a figure with 'stages:' and no 'path:'");
@@ -190,6 +225,8 @@ internal static class FigureReference
 
 		MockupReference.Heading(page, "EXAMPLE OF A PATH  Define your own roles and marks");
 		MockupReference.Lines(page, "", Example);
+		MockupReference.Heading(page, "EXAMPLE OF QUESTIONS");
+		MockupReference.Lines(page, "", QuestionsExample);
 		return page.ToString();
 	}
 

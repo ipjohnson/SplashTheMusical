@@ -5,8 +5,9 @@ using SplashTheMusical.Looks;
 namespace SplashTheMusical.Tests.Generation;
 
 /// <summary>
-/// Random figures with a main path, and random ones with tracks on shared stages: names that need quotes and names that do not, blocks with two names, roles and marks
-/// of the source and the ones STM knows, hops with an event, a point, both or neither, and each form of an edge.
+/// Random figures with a main path: names that need quotes and names that do not, blocks with two names, roles and marks
+/// of the source and the ones STM knows, hops with an event, a point, both or neither, and each form of an edge. Random
+/// figures with questions have the same blocks as their outcomes, and random ones with tracks have them at their stages.
 /// </summary>
 internal static class FigureGenerator
 {
@@ -66,6 +67,81 @@ internal static class FigureGenerator
 		from notes in Row.Array[0, 3]
 		from across in Gen.Bool
 		select Build([.. names.Order(StringComparer.Ordinal)], cuts, tags, blocks, events, points, edges, frame, lists, notes, across);
+
+	// The words of a question or an answer may hold anything but a double quote, which a write refuses beside an arrow or a colon.
+	private static readonly Gen<string> Words = Gen.Select(GenText.Line, Gen.Int[0, 9], (text, form) => GenText.Without(text, "\"") + form switch
+	{
+		0 => " -> x",
+		1 => ": y",
+		2 => ":",
+		3 => ", (a) [b]",
+		_ => "",
+	});
+
+	private static readonly Gen<(string Text, (string Words, int Outcome, bool Both, string? Text)[] Answers)> Question =
+		from text in Words
+		from answers in Gen.Select(Words, Gen.Int[0, 99], Gen.Bool, Text, (words, outcome, both, note) => (words, outcome, both, note)).Array[1, 4]
+		select (text, answers);
+
+	/// <summary>Figures with questions over their outcomes.</summary>
+	public static Gen<FigureDocument> Questions { get; } =
+		from names in Gen.OneOf(Names).HashSet[1, 6]
+		from tags in Tags
+		from blocks in Block.Array[names.Count]
+		from questions in Question.Array[1, 4]
+		from frame in Text.Array[5]
+		from notes in Row.Array[0, 2]
+		from traced in Gen.Int[0, 30]
+		select BuildQuestions([.. names.Order(StringComparer.Ordinal)], tags, blocks, questions, frame, notes, traced);
+
+	private static FigureDocument BuildQuestions(
+		string[] names,
+		(int Roles, FigureDefinition[] Tags) tags,
+		(bool End, bool Wait, int Role, int[] Marks, string? Sentence, FigureText[] Rows, string[] Notes, bool Code)[] blocks,
+		(string Text, (string Words, int Outcome, bool Both, string? Text)[] Answers)[] questions,
+		string?[] frame,
+		FigureText[] notes,
+		int traced)
+	{
+		var outcomes = names.Select((name, i) => Make(name, blocks[i], tags)).ToList();
+		if (outcomes.Count > 2)
+		{
+			outcomes[0].Names.AddRange(outcomes[1].Names);
+			outcomes.RemoveAt(1);
+		}
+
+		var document = new FigureDocument
+		{
+			FigureTitle = frame[0],
+			Subtitle = frame[1],
+			Roles = [.. tags.Tags[..tags.Roles]],
+			Marks = [.. tags.Tags[tags.Roles..]],
+			Notes = [.. notes],
+			Outcomes = new FigureOutcomes { Heading = frame[2], Blocks = outcomes },
+			Questions = new FigureQuestions { Heading = frame[3] },
+		};
+		var words = new List<string>();
+		foreach (var (text, answers) in questions)
+		{
+			var question = new FigureQuestion(text);
+			foreach (var answer in answers.DistinctBy(answer => answer.Words))
+			{
+				var outcome = outcomes[answer.Outcome % outcomes.Count].Names.ConvertAll(name => name.Text);
+				question.Answers.Add(new FigureAnswer(answer.Words, new FigureEnd(FigureEndKind.Block, answer.Both ? outcome : [outcome[^1]]), answer.Text));
+				words.Add(answer.Words);
+			}
+
+			document.Questions.Questions.Add(question);
+		}
+
+		// A trace names words that one answer alone has.
+		if (traced < words.Count && words.Count(other => other == words[traced]) == 1)
+		{
+			document.Trace = new FigureTrace(words[traced], frame[4]);
+		}
+
+		return document;
+	}
 
 	// A cell is refused when it holds a bar between spaces, and a backtick may start code that holds one.
 	private static readonly Gen<string> Cell = GenText.Line.Select(text => GenText.Without(text, "|`"));

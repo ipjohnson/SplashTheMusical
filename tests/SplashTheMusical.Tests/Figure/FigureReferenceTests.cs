@@ -86,7 +86,7 @@ public class FigureReferenceTests
 	}
 
 	[VerifyTest]
-	public void EachFormOfABlockAHopAndAnEdgeIsOnThePageAndParses()
+	public void EachFormOfABlockAHopAnEdgeAndAQuestionIsOnThePageAndParses()
 	{
 		var problems = new List<string>();
 		void Check(string form, string source)
@@ -108,6 +108,11 @@ public class FigureReferenceTests
 		foreach (var (form, _) in FigureReference.HopForms)
 		{
 			Check(form, "figure T\npath:\n  a: First.\n" + Indented(form) + "  b: Last.\n" + (form.Contains("(rule)", StringComparison.Ordinal) ? "left:\n  (rule) -> a\n" : ""));
+		}
+
+		foreach (var (form, _) in FigureReference.QuestionForms)
+		{
+			Check(form, "figure T\noutcomes:\n  outcome: O.\nquestions:\n" + Indented(form));
 		}
 
 		foreach (var (form, _) in FigureReference.EdgeForms)
@@ -167,7 +172,7 @@ public class FigureReferenceTests
 		var (document, problems) = FigureReaderTests.Parse(FigureReference.Example);
 
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
-		FigureReference.Text.Should().EndWith("\nEXAMPLE OF A PATH  Define your own roles and marks\n" + FigureReference.Example.ReplaceLineEndings("\n") + "\n");
+		FigureReference.Text.Should().Contain("\nEXAMPLE OF A PATH  Define your own roles and marks\n" + FigureReference.Example.ReplaceLineEndings("\n") + "\n\nEXAMPLE OF QUESTIONS\n");
 		var figure = NotNull(document);
 		figure.Path!.Blocks.Any(block => block.Names.Count > 1).Should().BeTrue();
 		figure.Path.Hops.Any(hop => hop.Point is not null).Should().BeTrue();
@@ -175,6 +180,19 @@ public class FigureReferenceTests
 		figure.Right!.Edges.OfType<FigureJoin>().Should().HaveCount(1);
 		figure.Notes.Should().NotBeEmpty();
 		figure.LeftOut.Should().NotBeEmpty();
+	}
+
+	[VerifyTest]
+	public void TheExampleOfQuestionsHasNoProblemAndUsesEveryPartOfThem()
+	{
+		var (document, problems) = FigureReaderTests.Parse(FigureReference.QuestionsExample);
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		FigureReference.Text.Should().EndWith("\nEXAMPLE OF QUESTIONS\n" + FigureReference.QuestionsExample.ReplaceLineEndings("\n") + "\n");
+		var figure = NotNull(document);
+		figure.Outcomes!.Blocks.All(block => block.Rows.Count > 0).Should().BeTrue();
+		figure.Questions!.Questions.SelectMany(question => question.Answers).Any(answer => answer.Text is not null).Should().BeTrue();
+		figure.Trace.Should().NotBeNull();
 	}
 
 	[VerifyTest]
@@ -194,13 +212,13 @@ public class FigureReferenceTests
 	}
 
 	/// <summary>
-	/// A host puts the page in every session, so it stays under about 2,000 tokens. The bound is in characters, and the
+	/// A host puts the page in every session, so it stays under about 2,400 tokens. The bound is in characters, and the
 	/// page has about four of them to a token.
 	/// </summary>
 	[VerifyTest]
 	public void ThePageIsShortAndNoWiderThanAPage()
 	{
-		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(8000);
+		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(9500);
 		FigureReference.Text.Split('\n').Where(line => line.Length > 118).Should().BeEmpty();
 	}
 
