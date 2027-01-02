@@ -1,0 +1,30 @@
+figure How an order gets its label
+subtitle: Follow the numbers. Every line that leaves the shop's frame goes to another company or to the customer.
+
+map:
+  The customer: At home, with a phone.
+    Web page: Shows the goods and takes the order.
+  The shop: One team runs it, in one data centre.
+    In front: Answers within a second.
+      Web server: Checks the basket and the prices.
+      Order service: Knows the state of every order.
+    Behind: Works while no one waits.
+      Queue: Holds work for later.
+      Label worker: Takes one job at a time.
+    Order store [store]: Every order, for ten years.
+  The bank: Another company.
+    Card service: Charges the card.
+  The carrier: Another company.
+    Label service: Makes a label for each parcel.
+
+route There: From the basket to the label
+  Web page -> Web server: The page sends the basket.
+  Web server -> Order service: The basket becomes an order.
+  Order service -> Card service: The card is charged, and the bank answers at once.
+  Order service -> Order store: The order is saved as paid.
+  Order service -> Queue: A job is added, so a slow carrier holds no one up.
+  Queue -> Label worker: The worker takes the job when it is free.
+  Label worker -> Label service: The worker asks for a label, and asks again when no answer comes.
+route Back: What the customer sees
+  Label worker -> Order store: The label's number is stored with the order.
+  Web server -> Web page: The page shows where the parcel is.

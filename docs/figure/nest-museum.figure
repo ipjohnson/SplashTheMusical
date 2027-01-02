@@ -1,0 +1,25 @@
+figure Who owns a glass, and where it stands tonight
+subtitle: Two of the four pieces belong to the museum and stand in the same case.
+
+role owner = ask: whose it is
+role place = active: where it stands
+
+nest Whose is it?
+  City [owner]: Pays for the museum and owns what it holds.
+    Glass collection [owner]: 800 pieces. The curator decides which are shown.
+      Green bowl: In the cellar since spring, because its foot is cracked.
+      Tall vase
+      Small cup
+nest Where does it stand?
+  East wing [place]: Closed on Mondays.
+    Room 4 [place]: 19 degrees, and no daylight.
+      Case by the door [place]: Locked. Two people open it together.
+        Tall vase
+        Small cup
+        Blue jug: On loan from another museum until May.
+
+blocks:
+  Tall vase: Blown in one piece.
+    Made: about 1620
+  Small cup: The oldest piece.
+    Made: about 1480

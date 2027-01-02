@@ -1,0 +1,40 @@
+figure Where a concert ticket comes from and where its money goes
+subtitle: Three ways through the same parts: buying, getting in, and the account after the show.
+
+map:
+  The visitor: Buys at home and comes to the hall.
+    Ticket page: Shows the free seats and holds two of them for ten minutes.
+    Ticket on the phone: A code that changes every minute, so a photo of it does not work.
+  The ticket company: Sells for many halls.
+    Selling: Open day and night.
+      Seat plan: Knows which seats are free, held or sold.
+      Basket: Holds the seats until the card is charged.
+      Ticket maker: Makes the code and sends it.
+    Accounts: Works after the show.
+      Sales list [store]: Every ticket with its price and its hall.
+      Monthly account: Takes the company's share and pays out the rest.
+  The card company: Charges cards.
+    Card check: Answers in two seconds.
+  The hall below The visitor: 1,800 seats and four doors.
+    Scanner at the door: Reads the code and lets one person in.
+    Guest list [store]: Works without a network for an hour.
+    Box office: Sells what is left on the evening.
+  The band's agency: Plans the tour.
+    Tour plan: Dates, halls and prices.
+    Band's account: Gets 70% of what the seats bring.
+
+route Buying: From a free seat to a ticket
+  Ticket page -> Seat plan: The page asks for two free seats.
+  Seat plan -> Basket: The seats are held for ten minutes.
+  Basket -> Card check: The card is charged.
+  Basket -> Ticket maker: A paid basket becomes two tickets.
+  Ticket maker -> Ticket on the phone: The code arrives on the phone.
+  Ticket maker -> Sales list: The sale is written down.
+route Getting in: On the evening
+  Sales list -> Guest list: The hall gets the list at noon.
+  Ticket on the phone -> Scanner at the door: The visitor shows the code.
+  Scanner at the door -> Guest list: The code is on the list and was not used.
+route The money: After the show
+  Box office -> Sales list: The evening's sales are added.
+  Sales list -> Monthly account: The month is added up.
+  Monthly account -> Band's account: The band's share is paid.

@@ -1,0 +1,27 @@
+figure What a tenant holds, and what it may use
+subtitle: A project belongs to one tenant, and it runs on machines that many tenants share.
+
+role owner = ask: whose it is
+role shared = active: used by many tenants
+
+nest What the tenant holds
+  Tenant [owner]: A company with a contract.
+    People: Sign in with the company's address.
+    Workspace [owner]: One for each department.
+      Shared files: Seen by the whole department.
+      Project
+nest What it may use
+  Region [shared]: Two buildings in one country.
+    Machine pool [shared]: 40 machines for all tenants.
+      Other tenants' projects: They never see each other.
+      Project
+
+blocks:
+  Project: One program with its data.
+    Moves to another workspace: when its owner asks
+    Moves to another pool: at night, with no stop
+  Tenant:
+    Pays: once a month
+    Ends: 30 days after the contract
+  Machine pool:
+    Each project gets: 2 machines at least
