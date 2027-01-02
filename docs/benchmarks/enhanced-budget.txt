@@ -3,23 +3,24 @@
 # the same source in the look mermaid. tests/SplashTheMusical.Benchmarks.Tests holds each case to its line under JIT
 # without dynamic PGO, and docs/render-performance.md says what it covers.
 #
-# The bytes are what the budget job's macos-latest runner measured plus 2%, because a render's pooled buffers may grow.
-# The ratio is what it measured plus 25%, because both of its times vary from run to run on a shared runner.
-er-small	36459	9.99
-er-medium	62563	9.99
-er-large	100532	0.01
-gantt-small	18695	9.99
-gantt-medium	72037	9.99
-gantt-large	261586	9.99
-git-small	36712	9.99
-git-medium	52730	9.99
-git-large	120067	9.99
-sequence-small	28030	9.99
-sequence-medium	42310	9.99
-sequence-large	91621	9.99
-user-journey-small	25052	9.99
-user-journey-medium	64554	9.99
-user-journey-large	97202	9.99
-xychart-small	35227	9.99
-xychart-medium	37651	9.99
-xychart-large	96084	9.99
+# The bytes are what the budget job's macos-latest runner measured plus 2%. They vary by less than 1% from run to run.
+# The ratio is of the fastest iterations of both looks, and its limit is twice what that runner measured and 1.50 at
+# least. It varies by more than half on a busy machine, so it stops a layout that became twice as slow and not a smaller loss.
+er-small	36475	1.50
+er-medium	62506	1.55
+er-large	100532	2.04
+gantt-small	18703	2.34
+gantt-medium	72040	3.51
+gantt-large	261995	3.18
+git-small	36431	2.46
+git-medium	52334	2.75
+git-large	119517	1.99
+sequence-small	28060	1.95
+sequence-medium	42311	1.69
+sequence-large	91756	1.90
+user-journey-small	25066	6.17
+user-journey-medium	64602	3.31
+user-journey-large	97285	2.80
+xychart-small	35255	1.50
+xychart-medium	37240	1.87
+xychart-large	93300	2.09
