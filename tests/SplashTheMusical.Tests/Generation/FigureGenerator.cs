@@ -396,13 +396,21 @@ internal static class FigureGenerator
 			last = Math.Ceiling(last / FigureTimes.Thousandth(unit)) * FigureTimes.Thousandth(unit);
 		}
 
-		document.Clock = new FigureClock(timeForm, unit, start, picks[8] == 0 ? null : last, picks[9] < 5 ? new FigureDuration(30.5, FigureTimeUnit.Minute) : null);
+		// The reader refuses a tick that stands more than MostTicks times on its clock or its panel.
+		static FigureDuration? Tick(double amount, FigureTimeUnit unit, double from, double to)
+		{
+			var tick = new FigureDuration(amount, unit);
+			return (to - from) / tick.Milliseconds <= FigureReader.MostTicks ? tick : null;
+		}
+
+		document.Clock = new FigureClock(timeForm, unit, start, picks[8] == 0 ? null : last, picks[9] < 5 ? Tick(30.5, FigureTimeUnit.Minute, start, last) : null);
 		if (picks[10] < 6)
 		{
 			document.Strip = new FigureStrip(new FigureName(names[5]), texts[14]) { Spans = [Span(0, start, start + (3 * step), false), Span(0, start + (3 * step), last, true)] };
 			var first = new FigurePanel(start, start + (4 * step), null, texts[15]);
 			var isNext = picks[10] == 0;
-			var next = new FigurePanel(start + ((isNext ? 4 : 5) * step), last, new FigureDuration(1, FigureTimeUnit.Hour), texts[16], isNext ? null : texts[17]);
+			var from = start + ((isNext ? 4 : 5) * step);
+			var next = new FigurePanel(from, last, Tick(1, FigureTimeUnit.Hour, from, last), texts[16], isNext ? null : texts[17]);
 			document.Panels = new FigurePanels { Heading = texts[18], Panels = [first, next] };
 		}
 

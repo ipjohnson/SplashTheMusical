@@ -44,6 +44,12 @@ public sealed record DiagramAnimation
 
 	/// <summary>The index in <see cref="Endings"/> of the ending a render plays, which the render's <see cref="AnimationOptions.Ending"/> chose.</summary>
 	internal int Playing { get; init; }
+
+	/// <summary>
+	/// Whether the tracks only mark the layers of a still, as <see cref="CollapseLayers"/> makes them, so a flowchart with
+	/// <c>%% @view matrix</c> is drawn as the matrix. One that plays an animation is drawn as the flowchart.
+	/// </summary>
+	internal bool MarksStill { get; init; }
 }
 
 /// <summary>

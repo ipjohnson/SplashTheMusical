@@ -404,6 +404,33 @@ internal static class AppProbe
 			"Services": 35
 
 			""",
+			// Flowchart as a matrix, with bands in bands, a cycle, labels, hollow cells and wrapped names.
+			"""
+			%% @view matrix
+			%% @subtitle What the shop's parts ask of each other
+			%% @source The code of 2027
+			flowchart LR
+			  subgraph front [What a visitor sees first]
+			    web[The page that lists every room with its free days] -->|free days| rooms
+			    subgraph desk [Desk]
+			      staff --> web
+			      staff --- rooms(Rooms)
+			    end
+			  end
+			  subgraph back [Back]
+			    mail --> queue --> store
+			    store -->|asks again| mail
+			    jobs <--> jobs
+			  end
+			  rooms --> mail
+			  web & staff & rooms & mail & queue & store & jobs --> common
+			  audit --> back
+			  audit ~~~ jobs
+			  common --o x1 --> x2 --> x3 --> x1
+			  classDef hot fill:#f96,stroke:#333
+			  class web hot
+
+			""",
 			// C4.
 			"""
 			C4Context

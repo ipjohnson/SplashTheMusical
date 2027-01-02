@@ -28,7 +28,7 @@ Pick before you write. Find the question your reader asks:
 | Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `flowchart` |
 | What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` |
 | What sits inside what, in one tree? | A folder. A topic with its parts | `treeView-beta` or `mindmap` |
-| What depends on what, with no usual way to point out? | The packages of a repository | `flowchart` |
+| What depends on what, with no usual way to point out? | The packages of a repository | `flowchart`. With too many edges to follow, `flowchart` with `%% @view matrix` |
 | How did a number change, and what caused it? | The response time of a year | `xychart-beta` |
 | How is a whole shared out? | What fills a disk | `treemap-beta` with `%% @view bars` to compare sizes, or `pie` |
 | How did a person feel at each step, and what would help? | A first week with a product | `journey` |
