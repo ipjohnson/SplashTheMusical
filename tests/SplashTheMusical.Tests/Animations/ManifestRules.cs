@@ -15,7 +15,7 @@ internal static class ManifestRules
 	private static readonly string[] Roles = ["ok", "fail", "warn", "info"];
 	private static readonly string[] TopRequired = ["version", "viewBox", "fontFamily", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"];
 	private static readonly string[] Step = ["begin", "end", "label", "from", "to"];
-	private static readonly string[] Layer = ["id", "index", "svg", "svgText", "path", "fill", "stroke", "strokeWidth", "dash", "center"];
+	private static readonly string[] Layer = ["id", "index", "svg", "svgText", "path", "fill", "stroke", "strokeWidth", "dash", "center", "fixed"];
 	private static readonly string[] Travel = ["layer", "property", "begin", "dur", "ease", "reverse", "dot", "highlight"];
 
 	/// <summary>Each rule <paramref name="manifest"/> breaks, with its place.</summary>
@@ -226,12 +226,17 @@ internal static class ManifestRules
 	}
 
 	// The view's keys: the first at 0 without an ease, each later one with one, in time order, each [x, y, scale] with a
-	// scale above 0.
+	// scale above 0. Its box, when it has one, is as the view box.
 	private static void CheckView(JsonElement view, double? duration, List<string> problems)
 	{
-		if (!Object(view, "$.view", ["keys"], ["keys"], problems))
+		if (!Object(view, "$.view", ["keys", "box"], ["keys"], problems))
 		{
 			return;
+		}
+
+		if (view.TryGetProperty("box", out var box) && Numbers(box, "$.view.box", 4, problems) && (box[2].GetDouble() < 0 || box[3].GetDouble() < 0))
+		{
+			problems.Add("$.view.box has a negative size");
 		}
 
 		var keys = view.GetProperty("keys");
@@ -385,6 +390,14 @@ internal static class ManifestRules
 		if (layer.TryGetProperty("dash", out var dash))
 		{
 			Dash(dash, place + ".dash", problems);
+		}
+
+		if (layer.TryGetProperty("fixed", out var isFixed))
+		{
+			if (isFixed.ValueKind != JsonValueKind.True)
+			{
+				problems.Add($"{place}.fixed is not true");
+			}
 		}
 
 		if (layer.TryGetProperty("center", out var center))

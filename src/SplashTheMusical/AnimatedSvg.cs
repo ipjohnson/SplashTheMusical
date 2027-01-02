@@ -182,4 +182,10 @@ public sealed record AnimatedLayer(string Id, string FileName, string Svg)
 	/// <c>null</c> when no track scales the element or the layer is not the one the manifest gives its centre on.
 	/// </summary>
 	public AnimationBox? Box { get; init; }
+
+	/// <summary>
+	/// Whether the layer stays where it is when a close focus moves the view, as the title, the notes and the sources
+	/// around a picture do. Only a diagram whose view moves has such a layer.
+	/// </summary>
+	public bool Fixed { get; init; }
 }

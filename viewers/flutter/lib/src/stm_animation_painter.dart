@@ -10,11 +10,14 @@ import 'stm_drawing.dart';
 
 /// The pictures of an animation's base and layers, decoded once, and the shape of each layer a track redraws.
 final class StmAnimationPictures {
-  StmAnimationPictures._(this.base, this.layers, this.shapes);
+  StmAnimationPictures._(this.base, this.layers, this.shapes, this.fixed);
 
   final PictureInfo base;
   final List<PictureInfo> layers;
   final List<StmShapePictures?> shapes;
+
+  /// Whether each layer stays where it is when the view moves, as the frame around a picture does.
+  final List<bool> fixed;
 
   static Future<StmAnimationPictures> load(StmAnimation animation) async {
     final animated = animation.animated;
@@ -37,7 +40,7 @@ final class StmAnimationPictures {
       }
       rethrow;
     }
-    return StmAnimationPictures._(base, layers, shapes);
+    return StmAnimationPictures._(base, layers, shapes, [for (final layer in animated.layers) layer.fixed_]);
   }
 
   void dispose() {
@@ -115,15 +118,13 @@ final class StmAnimationPainter extends CustomPainter {
       canvas.drawPicture(still.picture);
       return;
     }
-    canvas.save();
     final view = state.view;
+    canvas.save();
     if (view != null) {
-      _inRoot(canvas, () {
-        canvas.translate(view.x, view.y);
-        canvas.scale(view.scale);
-      });
+      _moveView(canvas, view);
     }
     canvas.drawPicture(pictures.base.picture);
+    canvas.restore();
     final layers = pictures.layers;
     for (var i = 0; i < layers.length; i++) {
       final layer = state.layers[i];
@@ -131,6 +132,9 @@ final class StmAnimationPainter extends CustomPainter {
         continue;
       }
       canvas.save();
+      if (view != null && !pictures.fixed[i]) {
+        _moveView(canvas, view);
+      }
       final transform = layer.transform;
       if (transform != null) {
         _inRoot(canvas, () => canvas.transform(_matrix(transform)));
@@ -160,7 +164,18 @@ final class StmAnimationPainter extends CustomPainter {
       }
       canvas.restore();
     }
-    canvas.restore();
+  }
+
+  /// Moves what is drawn next as [view] does, cut off at the edge of its box.
+  void _moveView(Canvas canvas, AnimationView view) {
+    _inRoot(canvas, () {
+      final box = view.box;
+      if (box != null) {
+        canvas.clipRect(Rect.fromLTWH(box.x, box.y, box.width, box.height));
+      }
+      canvas.translate(view.x, view.y);
+      canvas.scale(view.scale);
+    });
   }
 
   /// Runs [apply] on the canvas in the root's coordinates, whose viewBox corner the pictures draw at the origin.

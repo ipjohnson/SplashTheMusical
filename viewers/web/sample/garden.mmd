@@ -1,0 +1,21 @@
+---
+animation:
+  steps:
+    - label: The basket goes to the gate
+      travel: beds -> gate
+    - label: The gate weighs it
+      focus: { at: gate, close: true }
+    - label: It goes to the store
+      focus: all
+      travel: gate -> shelf
+---
+%% @title What the garden gave
+%% @subtitle Every basket is weighed at the gate.
+%% @note Weights: Each basket was weighed twice.
+%% @source The garden book
+flowchart LR
+  beds[Beds] --> gate[Gate]
+  subgraph store [Store]
+    shelf[Shelf] --> kitchen[Kitchen]
+  end
+  gate --> shelf
