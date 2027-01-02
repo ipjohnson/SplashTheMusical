@@ -105,6 +105,37 @@ public class ClassMarkAnimationTests
 		shown.GroupBy(n => n).Count(g => g.Count() == 2).Should().Be(1);
 	}
 
+	/// <summary>The sign of a <c>mark</c> stands at the corner where the number stands without it.</summary>
+	[VerifyTest]
+	[Row("mark: { Order: ok }")]
+	[Row("badge: { at: Order, text: a badge that is as wide as its class, as: ok }")]
+	[Row("count: { at: Order, from: 1, to: 9, unit: loaves }")]
+	[Row("fill: { at: Order, value: 2/4 }")]
+	[Row("fill: { at: Loaf, value: 30/40 }")]
+	[Row("cut: Order -> Loaf")]
+	[Row("scale: { Order: 3 }")]
+	public void ANumberKeepsOffTheSignsOfTheAnimation(string action)
+	{
+		var svg = Mermaid.Default.RenderSvg($"---\nanimation:\n  steps:\n    - {action}\n---\n{Bakery}", Attributes);
+		var picture = new MarkedPicture(svg);
+		var signs = picture.Signs();
+
+		picture.Problems(5).Should().BeEmpty();
+		signs.Should().NotBeEmpty();
+		foreach (var (number, box) in picture.Marks)
+		{
+			signs.Where(s => s.Meets(box)).Should().BeEmpty($"mark {number} in {action}");
+		}
+	}
+
+	[VerifyTest]
+	public void TheManifestNamesAMarksLayerAsItsPart()
+	{
+		using var manifest = System.Text.Json.JsonDocument.Parse(Animate("animation: build").Manifest);
+
+		manifest.RootElement.GetProperty("names").GetProperty("Order~marks").GetString().Should().Be("Order");
+	}
+
 	[VerifyTest]
 	public void TheStylesheetFadesTheGroupOfEachMark()
 	{

@@ -14,6 +14,16 @@ flowchart LR
   C --> D
 ''';
 
+/// The grouped flowchart playing in the title, the note and the source of its comments.
+const _framed = '''
+---
+animation: build
+---
+%% @title What the garden gave
+%% @note Weights: Each basket was weighed.
+%% @source The garden book
+$_grouped''';
+
 /// A flowchart of 100 nodes in 8 groups of 12 and 4 outside, for the budget of docs/viewers.md.
 String _large() {
   final lines = ['flowchart LR', '  start --> g0n0'];
@@ -107,6 +117,39 @@ void main() {
     final plain = await _pump(tester, renderer, _grouped, collapsible: false);
     expect(plain.groups, isEmpty);
     expect(plain.toggleGroup('S'), isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a diagram that plays in its frame finds its nodes under a tap, and its group closes and opens', (
+    tester,
+  ) async {
+    String? tapped;
+    final controller = await _pump(tester, renderer, _framed, onTap: (id) => tapped = id);
+    controller.pause();
+    final viewBox = controller.drawing!.viewBox;
+    for (final id in ['A', 'B', 'C', 'D']) {
+      final bounds = controller.drawing!.parts!.parts[id]!.bounds;
+      final point = controller.camera.value.toScreen(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      // The frame's title stands over the picture, so every node is under it.
+      expect(bounds.y, greaterThan(viewBox.y + 40));
+      await tester.tapAt(Offset(point.x, point.y));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tapped, contains('flowchart-$id-'));
+    }
+
+    for (final closed in [
+      ['S'],
+      <String>[],
+    ]) {
+      final before = controller.drawing;
+      await tester.tapAt(_title(controller, 'S'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await waitForDrawing(tester, controller, before);
+      await waitForMotion(tester, controller);
+      expect(controller.closedGroups.value, closed);
+      expect(controller.drawing!.svg, contains('What the garden gave'));
+    }
+    controller.pause();
     await tester.pumpWidget(const SizedBox());
   });
 

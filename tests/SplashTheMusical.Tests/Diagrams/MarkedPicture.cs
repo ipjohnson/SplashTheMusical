@@ -121,6 +121,31 @@ public sealed class MarkedPicture
 		return problems;
 	}
 
+	/// <summary>
+	/// The boxes of the discs, the pills and the slots that an animation's states draw at the parts. The copies behind a
+	/// scaled part are shapes that a mark may lie on.
+	/// </summary>
+	public List<Box> Signs()
+	{
+		var signs = new List<Box>();
+		foreach (var state in Root.Descendants().Where(e => Class(e).StartsWith("stm-state stm-state-", StringComparison.Ordinal)))
+		{
+			foreach (var circle in state.Descendants().Where(e => e.Name.LocalName == "circle"))
+			{
+				var (x, y) = Move(circle);
+				var radius = Number(circle, "r");
+				signs.Add(new Box("", "", x - radius, y - radius, x + radius, y + radius));
+			}
+
+			if (Class(state) is not ("stm-state stm-state-mark" or "stm-state stm-state-replica"))
+			{
+				signs.AddRange(state.Descendants().Where(e => e.Name.LocalName == "rect").Select(rect => At(rect, rect)));
+			}
+		}
+
+		return signs;
+	}
+
 	private static string Class(XElement element) => (string?)element.Attribute("class") ?? "";
 
 	/// <summary>The box of a <c>rect</c>, moved by the transforms of <paramref name="from"/> and what it is in.</summary>

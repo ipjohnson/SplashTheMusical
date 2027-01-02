@@ -86,7 +86,7 @@ public class FramedDiagramTests
 			foreach (var name in cases.Where((c, i) => i % Math.Max(1, cases.Length / CasesPerFolder) == 0 || c == PegCase))
 			{
 				var source = WithoutAnnotations(CorpusComparison.Source(CorpusCheck.CorpusRoot, name));
-				if (!host.TryParse(source, out var parsed, out _) || !IsFramed(NotNull(parsed).DiagramType) || host.Plays(parsed!, null))
+				if (!host.TryParse(source, out var parsed, out _) || !IsFramed(NotNull(parsed).DiagramType))
 				{
 					continue;
 				}
@@ -163,7 +163,7 @@ public class FramedDiagramTests
 			var cases = folder.ToArray();
 			foreach (var name in cases.Where((_, i) => all || i % Math.Max(1, cases.Length / CasesPerFolder) == 0))
 			{
-				if (host.TryParse(CorpusComparison.Source(CorpusCheck.CorpusRoot, name), out var parsed, out _) && (all || IsFramed(NotNull(parsed).DiagramType)) && !host.Plays(NotNull(parsed), null))
+				if (host.TryParse(CorpusComparison.Source(CorpusCheck.CorpusRoot, name), out var parsed, out _) && (all || IsFramed(NotNull(parsed).DiagramType)))
 				{
 					Compare(name, parsed!);
 				}

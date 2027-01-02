@@ -11,6 +11,7 @@ public sealed record AnimatedLayer : IEquatable<AnimatedLayer>
   public AnimatedLayer(string Id, string FileName, string Svg)
   public AnimatedShape? Shape { get; init; }
   public AnimationBox? Box { get; init; }
+  public bool Fixed { get; init; }
   public string FileName { get; init; }
   public string Id { get; init; }
   public string Svg { get; init; }
@@ -95,6 +96,7 @@ public sealed record AnimationShapePaint : IEquatable<AnimationShapePaint>
   public string? Fill { get; init; }
   public string? Stroke { get; init; }
 public sealed record AnimationView : IEquatable<AnimationView>
+  public AnimationBox? Box { get; init; }
   public AnimationView(double X, double Y, double Scale)
   public double Scale { get; init; }
   public double X { get; init; }
@@ -1930,6 +1932,7 @@ public sealed class ClassCssClass : ClassStatement
   public string Ids { get; }
 public sealed class ClassDefinition : ClassStatement
   public ClassDefinition(string name)
+  public List<ClassMemberAnnotations>? MemberAnnotations { get; set; }
   public List<string>? Members { get; set; }
   public string Name { get; }
   public string? Annotation { get; set; }
@@ -1960,6 +1963,10 @@ public sealed class ClassLayout : DiagramLayout
 public enum ClassLineStyle : int
   Dotted = 1
   Solid = 0
+public sealed class ClassMemberAnnotations
+  public ClassMemberAnnotations(int index, IReadOnlyList<MermaidAnnotation> annotations)
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; }
+  public int Index { get; }
 public sealed class ClassMemberStatement : ClassStatement
   public ClassMemberStatement(string className)
   public string ClassName { get; }
@@ -2002,6 +2009,7 @@ public enum ClassRelationEnd : int
   None = 0
 public abstract class ClassStatement
   protected ClassStatement()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
 public sealed class ClassStyle : ClassStatement
   public ClassStyle(string id, List<string> styles)
   public List<string> Styles { get; }

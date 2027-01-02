@@ -236,7 +236,10 @@ export function playCollapse(before: DrawnParts, after: DrawnParts, svg: SVGSVGE
 		const d = edge.element.getAttribute('d') ?? '';
 		const oldD = old?.element.getAttribute('d') ?? '';
 		if (old !== undefined && commands(d) === commands(oldD)) {
-			motions.animate(edge.element, [{ d: `path("${oldD}")`, translate: `${shiftX}px ${shiftY}px` }, { d: `path("${d}")`, translate: '0px 0px' }], 0, duration);
+			// The path data is in the coordinates of the line's parent, which a frame around the picture may move.
+			const x = shiftX + old.parent.e - edge.parent.e;
+			const y = shiftY + old.parent.f - edge.parent.f;
+			motions.animate(edge.element, [{ d: `path("${oldD}")`, translate: `${x}px ${y}px` }, { d: `path("${d}")`, translate: '0px 0px' }], 0, duration);
 		} else {
 			motions.animate(edge.element, [{ opacity: 0 }, { opacity: 1 }], CollapseTransition.LateBegin, duration);
 			if (old !== undefined) {

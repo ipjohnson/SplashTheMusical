@@ -61,8 +61,12 @@ internal sealed class PartMarks
 	/// <summary>The box of every mark, in the coordinates of the module's picture, or <see cref="ShapeBounds.None"/>.</summary>
 	public ShapeBounds Bounds { get; private set; } = ShapeBounds.None;
 
+	/// <summary>The box of the marks of each part, in the coordinates of the module's picture.</summary>
+	public IReadOnlyList<ShapeBounds> Boxes { get; private set; } = [];
+
 	/// <summary>The marks of <paramref name="notes"/> on <paramref name="layout"/>.</summary>
-	public static PartMarks Of(IReadOnlyList<PartNote> notes, DiagramModuleBase module, DiagramLayout layout, DiagramRenderContext context)
+	/// <param name="signs">The boxes of what an animation draws at the parts, which a mark keeps off as it keeps off a text.</param>
+	public static PartMarks Of(IReadOnlyList<PartNote> notes, DiagramModuleBase module, DiagramLayout layout, DiagramRenderContext context, IReadOnlyList<ShapeBounds>? signs = null)
 	{
 		ArgumentNullException.ThrowIfNull(notes);
 		ArgumentNullException.ThrowIfNull(module);
@@ -92,7 +96,9 @@ internal sealed class PartMarks
 		var marks = new PartMarks(parts, unplaced, context);
 		if (parts.Count > 0)
 		{
-			marks.Place(module.MarkSurroundings(layout, context), context.Checkpoint);
+			var around = module.MarkSurroundings(layout, context);
+			around.Texts.AddRange(signs ?? []);
+			marks.Place(around, context.Checkpoint);
 		}
 
 		return marks;
@@ -222,6 +228,8 @@ internal sealed class PartMarks
 			placed.Add(best);
 			Bounds = Bounds.Union(best);
 		}
+
+		Boxes = placed;
 	}
 
 	private static void AddNear(List<ShapeBounds> near, ShapeBounds box, ShapeBounds reach)

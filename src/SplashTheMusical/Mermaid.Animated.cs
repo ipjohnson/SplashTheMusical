@@ -135,7 +135,7 @@ public sealed partial class Mermaid
 		}
 
 		checkpoint.Check();
-		var layered = new LayeredDocument(bytes, capture.Recording!, capture.FontFamily!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, plays, capture.States, capture.Messages, capture.Attention?.View);
+		var layered = new LayeredDocument(bytes, capture.Recording!, capture.FontFamily!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document, capture.Followers), checkpoint, plays, capture.States, capture.Messages, capture.Attention?.View, capture.Framed);
 		var @base = layered.PartSvg(layered.Parts[0]);
 		long total = @base.Length;
 		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);
@@ -146,7 +146,7 @@ public sealed partial class Mermaid
 			var svg = layered.PartSvg(part);
 			total += svg.Length;
 			ResourceGuard.OutputLength(total, limits);
-			layers.Add(new AnimatedLayer(part.Id, part.FileName, svg) { Shape = layered.Shape(part), Box = layered.Box(part) });
+			layers.Add(new AnimatedLayer(part.Id, part.FileName, svg) { Shape = layered.Shape(part), Box = layered.Box(part), Fixed = part.Fixed });
 		}
 
 		return (still, layered, @base, layers, total);
@@ -227,6 +227,12 @@ public sealed partial class Mermaid
 
 		/// <summary>The placed callouts, groups and reasons and the view of a close focus, or <c>null</c> when it draws none.</summary>
 		public AttentionDrawing? Attention { get; set; }
+
+		/// <summary>The frame around the picture, or <c>null</c>.</summary>
+		public FramedPicture? Framed { get; set; }
+
+		/// <summary>The followers that hold the numbered marks of the notes, or <c>null</c>.</summary>
+		public IReadOnlyList<ScopeFollower>? Followers { get; set; }
 
 		public LayerRecording? Recording { get; set; }
 

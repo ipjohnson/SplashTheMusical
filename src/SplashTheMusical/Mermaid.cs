@@ -530,16 +530,6 @@ public sealed partial class Mermaid : IMermaid
 	}
 
 	/// <summary>
-	/// Whether a render of <paramref name="document"/> plays its animation block or the edge animations of mermaid.js's own
-	/// syntax. It is then drawn without the frame of its annotations, and its type draws its own title.
-	/// </summary>
-	internal bool Plays(MermaidDocument document, RenderOptions? options) =>
-		Plays(ModuleFor(document), document, document.Animation, options?.Animation ?? _options.Animation);
-
-	private static bool Plays(IDiagramModule module, MermaidDocument document, DiagramAnimation? animation, AnimationOptions options) =>
-		options.Enabled && ((animation is not null && (animation.Steps.Count > 0 || animation.Tracks.Count > 0)) || (module is DiagramModuleBase edges && edges.MayAnimateEdges(document)));
-
-	/// <summary>
 	/// Draws the root <c>svg</c> as mermaid.js's <c>render</c> builds it: the size the module's layout gives, the
 	/// accessibility title and description, the stylesheet, an empty group, then the module's drawing.
 	/// </summary>
@@ -594,19 +584,11 @@ public sealed partial class Mermaid : IMermaid
 			Level = Levels.LevelChoice.Of(options),
 			Played = animationOptions.Enabled && module is DiagramModuleBase { Animated: true, LaysOutPlayed: true } ? capture?.Source ?? chosen : null,
 		};
-		var still = chosen is { MarksStill: true } || !Plays(module, document, chosen, animationOptions);
-		var frame = still ? FramedPicture.FrameOf(document, module, context) : null;
-		var notes = still ? FramedPicture.NotesOf(document, module, context) : [];
+		var frame = FramedPicture.FrameOf(document, module, context);
 		context.TitleInFrame = !string.IsNullOrWhiteSpace(frame?.Title);
+		var notes = FramedPicture.NotesOf(document, module, context);
 		var layout = module.LayoutDocument(document, context);
 		checkpoint.Check();
-		var marks = notes.Count == 0 ? null : PartMarks.Of(notes, (DiagramModuleBase)module, layout, context);
-		if (marks is not null)
-		{
-			frame = FramedPicture.FrameOf(document, module, context, marks);
-		}
-
-		var framed = frame is null ? null : new FramedPicture(frame, layout, context, marks);
 
 		var svgOutput = options?.Output ?? _options.Output;
 		if (capture is not null && !svgOutput.PresentationAttributes)
@@ -627,6 +609,15 @@ public sealed partial class Mermaid : IMermaid
 		var model = animationOptions.Enabled && animated is not null ? played : null;
 		var plays = capture is null ? !svgOutput.PresentationAttributes && model is not null : capture.Model is not null && animated is not null;
 		var states = model is not null && AnimationStates.HasStates(model) ? AnimationStates.Lower(model, ScopeOf(module, document)) : null;
+		var signs = notes.Count == 0 || states is null || animated is null
+			? null
+			: StateDrawing.Signs(states, element => animated.Place(layout, element), text => StateDrawing.PillWidth(text, _textMeasurer, FontFamily(config)));
+		var marks = notes.Count == 0 ? null : PartMarks.Of(notes, (DiagramModuleBase)module, layout, context, signs);
+		if (marks is not null)
+		{
+			frame = FramedPicture.FrameOf(document, module, context, marks);
+		}
+
 		var lowered = states?.Lowered ?? model;
 		if (lowered is not null && animated is not null)
 		{
@@ -656,6 +647,7 @@ public sealed partial class Mermaid : IMermaid
 			capture.Animation = capture.Model is null ? null : animated is null ? capture.Model : lowered;
 			capture.States = capture.Model is null ? null : states;
 			capture.Messages = messages;
+			capture.Followers = followers;
 			capture.FontFamily = svgOutput.FontFamily;
 			layers = capture.Recording = Record(capture.Animation, scratch.Output);
 		}
@@ -668,7 +660,7 @@ public sealed partial class Mermaid : IMermaid
 		var roles = states is not null || messages is not null ? AnimationRoles.From(config.ThemeVariables, look.Look) : null;
 		var room = states is null ? default : StatesRoom(states, animated, layout, config);
 		var attention = states is not null && roles is not null && animated is not null && layout.ViewBox is { } diagram && AttentionDrawing.Draws(states)
-			? new AttentionDrawing(states, ScopeOf(module, document), element => animated.Place(layout, element), diagram, roles, _textMeasurer, FontFamily(config), all, animated.Texts(layout, context), room)
+			? new AttentionDrawing(states, ScopeOf(module, document), element => animated.Place(layout, element), diagram, roles, _textMeasurer, FontFamily(config), all, marks is null ? animated.Texts(layout, context) : [.. animated.Texts(layout, context), .. marks.Boxes], room)
 			: null;
 		var animation = svg.WritesAnimation && lowered is not null
 			? AnimationStylesheet.Build(lowered, ScopeOf(module, document, followers), Target, id, animationOptions.Autoplay, states, messages, attention?.View)
@@ -702,16 +694,30 @@ public sealed partial class Mermaid : IMermaid
 		{
 			margin = (margin.Top, margin.Right, Math.Max(margin.Bottom, messages.Below), margin.Left);
 		}
+
+		// The frame stands around the picture and the overlays beside it, so none of them covers its words.
+		FramedPicture? framed = null;
+		if (frame is not null)
+		{
+			framed = new FramedPicture(frame, layout, margin, context, marks);
+			margin = default;
+		}
+
+		if (capture is not null)
+		{
+			capture.Framed = framed;
+		}
+
 		var own = MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules);
 		WriteStart(svg, document, framed?.Root ?? layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation, margin);
 		checkpoint.Check();
-		var view = AnimationStylesheet.StartGroup(svg, animation?.ViewClass);
 		framed?.StartPicture(svg);
+		var view = AnimationStylesheet.StartGroup(svg, animation?.ViewClass);
 		module.RenderDocument(document, layout, svg, context);
-		framed?.WriteMarks(svg, animation);
-		framed?.EndPicture(svg);
+		marks?.Write(svg, animation);
 		attention?.Write(svg);
 		AnimationStylesheet.EndGroup(svg, view);
+		framed?.EndPicture(svg);
 		checkpoint.Check();
 		svg.EndElement();
 		if (!svg.IsComplete)

@@ -13,7 +13,10 @@ public sealed class AnimationFrame
 		Layers = layers;
 	}
 
-	/// <summary>The transform of the whole diagram a close focus moves, or <c>null</c> when the view is at rest.</summary>
+	/// <summary>
+	/// The transform a close focus gives the base and every layer but the <see cref="AnimatedLayer.Fixed"/> ones, or
+	/// <c>null</c> when the view is at rest.
+	/// </summary>
 	public AnimationView? View { get; }
 
 	/// <summary>The state of each layer of <see cref="AnimatedSvg.Layers"/>, by its index.</summary>
@@ -21,7 +24,14 @@ public sealed class AnimationFrame
 }
 
 /// <summary>The view's transform: a point <c>p</c> of the diagram is drawn at <c>(X, Y) + Scale · p</c>.</summary>
-public sealed record AnimationView(double X, double Y, double Scale);
+public sealed record AnimationView(double X, double Y, double Scale)
+{
+	/// <summary>
+	/// The part of the root's view box the moved layers are drawn in, which cuts them off at its edge, or <c>null</c> for
+	/// all of it. A diagram with a title, notes or sources around its picture has one, the picture's.
+	/// </summary>
+	public AnimationBox? Box { get; init; }
+}
 
 /// <summary>
 /// A 2D affine transform. The point <c>(x, y)</c> goes to <c>(A·x + C·y + E, B·x + D·y + F)</c>, as an SVG

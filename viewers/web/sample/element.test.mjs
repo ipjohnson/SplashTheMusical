@@ -34,6 +34,7 @@ const requestFlowCase = 'tests/SplashTheMusical.Tests/Fixtures/Animation/request
 const endingsCase = 'site/public/animation/flowchart-endings.mmd';
 const statesCase = 'corpus/mockup/states.mockup';
 const shopCase = 'viewers/web/sample/shop.mmd';
+const gardenCase = 'viewers/web/sample/garden.mmd';
 const largeCase = 'collapse: 104 nodes in 8 groups';
 const plansCase = 'corpus/openapi/plans.yaml';
 const longListsCase = 'corpus/openapi/long-lists.yaml';
@@ -982,6 +983,53 @@ test('a click on a group title opens the group in place, and a second click clos
 	assert.ok(Math.abs(back.x - before.x) <= 1 && Math.abs(back.y - before.y) <= 1, `the title went from ${JSON.stringify(before)} to ${JSON.stringify(back)}`);
 	const restored = (await state(diagram)).camera;
 	assert.ok(Math.abs(restored.scale - camera.scale) < 1e-9, `the scale went from ${camera.scale} to ${restored.scale}`);
+});
+
+test('a diagram that plays in the title and the notes of its comments finds the same elements, keeps its title still and closes a group', async () => {
+	const diagram = await element(gardenCase);
+	await diagram.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+	const walked = await diagram.evaluate((e) => {
+		const c = e.controller;
+		const drawn = e.shadowRoot.querySelector('.canvas > g > svg > svg');
+		const host = e.getBoundingClientRect();
+		const middle = (element) => {
+			const box = element.getBoundingClientRect();
+			return { x: box.left + box.width / 2 - host.left, y: box.top + box.height / 2 - host.top };
+		};
+		const title = [...drawn.querySelectorAll('.stm-frame text')].find((text) => text.textContent === 'What the garden gave');
+		const node = (id) => drawn.querySelector(`g.node[data-id="${id}"]`);
+		const at = () => ({ title: middle(title), opacity: Number(getComputedStyle(title).opacity), gate: middle(node('gate')), width: node('gate').getBoundingClientRect().width });
+		c.pause();
+		const steps = c.steps.map((_, i) => {
+			c.goToStep(i);
+			return at();
+		});
+		return { steps, found: ['beds', 'gate', 'shelf', 'kitchen'].map((id) => [node(id).id, c.idAt(middle(node(id)))]) };
+	});
+	assert.equal(walked.steps.length, 3);
+	for (const step of walked.steps) {
+		assert.ok(Math.abs(step.title.x - walked.steps[0].title.x) < 0.01 && Math.abs(step.title.y - walked.steps[0].title.y) < 0.01, `the title moved: ${JSON.stringify(walked.steps)}`);
+		assert.equal(step.opacity, 1);
+	}
+	assert.ok(walked.steps[1].width > walked.steps[0].width * 1.1, `the close focus draws the gate larger: ${JSON.stringify(walked.steps)}`);
+	for (const [id, found] of walked.found) {
+		assert.equal(found, id);
+	}
+
+	const title = () =>
+		diagram.evaluate((e) => {
+			const box = e.shadowRoot.querySelector('[data-stm-group="store"]').getBoundingClientRect();
+			return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+		});
+	for (const closed of [['store'], []]) {
+		const next = await groupsChange(diagram);
+		const at = await title();
+		await page.mouse.click(at.x, at.y);
+		assert.deepEqual((await next()).closed, closed);
+		await atRest(diagram);
+		const words = await diagram.evaluate((e) => [...e.shadowRoot.querySelectorAll('.stm-frame text')].map((text) => text.textContent));
+		assert.ok(words.includes('What the garden gave') && words.includes('Source: The garden book'), `the frame says ${JSON.stringify(words)}`);
+	}
 });
 
 test("a click in an open group's frame away from its nodes closes it, and a click on a node inside it does not", async () => {

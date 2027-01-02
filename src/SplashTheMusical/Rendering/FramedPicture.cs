@@ -1,3 +1,4 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams;
 
 namespace SplashTheMusical.Rendering;
@@ -16,28 +17,29 @@ internal sealed class FramedPicture
 	private const double MarkRoom = 1;
 
 	private readonly FrameLayout _frame;
-	private readonly PartMarks? _marks;
 	private readonly SvgViewBox _picture;
 	private readonly string _clipId;
 	private readonly double _moveX;
 	private readonly double _moveY;
 
-	/// <summary>Places <paramref name="frame"/> around the picture of <paramref name="layout"/>, which grows for a mark that reaches past it.</summary>
-	/// <param name="marks">The marks whose texts are in the frame, or <c>null</c>.</param>
-	public FramedPicture(DiagramFrame frame, DiagramLayout layout, DiagramRenderContext context, PartMarks? marks = null)
+	/// <summary>Places <paramref name="frame"/> around the picture of <paramref name="layout"/>.</summary>
+	/// <param name="margin">How far the picture grows past the layout's view box, for the overlays of the animation's actions.</param>
+	/// <param name="marks">The marks whose texts are in the frame, or <c>null</c>. The picture grows for one that reaches past it.</param>
+	public FramedPicture(DiagramFrame frame, DiagramLayout layout, (double Top, double Right, double Bottom, double Left) margin, DiagramRenderContext context, PartMarks? marks = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 
 		// A layout without a view box, as an info diagram's, draws from the origin.
 		var picture = layout.ViewBox ?? new SvgViewBox(0, 0, layout.Width, layout.Height ?? DefaultHeight);
+		var (top, right, bottom, left) = margin;
+		picture = new SvgViewBox(picture.X - left, picture.Y - top, picture.Width + left + right, picture.Height + top + bottom);
 		if (marks is { Bounds: { IsEmpty: false } reach })
 		{
-			var (left, top) = (Math.Min(picture.X, Math.Floor(reach.MinX - MarkRoom)), Math.Min(picture.Y, Math.Floor(reach.MinY - MarkRoom)));
-			var (right, bottom) = (Math.Max(picture.X + picture.Width, Math.Ceiling(reach.MaxX + MarkRoom)), Math.Max(picture.Y + picture.Height, Math.Ceiling(reach.MaxY + MarkRoom)));
+			(left, top) = (Math.Min(picture.X, Math.Floor(reach.MinX - MarkRoom)), Math.Min(picture.Y, Math.Floor(reach.MinY - MarkRoom)));
+			(right, bottom) = (Math.Max(picture.X + picture.Width, Math.Ceiling(reach.MaxX + MarkRoom)), Math.Max(picture.Y + picture.Height, Math.Ceiling(reach.MaxY + MarkRoom)));
 			picture = new SvgViewBox(left, top, right - left, bottom - top);
 		}
 
-		_marks = marks;
 		_picture = picture;
 		_clipId = context.SvgId + "-framed-picture";
 		_frame = FrameLayout.Of(frame, picture.Width, picture.Height, context);
@@ -49,8 +51,23 @@ internal sealed class FramedPicture
 		};
 	}
 
+	/// <summary>The class of the group the picture is drawn in.</summary>
+	public const string PictureClass = "stm-framed-picture";
+
 	/// <summary>The size of the root element.</summary>
 	public DiagramLayout Root { get; }
+
+	/// <summary>Where the picture stands, in the root's coordinates.</summary>
+	public AnimationBox Box => new(_frame.PictureX, _frame.PictureY, _picture.Width, _picture.Height);
+
+	/// <summary>
+	/// <paramref name="key"/>, which moves a point in the picture's coordinates, as the key that moves the same point of the
+	/// root. Both move it in a straight line between two keys.
+	/// </summary>
+	public ViewKey InRoot(ViewKey key) => new(key.At, Math.Round(key.X + (_moveX * (1 - key.Scale)), 3), Math.Round(key.Y + (_moveY * (1 - key.Scale)), 3), key.Scale, key.Ease);
+
+	/// <summary>The view's transform of the root's points as the transform of the picture's own, which <see cref="InRoot"/> undoes.</summary>
+	public (double X, double Y) InPicture(double x, double y, double scale) => (x - (_moveX * (1 - scale)), y - (_moveY * (1 - scale)));
 
 	/// <summary>
 	/// The notes above the statements of <paramref name="document"/>, or none when <paramref name="module"/> draws them
@@ -97,14 +114,10 @@ internal sealed class FramedPicture
 		svg.EndElement();
 		svg.EndElement();
 		svg.StartElement(SvgName.G);
-		svg.WriteAttribute(SvgName.Class, "stm-framed-picture");
+		svg.WriteAttribute(SvgName.Class, PictureClass);
 		svg.WriteAttribute(SvgName.Transform, $"translate({_moveX},{_moveY})");
 		svg.WriteAttribute("clip-path", $"url(#{_clipId})");
 	}
-
-	/// <summary>Writes the marks over the picture, in the group of <see cref="StartPicture"/>, so that a view that moves takes them with it.</summary>
-	/// <param name="sheet">The animation whose classes fade a mark with its part, or <c>null</c>.</param>
-	public void WriteMarks(SvgWriter svg, Animations.AnimationStylesheet? sheet) => _marks?.Write(svg, sheet);
 
 	/// <summary>Ends the group of <see cref="StartPicture"/> and writes the frame.</summary>
 	public void EndPicture(SvgWriter svg)

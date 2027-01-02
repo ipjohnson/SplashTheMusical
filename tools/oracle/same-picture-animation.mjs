@@ -19,9 +19,10 @@
 //   thin line costs these windows up to about 0.03.
 // - dots: the travel dots Chromium shows, .stm-anim-dot, and those FrameAt draws, circles without a class outside a
 //   node, outside the clipped groups the attribute output draws its markers in, such as the requirement diagram's
-//   contains, and other than a journey face's eyes, a quadrant chart's points, a Wardley map's components, a railroad
-//   rule's start and end markers, a tone's sign, and a git graph's commits and a legend's samples, differ in number or a
-//   centre moves by more than a pixel. A dot of radius 4 changes too few windows for either similarity.
+//   contains, but not outside the clipped picture of a diagram with a frame, and other than a journey face's eyes, a
+//   quadrant chart's points, a Wardley map's components, a railroad rule's start and end markers, a tone's sign, and a
+//   git graph's commits and a legend's samples, differ in number or a centre moves by more than a pixel. A dot of
+//   radius 4 changes too few windows for either similarity.
 //
 // The run also fails on a case whose steps differ in number from its step files, and on a case without an animation of
 // the SVG's scoped keyframes. There is no exceptions file.
@@ -233,7 +234,7 @@ const browserDots = '.stm-anim-dot'
 // a journey face's eyes are two in the group after the face, a quadrant chart's points are circles in g.data-point, and
 // a Wardley map's components are circles in g.wardley-node, a railroad rule's markers are circles in g.railroad-start
 // and g.railroad-end, and a tone's sign, such as a critical task's, is one in g.stm-tone-sign.
-const stillDots = 'circle:not([class]):not(g.node circle):not([clip-path] *):not(.architecture-service circle):not(circle.face + g circle):not(.data-point circle):not(.wardley-node circle):not(.railroad-start circle):not(.railroad-end circle):not(.stm-tone-sign circle):not(.stm-git-commit circle):not(.stm-frame circle)'
+const stillDots = 'circle:not([class]):not(g.node circle):not([clip-path]:not(.stm-framed-picture) *):not(.architecture-service circle):not(circle.face + g circle):not(.data-point circle):not(.wardley-node circle):not(.railroad-start circle):not(.railroad-end circle):not(.stm-tone-sign circle):not(.stm-git-commit circle):not(.stm-frame circle)'
 
 fs.rmSync(outDir, { recursive: true, force: true })
 fs.mkdirSync(outDir, { recursive: true })
