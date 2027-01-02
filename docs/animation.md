@@ -837,7 +837,9 @@ shows the step's callouts and focus and the frame at the step before shows none 
 - A close focus moves the view in on the boxes of the lit elements and of the callouts, groups and reasons that show
   while it holds, with a padding of 24 units, at most 3 times, kept inside the diagram, eased over 400 ms. The view
   goes back to the whole diagram when the focus ends or is no longer close. In the enhanced layout of a sequence diagram
-  a participant beside a lit message counts with its card and not with its whole column.
+  a participant beside a lit message counts with its card and not with its whole column. In a diagram with
+  [a frame](enhanced-diagrams.md#the-frame-of-the-other-types) around it, the view moves the picture in its own box, and
+  the title, the notes and the sources stand still.
 - A callout is its text in lines of at most 160 units, broken between words, on a box clear of the diagram's box,
   joined to its element by a leader line with a dot at its element. It takes the first side of right, left, above and
   below whose leader crosses no other node or participant box, else the side whose leader crosses fewest, and moves
@@ -857,10 +859,10 @@ shows the step's callouts and focus and the frame at the step before shows none 
 A callout, a group and a reason are overlays as the states' are: `AnimationStates` lowers each value a track shows to
 a `StateOverlay` of kind `Callout`, `Group` or `Because` and an `opacity` track that steps it, by an id such as
 `Orders~callout-0`, `Billing~group-0` or `Cron~because-0`. `AttentionDrawing` places them from the layout and the
-measurer, through `DiagramModuleBase.Place`, and writes them after the module's drawing, in the root's coordinates.
-The root's size and view box grow to hold them. `FocusLowering` multiplies the dim into each dimmed element's own
-`opacity`, one track per element, so both players and `FrameAt` read one opacity. The manifest's `view` and the
-stylesheet output's view group carry the view.
+measurer, through `DiagramModuleBase.Place`, and writes them after the module's drawing, in the module's coordinates.
+The root's size and view box grow to hold them, and so does the picture's box in a frame. `FocusLowering` multiplies the
+dim into each dimmed element's own `opacity`, one track per element, so both players and `FrameAt` read one opacity. The
+manifest's `view` and the stylesheet output's view group carry the view.
 
 ### State diagrams
 
@@ -1831,7 +1833,9 @@ path and `offset-distance` animated from 0% to 100%.
 A close focus wraps the module's drawing and the overlays beside it in a `g` with the classes
 `stm-anim stm-anim-view`, after the `metadata` element, whose one animation moves `translate` and `scale` with
 `transform-box: view-box` and `transform-origin: 0 0`, so a point `p` is drawn at `translate + scale · p` in the root's
-view box. Its keyframes are the manifest's `view` keys.
+view box. Its keyframes are the manifest's `view` keys. In a diagram with a frame, the `g` is inside the group that
+`FramedPicture` moves and clips, so its keyframes are in the picture's coordinates, as every other place of the animation
+is, and the manifest's are in the root's.
 
 With `Autoplay`, the default, every animation is written with `animation-play-state: running`, a delay of 0 and
 `animation-fill-mode: both`, so the browser plays the cycle once on load and stays at the final state. Without it, each
@@ -2050,7 +2054,9 @@ the final state.
 - The step at time `t` is the first step whose `end` is at least `t`.
 - `view`, present only when a close focus moves the view, is `{ "keys": [ { "t": 0, "v": [x, y, scale] }, ... ] }`:
   the player draws a point `p` of the diagram at `(x, y) + scale · p` in the `viewBox`, moving the base and every layer
-  alike. The keys read as a track's, the first at 0 without an `ease`, and each number is interpolated on its own.
+  alike. In a diagram with a frame it also has a `box`, the picture's `[x, y, width, height]` in the `viewBox`: the player
+  cuts what it moves off at the edge of that box, and leaves each layer with `"fixed": true`, which holds the frame, where
+  it is. The keys read as a track's, the first at 0 without an `ease`, and each number is interpolated on its own.
 - Colours are `#rrggbb` or `#rrggbbaa`.
 - `ending` and `endings`, present only for a block with [endings](#endings): `ending` is the index of the ending the
   manifest's steps and tracks play, and `endings` lists every ending in source order with its `name`, its `as` or
@@ -2092,7 +2098,7 @@ The kernel's `PlayerTiming` keeps the time, so the player plays from 0 when it s
   travels' highlights and dots, with the view's transform. These are the values `FrameAt(t)` writes into the still,
   from the same C#, so the player has no track or easing code of its own.
 - A layer with an opacity below 1 is drawn in a layer of that alpha, and one with a transform under it. A `static:<n>`
-  layer does not move.
+  layer does not move. The view moves every layer but the `AnimatedLayer.Fixed` ones, clipped to `AnimationView.Box`.
 - `AnimatedLayer.Shape` cuts the layer that holds an element's shape into what comes before the shape, the shape, its
   markers and the rest, each an SVG of its own. While a paint, dash or travel track runs, the painter draws the parts
   before the shape, then the shape from its outline with `path_parsing` and the state's paint, dashed with
@@ -2141,7 +2147,8 @@ It is the reference both players are held to. It is the still attribute output w
 `display="none"` beside an opacity of 0, as the attribute output writes a group of opacity 0, its redrawn shape's
 start tag given its paint, stroke width and dash, and a running travel's highlight, dashed to end at the dot as the
 stylesheet output's `stroke-dashoffset` draws it, and the dot drawn after that shape. When the view is not at rest,
-the root's `viewBox` is moved to the part of the diagram the view's transform maps onto it.
+the root's `viewBox` is moved to the part of the diagram the view's transform maps onto it. In a diagram with a frame the
+root stays, and what is in the picture's group is moved by a `g` of its own.
 
 - **Browser:** `tools/oracle/same-picture-animation.mjs`, which `mise run same-picture-animation` and CI's `l4` job run,
   loads the stylesheet output of each diagram `AnimationSvgsTests` writes in Chromium, pauses every animation of
@@ -2157,6 +2164,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   painter at the state of `t` draws what flutter_svg draws of `FrameAt(t)` within 0.4% of the pixels, at each step's
   end and at points inside each step, for the two fixtures and a flowing edge. Next and previous land exactly on each step's end, and with
   `disableAnimations` set the time moves only from step end to step end.
+- **In a frame:** `FramedAnimationTests` plays a flowchart, a class diagram, a pie and a timeline with each preset, with and
+  without the words of a frame, and holds the picture of each step, the last frame and the stylesheet to be the same, and
+  the frame to stand still. The browser check draws the `framed/` cases in the look `stm`.
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
   relative times and marks, and each problem code. `AnimationBasicTests` holds the presets, the actions, the labels,
   the mixing and the fixtures' steps and tracks, and `StmAnimateTests` the command. `FrameAt` of the cycle's end is the still attribute output, byte

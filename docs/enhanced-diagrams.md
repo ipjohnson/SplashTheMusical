@@ -58,7 +58,7 @@ Find the question your reader asks. One subject can raise several, and each ques
 | Which states and transitions exist, with no usual way to point out? | A door lock. A parser's states | `stateDiagram-v2` |
 | What does a database hold, and how do its tables relate? | The tables of a shop. A new schema under review | `erDiagram` with [comments](#er-diagram) |
 | When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` with [comments](#gantt-chart) |
-| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock), once it is built. Until then `gantt` |
+| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock), once it is drawn. Until then `gantt` |
 | How do several processes differ, stage by stage? | Three ways a parcel is delivered. Two kinds of review | `figure` with [`track`](figure.md#tracks-on-shared-stages) |
 | Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `figure` with [`map:`](figure.md#a-map-with-a-route), once it is built. Until then `flowchart` |
 | What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` with [`nest`](figure.md#nesting), once it is built. Until then `flowchart` |
@@ -663,8 +663,10 @@ the words `@title`, `@subtitle`, `@note`, `@source` and `@leftout` for the whole
 - **No text is lost with the title's room.** A pie, a radar chart, a Wardley map, a Cynefin diagram and mermaid.js's gantt
   chart keep a fixed room for their title. With `@title` their picture starts at the highest thing they draw, such as a label
   moved up into that room.
-- **A diagram that plays an animation has no frame yet**, and draws its own title. ipjohnson/SplashTheMusical#1246 tracks
-  it. With its animation off it is a still, and has the frame.
+- **An animation plays inside the frame.** The picture's box grows for the callouts, the groups and the badges beside the
+  diagram, and the frame stands around them, so none covers a word. The module, the overlays and the view of a close focus
+  are in the picture's group, so each place the animation gives moves with it, and the frame is outside. It is never
+  dimmed, moved or enlarged. [animation.md](animation.md#attention-actions) says what a close focus does there.
 - **A source with none of these words draws the same bytes as without the frame.**
 
 `FramedDiagramTests` in the conformance project draws cases of each corpus folder with these words, in every look and both

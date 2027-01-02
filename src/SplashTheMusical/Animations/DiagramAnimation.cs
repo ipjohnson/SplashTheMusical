@@ -46,8 +46,8 @@ public sealed record DiagramAnimation
 	internal int Playing { get; init; }
 
 	/// <summary>
-	/// Whether the tracks only mark the layers of a still, as <see cref="CollapseLayers"/> makes them, so the diagram is drawn
-	/// in the frame that the still has. A diagram that plays an animation is drawn without one.
+	/// Whether the tracks only mark the layers of a still, as <see cref="CollapseLayers"/> makes them, so a flowchart with
+	/// <c>%% @view matrix</c> is drawn as the matrix. One that plays an animation is drawn as the flowchart.
 	/// </summary>
 	internal bool MarksStill { get; init; }
 }

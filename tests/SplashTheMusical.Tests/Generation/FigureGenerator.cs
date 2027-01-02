@@ -6,8 +6,9 @@ namespace SplashTheMusical.Tests.Generation;
 
 /// <summary>
 /// Random figures with a main path: names that need quotes and names that do not, blocks with two names, roles and marks
-/// of the source and the ones STM knows, hops with an event, a point, both or neither, each form of an edge, and a table or none. Random
-/// figures with questions have the same blocks as their outcomes, and random ones with tracks have them at their stages.
+/// of the source and the ones STM knows, hops with an event, a point, both or neither, each form of an edge, and a
+/// table or none. Random figures with questions have the same blocks as their outcomes, random ones with tracks have them
+/// at their stages, and random ones with lanes have them as the spans of a clock of each form.
 /// </summary>
 internal static class FigureGenerator
 {
@@ -15,6 +16,7 @@ internal static class FigureGenerator
 	[
 		"draft", "handed over", "changes-requested", "日本語", "x1", "any", "any time", "at the depot", "break", "join", "join table", "note", "flow",
 		"fail safe", "refund due", "a, b", "x (y)", "[z]", "a -> b", "c->d", "e <-> f", "g: h", "i:", "j + k", "+ l", "m +", "n=o", "> p", "%% q", "path", "8:30", "beside x", "sent as post",
+		"job 7", "shift 10 min", "9", "stuck in line", "c .. d", "day 2027-03-03",
 	];
 
 	private static readonly string[] TagNames = ["work", "decision", "stopped", "stock level", "a, b", "c = d", "any", "flow", "role"];
@@ -232,6 +234,123 @@ internal static class FigureGenerator
 			{
 				track.Edges.Add(new FigureChain { Kind = edge.Kind switch { 0 => "fail", 1 => "refund", 2 => "flow", _ => null }, Text = edge.Texts[0], Stops = [Stop(from, edge.Both), Stop(to, edge.Both)] });
 			}
+		}
+
+		return document;
+	}
+
+	private static readonly Gen<(int Lane, int Pick, int Gap, int Length, int Name)> Time =
+		Gen.Select(Gen.Int[0, 3], Gen.Int[0, 9], Gen.Int[0, 40], Gen.Int[1, 90], Gen.Int[0, 99], (lane, pick, gap, length, name) => (lane, pick, gap, length, name));
+
+	/// <summary>Figures of one to four lanes on a clock of clock times, of dates or of numbers.</summary>
+	public static Gen<FigureDocument> Lanes { get; } =
+		from names in Gen.OneOf(Names).HashSet[6, 14]
+		from tags in Tags
+		from form in Gen.Int[0, 5]
+		from times in Time.Array[1, 16]
+		from blocks in Block.Array[16]
+		from picks in Gen.Int[0, 9].Array[12]
+		from texts in Text.Array[24]
+		from notes in Row.Array[0, 3]
+		select BuildLanes([.. names.Order(StringComparer.Ordinal)], tags, form, times, blocks, picks, texts, notes);
+
+	private static FigureDocument BuildLanes(
+		string[] names,
+		(int Roles, FigureDefinition[] Tags) tags,
+		int form,
+		(int Lane, int Pick, int Gap, int Length, int Name)[] times,
+		(bool End, bool Wait, int Role, int[] Marks, string? Sentence, FigureText[] Rows, string[] Notes, bool Code)[] blocks,
+		int[] picks,
+		string?[] texts,
+		FigureText[] notes)
+	{
+		// A step of time, which is small enough for a day of clock times and uneven enough for seconds and decimals.
+		var (timeForm, unit, start, step) = form switch
+		{
+			0 => (FigureTimeForm.Clock, FigureTimeUnit.Minute, 3_600_000.0, 15_250.0),
+			1 => (FigureTimeForm.Date, FigureTimeUnit.Minute, 1_804_032_000_000.0, 60_000.0),
+			2 => (FigureTimeForm.Date, FigureTimeUnit.Minute, 1_804_113_000_000.0, 600_000.0),
+			_ => (FigureTimeForm.Number, (FigureTimeUnit)(form - 3), 0.0, 15_500.0),
+		};
+		var document = new FigureDocument
+		{
+			FigureTitle = texts[0],
+			Subtitle = texts[1],
+			Roles = [.. tags.Tags[..tags.Roles]],
+			Kinds = [new FigureDefinition("refund", DiagramTone.Other, texts[2])],
+			Marks = [.. tags.Tags[tags.Roles..]],
+		};
+		FigureSpan Span(int i, double from, double? to, bool follows)
+		{
+			var block = Make(names[times[i].Name % names.Length], blocks[i % blocks.Length], tags);
+			block.End = false;
+			return new FigureSpan(block, from, to, follows);
+		}
+
+		// The spans of a row stand one after another, and each lane has one row or two.
+		var last = start;
+		for (var lane = 0; lane <= times.Max(time => time.Lane); lane++)
+		{
+			var made = new FigureLane(new FigureName(names[lane], picks[lane] == 0), texts[3 + lane]);
+			document.Lanes.Add(made);
+			var mine = Enumerable.Range(0, times.Length).Where(i => times[i].Lane == lane).ToList();
+			var isNamed = picks[lane] % 2 == 0;
+			var parts = isNamed && mine.Count > 1 ? new[] { mine[..(mine.Count / 2)], mine[(mine.Count / 2)..] } : [mine];
+			foreach (var (part, number) in parts.Select((part, number) => (part, number)))
+			{
+				var row = new FigureLaneRow(isNamed ? new FigureName(names[number + 4]) : null, isNamed ? texts[7 + number] : null);
+				var at = start;
+				foreach (var i in part)
+				{
+					var follows = row.Spans.Count > 0 && times[i].Pick < 4;
+					var from = at + (follows ? 0 : times[i].Gap * step);
+					at = from + (times[i].Length * step);
+					last = Math.Max(last, at);
+					row.Spans.Add(Span(i, from, i == part[^1] && times[i].Pick == 9 ? null : at, follows));
+				}
+
+				if (row.Spans.Count > 0)
+				{
+					made.Rows.Add(row);
+				}
+			}
+
+			if (made.Rows.Count == 0 || picks[lane + 4] < 5)
+			{
+				var to = picks[lane + 4] % 2 == 0 && lane > 0 ? new FigureName(names[0]).Text : null;
+				made.Moments.Add(new FigureMoment(start + (picks[lane] * step), texts[9 + lane], picks[lane] switch { 1 => "fail", 2 => "refund", _ => null }, to));
+			}
+
+			made.Notes.AddRange(picks[lane] == 3 && texts[13] is { } note ? [note] : Array.Empty<string>());
+		}
+
+		last = Math.Max(last, start + (10 * step));
+		if (timeForm == FigureTimeForm.Number)
+		{
+			// The reader takes the clock's unit from its end, which three decimals of it hold.
+			last = Math.Ceiling(last / FigureTimes.Thousandth(unit)) * FigureTimes.Thousandth(unit);
+		}
+
+		document.Clock = new FigureClock(timeForm, unit, start, picks[8] == 0 ? null : last, picks[9] < 5 ? new FigureDuration(30.5, FigureTimeUnit.Minute) : null);
+		if (picks[10] < 6)
+		{
+			document.Strip = new FigureStrip(new FigureName(names[5]), texts[14]) { Spans = [Span(0, start, start + (3 * step), false), Span(0, start + (3 * step), last, true)] };
+			var first = new FigurePanel(start, start + (4 * step), null, texts[15]);
+			var isNext = picks[10] == 0;
+			var next = new FigurePanel(start + ((isNext ? 4 : 5) * step), last, new FigureDuration(1, FigureTimeUnit.Hour), texts[16], isNext ? null : texts[17]);
+			document.Panels = new FigurePanels { Heading = texts[18], Panels = [first, next] };
+		}
+
+		if (picks[11] < 6)
+		{
+			document.Counts.Add(new FigureCount(new FigureName(names[3]), texts[19], names[0], picks[11] == 0 ? null : picks[11]));
+		}
+
+		foreach (var (note, i) in notes.Select((note, i) => (note, i)))
+		{
+			var lane = document.Lanes[i % document.Lanes.Count];
+			var once = lane.Rows.SelectMany(row => row.Spans).GroupBy(span => span.Name).FirstOrDefault(group => group.Count() == 1)?.Key;
+			document.Callouts.Add(new FigureCallout(lane.Name.Text, once is null ? start + (i * step) : null, once, note));
 		}
 
 		return document;

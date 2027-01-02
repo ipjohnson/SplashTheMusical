@@ -45,34 +45,48 @@ internal sealed partial class LayeredDocument
 			}
 		}
 
+		var view = ViewAt(time);
+		if (view is not null && _picture is not null)
+		{
+			events.Add((_picture.TagEnd, -1, -1, default));
+			events.Add((_picture.End - "</g>".Length, 4, -1, default));
+		}
+
 		events.Sort((a, b) => a.At != b.At ? a.At.CompareTo(b.At) : a.Order != b.Order ? a.Order.CompareTo(b.Order) : a.Layer.CompareTo(b.Layer));
 		var output = new StringBuilder(_still.Length + (events.Count * 64));
 		var at = 0;
-		if (ViewAt(time) is { } view)
+		if (_picture is null && view is { } whole)
 		{
 			var root = Parts[0].Root;
-			output.Append(MovedRoot(Encoding.UTF8.GetString(_still, root.Start, root.TagEnd - root.Start), view));
+			output.Append(MovedRoot(Encoding.UTF8.GetString(_still, root.Start, root.TagEnd - root.Start), whole));
 			at = root.TagEnd;
 		}
+
 		foreach (var (position, order, index, span) in events)
 		{
 			Append(output, at, position);
 			at = position;
-			var state = states[index];
 			switch (order)
 			{
+				case -1:
+					// The group of the picture is moved in the frame and clipped, so the view moves what is in it.
+					var (x, y, scale) = view!.Value;
+					(x, y) = _framed!.InPicture(x, y, scale);
+					output.Append("<g transform=\"").Append(TransformText(new Affine(scale, 0, 0, scale, x, y))).Append("\">");
+					break;
 				case 0:
-					WriteMarks(output, Layers[index], state);
+					WriteMarks(output, Layers[index], states[index]);
 					break;
 				case 1:
+				case 4:
 					output.Append("</g>");
 					break;
 				case 2:
-					WriteWrapper(output, Layers[index], state, span);
+					WriteWrapper(output, Layers[index], states[index], span);
 					break;
 				default:
 					var geometry = Layers[index].Geometry!;
-					RewriteTag(output, _still.AsSpan(geometry.TagStart, geometry.TagEnd - geometry.TagStart), state.Paint);
+					RewriteTag(output, _still.AsSpan(geometry.TagStart, geometry.TagEnd - geometry.TagStart), states[index].Paint);
 					at = geometry.TagEnd;
 					break;
 			}
@@ -127,7 +141,7 @@ internal sealed partial class LayeredDocument
 			frames[p - 1] = new AnimationLayerFrame(state.Opacity, transform, paint, marks);
 		}
 
-		var view = ViewAt(time) is { } v ? new AnimationView(v.X, v.Y, v.Scale) : null;
+		var view = ViewAt(time) is { } v ? new AnimationView(v.X, v.Y, v.Scale) { Box = _framed?.Box } : null;
 		return new AnimationFrame(view, frames);
 
 		static (string? Color, double Opacity) Split(string? color) => color is null ? (null, 0) : (color[..7], Alpha(color));

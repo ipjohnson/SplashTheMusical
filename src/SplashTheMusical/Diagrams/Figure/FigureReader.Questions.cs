@@ -10,6 +10,9 @@ internal enum FigureBlockPart
 	Path,
 	Outcomes,
 	Track,
+
+	/// <summary>A lane or the strip.</summary>
+	Span,
 }
 
 internal ref partial struct FigureReader

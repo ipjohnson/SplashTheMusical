@@ -19,6 +19,24 @@ flowchart LR
   e1@{ animate: true }
 ''';
 
+/// A close focus inside the title, the note and the source of the comments, which do not move with the picture.
+const _framed = '''
+---
+animation:
+  steps:
+    - travel: A -> B
+    - focus: { at: C, close: true }
+      callout: { at: C, text: The shelf is full }
+    - focus: all
+---
+%% @title What the garden gave
+%% @note Weights: Each basket was weighed.
+%% @source The garden book
+flowchart LR
+  A[Beds] e1@--> B[Gate]
+  B e2@--> C[Kitchen]
+''';
+
 /// The share of pixels that may differ between the player's frame and flutter_svg's drawing of AnimatedSvg.frameAt at
 /// the same time. They differ only by antialiasing where the player strokes a dash or a highlight itself.
 const _frameTolerance = 0.004;
@@ -66,6 +84,7 @@ void main() {
     ('request-flow', fixture('request-flow.mmd')),
     ('request-sequence', fixture('request-sequence.mmd')),
     ('a flowing edge', _flow),
+    ('a close focus in a frame', _framed),
   ]) {
     testWidgets('the player draws frameAt of $name at each step end and between', (tester) async {
       final drawing = (await tester.runAsync(() => renderer.render(source)))!;

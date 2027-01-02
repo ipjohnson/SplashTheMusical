@@ -121,22 +121,17 @@ when a graph of up to 60 nodes has too many edges to follow:
 
 <LookDiagram look="calm" diagram="projects" />
 
+### A title, notes and a source on any type
+
 Every other type keeps mermaid.js's layout, and takes the comments of the whole diagram too. `@title`, `@subtitle`, `@note`,
 `@source` and `@leftout` above the keyword stand around the picture:
 
-```mermaid
-%% @title Half of the books went out to children
-%% @subtitle Loans of one week in May, by the part of the library.
-%% @note Renewals: A book that was renewed counts once.
-%% @source The loans desk
-pie
-  "Children" : 52
-  "Novels" : 31
-  "Maps" : 17
-```
+<<< @/.vitepress/theme/diagrams/library-shares.mmd{mermaid}
+
+<LookDiagram look="calm" diagram="shares" />
 
 `@title` takes the place of a title that the diagram has in Mermaid's own syntax. A diagram that plays an
-[animation](/guide/animation) is drawn without them so far.
+[animation](/guide/animation#a-title-and-notes-around-it) plays it between them.
 
 [The enhanced layouts](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/enhanced-diagrams.md#each-types-words)
 list the words of each type.
