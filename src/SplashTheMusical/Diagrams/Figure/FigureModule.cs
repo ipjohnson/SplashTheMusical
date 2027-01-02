@@ -5,8 +5,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// The module of the diagram type <c>figure</c>, STM's own type that <c>docs/figure.md</c> designs. It parses and writes
-/// a figure with a main path or with questions over their outcomes. <see cref="FigureLayoutStep"/> lays a path out with
-/// the frame around it, and <see cref="FigureRenderer"/> draws it, the same in every look. Questions are not drawn yet.
+/// a figure with a main path or with questions over their outcomes. <see cref="FigureLayoutStep"/> lays it out with the
+/// frame around it, and <see cref="FigureRenderer"/> draws it, the same in every look.
 /// </summary>
 internal sealed class FigureModule : DiagramModule<FigureDocument, FigureLayout>
 {
@@ -34,14 +34,7 @@ internal sealed class FigureModule : DiagramModule<FigureDocument, FigureLayout>
 		new FigureWriter(document, output).Write();
 	}
 
-	/// <exception cref="DiagramNotDrawnException">The figure has questions.</exception>
-	public override FigureLayout Layout(FigureDocument document, DiagramRenderContext context)
-	{
-		ArgumentNullException.ThrowIfNull(document);
-		return document.Questions is null
-			? FigureLayoutStep.Run(document, context)
-			: throw new DiagramNotDrawnException(DiagramType, "a figure with 'questions:'");
-	}
+	public override FigureLayout Layout(FigureDocument document, DiagramRenderContext context) => FigureLayoutStep.Run(document, context);
 
 	public override void Render(FigureDocument document, FigureLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{

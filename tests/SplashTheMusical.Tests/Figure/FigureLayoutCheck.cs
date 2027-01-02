@@ -20,11 +20,14 @@ internal static class FigureLayoutCheck
 	/// </summary>
 	public static List<string> Problems(FigureLayout layout)
 	{
-		var problems = Problems(layout.Places);
+		var (blocks, pictureTexts, lines) = layout.Questions is { } questions
+			? (Blocks(questions), Texts(questions), Lines(questions))
+			: (Blocks(layout.Places), Texts(layout.Places), Lines(layout.Places));
+		var problems = Problems(blocks, pictureTexts, lines, layout.Places.Width, layout.Places.Height);
 		FigureBox OnCanvas(FigureBox box) => new(box.X + layout.Left, box.Y + layout.Top, box.Width, box.Height);
-		var parts = Blocks(layout.Places).Select(block => (block.Name, Box: OnCanvas(block.Box)))
-			.Concat(Texts(layout.Places).Select(text => (text.Name, Box: OnCanvas(text.Box))))
-			.Concat(Lines(layout.Places).Select(line => (line.Name, Box: OnCanvas(line.Box))))
+		var parts = blocks.Select(block => (block.Name, Box: OnCanvas(block.Box)))
+			.Concat(pictureTexts.Select(text => (text.Name, Box: OnCanvas(text.Box))))
+			.Concat(lines.Select(line => (line.Name, Box: OnCanvas(line.Box))))
 			.Append((Name: "the band", Box: OnCanvas(layout.Band)))
 			.ToList();
 		var texts = layout.Frame.TextBoxes().Select(text => (Name: $"the frame's text '{text.Text}'", Box: new FigureBox(text.X, text.Y, text.Width, text.Height))).ToList();
@@ -71,13 +74,21 @@ internal static class FigureLayoutCheck
 		return problems;
 	}
 
-	public static List<string> Problems(FigurePlaces places)
+	public static List<string> Problems(FigurePlaces places) => Problems(Blocks(places), Texts(places), Lines(places), places.Width, places.Height);
+
+	public static List<string> Problems(FigureQuestionsPlaces places) => Problems(Blocks(places), Texts(places), Lines(places), places.Width, places.Height);
+
+	private static List<string> Problems(
+		List<(string Name, FigureBox Box, bool IsPoint, double Radius)> blocks,
+		List<(string Name, FigureBox Box)> texts,
+		List<(string Name, FigureBox Box, int Net, string? Point)> lines,
+		double width,
+		double height)
 	{
 		var problems = new List<string>();
-		var (blocks, texts, lines) = (Blocks(places), Texts(places), Lines(places));
 		void OnCanvas(string name, FigureBox box)
 		{
-			if (box.X < -Slack || box.Y < -Slack || box.Right > places.Width + Slack || box.Bottom > places.Height + Slack)
+			if (box.X < -Slack || box.Y < -Slack || box.Right > width + Slack || box.Bottom > height + Slack)
 			{
 				problems.Add($"{name} is off the canvas");
 			}
@@ -184,6 +195,87 @@ internal static class FigureLayoutCheck
 		}
 
 		return blocks;
+	}
+
+	/// <summary>The outcomes' boxes, and the numbers and the marks, which no text, line or other box enters.</summary>
+	private static List<(string Name, FigureBox Box, bool IsPoint, double Radius)> Blocks(FigureQuestionsPlaces places)
+	{
+		var blocks = new List<(string, FigureBox, bool, double)>();
+		foreach (var column in places.Columns)
+		{
+			var name = column.Outcome.Display;
+			blocks.Add(($"the box of '{name}'", column.Block.Box, false, column.Block.Card.Radius));
+			column.Marks.ForEach(mark => blocks.Add(($"the mark '{mark.Name}' of '{name}'", mark.Box, false, mark.Box.Height / 2)));
+		}
+
+		places.Answers.ForEach(answer => blocks.Add(($"the number {answer.Number}", answer.NumberBox, false, answer.NumberBox.Height / 2)));
+		return blocks;
+	}
+
+	/// <summary>
+	/// Every text that no block holds. The panel of the traced case is one, as what stands in it has to be inside it.
+	/// </summary>
+	private static List<(string Name, FigureBox Box)> Texts(FigureQuestionsPlaces places)
+	{
+		var texts = new List<(string, FigureBox)>();
+		void Add(FigureLabel? label)
+		{
+			if (label is not null)
+			{
+				texts.Add(($"the text '{Text(label.Text)}'", label.Box));
+			}
+		}
+
+		places.Labels.ForEach(Add);
+		places.Questions.ForEach(question => Add(question.Label));
+		foreach (var answer in places.Answers)
+		{
+			Add(answer.Label);
+			Add(answer.Note);
+		}
+
+		places.Columns.ForEach(column => column.Cells.ForEach(Add));
+		if (places.Case is { } traced)
+		{
+			texts.Add(("the traced case", traced.Panel));
+		}
+
+		return texts;
+	}
+
+	/// <summary>The line of each answer and the parts of its column, which are one net, and the trail.</summary>
+	private static List<(string Name, FigureBox Box, int Net, string? Point)> Lines(FigureQuestionsPlaces places)
+	{
+		var lines = new List<(string, FigureBox, int, string?)>();
+		void Add(string name, FigureStroke line, int net)
+		{
+			foreach (var piece in line.Pieces())
+			{
+				for (var i = 1; i < piece.Count; i++)
+				{
+					lines.Add((name, new FigureBox(piece[i - 1].X, piece[i - 1].Y, piece[i].X - piece[i - 1].X, piece[i].Y - piece[i - 1].Y), net, null));
+				}
+			}
+		}
+
+		foreach (var answer in places.Answers)
+		{
+			if (answer.Line is { } line)
+			{
+				Add($"the line of answer {answer.Number}", line, places.Columns.IndexOf(answer.Column!));
+			}
+		}
+
+		for (var i = 0; i < places.Columns.Count; i++)
+		{
+			foreach (var part in places.Columns[i].Parts)
+			{
+				lines.Add(($"the column of '{places.Columns[i].Outcome.Display}'", new FigureBox(places.Columns[i].X, part.Top, 0, part.Bottom - part.Top), i, null));
+			}
+		}
+
+		places.Trail.ForEach(line => Add("the trail", line, -1));
+		return lines;
 	}
 
 	/// <summary>Every text that no block holds, with the room around the text of an edge.</summary>

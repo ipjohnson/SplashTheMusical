@@ -30,6 +30,12 @@ internal enum FigureTextKind
 
 	/// <summary>The text of an edge.</summary>
 	Edge,
+
+	/// <summary>A question, over its answers.</summary>
+	Question,
+
+	/// <summary>The words of an answer.</summary>
+	Answer,
 }
 
 /// <summary>A part of a text in one face.</summary>
@@ -139,7 +145,7 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 
 	/// <summary>The font of a kind of text, for the runs that are neither code nor bold.</summary>
 	public static FontSpec Font(FigureTextKind kind, string fontFamily) =>
-		new(fontFamily, Size(kind), kind is FigureTextKind.Name or FigureTextKind.Heading or FigureTextKind.Point ? 700 : 400);
+		new(fontFamily, Size(kind), kind is FigureTextKind.Name or FigureTextKind.Heading or FigureTextKind.Point or FigureTextKind.Question ? 700 : 400);
 
 	/// <summary>The font of a run in a text of <paramref name="font"/>.</summary>
 	public static FontSpec Face(in FontSpec font, FigureRun run) => new(run.Code ? CodeFamily : font.Family, font.Size, run.Bold ? 700 : font.Weight);
@@ -238,9 +244,14 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 	}
 
 	/// <summary>The width of the widest word, which a text has to have to break no word.</summary>
-	public double WidestWord(FigureTextKind kind, List<FigureRun> runs)
+	public double WidestWord(FigureTextKind kind, List<FigureRun> runs) => WidestWord(kind, runs, out _);
+
+	/// <inheritdoc cref="WidestWord(FigureTextKind, List{FigureRun})"/>
+	/// <param name="word">The word, which is empty for a blank text.</param>
+	public double WidestWord(FigureTextKind kind, List<FigureRun> runs, out string word)
 	{
 		var widest = 0.0;
+		word = "";
 		var font = Font(kind, fontFamily);
 		foreach (var run in runs)
 		{
@@ -249,7 +260,12 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 			{
 				if (at == run.Text.Length || char.IsWhiteSpace(run.Text[at]))
 				{
-					widest = Math.Max(widest, at > start ? measurer.Measure(run.Text.AsSpan(start, at - start), Face(font, run)).Width : 0);
+					var width = at > start ? measurer.Measure(run.Text.AsSpan(start, at - start), Face(font, run)).Width : 0;
+					if (width > widest)
+					{
+						(widest, word) = (width, run.Text[start..at]);
+					}
+
 					start = at + 1;
 				}
 			}

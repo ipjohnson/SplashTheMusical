@@ -16,7 +16,7 @@ public class FigureRoutesTests
 	private const string Four = "figure\npath:\n  a: A.\n  b: B.\n  c: C.\n  d: D.\nleft:\n  p: P.\n  q: Q.\nright:\n  x: X.\n  y: Y.\n";
 
 	public static IEnumerable<(string Name, string Source)> Cases() =>
-		FigureCorpusTests.DrawnCases().Select(name => (name, FigureCorpusTests.Source(name)));
+		FigureCorpusTests.PathCases().Select(name => (name, FigureCorpusTests.Source(name)));
 
 	/// <summary>Every case of the corpus that has a path, with the path down and to the right.</summary>
 	public static IEnumerable<(string Name, string Source)> BothWays() => Cases().Concat(Cases().Select(item => (item.Name + " turned", Turned(item.Source))));

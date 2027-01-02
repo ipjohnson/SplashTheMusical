@@ -8,7 +8,11 @@ namespace SplashTheMusical.Diagrams.Figure;
 internal sealed class FigureLayout(FigurePlaces places, FrameLayout frame, FigureBox band, double left, double top, double width, double height)
 	: DiagramLayout(width, height)
 {
+	/// <summary>The places of a path and of what stands beside it. A figure with questions has none of them.</summary>
 	public FigurePlaces Places { get; } = places;
+
+	/// <summary>The places of questions over their outcomes, or <c>null</c> for a path.</summary>
+	public FigureQuestionsPlaces? Questions { get; init; }
 
 	public FrameLayout Frame { get; } = frame;
 
@@ -44,9 +48,12 @@ internal sealed class FigureColors
 {
 	private readonly DiagramTones _tones;
 	private readonly TonePaint _plain;
+	private readonly SchemeColor[] _behind;
 
-	private FigureColors(DiagramTones tones, TonePaint plain, string band, string text, string quiet, string line)
+	private FigureColors(DiagramTones tones, TonePaint plain, SchemeColor[] behind, string rule, string band, string text, string quiet, string line)
 	{
+		_behind = behind;
+		Rule = rule;
 		_tones = tones;
 		_plain = plain;
 		Band = band;
@@ -65,8 +72,14 @@ internal sealed class FigureColors
 	/// <summary>The headings of the parts and the notes of the row.</summary>
 	public string Quiet { get; }
 
-	/// <summary>The line of the path.</summary>
+	/// <summary>The line of the path, and of the trail of a traced case.</summary>
 	public string Line { get; }
+
+	/// <summary>The thin line between two rows, which only helps the eye along and has no meaning of its own.</summary>
+	public string Rule { get; }
+
+	/// <summary>The line to an outcome of a tone, readable on the background and on a band.</summary>
+	public string LineOf(DiagramTone tone) => SchemeColor.Readable(SchemeColor.FromKhroma(this[tone].Outline), _behind, DiagramTones.LineContrast).Hex;
 
 	public static FigureColors Of(DiagramRenderContext context, DiagramTones tones)
 	{
@@ -76,13 +89,15 @@ internal sealed class FigureColors
 		var given = AnimationRoles.Variable(variables, "primaryTextColor") ?? AnimationRoles.Variable(variables, "textColor");
 		var text = SchemeColor.Readable(AnimationRoles.Opaque(given, SchemeColor.Black), [background], DiagramTones.TextContrast);
 		var band = SchemeColor.Mix(text, background, 0.05);
-		ReadOnlySpan<SchemeColor> behind = [background, band];
+		SchemeColor[] behind = [background, band];
 		var isLight = background.Luminance > text.Luminance;
 		var card = isLight ? background : SchemeColor.Mix(text, background, 0.11);
 		var ink = SchemeColor.Readable(text, [background, card], DiagramTones.TextContrast).Hex;
 		return new FigureColors(
 			tones,
 			new TonePaint(card.Hex, SchemeColor.Readable(SchemeColor.Mix(text, background, 0.45), [background, band, card], DiagramTones.LineContrast).Hex, ink, ink, ToneSign.None),
+			behind,
+			SchemeColor.Mix(text, background, 0.14).Hex,
 			band.Hex,
 			SchemeColor.Readable(text, behind, DiagramTones.TextContrast).Hex,
 			SchemeColor.Readable(SchemeColor.Mix(text, background, 0.72), behind, DiagramTones.TextContrast).Hex,
@@ -90,7 +105,7 @@ internal sealed class FigureColors
 	}
 }
 
-/// <summary>Places the frame around a routed figure, with the notes in the free room of its shorter side.</summary>
+/// <summary>Places the frame around a routed figure, with the notes in the free room of its shorter side or beside the table of its outcomes.</summary>
 internal static class FigureLayoutStep
 {
 	/// <summary>How far the band reaches over the path at each side.</summary>
@@ -106,20 +121,21 @@ internal static class FigureLayoutStep
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		var places = FigureRouter.Route(document, context);
+		var questions = document.Questions is null ? null : FigureQuestionsPlacer.Place(document, context);
+		var places = questions is null ? FigureRouter.Route(document, context) : new FigurePlaces(FigureDirection.Down) { Width = questions.Width, Height = questions.Height };
 		var tones = DiagramTones.Of(context);
 		var colors = FigureColors.Of(context, tones);
-		var band = BandOf(places);
+		var band = questions is null ? BandOf(places) : default;
 		var (left, top) = (Math.Max(0, -band.X), Math.Max(0, -band.Y));
 		var (width, height) = (left + Math.Max(places.Width, band.Right), top + Math.Max(places.Height, band.Bottom));
-		FrameRoom? room = NotesRoom(places) is { } free ? new FrameRoom(left + free.X + PanelPadding, top + free.Y + PanelPadding, free.Width - (2 * PanelPadding), free.Height - (2 * PanelPadding)) : null;
+		FrameRoom? room = (questions is null ? NotesRoom(places) : questions.Corner) is { } free ? new FrameRoom(left + free.X + PanelPadding, top + free.Y + PanelPadding, free.Width - (2 * PanelPadding), free.Height - (2 * PanelPadding)) : null;
 		var frame = FrameLayout.Of(
 			new DiagramFrame
 			{
 				IsMarked = true,
 				Title = document.ShownTitle,
 				Subtitle = document.Subtitle,
-				Legend = FigureLegend.Of(document, tones, colors[DiagramTone.Plain]),
+				Legend = FigureLegend.Of(document, tones, colors, questions),
 				Notes = document.Notes.ConvertAll(static note => new FrameNote(note.Text, note.Heading)),
 				Sources = document.Sources,
 				LeftOut = document.LeftOut,
@@ -140,6 +156,7 @@ internal static class FigureLayoutStep
 			Tones = tones,
 			Colors = colors,
 			Panel = panel,
+			Questions = questions,
 			Document = document,
 		};
 	}

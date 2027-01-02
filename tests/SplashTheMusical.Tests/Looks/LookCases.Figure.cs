@@ -15,5 +15,21 @@ public static partial class LookCases
 		+ "right:\n  broken [form]: The blank broke.\n  dropped [end]: No key is made.\n  fail cut -> broken: it snaps\n  broken -> cut: a new blank\n  any -> dropped: the key turns up\n"
 		+ "notes:\n  Spare keys: One stays at the desk.\nsource: The notice at the desk\nleftout: The front door\n";
 
-	static partial void AddFigure(List<(string Name, string Source)> cases) => cases.Add(("figure", Figure));
+	/// <summary>
+	/// Questions over outcomes with every part they can have: headings, roles, an end, a mark, rows, a note, texts at the
+	/// ends of rows, code and bold words, a traced case, notes, a source and what was left out.
+	/// </summary>
+	public const string FigureQuestions =
+		"figure Who gets the spare key?\nsubtitle: A house with one locksmith.\nrole kept = good: it stays here\nrole asked = ask: a person decides\nmark form: Needs a form\n"
+		+ "outcomes: What happens\n  key box [kept, form]: The key goes back into `box 2`.\n    Who: The porter\n    Takes: 1 minute\n"
+		+ "  owner [asked]: The owner **calls** back.\n    Who: The owner\n    a row with no heading\n    note: Not on Sundays.\n  bin [end]: The key is melted.\n"
+		+ "questions: What the porter asks\n  Does the key fit a door?\n    Yes, `door 7` -> key box: with its number\n    Yes, but **nobody** knows whose -> owner\n"
+		+ "  Is it broken?\n    Yes -> bin\n    No -> owner: with a photo\n"
+		+ "trace Yes, but **nobody** knows whose: A key from a coat.\nnotes:\n  Spare keys: One stays at the desk.\nsource: The notice at the desk\nleftout: The front door\n";
+
+	static partial void AddFigure(List<(string Name, string Source)> cases)
+	{
+		cases.Add(("figure", Figure));
+		cases.Add(("figure-questions", FigureQuestions));
+	}
 }

@@ -49,15 +49,27 @@ public class FigureCliTests
 			(1, "a.figure:16:11: error UnknownOutcome: The answer 'No' of the question 'Does a spoon of the yeast foam in warm water?' names no outcome 'start agian'. Did you mean 'start again'?\n", ""));
 	}
 
-	/// <summary>The check says what a render would, which refuses the figure, and the other commands read it.</summary>
 	[VerifyTest]
-	public void QuestionsAreCheckedAndFormattedAndNotDrawnYet()
+	public void QuestionsAreCheckedAndFormattedAndDrawn()
 	{
-		Run(Questions, "figure", "--check", "a.figure").Should().Be(
-			(0, "a.figure:9:1: warning NotBuilt: STM reads and writes a figure with 'questions:', and does not draw it yet. Write a 'flowchart' where the picture is needed now.\n", ""));
-		Run(Questions, "render", "a.figure").Should().Be((1, "", "stm: STM parses and writes a figure with 'questions:' but does not draw it yet.\n"));
+		Run(Questions, "figure", "--check", "a.figure").Should().Be((0, "", ""));
+		var (code, svg, errors) = Run(Questions, "render", "a.figure");
+		(code, errors, svg.StartsWith("<svg", StringComparison.Ordinal)).Should().Be((0, "", true));
 		Run(Questions, "parse", "a.figure").Should().Be((0, "", ""));
 		Run(Questions, "format", "a.figure").Should().Be((0, Questions, ""));
+	}
+
+	/// <summary>The check gives the warnings of the drawing too.</summary>
+	[VerifyTest]
+	public void CheckSaysThatAFigureIsTooWide()
+	{
+		var source = "figure\noutcomes:\n" + string.Concat(Enumerable.Range(0, 30).Select(i => $"  place {i}: There.\n")) + "questions:\n  Which?\n"
+			+ string.Concat(Enumerable.Range(0, 30).Select(i => $"    Answer {i} -> place {i}\n"));
+
+		var (code, stdout, _) = Run(source, "figure", "--check", "a.figure");
+
+		code.Should().Be(0);
+		stdout.Should().StartWith("a.figure:33:1: warning TooWide: The figure is ");
 	}
 
 	[VerifyTest]

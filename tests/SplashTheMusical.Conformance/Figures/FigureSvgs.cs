@@ -1,4 +1,3 @@
-using SplashTheMusical.Diagrams;
 using SplashTheMusical.Tests.Looks;
 
 namespace SplashTheMusical.Conformance.Figures;
@@ -11,7 +10,7 @@ namespace SplashTheMusical.Conformance.Figures;
 /// </summary>
 public static class FigureSvgs
 {
-	/// <summary>Writes every case that STM draws in <paramref name="output"/>, in <see cref="CompactLook"/> when <paramref name="compact"/>, and gives the number written.</summary>
+	/// <summary>Writes every case in <paramref name="output"/>, in <see cref="CompactLook"/> when <paramref name="compact"/>, and gives the number written.</summary>
 	public static int Write(string folder, SvgOutput output, bool compact)
 	{
 		var stm = new Mermaid(
@@ -22,14 +21,8 @@ public static class FigureSvgs
 		var written = 0;
 		foreach (var file in Directory.EnumerateFiles(Path.Combine(CorpusCheck.CorpusRoot, "figure"), "*.figure"))
 		{
-			try
-			{
-				File.WriteAllText(Path.Combine(target, Path.GetFileNameWithoutExtension(file) + ".svg"), stm.RenderSvg(File.ReadAllText(file)));
-				written++;
-			}
-			catch (DiagramNotDrawnException)
-			{
-			}
+			File.WriteAllText(Path.Combine(target, Path.GetFileNameWithoutExtension(file) + ".svg"), stm.RenderSvg(File.ReadAllText(file)));
+			written++;
 		}
 
 		return written;
