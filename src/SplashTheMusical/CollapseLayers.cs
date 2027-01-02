@@ -42,7 +42,7 @@ public static class CollapseLayers
 
 		var animation = new DiagramAnimation
 		{
-			MarksStill = flowchart.Animation is not { Duration: { Ticks: > 0 } },
+			MarksStill = true,
 			Tracks = tracks,
 			Steps = [new AnimationStep(TimeSpan.Zero, span, "", null, null)],
 			Duration = span,

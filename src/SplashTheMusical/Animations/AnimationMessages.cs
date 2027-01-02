@@ -106,6 +106,9 @@ internal sealed class AnimationMessages
 	/// <summary>How far a lost token falls as it fades.</summary>
 	public const double Fall = 10;
 
+	/// <summary>How long the highlight that stands for a cell's dashes takes to be drawn.</summary>
+	private static readonly TimeSpan CellOutline = TimeSpan.FromMilliseconds(600);
+
 	private static readonly TimeSpan Step = TimeSpan.FromMilliseconds(1);
 
 	private readonly Dictionary<string, List<MessageOverlay>> _byOwner;
@@ -145,12 +148,13 @@ internal sealed class AnimationMessages
 
 	/// <summary>Whether the animation has a travel <see cref="Lowers"/> lowers.</summary>
 	/// <param name="overRows">Whether a link may go on in another row, as <see cref="Diagrams.DiagramModuleBase.TravelsOverRows"/> says.</param>
-	public static bool HasMessages(DiagramAnimation animation, bool overRows = false)
+	/// <param name="cells">Whether a link is a cell, as <see cref="Diagrams.DiagramModuleBase.DrawsLinksAsCells"/> says.</param>
+	public static bool HasMessages(DiagramAnimation animation, bool overRows = false, bool cells = false)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		foreach (var track in animation.Tracks)
 		{
-			if ((track.Travel is { } travel && (Lowers(travel) || (overRows && travel.Highlight is not null))) || track.Property is AnimationProperty.Sweep or AnimationProperty.Move or AnimationProperty.Value)
+			if ((track.Travel is { } travel && (cells || Lowers(travel) || (overRows && travel.Highlight is not null))) || (cells && RunsDashes(track)) || track.Property is AnimationProperty.Sweep or AnimationProperty.Move or AnimationProperty.Value)
 			{
 				return true;
 			}
@@ -169,13 +173,18 @@ internal sealed class AnimationMessages
 	/// Whether a link may go on in another row. A dash starts again at each row of a path, so a highlight has an overlay for
 	/// each, and no travel with one is left to the players.
 	/// </param>
+	/// <param name="cells">
+	/// Whether a link is a cell, whose path is its outline. A dot, a token, a stream and dashes have no line to run along
+	/// there, so each of them is a highlight of the outline for as long.
+	/// </param>
 	public static AnimationMessages Lower(
 		DiagramAnimation animation,
 		Func<AnimationElement, AnimationTarget> targets,
 		SweepGeometry? sweep = null,
 		BoardGeometry? board = null,
 		IReadOnlyDictionary<string, BarGeometry>? bars = null,
-		bool overRows = false)
+		bool overRows = false,
+		bool cells = false)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		ArgumentNullException.ThrowIfNull(targets);
@@ -221,7 +230,21 @@ internal sealed class AnimationMessages
 				continue;
 			}
 
-			if (track.Travel is not { } travel || !(Lowers(travel) || (overRows && travel.Highlight is not null)))
+			if (track.Travel is not { } travel)
+			{
+				if (!cells || !RunsDashes(track))
+				{
+					tracks.Add(track);
+					continue;
+				}
+
+				travel = DashesAsHighlight(track, animation.Duration);
+			}
+			else if (cells)
+			{
+				travel = AsHighlight(travel);
+			}
+			else if (!(Lowers(travel) || (overRows && travel.Highlight is not null)))
 			{
 				tracks.Add(track);
 				continue;
@@ -250,6 +273,39 @@ internal sealed class AnimationMessages
 			return key + "-" + number.ToString(CultureInfo.InvariantCulture);
 		}
 	}
+
+	private static bool RunsDashes(AnimationTrack track) =>
+		track.Property == AnimationProperty.Dash && track.Elements is [{ Kind: AnimationElementKind.Edge or AnimationElementKind.Message }, ..];
+
+	/// <summary>
+	/// <paramref name="travel"/> along a cell, without its dot, its tokens and its stream. What they carried gives the
+	/// highlight its role. A highlight that stands for them is drawn in half of the time and stays for the rest, and a
+	/// drawing of the cell needs none.
+	/// </summary>
+	private static AnimationTravel AsHighlight(AnimationTravel travel)
+	{
+		var stands = travel.Highlight is null && travel.Link is null;
+		return travel with
+		{
+			Duration = stands ? travel.Duration / 2 : travel.Duration,
+			Dot = null,
+			Token = null,
+			Becomes = null,
+			Stream = null,
+			Highlight = stands ? CellHighlight(travel.Begin + travel.Duration) : travel.Highlight,
+			HighlightRole = travel.Token?.Role ?? travel.Becomes?.Role,
+		};
+	}
+
+	/// <summary>The dashes of <paramref name="track"/> as a highlight that is drawn in <see cref="CellOutline"/> and stays as long as they run.</summary>
+	private static AnimationTravel DashesAsHighlight(AnimationTrack track, TimeSpan duration)
+	{
+		var end = track.End > track.Begin ? track.End : duration;
+		var span = end - track.Begin;
+		return new AnimationTravel(track.Begin, span < CellOutline ? span : CellOutline, AnimationEase.Linear, null, CellHighlight(end));
+	}
+
+	private static AnimationHighlight CellHighlight(TimeSpan until) => new(AnimationReader.HighlightWidth, AnimationReader.HighlightOpacity, until);
 
 	/// <summary>
 	/// The opacity of a link that <paramref name="travel"/> draws or erases: the link and its arrowhead show as the drawing
@@ -400,7 +456,7 @@ internal sealed class AnimationMessages
 
 		private void LowerTrail(AnimationHighlight highlight)
 		{
-			var carried = travel.Token ?? travel.Becomes;
+			var role = (travel.Token ?? travel.Becomes)?.Role ?? travel.HighlightRole;
 			var motion = Motion();
 			foreach (var (row, before, length) in _rows)
 			{
@@ -409,8 +465,8 @@ internal sealed class AnimationMessages
 					Path = row,
 					Width = highlight.Width,
 					Opacity = highlight.Opacity,
-					Stroke = target.Stroke,
-					Token = new AnimationToken("", carried is null ? null : carried.Role),
+					Stroke = target.Highlight ?? target.Stroke,
+					Token = new AnimationToken("", role),
 				});
 				Keys(overlay, AnimationProperty.Opacity, Shown(_begin, highlight.Until));
 				Keys(overlay, AnimationProperty.Dash, Dashes(motion, before, length, erases: false));

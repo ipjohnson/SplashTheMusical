@@ -43,7 +43,7 @@ public sealed partial class Mermaid
 		});
 		if (!ReferenceEquals(drawn, document) && drawn.FrontMatterAnimation is { } block)
 		{
-			drawn.Animation = ReadAnimation(module.SourceOf(drawn), block, drawn, module, limits, checkpoint);
+			drawn.Animation = ReadAnimation(module.SourceOf(drawn), block, drawn, module, enhanced: true, limits, checkpoint);
 		}
 
 		return drawn;

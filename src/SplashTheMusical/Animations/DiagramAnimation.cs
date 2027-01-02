@@ -46,8 +46,8 @@ public sealed record DiagramAnimation
 	internal int Playing { get; init; }
 
 	/// <summary>
-	/// Whether the tracks only mark the layers of a still, as <see cref="CollapseLayers"/> makes them, so a flowchart with
-	/// <c>%% @view matrix</c> is drawn as the matrix. One that plays an animation is drawn as the flowchart.
+	/// Whether the tracks only mark the layers of a still, as <see cref="CollapseLayers"/> makes them. A flowchart with
+	/// <c>%% @view matrix</c> then draws the still without layers, because a collapse moves no row of a matrix.
 	/// </summary>
 	internal bool MarksStill { get; init; }
 }
@@ -462,6 +462,9 @@ public sealed record AnimationTravel(TimeSpan Begin, TimeSpan Duration, Animatio
 
 	/// <summary>Whether the travel draws the link from its start or erases it back to its start, or <c>null</c>.</summary>
 	public AnimationLinkChange? Link { get; init; }
+
+	/// <summary>The role whose colour the highlight takes where no token carries one, or <c>null</c>.</summary>
+	internal AnimationRole? HighlightRole { get; init; }
 }
 
 /// <summary>A travelling token: its text, empty for a dot, and the role whose colours it takes, or <c>null</c> for the theme's.</summary>
