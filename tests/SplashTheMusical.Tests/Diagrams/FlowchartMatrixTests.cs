@@ -329,22 +329,6 @@ public class FlowchartMatrixTests
 	}
 
 	[VerifyTest]
-	public void AnAnimationPlaysOnTheFlowchartWithAWarning()
-	{
-		const string Animated = "---\nanimation: build\n---\n";
-		const string Source = "flowchart LR\n    A --> B\n";
-		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
-		{
-			var diagnostics = new List<MermaidDiagnostic>();
-			var options = new RenderOptions { Output = output, Diagnostics = diagnostics };
-			Host.RenderSvg(Animated + View + Source, options).Should().Be(Host.RenderSvg(Animated + Source, options with { Diagnostics = null }));
-			diagnostics.Select(d => d.ToString()).Should().Equal(["4:10: warning: A matrix plays no animation yet, so the flowchart is drawn."]);
-		}
-
-		Host.Render(Animated + View + Source, new RenderOptions { Output = SvgOutput.Attributes }).Animation.Should().NotBeNull();
-	}
-
-	[VerifyTest]
 	public void AnEdgeThatMermaidAnimatesIsAStillCell()
 	{
 		const string Source = $"{View}flowchart LR\nA e1@--> B\ne1@{{ animate: true }}\n";

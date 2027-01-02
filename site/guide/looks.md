@@ -115,7 +115,8 @@ when a reader compares sizes:
 A flowchart keeps mermaid.js's layout too, until its source asks for a matrix with `%% @view matrix`. Then each node is a row
 and a column, and a filled cell is an edge from the row to the column. What uses the others comes first, so a cell on the far
 side of the diagonal closes a cycle and stands out. A subgraph is a band, and each row and column ends in its count. Use it
-when a graph of up to 60 nodes has too many edges to follow:
+when a graph of up to 60 nodes has too many edges to follow. An animated flowchart
+[plays its steps on the matrix](/guide/animation#a-flowchart-as-a-matrix) too:
 
 <<< @/.vitepress/theme/diagrams/project-references.mmd{mermaid}
 

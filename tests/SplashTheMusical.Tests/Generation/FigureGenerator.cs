@@ -475,7 +475,7 @@ internal static class FigureGenerator
 		var open = new List<FigureMapPart>();
 		for (var i = 0; i < names.Length; i++)
 		{
-			var made = Make(names[i], blocks[i] with { Rows = [] }, tags);
+			var made = Make(names[i], blocks[i], tags);
 			var part = new FigureMapPart(made);
 			var depth = i == names.Length - 1 ? 0 : Math.Min(depths[i], open.Count);
 			open.RemoveRange(depth, open.Count - depth);

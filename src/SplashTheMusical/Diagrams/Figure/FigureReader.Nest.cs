@@ -239,7 +239,7 @@ internal ref partial struct FigureReader
 		}
 		else if (hasTags && !isFirst)
 		{
-			(block.Role, block.End, block.Wait, block.Outlives) = (said.Role, said.End, said.Wait, said.Outlives);
+			(block.Role, block.End, block.Wait, block.Shape, block.Outlives) = (said.Role, said.End, said.Wait, said.Shape, said.Outlives);
 			block.Marks.AddRange(said.Marks);
 		}
 
