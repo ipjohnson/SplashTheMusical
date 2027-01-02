@@ -251,7 +251,8 @@ jobs:
   # look, is held to its lines of docs/benchmarks/own-budget.txt instead of Mermaider's row. It runs on macOS, as the benchmarks job does, because the listed ratios are
   # that runner's. The benchmarks job holds the same rows on main, weekly and on a labelled pull request. Only a row over
   # its line fails. A row under its line prints the line to set, and after the merge the own-budget-record job sets the
-  # bytes lines on main.
+  # bytes lines on main. The JIT row also holds the enhanced layouts, which the default look draws and no other row
+  # covers, to docs/benchmarks/enhanced-budget.txt, and its job summary has what it measured.
   budget:
     name: budget (${{ matrix.job }})
     needs: gate
@@ -272,6 +273,22 @@ jobs:
 
       - name: Fail when a parse or render row is over its budget
         run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- budget docs/benchmarks/mermaider-baseline.md --paired --jobs ${{ matrix.job }}
+
+      - name: Fail when an enhanced layout is over its limits
+        if: matrix.job == 'JIT' && !cancelled()
+        run: dotnet run --project tests/SplashTheMusical.Benchmarks.Tests -c Release
+
+      - name: Write what the enhanced layouts measured to the summary
+        if: matrix.job == 'JIT' && !cancelled()
+        run: |
+          file=.artifacts/bench/enhanced-budget.txt
+          [ -f "$file" ] || exit 0
+          {
+            echo "The enhanced layouts: the case, the bytes of one render, and its time over that in the look mermaid."
+            echo '```'
+            cat "$file"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # The bytes lines of docs/benchmarks/own-budget.txt on each push to main, counted on macos-latest, the runner whose
   # numbers the file holds. A pull request fails only when a row allocates more than its line, so main owns the lines.

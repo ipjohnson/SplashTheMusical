@@ -143,8 +143,8 @@ internal sealed class DiagramTones
 	/// <summary>The line of an edge whose kind has <paramref name="tone"/>.</summary>
 	public EdgePaint Edge(DiagramTone tone) => _edges[(int)tone];
 
-	/// <summary>The tones of the look and the theme a diagram is drawn in.</summary>
-	public static DiagramTones Of(DiagramRenderContext context) => From(context.Config.ThemeVariables, context.Styles.Key.Site.LookRoles);
+	/// <summary>The tones of the look and the theme a diagram is drawn in, which its styles keep.</summary>
+	public static DiagramTones Of(DiagramRenderContext context) => context.Styles.Tones;
 
 	/// <param name="themeVariables">The theme variables of the render's config.</param>
 	/// <param name="own">The look's colours of the roles, as <see cref="AnimationRoles.Of"/> gives them, or <c>null</c> for the defaults.</param>

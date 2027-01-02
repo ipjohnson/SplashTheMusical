@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Not in SplashTheMusical.slnx. These tests measure only in a Release build, for minutes, and alone on the machine, so
+    the budget job of CI runs them and `dotnet test` of the solution does not.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- With dynamic PGO some processes allocate more than others on the same call, as docs/benchmarks/own-budget.txt says. -->
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="VerificationGlue" />
+    <PackageReference Include="VerificationGlue.Tests" />
+    <PackageReference Include="VerificationGlue.Tests.Benchmarks" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SplashTheMusical.Benchmarks/SplashTheMusical.Benchmarks.csproj" />
+  </ItemGroup>
+</Project>

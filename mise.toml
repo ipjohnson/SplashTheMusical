@@ -504,6 +504,10 @@ flag "--paired" help="Time and count every row against Mermaider in alternating 
 '''
 run = 'dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- budget "${usage_baseline}" "${usage_run}" $([ "${usage_paired:-false}" = "true" ] && echo --paired)'
 
+[tasks.bench-enhanced]
+description = "Fail when a render in the default look's enhanced layout is over its limits of docs/benchmarks/enhanced-budget.txt, and write what it measured to .artifacts/bench/enhanced-budget.txt"
+run = "dotnet run --project tests/SplashTheMusical.Benchmarks.Tests -c Release"
+
 [tasks.own-budget-bytes]
 description = "Count the bytes of each row with a bytes line in docs/benchmarks/own-budget.txt and rewrite those lines, keeping every other line. CI's own-budget-record job runs it on main's macOS runner, whose numbers the file holds"
 usage = '''

@@ -1,0 +1,25 @@
+# The limits of the enhanced layouts, which the default look draws, one case of corpus/benchmarks/cases.txt on a line,
+# tab-separated: the case, the most bytes one render may allocate, and the most its time may be, divided by the time of
+# the same source in the look mermaid. tests/SplashTheMusical.Benchmarks.Tests holds each case to its line under JIT
+# without dynamic PGO, and docs/render-performance.md says what it covers.
+#
+# The bytes are what the budget job's macos-latest runner measured plus 2%, because a render's pooled buffers may grow.
+# The ratio is what it measured plus 25%, because both of its times vary from run to run on a shared runner.
+er-small	36459	9.99
+er-medium	62563	9.99
+er-large	100532	0.01
+gantt-small	18695	9.99
+gantt-medium	72037	9.99
+gantt-large	261586	9.99
+git-small	36712	9.99
+git-medium	52730	9.99
+git-large	120067	9.99
+sequence-small	28030	9.99
+sequence-medium	42310	9.99
+sequence-large	91621	9.99
+user-journey-small	25052	9.99
+user-journey-medium	64554	9.99
+user-journey-large	97202	9.99
+xychart-small	35227	9.99
+xychart-medium	37651	9.99
+xychart-large	96084	9.99

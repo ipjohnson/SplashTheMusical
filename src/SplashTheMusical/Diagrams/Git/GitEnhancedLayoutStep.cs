@@ -355,7 +355,7 @@ internal static class GitEnhancedLayoutStep
 			_measurer = context.TextMeasurer;
 			_checkpoint = context.Checkpoint;
 			_family = Mermaid.FontFamily(context.Config);
-			_colors = Colors(context);
+			_colors = context.Styles.LayoutValue(context.Styles, static styles => Colors(styles), static value => value as GitColors);
 			_direction = document.Direction ?? GitDirection.LR;
 			_upright = _direction != GitDirection.LR;
 			_hasNames = _conf.ShowBranches ?? true;
@@ -408,17 +408,18 @@ internal static class GitEnhancedLayoutStep
 			return new GitLayout(frame.Width, _conf.UseMaxWidth ?? true ? null : frame.Height, new SvgViewBox(0, 0, frame.Width, frame.Height)) { Enhanced = drawing };
 		}
 
-		private static GitColors Colors(DiagramRenderContext context)
+		private static GitColors Colors(MermaidStyles styles)
 		{
-			var tones = DiagramTones.Of(context);
-			var background = AnimationRoles.Opaque(AnimationRoles.Variable(context.Config.ThemeVariables, "background"), SchemeColor.White);
+			var tones = styles.Tones;
+			var background = AnimationRoles.Opaque(AnimationRoles.Variable(styles.Config.ThemeVariables, "background"), SchemeColor.White);
 			var ink = SchemeColor.FromKhroma(tones[DiagramTone.Plain].Text);
-			var branches = new List<GitBranchPaint>();
-			foreach (var series in tones.Series)
+			var branches = new GitBranchPaint[tones.Series.Length];
+			for (var i = 0; i < branches.Length; i++)
 			{
+				var series = tones.Series[i];
 				var color = SchemeColor.FromKhroma(series);
 				var fill = SchemeColor.Mix(color, background, 0.16);
-				branches.Add(new GitBranchPaint(series, fill.Hex, SchemeColor.Readable(color, [fill, background], DiagramTones.TextContrast).Hex));
+				branches[i] = new GitBranchPaint(series, fill.Hex, SchemeColor.Readable(color, [fill, background], DiagramTones.TextContrast).Hex);
 			}
 
 			return new GitColors(

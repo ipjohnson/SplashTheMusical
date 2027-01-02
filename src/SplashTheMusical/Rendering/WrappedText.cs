@@ -52,11 +52,10 @@ internal static class WrappedText
 			}
 
 			var word = part[start..at];
-			var whole = Fitting(word, width, font, measurer, checkpoint) == word.Length;
 			if (line.Length > 0)
 			{
 				var longer = string.Concat(line, " ", word);
-				if (whole && measurer.Measure(longer, font).Width <= width)
+				if (measurer.Measure(longer, font).Width <= width)
 				{
 					line = longer;
 					continue;
@@ -65,16 +64,15 @@ internal static class WrappedText
 				lines.Add(line);
 			}
 
-			while (!whole)
+			if (measurer.Measure(word, font).Width > width)
 			{
 				var length = Fitting(word, width, font, measurer, checkpoint);
-				if (length == word.Length)
+				while (length < word.Length)
 				{
-					break;
+					lines.Add(word[..length].ToString());
+					word = word[length..];
+					length = Fitting(word, width, font, measurer, checkpoint);
 				}
-
-				lines.Add(word[..length].ToString());
-				word = word[length..];
 			}
 
 			line = word.ToString();
