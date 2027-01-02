@@ -228,7 +228,8 @@ path, 9 on the path and 10 beside it.
 ![STM's drawing of the life cycle of an online order: a row of four blocks from a visit to an order, nine numbered states down the middle from placed to kept with two points, the blocks restock, substitute, parcel shop and second try on the left over a panel of notes, and the blocks payment problem, support case, lost, returning, refunded and cancelled on the right with dashed failure lines and dotted lines where a person acts](figure/online-order-calm.svg)
 
 [It is dark](figure/online-order-midnight.svg) in the look `midnight`. `mise run readme-figures` writes these, the two
-of [questions](#questions-over-outcomes) and the two of [tracks](#tracks-on-shared-stages) from the corpus.
+of [questions](#questions-over-outcomes), the two of [tracks](#tracks-on-shared-stages) and the four of
+[maps](#a-map-with-a-route) from the corpus.
 
 The picture below is a reference placed by hand, as the hand figure was. It is older than STM's drawing, and it is the
 bar the rules of this design are held to: a build of the type is good when a reader picks its drawing of this source as
@@ -754,7 +755,14 @@ route Back: What the customer sees
   Web server -> Web page: The page shows where the parcel is.
 ```
 
-This is [corpus/figure/web-shop.figure](../corpus/figure/web-shop.figure).
+This is [corpus/figure/web-shop.figure](../corpus/figure/web-shop.figure). STM draws its groups and its parts so, in the
+look `calm`, and not yet its routes. [In the look `midnight`](figure/web-shop-midnight.svg) it is dark.
+
+![STM's drawing of the map of a web shop without its routes: the customer at the left, the shop in the middle with the groups in front and behind over the order store, and the bank over the carrier at the right, where the parts that a step joins across two groups stand at one height](figure/web-shop-calm.svg)
+
+[corpus/figure/weather-warning.figure](../corpus/figure/weather-warning.figure) is a map of four groups and fifteen
+parts, [drawn in the look `calm`](figure/weather-warning-calm.svg) and
+[in the look `midnight`](figure/weather-warning-midnight.svg).
 
 - **A block of `map:` with blocks under it is a group**, and every other block is a part. Groups may stand in groups, and
   a part may stand in none.
