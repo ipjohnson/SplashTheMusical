@@ -572,11 +572,11 @@ internal ref partial struct FigureReader
 
 	/// <summary>
 	/// Reads the rows of <c>table:</c>, each with a cell for every <c>track</c> line or, in a figure without tracks, with as
-	/// many as the first row. The table of a figure with questions or lanes is refused as a whole.
+	/// many as the first row. The table of a figure with questions, lanes or chains is refused as a whole.
 	/// </summary>
 	private void ReadTable()
 	{
-		if (_table == 0 || _arrangement is FigureArrangement.Questions or FigureArrangement.Lanes)
+		if (_table == 0 || _arrangement is FigureArrangement.Questions or FigureArrangement.Lanes or FigureArrangement.Nest)
 		{
 			return;
 		}

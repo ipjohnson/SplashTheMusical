@@ -1,13 +1,14 @@
 ---
 name: splashthemusical-figure
-description: Pick the right picture to explain something, and write it as a SplashTheMusical figure when it is a life cycle, a pipeline or a procedure with one usual way and other things that happen off it, a list of questions whose answers lead to outcomes, or a comparison of processes stage by stage. Use it when the user asks for a diagram or a picture that explains how something works, before you choose between a figure and a Mermaid type such as a gantt chart, a sequence, state or ER diagram or a flowchart, and when `stm figure --check` reports a problem.
+description: Pick the right picture to explain something, and write it as a SplashTheMusical figure when it is a life cycle, a pipeline or a procedure with one usual way and other things that happen off it, a list of questions whose answers lead to outcomes, a comparison of processes stage by stage, or things that sit inside two others at once. Use it when the user asks for a diagram or a picture that explains how something works, before you choose between a figure and a Mermaid type such as a gantt chart, a sequence, state or ER diagram or a flowchart, and when `stm figure --check` reports a problem.
 ---
 
 # Writing a figure
 
-A `figure` is a diagram type of SplashTheMusical (STM). It explains how something works, in one of three arrangements: a
+A `figure` is a diagram type of SplashTheMusical (STM). It explains how something works, in one of six arrangements: a
 path straight through with what happens off it at the sides, questions in order with the outcomes that their answers
-lead to, or tracks that stand beside each other on shared stages. Each has sentences in its blocks, a legend and notes.
+lead to, tracks that stand beside each other on shared stages, lanes on one clock, a map of a system's parts in their
+groups, or blocks inside blocks, from two sides. Each has sentences in its blocks, a legend and notes.
 The source says what things mean and holds no colour, size, position or route.
 
 ## When to write one, and when a Mermaid type
@@ -25,9 +26,9 @@ Pick before you write. Find the question your reader asks:
 | How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `gantt` |
 | How do several processes differ, stage by stage? | Three ways a parcel is delivered | `figure` |
 | Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `flowchart` |
-| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `flowchart` |
+| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` |
 | What sits inside what, in one tree? | A folder. A topic with its parts | `treeView-beta` or `mindmap` |
-| What depends on what, with no usual way to point out? | The packages of a repository | `flowchart` |
+| What depends on what, with no usual way to point out? | The packages of a repository | `flowchart`. With too many edges to follow, `flowchart` with `%% @view matrix` |
 | How did a number change, and what caused it? | The response time of a year | `xychart-beta` |
 | How is a whole shared out? | What fills a disk | `treemap-beta` with `%% @view bars` to compare sizes, or `pie` |
 | How did a person feel at each step, and what would help? | A first week with a product | `journey` |
@@ -44,15 +45,17 @@ Three pairs are easy to mix up:
 - **A figure or a sequence.** One run with its messages and times is a `sequenceDiagram`. Every state that a request
   can be in is a figure.
 - **A figure or a flowchart.** Questions whose answers each lead to an outcome are a figure with `questions:`. A tree, where
-  an answer leads to another question and not to the next one, is a `flowchart`. So are the parts of a system: a path of
-  steps is not a map of parts.
+  an answer leads to another question and not to the next one, is a `flowchart`. So are the parts of a system with the way
+  of a request, until STM draws the routes of a [map](#a-systems-parts): a path of steps is not a map of parts.
 
 ## How to write one
 
 1. **Read the subject first**: the code, the document or what the user said. A figure holds more than a graph, and what
    it holds comes from there.
 2. **Pick the arrangement.** One usual way is a `path:`. Cases that lead to different outcomes are `questions:` with
-   `outcomes:`. A figure has one of the two.
+   `outcomes:`. [Processes side by side](#processes-side-by-side),
+   [things that share a clock](#things-that-share-a-clock), [a system's parts](#a-systems-parts) and
+   [one thing inside two](#one-thing-inside-two) have sections of their own. A figure has one arrangement.
 3. **Write down what a reader would ask**, and answer each in the place that fits:
 
    | The reader asks | Where the answer goes |
@@ -195,6 +198,89 @@ callout no power in The oven: The one cause: Each later load is late by the same
 The times are checked: a span that ends before it starts, lies outside `time` or runs into the next one of its row is an
 error that gives both times. A name that ends in a number stands in quotes when it has no role, `"Job 7" 08:02 .. 08:10`.
 
+## A system's parts
+
+A figure with a `map:` shows which parts a system has, in the groups they belong to, and has no `path:`. **STM draws the
+groups and the parts, and does not draw the routes yet.** The check and the render say so with `NotBuilt`, which stays.
+So write a map when the reader asks what is where, and a `flowchart` when they have to see the way of a request.
+
+| The reader asks | Where the answer goes |
+|---|---|
+| Who owns what, or what runs where? | A group: a line under `map:` with its parts on lines with more indent. A group may stand in a group |
+| What does this part do? | The sentence of the part |
+| Is it a place where things are kept? | `[store]` after its name, or `[folder]` for files. Neither needs a line of its own |
+| Which way does a request take? | A `route` with a line for each step, `Web page -> Order desk: The page sends the basket.` |
+| Which two groups belong together? | `The hall below The visitor: 1,800 seats.`, when one should stand under the other. Most maps need none |
+
+```figure
+figure Where a parcel is handed in and kept
+subtitle: A village shop that takes parcels for a carrier.
+
+role staff = active: someone works here
+
+map:
+  The sender: At home.
+    Web form: Takes the address and prints a label.
+  The shop: Open until eight in the evening.
+    Counter [staff]: Weighs the parcel and scans its label.
+    Back room: Keeps the parcels dry until the van comes.
+      note: There is room for about 60.
+  The carrier: Another company.
+    Tracking list [store]: Every scan of every parcel, for a year.
+    Van [staff]: Comes once a day, at six.
+
+route A parcel: From the form to the van
+  Web form -> Counter: The sender brings the parcel with its label.
+  Counter -> Tracking list: The scan is saved.
+  Counter -> Back room: The parcel waits for the van.
+  Back room -> Van: The driver takes all of them.
+```
+
+**The routes place the groups**, so a map needs one: each group stands one column to the right of the group that a step
+first comes to it from. The parts of a group stand in the order of their lines. Write them in the order in which the
+route reaches them.
+
+## One thing inside two
+
+When one thing sits in two others that have nothing to do with each other, such as whose it is and where it stands, the
+figure has two `nest` lines and no `path:`. The first chain closes in from the left and the second from the right. What
+both of them name stands in the middle.
+
+| The reader asks | Where the answer goes |
+|---|---|
+| What holds what? | A line under a line, with two more spaces. A chain may have any depth |
+| What is this chain about? | The heading after `nest` |
+| What is in both? | The same name in each chain |
+| What is it, and what is true of it? | Its line under `blocks:`, with the sentence after its colon and rows under it |
+| What else is there, to compare with? | One or two more blocks in a holder. Name the rest in `leftout:` |
+
+```figure
+figure Whose cello it is, and where it is tonight
+subtitle: An orchestra on tour, with one truck.
+
+role owner = ask: whose it is
+role place = active: where it is tonight
+
+nest Whose is it?
+  Foundation [owner]: Lends 12 instruments.
+    First cellist [owner]: Has it for five years.
+      Bow: The cellist's own.
+      Cello
+nest Where is it tonight?
+  Concert hall [place]: Locked from midnight.
+    Instrument room [place]: 20 degrees, day and night.
+      Harp: Too big for a case.
+      Cello
+
+blocks:
+  Cello: Built in 1740.
+    Insured: by the foundation
+    Travels: on a seat of its own
+```
+
+A line under a block is a block inside it and not a row. So rows and notes stand under `blocks:`. With one chain there is
+a tree, and a Mermaid type draws it. With three, write two figures.
+
 ## An example of a path
 
 ```figure
@@ -287,11 +373,14 @@ with 1 on an error. Fix the warnings too. Each one is something a reader misses:
 - `Unreached` names a side block that no edge reaches, a point that no edge leaves, an outcome that no answer leads to,
   or a stage that no track has.
 - `OneTrack` says that there is nothing to compare. One process is a `path:`.
+- `OneChain` says that the figure is a tree, and `NoSharedBlock` that two chains have nothing in common. Look for the
+  name that belongs in both, or write the type the message names.
 - `UnusedWords` names a line of the legend that the figure does not use. Leave the line out. Do not add a block or a
   point to use it.
 - `NotShown` names a span, a moment or a callout that lies in no panel. Write a panel that shows it, or leave it out.
-- `NotBuilt` names an arrangement that this version of STM does not have, or reads and does not draw, as lanes. Write a
-  Mermaid type, which is a `gantt` for lanes.
+- `NotBuilt` names what STM reads and does not draw yet. For lanes, write a `gantt`. As a warning at a `route` it says
+  that the routes of a map are not drawn. It is the one that stays when the map is what you want. As an error it refuses
+  `blocks:` in a map. Write a `note:` under the part.
 
 `stm render life.figure -o life.svg` draws the figure. `NoRoomForText` is a warning of the drawing: the text of an edge
 found no place and is left out. Make the text shorter, or take out an edge that says what another one says. `TooWide` is
@@ -317,7 +406,11 @@ tell apart.
 - **A row of a table with fewer cells than the others.** Write `none` where nothing holds.
 - **A stage that only says a process does not have it.** Leave the line out of the track, and its line passes the stage
   thin.
+- **A step to a group**, such as `Web page -> The shop`. It goes to the part that the step reaches.
+- **A part of a map with rows.** An indented line under it is a part in it. Write what else it needs as a `note:`.
 - **An edge to a track's next stage.** The track joins its own stages.
 - **A lane for each thing that waits.** A lane is a place, such as the line or the oven, and a span in it says who is
   there.
+- **A row of a block under its line in a `nest`.** It would be a block inside it. Write it under `blocks:`.
+- **The same sentence in both chains.** Write it once, under `blocks:`.
 - **A subject with no usual way, bent into a path.** Go back to the table, and write the Mermaid type.

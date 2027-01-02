@@ -47,7 +47,7 @@ public class FigureSkillTests
 		written["Which states and transitions exist, with no usual way to point out?"].Should().Be("`stateDiagram-v2`");
 		foreach (var (question, design) in designed)
 		{
-			// A row of an arrangement that is not built says what to write until it is.
+			// A row of an arrangement that is not drawn says what to write until it is.
 			const string Until = "Until then ";
 			var until = design.IndexOf(Until, StringComparison.Ordinal);
 			var builds = until < 0 ? design : design[(until + Until.Length)..];
@@ -56,8 +56,8 @@ public class FigureSkillTests
 				builds.Should().Contain(type, question);
 			}
 
-			// Lanes are read and not drawn yet, so their row says what to write too.
-			(until >= 0).Should().Be(FigureSyntax.UnbuiltWords.Append(FigureSyntax.Lane).Any(word => design.Contains($"[`{word}", StringComparison.Ordinal)), question);
+			// Lanes are read and not drawn yet, and so are the routes of a map, so their rows say what to write too.
+			(until >= 0).Should().Be(new[] { FigureSyntax.Lane, FigureSyntax.Map }.Any(word => design.Contains($"[`{word}", StringComparison.Ordinal)), question);
 		}
 	}
 

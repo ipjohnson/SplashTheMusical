@@ -13,6 +13,13 @@ internal enum FigureBlockPart
 
 	/// <summary>A lane or the strip.</summary>
 	Span,
+	Map,
+
+	/// <summary>A chain, where a line under a block is a block inside it.</summary>
+	Nest,
+
+	/// <summary><c>blocks:</c>, whose lines name blocks that stand elsewhere.</summary>
+	Details,
 }
 
 internal ref partial struct FigureReader

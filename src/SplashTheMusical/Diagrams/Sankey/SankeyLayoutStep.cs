@@ -30,11 +30,6 @@ internal static class SankeyLayoutStep
 	/// <summary>The default <c>sankey.width</c>, which <c>draw</c> also takes for a missing height.</summary>
 	private const double DefaultWidth = 600;
 
-	/// <summary>d3-scale-chromatic's <c>schemeTableau10</c>, the range of mermaid's <c>scaleOrdinal</c>.</summary>
-	private static readonly string[] Tableau10 = BuildTableau10();
-
-	private static string[] BuildTableau10() => ["#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f", "#edc949", "#af7aa1", "#ff9da7", "#9c755f", "#bab0ab"];
-
 	public static SankeyLayout Run(SankeyDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
@@ -103,7 +98,7 @@ internal static class SankeyLayoutStep
 					scheme.Add(id, index);
 				}
 
-				color = Tableau10[index % Tableau10.Length];
+				color = PartColors.Palette[index % PartColors.Palette.Count];
 			}
 
 			return SvgValues.IsAllowedPaint(color) ? color : null;

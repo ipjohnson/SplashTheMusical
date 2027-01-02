@@ -1,0 +1,45 @@
+figure How a storm warning reaches a village
+subtitle: The reading of one rain gauge travels to every door. Follow the numbers from the hill to the bell.
+
+role person = ask: a person decides
+mark battery: Runs for three days without mains power
+
+map: Who has what when the storm comes
+  The hill: Three masts that the villages look after together, and that someone climbs to twice a year.
+    Rain gauge [battery]: Counts each fifth of a millimetre, and notices within a minute when a shower turns into a cloudburst.
+    Wind vane [battery]: Writes down the strongest gust of every ten minutes.
+    Radio mast [battery]: Sends all readings to the valley, and keeps them for a day when nobody answers.
+  The weather office: Twelve people work here in shifts, in the old post office next to the station.
+    Forecasting: Runs again every hour, and every ten minutes in a storm.
+      Readings [store]: Every reading of every mast for the last forty years, so that a strange one is easy to spot.
+      Forecast run: Works out where the rain goes in the next six hours, for each square kilometre of the valley.
+      Past storms [folder]: One file for each storm, with photos and what the village did.
+    Duty desk: One person at a time, by day and by night.
+      Forecaster [person]: Reads the forecast, calls the next village to ask what they see, and decides whether to warn.
+      Warning text: Says what comes, when it comes and what to do, in words a child understands.
+        note: It has at most 160 letters, because it also goes out as a text message.
+  The fire station: Volunteers, who are there within eight minutes.
+    Alarm board: Shows the warning with a map, and rings until someone presses the button.
+    Officer on call [person]: Chooses which streets are told first, and who carries the sandbags.
+    Siren and bell: Heard in every house up to the mill, and tested on the first Saturday of the month.
+  The village: 640 people in 210 houses, most of them near the river.
+    Phones: The message arrives even when the sound is off.
+    Notice board: At the baker's, for everyone without a phone. The baker prints the warning and hangs it up.
+    Neighbour list [folder]: Who looks in on whom, with the key and the telephone number of each older person.
+    Flood boards: They stand ready in the shed behind the school.
+
+route The warning: From the first drops to the bell
+  Rain gauge -> Radio mast: Each minute's count goes to the mast.
+  Radio mast -> Readings: The mast sends what it has.
+  Readings -> Forecast run: The run starts with the newest readings.
+  Forecast run -> Forecaster: The forecaster sees 40 millimetres in an hour.
+  Forecaster -> Warning text: The forecaster decides to warn.
+  Warning text -> Alarm board: The fire station gets it first.
+  Warning text -> Phones: Ten minutes later it goes to every phone.
+  Officer on call -> Siren and bell: The officer sounds the siren.
+route The day after: What is learned from it
+  Flood boards -> Past storms: The village writes down how high the water stood.
+
+notes:
+  Why two ways: A phone mast failed in the last storm, and the bell did not.
+leftout: The river gauges, which belong to the county

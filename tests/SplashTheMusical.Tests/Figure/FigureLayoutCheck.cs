@@ -6,6 +6,7 @@ namespace SplashTheMusical.Tests.Figure;
 /// What is wrong with a figure's finished layout, for every arrangement: a text over another text, a line through a block
 /// or a text, two lines that run along each other or meet with no gap, and a part off the canvas. Each problem names both
 /// parts. The rules between the rows of tracks and of a table are held to the texts and the blocks alone, because every line crosses them.
+/// Of a block around others its words are held, in a box that nothing it holds enters. <see cref="FigureNestTests"/> holds its border.
 /// </summary>
 internal static class FigureLayoutCheck
 {
@@ -24,10 +25,12 @@ internal static class FigureLayoutCheck
 			? (Blocks(questions), Texts(questions), Lines(questions))
 			: (Blocks(layout.Places), Texts(layout.Places), Lines(layout.Places));
 		var problems = Problems(blocks, pictureTexts, lines, layout.Places.Rules, layout.Places.Width, layout.Places.Height);
+		problems.AddRange(GroupProblems(layout.Places));
 		FigureBox OnCanvas(FigureBox box) => new(box.X + layout.Left, box.Y + layout.Top, box.Width, box.Height);
 		var parts = blocks.Select(block => (block.Name, Box: OnCanvas(block.Box)))
 			.Concat(pictureTexts.Select(text => (text.Name, Box: OnCanvas(text.Box))))
 			.Concat(lines.Select(line => (line.Name, Box: OnCanvas(line.Box))))
+			.Concat((layout.Places.Map?.Groups ?? []).Select(group => (Name: $"the group '{group.Group.Block.Display}'", Box: OnCanvas(group.Block.Box))))
 			.Append((Name: "the band", Box: OnCanvas(layout.Band)))
 			.ToList();
 		var texts = layout.Frame.TextBoxes().Select(text => (Name: $"the frame's text '{text.Text}'", Box: new FigureBox(text.X, text.Y, text.Width, text.Height))).ToList();
@@ -74,7 +77,69 @@ internal static class FigureLayoutCheck
 		return problems;
 	}
 
-	public static List<string> Problems(FigurePlaces places) => Problems(Blocks(places), Texts(places), Lines(places), places.Rules, places.Width, places.Height);
+	public static List<string> Problems(FigurePlaces places) =>
+		[.. Problems(Blocks(places), Texts(places), Lines(places), places.Rules, places.Width, places.Height), .. GroupProblems(places)];
+
+	/// <summary>
+	/// What is wrong with the groups of a map: one over another that does not stand in it, a part or a group in the one it
+	/// does not belong to or over the edge of its own, and one that covers the texts at the top of its group.
+	/// </summary>
+	private static List<string> GroupProblems(FigurePlaces places)
+	{
+		var problems = new List<string>();
+		if (places.Map is not { } map)
+		{
+			return problems;
+		}
+
+		var all = map.Groups.Select(group => (group.Group.Block, group.Block.Box)).Concat(map.Parts.Select(part => (part.Card.Block, part.Box))).ToList();
+		foreach (var group in map.Groups)
+		{
+			var held = new HashSet<FigureBlock>();
+			void Hold(FigureMapPart part)
+			{
+				foreach (var inner in part.Parts)
+				{
+					held.Add(inner.Block);
+					Hold(inner);
+				}
+			}
+
+			Hold(group.Group);
+			var (name, box) = ($"the group '{group.Group.Block.Display}'", group.Block.Box);
+			var texts = group.Block.Card.Labels.Count == 0 ? 0 : group.Block.Card.Labels.Max(label => label.Box.Bottom);
+			if (texts > group.Header + Slack)
+			{
+				problems.Add($"{name} has a text under its top");
+			}
+
+			if (box.X < -Slack || box.Y < -Slack || box.Right > places.Width + Slack || box.Bottom > places.Height + Slack)
+			{
+				problems.Add($"{name} is off the canvas");
+			}
+
+			problems.AddRange(places.Labels.Where(label => Overlap(label.Box, box)).Select(label => $"the text '{Text(label.Text)}' covers {name}"));
+			foreach (var (block, other) in all)
+			{
+				if (held.Contains(block))
+				{
+					if (other.X < box.X + 1 || other.Right > box.Right - 1 || other.Bottom > box.Bottom - 1 || other.Y < box.Y + group.Header - Slack)
+					{
+						problems.Add($"'{block.Display}' is not inside {name} and under its texts");
+					}
+				}
+				else if (!ReferenceEquals(block, group.Group.Block) && Overlap(box, other)
+					&& !map.Groups.Any(outer => ReferenceEquals(outer.Group.Block, block) && outer.Group.Parts.Count > 0 && Holds(outer.Group, group.Group)))
+				{
+					problems.Add($"{name} covers '{block.Display}'");
+				}
+			}
+		}
+
+		return problems;
+	}
+
+	private static bool Holds(FigureMapPart outer, FigureMapPart inner) => outer.Parts.Any(part => ReferenceEquals(part, inner) || Holds(part, inner));
 
 	public static List<string> Problems(FigureQuestionsPlaces places) => Problems(Blocks(places), Texts(places), Lines(places), [], places.Width, places.Height);
 
@@ -189,9 +254,15 @@ internal static class FigureLayoutCheck
 	private static List<(string Name, FigureBox Box, bool IsPoint, double Radius)> Blocks(FigurePlaces places)
 	{
 		var blocks = new List<(string, FigureBox, bool, double)>();
-		foreach (var block in places.Row.Concat(places.Path).Concat(places.Left).Concat(places.Right).Concat(places.Tracks?.Stations ?? []))
+		foreach (var block in places.Row.Concat(places.Path).Concat(places.Left).Concat(places.Right).Concat(places.Tracks?.Stations ?? []).Concat(places.Map?.Parts ?? []))
 		{
 			blocks.Add(($"the block '{block.Card.Block.Display}'", block.Box, false, block.Card.Radius));
+		}
+
+		if (places.Nest is { } nest)
+		{
+			nest.Cards.Concat(nest.Shared).ToList().ForEach(block => blocks.Add(($"the block '{block.Card.Block.Display}'", block.Box, false, block.Card.Radius)));
+			nest.Frames.ForEach(frame => blocks.Add(($"the words of '{frame.Block.Display}'", frame.Head.Box, false, 0)));
 		}
 
 		foreach (var hop in places.Hops)

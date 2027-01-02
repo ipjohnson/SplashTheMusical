@@ -8,7 +8,8 @@ namespace SplashTheMusical.Tests.Generation;
 /// Random figures with a main path: names that need quotes and names that do not, blocks with two names, roles and marks
 /// of the source and the ones STM knows, hops with an event, a point, both or neither, each form of an edge, and a
 /// table or none. Random figures with questions have the same blocks as their outcomes, random ones with tracks have them
-/// at their stages, and random ones with lanes have them as the spans of a clock of each form.
+/// at their stages, random ones with lanes have them as the spans of a clock of each form, random maps have them as their
+/// groups and their parts, and random ones with chains have them inside each other.
 /// </summary>
 internal static class FigureGenerator
 {
@@ -153,6 +154,70 @@ internal static class FigureGenerator
 		if (traced < words.Count && words.Count(other => other == words[traced]) == 1)
 		{
 			document.Trace = new FigureTrace(words[traced], frame[4]);
+		}
+
+		return document;
+	}
+
+	/// <summary>Figures of one chain or two, with up to eight blocks in both.</summary>
+	public static Gen<FigureDocument> Nests { get; } =
+		from names in Gen.OneOf(Names).HashSet[4, 20]
+		from tags in Tags
+		from blocks in Block.Array[names.Count]
+		from shared in Gen.Int[0, 8]
+		from picks in Gen.Int[0, 99].Array[names.Count * 2]
+		from texts in Text.Array[4]
+		select BuildNests([.. names.Order(StringComparer.Ordinal)], tags, blocks, shared, picks, texts);
+
+	private static FigureDocument BuildNests(
+		string[] names,
+		(int Roles, FigureDefinition[] Tags) tags,
+		(bool End, bool Wait, int Role, int[] Marks, string? Sentence, FigureText[] Rows, string[] Notes, bool Code)[] blocks,
+		int shared,
+		int[] picks,
+		string?[] texts)
+	{
+		var made = names.Select((name, i) => Make(name, blocks[i], tags)).ToList();
+		var document = new FigureDocument { FigureTitle = texts[0], Subtitle = texts[1], Roles = [.. tags.Tags[..tags.Roles]], Marks = [.. tags.Tags[tags.Roles..]] };
+
+		// The last blocks are in both chains, each under one of a chain's own. An order that puts them in the order of their
+		// names keeps every block whole, because a block holds shared ones that follow each other.
+		shared = Math.Min(shared, names.Length - 2);
+		var own = names.Length - shared;
+		var half = own / 2;
+		for (var chain = 0; chain < (shared == 0 && picks[0] % 2 == 0 ? 1 : 2); chain++)
+		{
+			var nest = new FigureNest { Heading = texts[2 + chain] };
+			var inChain = new List<(FigureNested Nested, int Depth)>();
+			for (var i = chain == 0 ? 0 : half; i < (chain == 0 ? half : own); i++)
+			{
+				var nested = new FigureNested(made[i], 0, 0);
+				var pick = picks[i] % (inChain.Count + 1);
+				var (holder, depth) = pick == inChain.Count || inChain[pick].Depth > 3 ? (null, 0) : (inChain[pick].Nested.Held, inChain[pick].Depth);
+				(holder ?? nest.Blocks).Add(nested);
+				inChain.Add((nested, depth + 1));
+			}
+
+			// A step to a later block of a walk through the chain, and never back, so that what a block holds follows.
+			var walk = new List<FigureNested>();
+			void Walk(List<FigureNested> blocks)
+			{
+				foreach (var nested in blocks)
+				{
+					walk.Add(nested);
+					Walk(nested.Held);
+				}
+			}
+
+			Walk(nest.Blocks);
+			var at = 0;
+			for (var i = own; i < names.Length; i++)
+			{
+				at = Math.Min(walk.Count - 1, at + (picks[names.Length + i] % 3));
+				walk[at].Held.Add(new FigureNested(made[i], 0, 0));
+			}
+
+			document.Nests.Add(nest);
 		}
 
 		return document;
@@ -331,13 +396,21 @@ internal static class FigureGenerator
 			last = Math.Ceiling(last / FigureTimes.Thousandth(unit)) * FigureTimes.Thousandth(unit);
 		}
 
-		document.Clock = new FigureClock(timeForm, unit, start, picks[8] == 0 ? null : last, picks[9] < 5 ? new FigureDuration(30.5, FigureTimeUnit.Minute) : null);
+		// The reader refuses a tick that stands more than MostTicks times on its clock or its panel.
+		static FigureDuration? Tick(double amount, FigureTimeUnit unit, double from, double to)
+		{
+			var tick = new FigureDuration(amount, unit);
+			return (to - from) / tick.Milliseconds <= FigureReader.MostTicks ? tick : null;
+		}
+
+		document.Clock = new FigureClock(timeForm, unit, start, picks[8] == 0 ? null : last, picks[9] < 5 ? Tick(30.5, FigureTimeUnit.Minute, start, last) : null);
 		if (picks[10] < 6)
 		{
 			document.Strip = new FigureStrip(new FigureName(names[5]), texts[14]) { Spans = [Span(0, start, start + (3 * step), false), Span(0, start + (3 * step), last, true)] };
 			var first = new FigurePanel(start, start + (4 * step), null, texts[15]);
 			var isNext = picks[10] == 0;
-			var next = new FigurePanel(start + ((isNext ? 4 : 5) * step), last, new FigureDuration(1, FigureTimeUnit.Hour), texts[16], isNext ? null : texts[17]);
+			var from = start + ((isNext ? 4 : 5) * step);
+			var next = new FigurePanel(from, last, Tick(1, FigureTimeUnit.Hour, from, last), texts[16], isNext ? null : texts[17]);
 			document.Panels = new FigurePanels { Heading = texts[18], Panels = [first, next] };
 		}
 
@@ -354,6 +427,97 @@ internal static class FigureGenerator
 		}
 
 		return document;
+	}
+
+	/// <summary>Maps of one to eight groups and parts, with groups in groups, with <c>below</c> and with one to three routes.</summary>
+	public static Gen<FigureDocument> Map { get; } =
+		from names in Gen.OneOf([.. Names, "up below down"]).HashSet[2, 16]
+		from tags in Tags
+		from blocks in Block.Array[names.Count]
+		from depths in Gen.Int[0, 3].Array[names.Count]
+		from picks in Gen.Int[0, 9].Array[names.Count]
+		from routes in Gen.Select(Gen.Int[0, 99].Array[2, 4], Text).Array[1, 5].Array[1, 3]
+		from texts in Text.Array[8]
+		from notes in Row.Array[0, 2]
+		select BuildMap([.. names.Order(StringComparer.Ordinal)], tags, blocks, depths, picks, routes, texts, notes);
+
+	private static FigureDocument BuildMap(
+		string[] names,
+		(int Roles, FigureDefinition[] Tags) tags,
+		(bool End, bool Wait, int Role, int[] Marks, string? Sentence, FigureText[] Rows, string[] Notes, bool Code)[] blocks,
+		int[] depths,
+		int[] picks,
+		(int[] Stops, string? Text)[][] routes,
+		string?[] texts,
+		FigureText[] notes)
+	{
+		var map = new FigureMap { Heading = texts[0] };
+		var document = new FigureDocument
+		{
+			FigureTitle = texts[1],
+			Subtitle = texts[2],
+			Roles = [.. tags.Tags[..tags.Roles]],
+			Marks = [.. tags.Tags[tags.Roles..]],
+			Notes = [.. notes],
+			Map = map,
+		};
+
+		// Each stands in the last one of the depth over its own, and the last name stands in none, so two parts are in the map.
+		var open = new List<FigureMapPart>();
+		for (var i = 0; i < names.Length; i++)
+		{
+			var made = Make(names[i], blocks[i] with { Rows = [] }, tags);
+			var part = new FigureMapPart(made);
+			var depth = i == names.Length - 1 ? 0 : Math.Min(depths[i], open.Count);
+			open.RemoveRange(depth, open.Count - depth);
+			(depth == 0 ? map.Parts : open[^1].Parts).Add(part);
+			if (depth == 0 && picks[i] < 4 && map.Parts.Count > 1)
+			{
+				part.Below = map.Parts[picks[i] % (map.Parts.Count - 1)].Block.Names[0].Text;
+			}
+
+			open.Add(part);
+		}
+
+		var ends = new List<FigureMapPart>();
+		void AddEnds(List<FigureMapPart> parts)
+		{
+			foreach (var part in parts)
+			{
+				if (part.IsGroup)
+				{
+					AddEnds(part.Parts);
+					continue;
+				}
+
+				part.Block.Shape = part.Block.End ? FigureShape.Card : (FigureShape)(ends.Count % 3);
+				ends.Add(part);
+			}
+		}
+
+		AddEnds(map.Parts);
+		for (var i = 0; i < routes.Length; i++)
+		{
+			var route = new FigureMapRoute("way " + i, texts[3 + i], 0, 0);
+			document.Routes.Add(route);
+			foreach (var (stops, text) in routes[i])
+			{
+				// A step goes to another part, so one that would stay goes to the next.
+				var at = stops[0] % ends.Count;
+				var step = new List<FigureEnd> { End(at) };
+				foreach (var stop in stops[1..])
+				{
+					at = stop % ends.Count == at ? (at + 1) % ends.Count : stop % ends.Count;
+					step.Add(End(at));
+				}
+
+				route.Steps.Add(new FigureMapStep(step, text, 0, 0));
+			}
+		}
+
+		return document;
+
+		FigureEnd End(int part) => new(FigureEndKind.Block, [ends[part].Block.Names[0].Text]);
 	}
 
 	private static FigureDocument Build(

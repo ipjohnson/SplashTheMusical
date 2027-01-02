@@ -51,7 +51,7 @@ void main() {
 
 | Look | What it draws |
 |---|---|
-| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. It draws a treemap as bars when the source asks for them, and every other type as `mermaid` does |
+| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. It draws a treemap as bars and a flowchart as a matrix when the source asks for them, and every other type as `mermaid` does |
 | `mermaid` | What mermaid.js draws, in every type |
 
 Every look of STM's own draws a gantt chart in the enhanced layout too. Each task's name stands in a column at the left,
@@ -111,6 +111,15 @@ when a reader compares sizes:
 <<< @/.vitepress/theme/diagrams/disk-space.mmd{mermaid}
 
 <LookDiagram look="calm" diagram="disk" />
+
+A flowchart keeps mermaid.js's layout too, until its source asks for a matrix with `%% @view matrix`. Then each node is a row
+and a column, and a filled cell is an edge from the row to the column. What uses the others comes first, so a cell on the far
+side of the diagonal closes a cycle and stands out. A subgraph is a band, and each row and column ends in its count. Use it
+when a graph of up to 60 nodes has too many edges to follow:
+
+<<< @/.vitepress/theme/diagrams/project-references.mmd{mermaid}
+
+<LookDiagram look="calm" diagram="projects" />
 
 ### A title, notes and a source on any type
 

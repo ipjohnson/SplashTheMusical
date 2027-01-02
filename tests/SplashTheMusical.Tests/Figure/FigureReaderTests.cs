@@ -74,33 +74,22 @@ public class FigureReaderTests
 		string.Join('|', document.Notes.Select(n => n.Heading ?? "-")).Should().Be("Why the goods are held so early|The two checks|-");
 	}
 
-	/// <summary>The figures of the design: an arrangement that is read has no problem, and every other says that it is not built.</summary>
 	[VerifyTest]
-	public void EachFigureOfTheDesignParsesOrIsNotBuilt()
+	public void EachFigureOfTheDesignParsesWithNoProblem()
 	{
 		var fences = Docs("figure.md").Split("```text\n").Skip(1).Select(part => part[..part.IndexOf("```", StringComparison.Ordinal)]).Where(text => text.StartsWith("figure ", StringComparison.Ordinal)).ToList();
-		var built = 0;
 		foreach (var source in fences)
 		{
 			var (document, problems) = Parse(source);
-			if (source.Contains("\npath:", StringComparison.Ordinal) || source.Contains("\nquestions:", StringComparison.Ordinal) || source.Contains("\nstages:", StringComparison.Ordinal) || source.Contains("\nlane ", StringComparison.Ordinal))
-			{
-				built++;
-				problems.Should().BeEmpty($"{string.Join('\n', problems)}");
-				document.Should().NotBeNull();
-			}
-			else
-			{
-				document.Should().BeNull();
-				problems.Should().NotBeEmpty();
-				problems.Where(p => !p.Contains(" error NotBuilt: ", StringComparison.Ordinal)).Should().BeEmpty($"{string.Join('\n', problems)}");
-			}
+			problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+			document.Should().NotBeNull();
 		}
 
-		built.Should().Be(5);
 		fences.Should().HaveCount(7);
 		fences[0].Should().Be(FigureCorpusTests.Source("pull-request"), "corpus/figure/pull-request.figure is the example of docs/figure.md");
 		fences.Should().Contain(FigureCorpusTests.Source("parcel-ways"));
+		fences.Should().Contain(FigureCorpusTests.Source("web-shop"));
+		fences.Should().Contain(FigureCorpusTests.Source("tenant-project"));
 	}
 
 	[VerifyTest]

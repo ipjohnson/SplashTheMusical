@@ -6,7 +6,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// Writes a figure's body, the inverse of <see cref="FigureReader"/>, in one order: the frame's first lines, the
 /// definitions, the row, the path, the sides with their blocks before their edges, the outcomes, the questions, the trace,
 /// the stages, the tracks with their edges last, the table, the clock, the strip, the panels, the lanes with their spans
-/// before their moments, the counts, the callouts, the notes, the sources and what was left out.
+/// before their moments, the counts, the callouts, the map, its routes, the chains of blocks inside blocks, what
+/// <c>blocks:</c> says of them, the notes, the sources and what was left out.
 /// </summary>
 internal sealed class FigureWriter(FigureDocument document, StringBuilder output)
 {
@@ -58,6 +59,8 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		Questions();
 		Tracks();
 		Lanes();
+		Map();
+		Nests();
 		if (document.Notes.Count > 0)
 		{
 			Part("notes", null);
@@ -352,6 +355,56 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		: name.Contains('"') ? throw new ArgumentException($"The name {name} of a figure needs double quotes and holds one.", nameof(name))
 		: "\"" + name + "\"";
 
+	/// <summary>Writes the chains, where a block that stands in both is its name alone, and then the rest of each block.</summary>
+	private void Nests()
+	{
+		var shared = FigureChains.Shared(document.Nests);
+		foreach (var nest in document.Nests)
+		{
+			_ = output.Append('\n');
+			Line("", FigureSyntax.Nest + (nest.Heading is null ? "" : " " + Text(nest.Heading)));
+			Nested(nest.Blocks, Indent, shared);
+		}
+
+		Details(FigureChains.Blocks(document.Nests), shared);
+	}
+
+	private void Nested(List<FigureNested> blocks, string indent, HashSet<FigureBlock> named)
+	{
+		foreach (var nested in blocks)
+		{
+			var block = nested.Block;
+			Line(indent, Names(block) + (named.Contains(block) ? "" : Tags(block) + After(block.Sentence)));
+			Nested(nested.Held, indent + Indent, named);
+		}
+	}
+
+	/// <summary>Writes <c>blocks:</c> with the blocks that have something to say there, or nothing.</summary>
+	/// <param name="named">The blocks whose own line is their name alone, so their role, marks and sentence stand here too.</param>
+	private void Details(List<FigureBlock> blocks, HashSet<FigureBlock> named)
+	{
+		var isFirst = true;
+		foreach (var block in blocks)
+		{
+			var head = named.Contains(block) ? Tags(block) + After(block.Sentence) : "";
+			if (head.Length == 0 && block.Rows.Count + block.Notes.Count == 0)
+			{
+				continue;
+			}
+
+			if (isFirst)
+			{
+				Part(FigureSyntax.Details, null);
+				isFirst = false;
+			}
+
+			Line(Indent, Names(block) + head);
+			Rows(RowIndent, block, inPath: false);
+		}
+	}
+
+	private string Names(FigureBlock block) => string.Join(" + ", block.Names.ConvertAll(BlockName));
+
 	private void Station(string head, FigureBlock block)
 	{
 		Line(Indent, head + Tags(block) + After(block.Sentence));
@@ -367,6 +420,53 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		return !needsQuotes ? written
 			: name.Contains('"') ? throw new ArgumentException($"The stage {name} of a figure needs double quotes and holds one.", nameof(name))
 			: "\"" + name + "\"";
+	}
+
+	private void Map()
+	{
+		if (document.Map is { } map)
+		{
+			Part(FigureSyntax.Map, map.Heading);
+			foreach (var part in map.Parts)
+			{
+				MapPart(part, Indent);
+			}
+		}
+
+		foreach (var route in document.Routes)
+		{
+			_ = output.Append('\n');
+			Line("", FigureSyntax.Route + " " + Name(route.Name) + After(route.Words));
+			foreach (var step in route.Steps)
+			{
+				Line(Indent, string.Join(" -> ", step.Stops.ConvertAll(End)) + After(step.Text));
+			}
+		}
+	}
+
+	private void MapPart(FigureMapPart part, string indent)
+	{
+		var block = part.Block;
+		if (block.Rows.Count > 0 || (part.Below is not null && indent != Indent))
+		{
+			throw new ArgumentException($"The part {block.Display} of a figure's map has rows, which would read as parts inside it, or stands in a group and below another one.", nameof(part));
+		}
+
+		Line(indent, string.Join(" + ", block.Names.ConvertAll(PartName)) + (part.Below is { } below ? FigureSyntax.Below + PartName(new FigureName(below)) : "") + Tags(block) + After(block.Sentence));
+		Notes(indent + Indent, block.Notes);
+		foreach (var inner in part.Parts)
+		{
+			MapPart(inner, indent + Indent);
+		}
+	}
+
+	/// <summary>The name of a part, whose line would read <c>below</c> in it as the word before another name.</summary>
+	private string PartName(FigureName name)
+	{
+		var written = BlockName(name);
+		return written.StartsWith('"') || !written.Contains(FigureSyntax.Below, StringComparison.Ordinal) ? written
+			: written.Contains('"') ? throw new ArgumentException($"The part {name.Text} of a figure needs double quotes and holds one.", nameof(name))
+			: "\"" + written + "\"";
 	}
 
 	private void TableRow(FigureTableRow row)
@@ -399,7 +499,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 
 	private void Block(FigureBlock block, bool inPath)
 	{
-		Line(Indent, string.Join(" + ", block.Names.ConvertAll(BlockName)) + Tags(block) + After(block.Sentence));
+		Line(Indent, Names(block) + Tags(block) + After(block.Sentence));
 		Rows(RowIndent, block, inPath);
 	}
 
@@ -415,6 +515,11 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		if (block.Wait)
 		{
 			tags.Add(FigureSyntax.Wait);
+		}
+
+		if (block.Shape != FigureShape.Card)
+		{
+			tags.Add(FigureSyntax.WordOf(block.Shape));
 		}
 
 		if (block.Role is { } role)

@@ -7,8 +7,9 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// Reads a figure by the line syntax of <c>docs/figure.md</c>: the definitions first, then the blocks of each part, and
-/// then the edges, the answers, the tracks or the lanes, because a line may name what a later line defines. It reports every problem
-/// it finds, in the order of the source, and gives a document only without an error.
+/// then the edges, the answers, the tracks, the lanes, the routes or what <c>blocks:</c> says, because a line may name what a
+/// later line defines. It reports every problem it finds, in the order of the source, and gives a document only without an
+/// error.
 /// </summary>
 internal ref partial struct FigureReader
 {
@@ -106,6 +107,26 @@ internal ref partial struct FigureReader
 	private int _firstCells;
 	private int _firstRow;
 
+	// The index of each 'route' line, which waits until the map is read.
+	private readonly List<int> _routes = [];
+
+	// The groups of the map by their block, and the names of the parts that are none, in the order of the source.
+	private readonly Dictionary<FigureBlock, FigureMapPart> _mapGroups = [];
+	private readonly List<string> _partNames = [];
+
+	// Each part with a 'below', and where its line names the other one.
+	private readonly List<(FigureMapPart Part, FigureLine Line, int Start, int Length)> _below = [];
+
+	// The index of the 'blocks:' line, or 0.
+	private int _details;
+
+	// The line that gives the brackets of a block that may have several lines, and the one that gives its sentence.
+	private readonly Dictionary<FigureBlock, int> _tagLines = [];
+	private readonly Dictionary<FigureBlock, int> _sentenceLines = [];
+
+	// Whether a line of a chain was refused, so that the chains are not as the author meant them.
+	private bool _hasRefusedNested;
+
 	private FigureReader(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		_source = source;
@@ -143,6 +164,7 @@ internal ref partial struct FigureReader
 			WarnOfUnreachedOutcomes();
 			WarnOfTracks();
 			WarnOfHidden();
+			WarnOfChains();
 			WarnOfUnusedWords();
 		}
 
@@ -252,6 +274,10 @@ internal ref partial struct FigureReader
 		ReadTracks();
 		ReadTable();
 		ReadLanes();
+		ReadRoutes();
+		ReadDetails();
+		WarnOfNestedWithoutSentence();
+		CheckChains();
 		if (!_mayHaveArrangement && !_hasTwoArrangements)
 		{
 			RefuseMissingParts();
@@ -297,6 +323,18 @@ internal ref partial struct FigureReader
 				Error(FigureProblems.NoArrangement, $"The figure has no '{FigureSyntax.Lane}', which stands on its clock. Write '{LaneForm}' for each, with an indented line under it for each time that something takes there, '{SpanForm}'.", _arrangementLine);
 			}
 		}
+		else if (_arrangement == FigureArrangement.Map)
+		{
+			if (_document.Map is null)
+			{
+				Error(FigureProblems.NoArrangement, $"The figure has no 'map:', whose parts its routes go through. Write 'map:' with an indented line under it for each group, '{PartForm}', and its parts on lines with more indent under it.", _arrangementLine);
+			}
+
+			if (_routes.Count == 0)
+			{
+				Error(FigureProblems.NoArrangement, $"The figure has no 'route', and the way through a map is what places its groups. Write '{RouteForm}' with an indented line under it for each step, '{StepForm}'. Write an 'architecture-beta' or a 'flowchart' when nothing goes through the parts.", _arrangementLine);
+			}
+		}
 		else if (_arrangement == FigureArrangement.Path && _document.Path is null)
 		{
 			Error(
@@ -308,7 +346,7 @@ internal ref partial struct FigureReader
 		{
 			Error(
 				FigureProblems.NoArrangement,
-				"The figure has no 'path:', no 'questions:', no 'stages:' and no 'lane'. Write 'path:' with a line under it for each block of the usual way, 'outcomes:' and 'questions:' to say which case leads where, 'stages:' with a 'track' for each process that the figure compares, or 'time' with a 'lane' for each thing that shares the clock. Write a 'flowchart' when none of them fits.",
+				"The figure has no 'path:', no 'questions:', no 'stages:', no 'lane', no 'map:' and no 'nest'. Write 'path:' with a line under it for each block of the usual way, 'outcomes:' and 'questions:' to say which case leads where, 'stages:' with a 'track' for each process that the figure compares, 'time' with a 'lane' for each thing that shares the clock, 'map:' with a 'route' for a way through the parts of a system, or 'nest' to say what sits inside what. Write a 'flowchart' when none of them fits.",
 				_lines[0]);
 		}
 	}
@@ -319,6 +357,8 @@ internal ref partial struct FigureReader
 		FigureArrangement.Questions => "'outcomes:' or 'questions:'",
 		FigureArrangement.Tracks => "'stages:', a 'track' or 'table:'",
 		FigureArrangement.Lanes => "a 'lane', the 'strip', a 'count' or 'panels:'",
+		FigureArrangement.Map => "'map:' or a 'route'",
+		FigureArrangement.Nest => "a 'nest' or 'blocks:'",
 		_ => "'path:', 'left:' or 'right:'",
 	};
 
@@ -569,6 +609,18 @@ internal ref partial struct FigureReader
 			case FigureSyntax.Callout:
 				_calloutLines.Add(index);
 				break;
+			case FigureSyntax.Map:
+				ReadMap(index);
+				break;
+			case FigureSyntax.Route:
+				_routes.Add(index);
+				break;
+			case FigureSyntax.Nest:
+				ReadNest(index);
+				break;
+			case FigureSyntax.Details:
+				_details = AfterColon(index, FigureSyntax.Details, "", once: true) < 0 ? _details : index;
+				break;
 			case "notes":
 				ReadNotes(index);
 				break;
@@ -600,11 +652,55 @@ internal ref partial struct FigureReader
 			return;
 		}
 
+		if (word.SequenceEqual("table") && _arrangement == FigureArrangement.Nest && !_hasTwoArrangements)
+		{
+			Error(
+				FigureProblems.TwoArrangements,
+				$"'table:' stands under a 'path:' or under tracks, and the 'nest' of line {_arrangementLine.Line} makes this a figure of blocks inside blocks. Write what a row says under the name of its block in 'blocks:'.",
+				line,
+				line.Start,
+				word.Length);
+			return;
+		}
+
+		if (word.SequenceEqual(FigureSyntax.Details) && _arrangement is FigureArrangement.Path or FigureArrangement.Questions or FigureArrangement.Tracks or FigureArrangement.Lanes && !_hasTwoArrangements)
+		{
+			Error(
+				FigureProblems.TwoArrangements,
+				$"'blocks:' goes with 'nest', and the '{Word(_arrangementLine).ToString()}' of line {_arrangementLine.Line} makes this another figure. Write 'Heading: text' on indented lines under the block itself.",
+				line,
+				line.Start,
+				word.Length);
+			return;
+		}
+
+		if (word.SequenceEqual(FigureSyntax.Details) && _arrangement == FigureArrangement.Map && !_hasTwoArrangements)
+		{
+			Error(
+				FigureProblems.NotBuilt,
+				"'blocks:' goes with 'nest', and says no more about the parts of a map yet. Write what a part does after its name, and the rest as a 'note:' on an indented line under it.",
+				line,
+				line.Start,
+				word.Length);
+			return;
+		}
+
 		if (word.SequenceEqual("table") && _arrangement == FigureArrangement.Lanes && !_hasTwoArrangements)
 		{
 			Error(
 				FigureProblems.TwoArrangements,
 				$"'table:' stands under a 'path:' or under tracks, and the '{Word(_arrangementLine).ToString()}' of line {_arrangementLine.Line} makes this a figure of lanes, which has none. Write what it says as a 'note:' of a lane or under 'notes:'.",
+				line,
+				line.Start,
+				word.Length);
+			return;
+		}
+
+		if (word.SequenceEqual("table") && _arrangement == FigureArrangement.Map && !_hasTwoArrangements)
+		{
+			Error(
+				FigureProblems.TwoArrangements,
+				$"'table:' stands under a 'path:' or under tracks, and the '{Word(_arrangementLine).ToString()}' of line {_arrangementLine.Line} makes this a map, which has none. Write what it says as a 'note:' under a part or under 'notes:'.",
 				line,
 				line.Start,
 				word.Length);
@@ -621,7 +717,7 @@ internal ref partial struct FigureReader
 		var first = Word(_arrangementLine).ToString();
 		Error(
 			FigureProblems.TwoArrangements,
-			$"'{word.ToString()}' and the '{first}' of line {_arrangementLine.Line} belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', or 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout'. A 'table:' goes with the first and the third. Write two figures.",
+			$"'{word.ToString()}' and the '{first}' of line {_arrangementLine.Line} belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout', 'map:' with 'route', or 'nest' with 'blocks:'. A 'table:' goes with the first and the third. Write two figures.",
 			line,
 			line.Start,
 			word.Length);
@@ -630,17 +726,6 @@ internal ref partial struct FigureReader
 	private void RefuseWord(FigureLine line, string word)
 	{
 		_mayHaveArrangement = true;
-		if (Array.IndexOf(FigureSyntax.UnbuiltWords, word) >= 0)
-		{
-			Error(
-				FigureProblems.NotBuilt,
-				$"'{word}' belongs to an arrangement that is not built yet. A figure has 'path:' now, with 'row:' above it and 'left:' and 'right:' beside it, 'questions:' with 'outcomes:', 'stages:' with a 'track' for each process, or 'time' with a 'lane' for each thing on the clock.",
-				line,
-				line.Start,
-				word.Length);
-			return;
-		}
-
 		if (word == FigureDocument.Type)
 		{
 			Error(FigureProblems.DuplicateLine, "The source has one figure, whose keyword line is its first.", line, line.Start, word.Length);
@@ -659,6 +744,8 @@ internal ref partial struct FigureReader
 			isEdge && _arrangement == FigureArrangement.Questions ? "An answer has more indent than its question, and stands on a line under it."
 				: isEdge && _arrangement == FigureArrangement.Tracks ? "An edge has an indent, and stands under the 'track' whose stages it joins."
 				: isEdge && _arrangement == FigureArrangement.Lanes ? $"A line to another lane has an indent, and stands under the '{FigureSyntax.Lane}' that it starts in: '{MomentForm}'."
+				: isEdge && _arrangement == FigureArrangement.Map ? "A step has an indent, and stands under the 'route' that it belongs to."
+				: isEdge && _arrangement == FigureArrangement.Nest ? "Blocks inside blocks have no edges. What sits in a block stands under it with more indent."
 				: isEdge ? "An edge has an indent, and stands under 'left:' or 'right:', the side it is drawn at."
 				: $"'{word}' starts no line of a figure.{Meant(Nearest(word, plain))} A line with no indent starts with {MockupProblems.List(FigureSyntax.Lines, "or")}, and a block stands indented under {BlockParts()}.",
 			line,
@@ -995,7 +1082,7 @@ internal ref partial struct FigureReader
 	}
 
 	/// <summary>Reads the sentence after the head of a block, and gives whether there is one.</summary>
-	private readonly bool ReadSentence(FigureLine line, int headEnd, FigureBlock block)
+	private readonly bool ReadSentence(FigureLine line, int headEnd, FigureBlock block, string rows = "on indented lines under it")
 	{
 		if (TextIn(headEnd + 1, line.End) is not { } sentence)
 		{
@@ -1007,7 +1094,7 @@ internal ref partial struct FigureReader
 		{
 			Warning(
 				FigureProblems.LongText,
-				$"The sentence of '{block.Display}' has {sentence.Length} characters, which is more than three lines. Keep it to {LongestSentence}, and write the rest as rows, 'Heading: text', on indented lines under it.",
+				$"The sentence of '{block.Display}' has {sentence.Length} characters, which is more than three lines. Keep it to {LongestSentence}, and write the rest as {(_arrangement == FigureArrangement.Map ? "a 'note:' on an indented line under it" : $"rows, 'Heading: text', {rows}")}.",
 				line,
 				Skip(headEnd + 1, line.End),
 				sentence.Length);
@@ -1027,7 +1114,7 @@ internal ref partial struct FigureReader
 			var starts = FigureSyntax.IsKind(first, _document.Kinds) ? $"'{first}' is a kind, and a kind starts an edge." : $"'{first}' starts a line of its own kind.";
 			Error(
 				FigureProblems.NameNeedsQuotes,
-				$"{starts} Give the block another name, or write \"{name}\" in double quotes here and in its {(part == FigureBlockPart.Outcomes ? "answers" : "edges")}.",
+				$"{starts} Give the block another name, or write \"{name}\" in double quotes here and {(part switch { FigureBlockPart.Outcomes => "in its answers", FigureBlockPart.Map => "in its steps", FigureBlockPart.Nest or FigureBlockPart.Details => "wherever it stands again", _ => "in its edges" })}.",
 				line,
 				start,
 				name.Length);
@@ -1040,6 +1127,8 @@ internal ref partial struct FigureReader
 			Error(
 				FigureProblems.InvalidLine,
 				part == FigureBlockPart.Outcomes ? $"A hop stands between two blocks of 'path:'. Write an outcome here: '{NameForm}'."
+					: part == FigureBlockPart.Map ? $"A hop stands between two blocks of 'path:'. Write a group or a part here: '{PartForm}'."
+					: part is FigureBlockPart.Nest or FigureBlockPart.Details ? $"A hop stands between two blocks of 'path:'. Write a block here: '{NestedForm}'."
 					: "A hop stands between two blocks of 'path:'. Write an edge here: 'from -> to: what happens'.",
 				line);
 			return false;
@@ -1111,7 +1200,7 @@ internal ref partial struct FigureReader
 			return;
 		}
 
-		Error(FigureProblems.DuplicateName, $"The name '{name}' is the block of line {other.Line} already. {(part == FigureBlockPart.Outcomes ? "An answer" : "An edge")} could mean either, so give this block another name.", line, line.Start, length);
+		Error(FigureProblems.DuplicateName, $"The name '{name}' is the block of line {other.Line} already. {(part == FigureBlockPart.Outcomes ? "An answer" : part == FigureBlockPart.Map ? "A step" : "An edge")} could mean either, so give this block another name.", line, line.Start, length);
 	}
 
 	/// <summary>Reads the roles and the marks of a block in its square brackets, which start at <paramref name="bracket"/>.</summary>
@@ -1161,6 +1250,21 @@ internal ref partial struct FigureReader
 			block.End |= isEnd;
 			block.Wait |= !isEnd;
 		}
+		else if (_arrangement == FigureArrangement.Map && FigureSyntax.ShapeOf(tag) is not FigureShape.Card and var shape)
+		{
+			if (block.Shape != FigureShape.Card)
+			{
+				Error(
+					FigureProblems.TwoRoles,
+					block.Shape == shape ? $"'{tag}' stands twice in the brackets." : $"A part has one shape, and this one has '{FigureSyntax.WordOf(block.Shape)}' and '{tag}'. Leave one of them out.",
+					line,
+					offset,
+					length);
+			}
+
+			block.Shape = shape;
+			return;
+		}
 		else if (Definition(_document.Roles, tag) is not null)
 		{
 			block.Role = tag;
@@ -1175,6 +1279,14 @@ internal ref partial struct FigureReader
 			var names = new List<string>(FigureSyntax.KnownRoles);
 			names.AddRange(_document.Roles.ConvertAll(static role => role.Name));
 			names.AddRange(_document.Marks.ConvertAll(static mark => mark.Name));
+			if (_arrangement == FigureArrangement.Map)
+			{
+				foreach (var (word, _) in FigureSyntax.ShapeTable)
+				{
+					names.Add(word);
+				}
+			}
+
 			var nearest = Nearest(tag, names);
 			Error(
 				FigureProblems.UnknownRole,
@@ -1225,6 +1337,7 @@ internal ref partial struct FigureReader
 					FigureProblems.MisplacedEdge,
 					part == FigureBlockPart.Outcomes ? $"A row of an outcome has no arrow before its colon. Write where an answer leads under its question in 'questions:', '{AnswerForm}'."
 						: part == FigureBlockPart.Span ? $"A row of a span has no arrow before its colon. A line to another lane stands in the lane, with the indent of its spans: '{MomentForm}'."
+						: part == FigureBlockPart.Details ? "A row of a block has no arrow before its colon. Write what it says in words."
 						: $"The edge has more indent than the block above it, so it would be a row of that block. Write it under {(part == FigureBlockPart.Track ? "its 'track' with the indent of the stages" : "'left:' or 'right:' with the indent of the blocks")} there.",
 					line);
 				continue;

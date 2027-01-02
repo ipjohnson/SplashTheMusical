@@ -178,6 +178,9 @@ mermaid.js's `extractFrontMatter` keeps `title`, `displayMode` and `config` and 
 error. So mermaid.js draws the diagram above as if the block were not there. STM's `PreambleParser` drops other keys
 too today, and gets an `Animation` field on the document.
 
+A flowchart with an `animation` block is drawn as the flowchart when its source asks for
+[a matrix](enhanced-diagrams.md#the-flowcharts-matrix), because a matrix plays no animation yet. A warning says so.
+
 A key under `config:` was not chosen, because mermaid.js validates the config and copies it into every diagram's
 settings. A key in `@{ }` was not chosen, because only flowchart nodes and edges have `@{ }`.
 

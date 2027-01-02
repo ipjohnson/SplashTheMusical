@@ -45,5 +45,7 @@
     <Compile Include="../SplashTheMusical.Tests/Diagrams/TreemapBarsPicture.cs" Link="Diagrams/TreemapBarsPicture.cs" />
     <!-- The numbered marks on the parts of a picture, which PartMarkTests checks over the class corpus. -->
     <Compile Include="../SplashTheMusical.Tests/Diagrams/MarkedPicture.cs" Link="Diagrams/MarkedPicture.cs" />
+    <!-- The check of a flowchart as a matrix, which FlowchartMatrixTests runs over the corpus. -->
+    <Compile Include="../SplashTheMusical.Tests/Diagrams/FlowchartMatrixPicture.cs" Link="Diagrams/FlowchartMatrixPicture.cs" />
   </ItemGroup>
 </Project>
