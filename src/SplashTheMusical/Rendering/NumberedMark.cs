@@ -23,21 +23,40 @@ internal static class NumberedMark
 	/// <summary>Writes the mark with its middle at <paramref name="cx"/>, <paramref name="cy"/>.</summary>
 	public static void Write(SvgWriter svg, DiagramTones tones, int number, double cx, double cy, string fontFamily, ITextMeasurer measurer)
 	{
-		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(tones);
+		Write(svg, number, cx, cy, fontFamily, measurer, tones.MarkFill, null, tones.MarkText);
+	}
+
+	/// <summary>Writes the mark as an outline with its number in <paramref name="text"/>, for a step that was not taken.</summary>
+	public static void WriteHollow(SvgWriter svg, TonePaint paint, string text, int number, double cx, double cy, string fontFamily, ITextMeasurer measurer)
+	{
+		ArgumentNullException.ThrowIfNull(paint);
+		Write(svg, number, cx, cy, fontFamily, measurer, paint.Fill, paint.Outline, text);
+	}
+
+	private static void Write(SvgWriter svg, int number, double cx, double cy, string fontFamily, ITextMeasurer measurer, string fill, string? outline, string color)
+	{
+		ArgumentNullException.ThrowIfNull(svg);
+		var inset = outline is null ? 0 : 0.5;
 		var text = JsNumber.ToString(number);
 		var width = Width(number, fontFamily, measurer);
 		var metrics = measurer.Measure(text, Font(fontFamily));
 		svg.StartElement(SvgName.G);
 		svg.WriteAttribute(SvgName.Class, "stm-mark");
 		svg.StartElement(SvgName.Rect);
-		svg.WriteAttribute(SvgName.X, FrameLayout.Round(cx - (width / 2)));
-		svg.WriteAttribute(SvgName.Y, FrameLayout.Round(cy - (Height / 2)));
-		svg.WriteAttribute(SvgName.Width, width);
-		svg.WriteAttribute(SvgName.Height, Height);
+		svg.WriteAttribute(SvgName.X, FrameLayout.Round(cx - (width / 2) + inset));
+		svg.WriteAttribute(SvgName.Y, FrameLayout.Round(cy - (Height / 2) + inset));
+		svg.WriteAttribute(SvgName.Width, width - (2 * inset));
+		svg.WriteAttribute(SvgName.Height, Height - (2 * inset));
 		svg.WriteAttribute("rx", Height / 2);
 		svg.WriteAttribute("ry", Height / 2);
-		svg.WriteAttribute(SvgName.Fill, tones.MarkFill);
+		svg.WriteAttribute(SvgName.Fill, fill);
+		if (outline is not null)
+		{
+			svg.WriteAttribute(SvgName.Stroke, outline);
+			svg.WriteAttribute("stroke-width", 1);
+		}
+
 		svg.EndElement();
 		svg.StartElement(SvgName.TextElement);
 		svg.WriteAttribute(SvgName.X, FrameLayout.Round(cx));
@@ -46,7 +65,7 @@ internal static class NumberedMark
 		svg.WriteAttribute("font-family", fontFamily);
 		svg.WriteAttribute(SvgName.FontSize, Size);
 		svg.WriteAttribute("font-weight", 700);
-		svg.WriteAttribute(SvgName.Fill, tones.MarkText);
+		svg.WriteAttribute(SvgName.Fill, color);
 		svg.WriteText(text);
 		svg.EndElement();
 		svg.EndElement();

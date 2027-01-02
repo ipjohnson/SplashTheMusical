@@ -1,3 +1,5 @@
+figure/book-donation
+figure/flat-dough
 figure/letter-round
 figure/library-loan
 figure/online-order
