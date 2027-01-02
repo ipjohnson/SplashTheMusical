@@ -14,8 +14,8 @@ public class GitEnhancedTests
 	[VerifyTest]
 	public void EveryCaseDrawsInEveryLookWithLabelsThatTouchNothing()
 	{
-		var looks = new List<(IDiagramLook Look, string Background)> { (EnhancedGitLook.Instance, "#ffffff") };
-		looks.AddRange(StmLook.All.Select(l => ((IDiagramLook)new EnhancedGitLook("enhanced-" + l.Name, l), l.Background)));
+		var looks = new List<(IDiagramLook Look, string Background)> { (Mermaid.CoreLooks.Single(l => l.Name == "stm"), "#ffffff") };
+		looks.AddRange(StmLook.All.Select(l => ((IDiagramLook)l, l.Background)));
 		var hosts = looks.ConvertAll(l => (Host: new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited, Look = l.Look.Name }, looks: [l.Look]), l.Look.Name, l.Background));
 		var problems = new ConcurrentQueue<string>();
 		var drawn = 0;

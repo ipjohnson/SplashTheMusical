@@ -1,6 +1,7 @@
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Git;
 
@@ -25,10 +26,53 @@ public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
 
 	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
-	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
-		GitAnimation.Target((GitLayout)layout, context.Config, element);
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	{
+		var drawn = (GitLayout)layout;
+		return drawn.Enhanced is { } enhanced ? GitAnimation.Target(enhanced, element) : GitAnimation.Target(drawn, context.Config, element);
+	}
 
-	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => GitAnimation.Place((GitLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element)
+	{
+		var drawn = (GitLayout)layout;
+		return drawn.Enhanced is { } enhanced ? GitAnimation.Place(enhanced, element) : GitAnimation.Place(drawn, element);
+	}
+
+	internal override IReadOnlyList<ShapeBounds> Texts(DiagramLayout layout, DiagramRenderContext context) =>
+		((GitLayout)layout).Enhanced is { } enhanced ? enhanced.TextBoxes() : [];
+
+	internal override ShapeBounds StatesBox(DiagramLayout layout, AnimationStates states, Func<string, double> pillWidth) =>
+		((GitLayout)layout).Enhanced is { } enhanced ? GitAnimation.StatesBox(enhanced, states, pillWidth) : ShapeBounds.None;
+
+	/// <remarks>A follower fades with its commit or its branch and moves nowhere. mermaid.js's layout has none.</remarks>
+	internal override (double X, double Y)? FollowerNudge(DiagramLayout layout) => ((GitLayout)layout).Enhanced is null ? null : (0, 0);
+
+	internal override bool TravelsOverRows(DiagramLayout layout)
+	{
+		foreach (var path in ((GitLayout)layout).Enhanced?.Paths ?? [])
+		{
+			if (path.Runs.Count > 1)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <remarks>A highlight of an arrow over two rows is drawn by overlays, which the layout alone knows.</remarks>
+	internal override bool LayersDrawMore(MermaidDocument document, DiagramAnimation animation)
+	{
+		foreach (var track in animation.Tracks)
+		{
+			if (track.Travel?.Highlight is not null)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => GitStyles.Rules(config);
 
@@ -60,7 +104,7 @@ public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
 		ArgumentNullException.ThrowIfNull(context);
 		if (layout.Enhanced is { } enhanced)
 		{
-			GitEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			GitEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint, new AnimationPlayers(context.Animation, context.States, context.Messages, context.Scaled, svg.RecordsLayers));
 			return;
 		}
 

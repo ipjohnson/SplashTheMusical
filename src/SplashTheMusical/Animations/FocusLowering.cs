@@ -344,6 +344,7 @@ internal static class FocusLowering
 				Keyframes = keys,
 				Begin = keys[0].At,
 				End = keys[^1].At,
+				DrawsLink = own[i] is { } tracksOfIt && tracksOfIt.Exists(t => t.DrawsLink),
 			});
 		}
 

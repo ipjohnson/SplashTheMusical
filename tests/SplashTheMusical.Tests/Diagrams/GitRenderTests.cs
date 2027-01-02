@@ -181,7 +181,7 @@ public class GitRenderTests
 	}
 
 	private static string Render(string source, SvgOutput? output = null) =>
-		Mermaid.Default.RenderSvg(source, new RenderOptions { Output = output ?? SvgOutput.Stylesheet });
+		Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "mermaid", Output = output ?? SvgOutput.Stylesheet });
 
 	private static GitLayout Layout(string source)
 	{

@@ -32,7 +32,7 @@ looks.
 - **The author states meaning and never style.** The source has no colour, no size, no coordinate and no route. A role
   or a kind names a tone of a closed set, and the look draws it.
 - **A figure has one arrangement.** A main path is one of six. The others are questions over outcomes, tracks, lanes on
-  one clock, a map with a route, and nesting. The last two have no placement rule yet.
+  one clock, a map with a route, and nesting.
 - **Lines are few.** The author joins edges of one meaning into one line, and an edge from every state is a sentence
   with a stub.
 - **The figure explains itself.** It stands in the frame that the enhanced Mermaid types have: a title, a subtitle, a
@@ -162,6 +162,11 @@ is not the owner's.
 | 19 | A thing that goes round between its states, such as a lock | A `stateDiagram-v2`, named in the reference's first sentences and in the skill | The trial's. 5 of 6 Opus replies drew a door lock as a figure, and "no way is the usual one" did not stop them |
 | 20 | What a host puts in its prompt | The whole page of `stm figure --reference`, and not its sentence alone | The trial's. None of 19 figures written from the sentence was valid, and 20 of 23 written from the page were |
 | 21 | Two places of a track at one stage | `beside <stage> as <name>`, a line of its own that stands off the track's line | This document's. Two lines for one stage would read as a stage that the track has twice, and most of those are mistakes |
+| 22 | Where the groups of a map stand | The route places them: right from group to group, and down inside a group in the source's order | This document's, from [the spike of Jan 1, 2027](#a-map-with-a-route), against five other ways |
+| 23 | What an author can say about a place | `below` and the name of a group, and no row, no column and no side | This document's, from the same spike. It says what belongs together, and one of it did more than a row and a column for each group |
+| 24 | A map with no route | An error that names `architecture-beta` and `flowchart` | This document's. The route is what places the groups |
+| 25 | Where two chains of `nest` stand | The first closes in from the left, the second from the right, and what sits in both stands on the seam between them | This document's, from [the spike of Jan 1, 2027](#nesting), against three other ways |
+| 26 | More than two chains | An error | This document's. A seam has two sides |
 
 ## An example
 
@@ -282,6 +287,7 @@ Every other comment line is a comment. A directive, `%%{init: …}%%`, stands on
   | On any line | A comma, a round or square bracket, ` + `, `->`, or a colon that a space or the end of the line follows |
   | After `callout` | ` in ` too, because `in` stands before the lane |
   | Of a span | ` .. ` too. Without a role or a mark also a last word that starts with a digit, as `"Job 7" 08:02 .. 08:10`, because the time stands there |
+  | A group of `map:` | ` below ` too, because `below` stands before the group it is under |
   | A stage on a line of a `track` | ` as ` too, because `as` stands before the track's own name for it, and a first word `beside` |
   | First on an indented line | A first word that such a line may start with: `any`, `at`, `break`, `join`, `note` or a kind, such as `fail` |
 
@@ -419,8 +425,8 @@ A figure has one arrangement, which its first line of the kind decides.
 | [Questions over outcomes](#questions-over-outcomes) | `questions:` and `outcomes:`, with `trace` | Which case leads where? | A rule, which a spike drew one figure by |
 | [Tracks on shared stages](#tracks-on-shared-stages) | `stages:` and `track`, with `table:` | How do these processes differ, stage by stage? | A rule, which is [built](#the-layout) |
 | [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, not tried yet. It is [read and not drawn](#lanes-on-one-clock) |
-| [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | **No rule yet** |
-| [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | **No rule yet** |
+| [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | [A rule](#a-map-with-a-route), which a spike drew four figures by |
+| [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | [A rule](#nesting), which a spike drew four figures by |
 
 The path, the questions and the tracks are built, and the lanes are read. Until another arrangement is built, the
 parser knows its lines and says that it is not built yet. A source with the lines of two arrangements is an error, and
@@ -749,81 +755,256 @@ The parts of a system stand in groups, and one request goes through them. Its st
 under the map.
 
 ```text
-figure From a basket to a printed label
-subtitle: Follow the numbers. A line that leaves a group goes to another company.
+figure How an order gets its label
+subtitle: Follow the numbers. Every line that leaves the shop's frame goes to another company or to the customer.
 
 map:
-  The shop: One team runs it.
-    Web page: Shows the goods and takes orders.
-    Orders: Keeps every order.
-    Queue: Holds work for later.
+  The customer: At home, with a phone.
+    Web page: Shows the goods and takes the order.
+  The shop: One team runs it, in one data centre.
+    In front: Answers within a second.
+      Web server: Checks the basket and the prices.
+      Order service: Knows the state of every order.
+    Behind: Works while no one waits.
+      Queue: Holds work for later.
+      Label worker: Takes one job at a time.
+    Order store [store]: Every order, for ten years.
+  The bank: Another company.
+    Card service: Charges the card.
   The carrier: Another company.
-    Labels: Makes a label for each parcel.
+    Label service: Makes a label for each parcel.
 
 route There: From the basket to the label
-  Web page -> Orders: The page sends the basket. The order is saved before the page answers.
-  Orders -> Queue: A job is added, so a slow carrier holds no one up.
-  Queue -> Labels: The job asks for a label, and asks again when no answer comes.
+  Web page -> Web server: The page sends the basket.
+  Web server -> Order service: The basket becomes an order.
+  Order service -> Card service: The card is charged, and the bank answers at once.
+  Order service -> Order store: The order is saved as paid.
+  Order service -> Queue: A job is added, so a slow carrier holds no one up.
+  Queue -> Label worker: The worker takes the job when it is free.
+  Label worker -> Label service: The worker asks for a label, and asks again when no answer comes.
 route Back: What the customer sees
-  Labels -> Orders: The label's number is stored with the order.
-  Orders -> Web page: The page shows where the parcel is.
+  Label worker -> Order store: The label's number is stored with the order.
+  Web server -> Web page: The page shows where the parcel is.
 ```
 
-- **A block of `map:` with blocks under it is a group.** Groups may stand in groups.
+- **A block of `map:` with blocks under it is a group**, and every other block is a part. Groups may stand in groups.
+- **`[store]` and `[folder]`** after a part's name give it the shape of a store or of a folder. STM knows both words.
 - **A `route`** has a name and its steps in order. STM numbers the steps through every route of the figure.
 - **A step** may pass several parts, as `Web page -> Orders -> Queue: text`, with one number.
+- **The first route is the strongest line.** Each later one is thinner and has a dash of its own.
+- **`below`** puts a group of the map under another one, which it names: `The hall below The visitor: 1,800 seats`. It
+  is the one word about a place, and most maps need none.
 
-**This arrangement has no placement rule yet.** What is not known:
+**The placement rule.** The route places the groups, and the author's order places what is inside one. A route runs
+right from group to group and down inside a group:
 
-- Where the groups stand. The hand figure's places came from its author, who knew which way the route would run.
-- Whether the first route can decide the order of the groups, or whether the author has to say which stands beside or
-  under which. That would have to be said as meaning and not as a place.
-- How a line crosses a group it does not stop in.
-- Whether a map with no route is a figure at all, or an `architecture-beta`.
+1. **The first route starts in the first column.** Every other group of the map stands one column to the right of the
+   group that a step first comes to it from. So groups that are reached from the same group share a column.
+2. **A group that a later route starts in**, and that no step came to before, stands one column to the left of the group
+   its step goes to. A group that no step touches stands at the foot of the first column.
+3. **Inside a group is one column**, of its parts and of the groups in it, in the order of the source. So an author
+   lists the parts in the order in which the route meets them.
+4. **The groups of a column are sorted** by the height of the parts they are joined to, and by the order in which the
+   steps meet them when two are equal.
+5. **They move up and down until the most steps run level.** A group wants the height in the middle of those its steps
+   ask for, the lower of two in the middle, and a step of the first route counts three times. The heights are packed
+   with a least gap as [the side blocks of a path](#the-layout) are. This goes over the columns to the right, back, and
+   to the right again.
+6. **A group with `below` stands in the column of the group it names**, straight under it, and has no wish of its own.
 
-A rule is found and written here before this arrangement is built, or this section says what an author has to give.
+**What an author gives** is the route, the order of the parts and, where it helps, one `below`. A map with no route has
+nothing that could place its groups. So it is an error, which says to write an `architecture-beta` or a `flowchart`.
+
+**The lines of the spike** had these rules, which the step that draws routes can start from:
+
+- A line runs on a grid of 20, leaves and enters a part at a place of its own, and never runs along another line or over
+  the name or the sentence of a group.
+- It takes the way that costs least: 1 for each 20 of its length, 3 for a bend, 8 for a crossing, 3 for each 20 inside a
+  group where it neither starts nor ends, and 0.6 for each 20 right beside another line. After all are laid, each is
+  laid again until nothing changes.
+- A group's border stands between two lines of the grid, so a line crosses it and never runs on it.
+- The number stands in the middle of the line's longest run, or as near to it as it is clear of everything else.
+- A part is 200 wide. Two parts of a group stand 60 apart, and two groups of a column 80.
+- The gap between two columns is the narrowest of 60, 100 and 140 for which a wider one saves no crossing and no bend.
+
+![The reference for a map, placed by hand: the customer at the left, the shop in the middle with its web server and order service in a row over the order store, the queue and the label worker, and the bank and the carrier at the right, with seven numbered heavy steps, two dashed ones and their texts under the map](figure/map-web-shop.png)
+
+This is the reference, which was placed by hand. [figure/map-web-shop.svg](figure/map-web-shop.svg) is its SVG. Below,
+the rule places the same source. It is 980 wide and not 1,500, with half the bends:
+
+![The same source placed by the rule: the customer, the shop and a third column with the bank over the carrier, where the shop's parts stand in one column, the steps between groups run level and those inside the shop run down](figure/map-web-shop-rule.png)
+
+**What was tried.** The spike was a script that is not in this repository. It placed the reference's source and three
+more, [a library that looks for a book](figure/map-library.figure), [a photo on its way to the front
+page](figure/map-front-page.figure) and [a concert ticket with three routes](figure/map-concert.figure), with one router
+for all ways but `dread`. Each cell has the crossings, the bends, the length of all lines and the size of the map
+without its frame:
+
+| Way | Web shop | Library | Front page | Concert |
+|---|---|---|---|---|
+| By hand | 0, 4, 2,240, 1,500 x 500 | - | - | - |
+| A column for each group, in the order the route meets them | 0, 4, 1,960, 1,300 x 920 | 0, 8, 3,420, 1,540 x 410 | 0, 2, 860, 1,220 x 660 | 1, 9, 4,940, 1,620 x 1,040 |
+| To the right inside a group too | 1, 3, 2,220, 1,780 x 460 | 0, 6, 2,640, 1,140 x 800 | 0, 1, 640, 2,180 x 300 | 3, 6, 5,720, 2,020 x 1,060 |
+| `dread`, the best of four runs | 0, 8, 3,000, 2,060 x 350 | 0, 12, 2,274, 1,174 x 704 | 0, 4, 736, 2,230 x 269 | 2, 26, 7,985, 2,739 x 801 |
+| A row and a column from the author | 1, 3, 1,740, 1,220 x 920 | 0, 7, 1,900, 900 x 680 | 1, 6, 1,020, 1,220 x 440 | 0, 9, 3,060, 1,230 x 1,200 |
+| The rule, with the order in which the steps meet the parts | 0, 4, 1,640, 980 x 920 | 0, 5, 2,080, 900 x 920 | 0, 2, 860, 1,220 x 660 | 2, 9, 3,100, 980 x 1,300 |
+| **The rule** | 0, 2, 1,620, 980 x 920 | 0, 5, 2,080, 900 x 920 | 0, 2, 860, 1,220 x 660 | 1, 6, 2,460, 980 x 1,280 |
+| **The rule with one `below`** | - | 0, 4, 1,640, 900 x 800 | - | 0, 4, 1,780, 980 x 960 |
+| The best of a search | 0, 3, 1,780, 700 x 920 | 0, 3, 1,920, 980 x 800 | 0, 0, 800, 980 x 640 | 0, 4, 2,020, 1,060 x 960 |
+
+A map has an overlap only with `dread` running down, where 1 to 5 lines go through the words of a group. So the table
+has its run to the right, which is the better of two: with and without room for the number on each line. The web
+shop needs no `below`. One on the front page makes it 900 wide in place of 1,220, with as many bends.
+
+- **`dread`** draws every source without a fault when it runs to the right, and it is not made for a route. It is the
+  widest way on three of the four maps, and it has the most bends on all but one. It spreads the lines of a part over
+  its side, so steps that could run level have two bends.
+- **A column for each group** gets wide, and a group that others stand between is far away. A desk that asks four places
+  needs lines around all of them.
+- **To the right inside a group too** is short for one straight chain. It makes every map wide: 2,180 for the seven
+  steps of the photo, which a page shows at less than half its size.
+- **A row and a column from the author** costs 9 to 19 pairs of numbers for a map. The author has to draw the map first
+  to know them, and a cell as tall as its row still puts groups far apart. It is also a place and not a meaning, which
+  decision 4 keeps out.
+- **The order in which the steps meet the parts**, in place of the source's, needs nothing from an author. But a store
+  that two parts use then stands between them. With the parts of each source shuffled, 12 times each, the order met has
+  fewer bends on two of the four maps, so the source's order is only as good as the author's.
+- **One `below`** is worth a lot where the rule is at its weakest: a group that two others use, and a group that asks
+  many. It takes the concert from 6 bends and a crossing to 4 and none. In the wrong place it costs: the bank below the
+  shop gives the web shop a crossing and two more bends.
+- **The best of a search** changed the column of a group or the order in a column for as long as the picture got better,
+  over 81 to 141 arrangements. It shows what is left to gain. It reads the picture and not the source, so one more step
+  can move every group, and it put the shop's queue under the worker that empties it.
+
+The same ways side by side: [the web shop](figure/map-web-shop-ways.png), [the library](figure/map-library-ways.png),
+[the front page](figure/map-front-page-ways.png) and the concert ticket:
+
+![Six ways to place the map of a concert ticket: a column for each group, to the right inside a group too, the dread engine, a row and a column from the author, the rule, and the rule with one below](figure/map-concert-ways.png)
+
+**On 60 random maps** of 3 to 7 groups, with 572 steps, the rule draws no text, number or line over another, and no line
+is missing. Their lines are 13% shorter than with a column for each group and have 3% fewer bends, with 126 crossings
+against 119. A random walk goes back and forth more than a real route, so this is a test of the lines and not of the
+rule's picture.
+
+**Not known yet:**
+
+- How many columns a page can take. A chain of more than five groups is over 1,500 wide. An author can break it with
+  `below`, and a warning such as `TooWide` could say so.
+- Whether the gap between two parts of a group should grow so that both of their steps run level. The visitor's two
+  parts in the concert ticket have one level step and one with a bend.
+- Which tones the routes take, and how many routes one map can show.
+- Whether `below` is needed inside a group, where all stands in one column today.
 
 ### Nesting
 
 Things sit inside things, and one thing may sit in two chains that have no order between them.
 
 ```text
-figure A parcel is in two places at once
-subtitle: One chain says whose it is, and the other says where it stands.
+figure What a tenant holds, and what it may use
+subtitle: A project belongs to one tenant, and it runs on machines that many tenants share.
 
 role owner = ask: whose it is
-role place = active: where it stands
+role shared = active: used by many tenants
 
-nest Whose is it?
-  Customer [owner]: Has an address and a phone number.
-    Order [owner]: One purchase, paid once.
-      Parcel
-nest Where is it?
-  Warehouse [place]: Open day and night.
-    Aisle [place]: One picker walks it.
-      Shelf [place]: Holds 40 parcels at most.
-        Parcel
+nest What the tenant holds
+  Tenant [owner]: A company with a contract.
+    People: Sign in with the company's address.
+    Workspace [owner]: One for each department.
+      Shared files: Seen by the whole department.
+      Project
+nest What it may use
+  Region [shared]: Two buildings in one country.
+    Machine pool [shared]: 40 machines for all tenants.
+      Other tenants' projects: They never see each other.
+      Project
 
 blocks:
-  Parcel: One box with one label.
-    Leaves the shelf: when the carrier comes
-    Leaves the order: never
+  Project: One program with its data.
+    Moves to another workspace: when its owner asks
+    Moves to another pool: at night, with no stop
+  Tenant:
+    Pays: once a month
+    Ends: 30 days after the contract
+  Machine pool:
+    Each project gets: 2 machines at least
 ```
 
-- **A block under a block sits inside it.**
+- **A block under a block sits inside it.** What follows `nest` is the heading of its chain.
 - **A name that stands in two chains is one block.** It is drawn once, where the chains meet.
 - **`blocks:`** holds what a line in a chain has no room for: the rows of a block, and the role and the sentence of a
   block in two chains. It names only blocks that a chain has, and it adds none. A [map](#a-map-with-a-route) takes it
   too. A role or a sentence given in two places is an error.
 
-**This arrangement has no placement rule yet.** What is not known:
+**The placement rule.** The two chains close in from the left and from the right, and they meet at what sits in both:
 
-- How two chains are drawn around one block. The hand figure closed in from the left and from the right.
-- What to do with three chains, or with two blocks that both sit in two chains.
-- How much text a box can hold before the boxes inside it have no room.
-- Whether one chain alone is a figure, or a `treeView-beta` or a `mindmap`.
+1. **The first chain is the left half and the second the right one.** The halves have one width, and they meet in an
+   upright seam. Each chain's heading stands over its half.
+2. **A block that holds others is a frame that is open at the seam**, with no border there. Each frame stands 16 inside
+   the one that holds it, so each level is nearer to the middle. Its tone is its role's.
+3. **A block in both chains stands on the seam**, half in each, with the strongest outline of the figure.
+4. **A frame has its words at its top**: the name, the sentence and the rows. What it holds stands under them.
+5. **A block of one chain alone is a card in its half.** It ends before the seam. It stands above or under the block on
+   the seam, as in the source.
+6. **Both halves are filled from the top down at once.** At a block of both, the half that is there first waits for the
+   other. The two outer frames end together.
+7. **Several blocks of both chains stand under one another**, in the order of the first chain, and the second chain
+   follows it. Where that order cuts a frame in two, because another block comes between two of its own, the first order
+   that cuts none takes its place. They may sit in different frames, as the two instruments of
+   [the tour](figure/nest-tour.figure) do.
 
-A rule is found and written here before this arrangement is built, or this section says what an author has to give.
+**What an author gives** is the two chains and nothing about a place. The first `nest` is the left one.
+
+![The reference for nesting, placed by hand: the frames tenant and workspace close in from the left and region and machine pool from the right, and the project stands on the seam between them](figure/nest-tenant.png)
+
+This is the reference, which was placed by hand. [figure/nest-tenant.svg](figure/nest-tenant.svg) is its SVG. It is
+flatter than the rule's drawing, because its author saw that the cards fit beside the project. The rule needs no such
+look:
+
+![The same source placed by the rule, with the cards of each half above the project](figure/nest-tenant-rule.png)
+
+**What was tried**, on the reference's source and on three more: [a parcel](figure/nest-parcel.figure), [a
+museum](figure/nest-museum.figure) with two pieces in both chains, and [a tour](figure/nest-tour.figure) whose two
+instruments share a holder in one chain and not in the other. Each cell has the overlaps, the crossings of borders or
+lines, the bends and the size:
+
+| Way | Tenant | Parcel | Museum | Tour |
+|---|---|---|---|---|
+| By hand | 0, 0, 0, 1,000 x 290 | - | - | - |
+| **Halves that meet at a seam**, the rule | 0, 0, 0, 800 x 399 | 0, 0, 0, 800 x 274 | 0, 0, 0, 800 x 420 | 0, 0, 0, 800 x 389 |
+| Whole frames that overlap | 2, 17, 0, 800 x 399 | 0, 9, 0, 800 x 274 | 4, 18, 0, 800 x 450 | 0, 14, 0, 800 x 389 |
+| Halves with their words beside the next level | 0, 0, 0, 1,040 x 196 | 0, 0, 0, 1,230 x 175 | 0, 0, 0, 1,230 x 240 | - |
+| `dread`, with a line from each holder | 0, 0, 8, 901 x 367 | 0, 0, 4, 490 x 406 | 0, 1, 8, 919 x 423 | 0, 1, 14, 1,276 x 279 |
+
+- **`dread`** is what a `flowchart` gives today, with a line from each holder to what it holds. It is clear, but the
+  reader follows 5 to 9 lines to learn what sits in what, where a frame shows it.
+- **Whole frames** go around the block from both sides, as circles of a set do. That is the exact picture of "inside
+  both", and no one can read it: each frame of one chain crosses each of the other, and a card of one half lies in the
+  frames of both.
+- **Words beside the next level** give a figure that is low and wide. Each level takes a column of 190, so a third level
+  makes it over 1,200 wide, and the words wrap sooner. It has no form for two blocks in different frames.
+- **A row and a column from the author** was not tried. What a block sits in already says where it stands.
+
+The same ways side by side: [the tenant](figure/nest-tenant-ways.png), [the parcel](figure/nest-parcel-ways.png), [the
+tour](figure/nest-tour-ways.png) and the museum:
+
+![Ways to place who owns a glass and where it stands: halves that meet at the seam, whole frames that overlap, halves with their words beside them, and the dread engine with a line for each holder](figure/nest-museum-ways.png)
+
+**What the rule does not take:**
+
+- **Three chains.** A seam has two sides. Three are an error, which says to write two figures or to make one chain a
+  mark.
+- **One chain alone.** It is a tree, and a `treeView-beta` or a `mindmap` shows it. A warning says so, and it is drawn
+  as closed frames, one inside the other.
+- **Two chains that no order untangles.** When one chain has A with B and C with D, and the other has A with C and B with
+  D, every order cuts a frame. It is an error that names the blocks.
+
+**Not known yet:**
+
+- How often the first chain's order cuts a frame. It cut none in the spike's sources, so the search for another order is
+  not tried.
+- How deep a chain can go. Each level adds its words to the height, about 50 for a name and a sentence. The deepest here
+  has four levels.
+- Whether cards should stand beside the block on the seam when they fit there, as in the reference.
 
 ## How it is drawn
 
@@ -1058,8 +1239,8 @@ picture and the sources and what was left out under it, as [the frame](enhanced-
 
 `FigureLayoutCheck` in `tests/SplashTheMusical.Tests/Figure` reads a finished `FigureLayout`. It fails on a text over
 another text, a line through a block or a text, two lines that run along each other or cross with no gap, a text or a
-panel of the frame over a part of the picture, and a part off the canvas. Every case of corpus/figure is held to it, and
-so will be the cases of the other arrangements.
+panel of the frame over a part of the picture, and a part off the canvas. Every case of corpus/figure that is drawn is
+held to it, and so will be the cases of the other arrangements.
 
 ### Questions and outcomes
 
@@ -1103,8 +1284,9 @@ so will be the cases of the other arrangements.
 - The table stands under the last row, with each cell under its track and the headings under the names of the stages.
 - The notes stand under the picture, in as many columns as it has room for.
 
-The other arrangements have no layout that ran. Lanes follow from their clock. [A map](#a-map-with-a-route) and
-[nesting](#nesting) have no placement rule.
+The other arrangements have no layout yet. [Lanes](#lanes-on-one-clock) are read, and their places follow from their
+clock. [A map](#a-map-with-a-route) and [nesting](#nesting) are not read. They have a placement rule that a spike tried,
+which their sections give.
 
 Each layout is written in InauguralSwim's subset from its first commit, with `swim check` on its folder, as the layout
 project's engines are.
@@ -1269,7 +1451,10 @@ built.
    | A side column over several ranks | The blocks of `left:`, which go with `picking`, `carried` and `delivered` |
    | A block of several rows | `support case` |
 
-3. **The examples of [The arrangements](#the-arrangements).** Each is small. The step that builds an arrangement adds a
+3. **A map and a nesting**, with a reference placed by hand for each: [a web shop](#a-map-with-a-route) and
+   [a tenant](#nesting). `docs/figure` has their sources and the six others that the rules were tried on. None of them is in
+   the corpus until STM reads it.
+4. **The examples of [The arrangements](#the-arrangements).** Each is small. The step that builds an arrangement adds a
    target of a real size with a neutral subject.
 
 The research folder's rule holds here: "The best drawing of a case, whoever drew it, is the bar for that case." With

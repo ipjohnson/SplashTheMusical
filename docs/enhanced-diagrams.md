@@ -4,9 +4,9 @@ Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with d
 Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
 drawing. [The gantt chart](#the-gantt-charts-layout), [the sequence diagram](#the-sequence-diagrams-layout),
-[the ER diagram](#the-er-diagrams-layout), [the XY chart](#the-xy-charts-layout) and
-[the user journey](#the-user-journeys-layout) have an enhanced layout, which draws a source's own statements, its
-comments and its animations, and which every look but `mermaid` draws.
+[the ER diagram](#the-er-diagrams-layout), [the XY chart](#the-xy-charts-layout),
+[the user journey](#the-user-journeys-layout) and [the git graph](#the-git-graphs-layout) have an enhanced layout, which
+draws a source's own statements, its comments and its animations, and which every look but `mermaid` draws.
 The section of each other type's layout says what it draws and whether a look turns it on, and
 [What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
 and when to write a [figure](figure.md), and it gives the words the two share.
@@ -56,8 +56,8 @@ Find the question your reader asks. One subject can raise several, and each ques
 | When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` with [comments](#gantt-chart) |
 | How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock), once it is drawn. Until then `gantt` |
 | How do several processes differ, stage by stage? | Three ways a parcel is delivered. Two kinds of review | `figure` with [`track`](figure.md#tracks-on-shared-stages) |
-| Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `figure` with [`map:`](figure.md#a-map-with-a-route), once it has a placement rule. Until then `flowchart` |
-| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` with [`nest`](figure.md#nesting), once it has a placement rule. Until then `flowchart` |
+| Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `figure` with [`map:`](figure.md#a-map-with-a-route), once it is built. Until then `flowchart` |
+| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` with [`nest`](figure.md#nesting), once it is built. Until then `flowchart` |
 | What sits inside what, in one tree? | A folder. A topic with its parts | `treeView-beta` or `mindmap` |
 | What depends on what, with no usual way to point out? | The packages of a repository | `flowchart`. With too many edges to follow, `flowchart` with `%% @view matrix` |
 | How did a number change, and what caused it? | The response time of a year | `xychart-beta` with [comments](#xy-chart) |
@@ -611,7 +611,7 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
   `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm`, every look a `LookDesign` makes, such as
   those of `StmLook.All`, and every `ColorSchemeLook` hold the types that are finished. They take them from
   `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt`, `sequence`, `er`,
-  `xychart` and `journey` so far.
+  `xychart`, `journey` and `gitGraph`.
 - **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
   well. Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are
   kept.
@@ -1038,9 +1038,8 @@ when a quote, a fix, a cell or a note is missing or is not at its own task. The 
 
 ### The git graph's layout
 
-`GitEnhancedLayoutStep` and `GitEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Git` draw it. No look turns it on yet,
-so `EnhancedDiagrams.Types` does not hold `gitGraph`. The animations are not drawn in it yet. The title, the frame's words and
-the words of [the comments](#git-graph) are. `GitDetails` reads what the comments say.
+`GitEnhancedLayoutStep` and `GitEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Git` draw it, with the title,
+the frame's words and the words of [the comments](#git-graph). `GitDetails` reads what the comments say.
 
 `GitHistory` runs the statements once more and gives each branch its start, its end and its lane. What mermaid.js refuses is
 refused here too, because `GitData` reads the document first.
@@ -1082,8 +1081,23 @@ The comments add to it:
   under the graph. A note above a commit that a later one with its id takes the place of stands there too, without a mark.
 - **With `showBranches` or `showCommitLabel` off** the sentences, the dates and the notes stay. A branch without a commit is
   then drawn only when it has a sentence or a note.
-- **When every commit has a date, the lanes stand to scale**, as the next section says. When one has none, the commits stand
-  in order as without any.
+- **When every commit has a date, the lanes stand to scale**, as [A git graph to scale](#a-git-graph-to-scale) says. When one
+  has none, the commits stand in order as without any.
+
+A git graph plays every animation that mermaid.js's layout plays, as [animation.md](animation.md#git-graphs) says.
+`GitAnimation` gives the places and the colours:
+
+- **A commit is its sign with all that stands at it**: its label, its date, its tags and its notes. They come, fade and scale
+  together, about the middle of the sign. A paint colours the outer shape of the sign and nothing else.
+- **A line in two rows is one arrow.** A travel and a draw run through its first row and then through its second one, with one
+  overlay for each, because a dash pattern starts again at each part of a path.
+- **The line from a branch's name to its first commit comes with that commit**, and so does the break before a commit. A branch
+  without a commit has its line with its name.
+- **A branch is its name, its sentence and its notes.** Its names in later rows come and fade with it, and a paint changes the
+  first one alone.
+- **A badge stands over its commit where that is free, and otherwise under the commit's texts** with the count. There it may
+  stand a little to the side. In an upright graph both stand after the commit's texts. The picture grows to hold them.
+- **The legend, the title and the notes under the graph are always shown.**
 
 Of the `gitGraph` config the layout reads `showBranches`, `showCommitLabel`, `mainBranchOrder`, `parallelCommits`, `useWidth` and
 `useMaxWidth`. No label is turned, so `rotateCommitLabel` changes nothing. The theme's `git0` to `git7` change nothing either,

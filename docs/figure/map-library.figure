@@ -1,0 +1,26 @@
+figure How a library finds a book it does not have
+subtitle: The desk asks four places, one after the other.
+
+map:
+  The reader: Wants one book.
+    Request slip: Title, author and a phone number.
+  The desk: One librarian.
+    Librarian: Asks each place in turn.
+  The office: Behind the desk.
+    Member list [store]: Who may borrow.
+    Catalogue [store]: What the library has.
+  The stacks below The desk: In the cellar.
+    Shelves: 40,000 books.
+  The partner library: In the next town.
+    Loan desk: Lends to other libraries.
+    Van: Drives on Tuesdays.
+
+route The search: From the slip to the book
+  Request slip -> Librarian: The reader hands in the slip.
+  Librarian -> Member list: May this reader borrow?
+  Librarian -> Catalogue: Does the library have the book?
+  Librarian -> Shelves: It should be there, and it is not.
+  Librarian -> Loan desk: The partner has one and lends it.
+  Loan desk -> Van: The book waits for Tuesday.
+  Van -> Librarian: The book arrives.
+  Librarian -> Request slip: The reader gets a call.

@@ -16,6 +16,12 @@ internal enum StateStack
 
 	/// <summary>All under the element, for one with something of its own over it.</summary>
 	Below,
+
+	/// <summary>The badge over the element where no text is in its way, and otherwise all under the element and its texts, moved to a side where that keeps it near.</summary>
+	Clear,
+
+	/// <summary>The badge and then the count at the right of the element and its texts, for one with others close over and under it.</summary>
+	Beside,
 }
 
 /// <summary>
@@ -34,12 +40,15 @@ internal enum StateStack
 internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles, ITextMeasurer measurer, string fontFamily, bool all, AnimationStylesheet? sheet)
 {
 	public const double FontSize = 12;
-	private const double PillHeight = 18;
+	internal const double PillHeight = 18;
 	private const double PillPadding = 7;
-	private const double Gap = 4;
-	private const double RingGap = 4;
+	internal const double Gap = 4;
+
+	/// <summary>How far a ring stands outside its element.</summary>
+	public const double RingGap = 4;
+
 	private const double GlyphRadius = 8;
-	private const double SlotHeight = 6;
+	internal const double SlotHeight = 6;
 	private const double SlotGap = 2;
 	private const double GhostGap = 2;
 	private const double CutRadius = 7;
@@ -161,16 +170,7 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 		var overlays = states.Of(ownerId);
 		var top = cy - (height / 2);
 		var bottom = cy + (height / 2);
-		var ring = Has(overlays, StateOverlayKind.Ring);
-		var meter = Has(overlays, StateOverlayKind.Meter);
-		var above = top - Gap - (ring ? RingGap : 0);
-		var under = bottom + Gap + (ring ? RingGap : 0);
-		if (texts is not null)
-		{
-			above = Past(overlays, StateOverlayKind.Badge, 0, cx, above, PillHeight, texts, up: true);
-			under = Past(overlays, StateOverlayKind.Count, meter ? width / 2 : 0, cx, under, (meter ? SlotHeight + Gap : 0) + PillHeight, texts, up: false);
-		}
-
+		var pills = new StatePills(overlays, cx, cy, width, height, texts, stack, PillWidth);
 		foreach (var kind in (StateOverlayKind[])[StateOverlayKind.Ghost, StateOverlayKind.Ring, StateOverlayKind.Meter, StateOverlayKind.Slot, StateOverlayKind.Badge, StateOverlayKind.Count, StateOverlayKind.Replicas])
 		{
 			foreach (var overlay in overlays)
@@ -187,11 +187,10 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 						WriteRing(svg, overlay, cx, cy, width, height);
 						break;
 					case StateOverlayKind.Meter or StateOverlayKind.Slot:
-						WriteSlots(svg, overlay, cx, stack == StateStack.Above ? above - SlotHeight : under, width);
+						WriteSlots(svg, overlay, cx, pills.SlotTop, width);
 						break;
 					case StateOverlayKind.Badge:
-						var first = stack != StateStack.Split && meter ? SlotHeight + Gap : 0;
-						WritePill(svg, overlay, cx, stack == StateStack.Below ? under + first + (PillHeight / 2) : above - first - (PillHeight / 2));
+						WritePill(svg, overlay, pills.BadgeX(PillWidth(overlay.Text)), pills.BadgeY);
 						break;
 					case StateOverlayKind.Ghost:
 						svg.StartElement(SvgName.Rect);
@@ -211,42 +210,13 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 						WritePill(svg, overlay, cx - (width / 2) - TagOverhang + (PillWidth(overlay.Text) / 2), bottom);
 						break;
 					default:
-						var before = (meter ? SlotHeight + Gap : 0) + (stack != StateStack.Split && Has(overlays, StateOverlayKind.Badge) ? PillHeight + Gap : 0);
-						WritePill(svg, overlay, cx, stack == StateStack.Above ? above - before - (PillHeight / 2) : under + before + (PillHeight / 2));
+						WritePill(svg, overlay, pills.CountX(PillWidth(overlay.Text)), pills.CountY);
 						break;
 				}
 
 				End(svg, overlay);
 			}
 		}
-	}
-
-	/// <summary>
-	/// Where the pills of <paramref name="kind"/> start so that they cover none of <paramref name="texts"/>: from
-	/// <paramref name="from"/>, up or down past each text in the way.
-	/// </summary>
-	/// <param name="half">Half of the width of what stands with the pills, such as a meter, or 0.</param>
-	private double Past(IReadOnlyList<StateOverlay> overlays, StateOverlayKind kind, double half, double cx, double from, double height, IReadOnlyList<ShapeBounds> texts, bool up)
-	{
-		foreach (var overlay in overlays)
-		{
-			if (overlay.Kind == kind)
-			{
-				half = Math.Max(half, PillWidth(overlay.Text) / 2);
-			}
-		}
-
-		for (var i = 0; i < texts.Count && half > 0; i++)
-		{
-			var text = texts[i];
-			if (text.MaxX > cx - half && text.MinX < cx + half && (up ? text.MaxY > from - height && text.MinY < from : text.MinY < from + height && text.MaxY > from))
-			{
-				from = up ? text.MinY - 2 : text.MaxY + 2;
-				i = -1;
-			}
-		}
-
-		return from;
 	}
 
 	/// <summary>
@@ -320,18 +290,6 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 		}
 	}
 
-	private static bool Has(IReadOnlyList<StateOverlay> overlays, StateOverlayKind kind)
-	{
-		foreach (var overlay in overlays)
-		{
-			if (overlay.Kind == kind)
-			{
-				return true;
-			}
-		}
-
-		return false;
-	}
 
 	private void WriteCut(SvgWriter svg, double x, double y)
 	{
@@ -457,7 +415,14 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 		}
 	}
 
-	private double PillWidth(string text) => measurer.Measure(text, new FontSpec(fontFamily, FontSize)).Width + (2 * PillPadding);
+	private double PillWidth(string text) => PillWidth(text, measurer, fontFamily);
+
+	/// <summary>The width of the pill of a badge or a count with the text.</summary>
+	public static double PillWidth(string text, ITextMeasurer measurer, string fontFamily)
+	{
+		ArgumentNullException.ThrowIfNull(measurer);
+		return measurer.Measure(text, new FontSpec(fontFamily, FontSize)).Width + (2 * PillPadding);
+	}
 
 	// A badge's or a count's text on a pill centred at (cx, cy).
 	private void WritePill(SvgWriter svg, StateOverlay overlay, double cx, double cy)

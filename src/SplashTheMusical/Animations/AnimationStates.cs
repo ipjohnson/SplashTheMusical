@@ -339,6 +339,17 @@ internal sealed class AnimationStates
 		var focus = FocusLowering.Changes(lines, scope, animation.Duration);
 		if (scope is not null && focus.Count > 0)
 		{
+			foreach (var track in animation.Tracks)
+			{
+				if (track.Travel is { Link: not null } travel)
+				{
+					foreach (var link in track.Elements)
+					{
+						lowered.Add(AnimationMessages.LinkTrack(track.Target, link, travel));
+					}
+				}
+			}
+
 			lowered = FocusLowering.Dim(lowered, focus, scope, overlays, animation.Duration);
 			lowered = FocusLowering.Light(lowered, focus, scope, overlays, animation.Duration);
 		}

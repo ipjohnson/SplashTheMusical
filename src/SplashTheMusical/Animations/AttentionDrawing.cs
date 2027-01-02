@@ -75,6 +75,7 @@ internal readonly struct ViewKey(TimeSpan at, double x, double y, double scale, 
 /// the cycle are.
 /// </param>
 /// <param name="texts">The boxes of the texts that no target names and a leader keeps off where it can, such as a chart's labels.</param>
+/// <param name="room">How far the overlays on the elements reach past the diagram's box.</param>
 internal sealed class AttentionDrawing
 {
 	public const double FontSize = 12;
@@ -113,13 +114,14 @@ internal sealed class AttentionDrawing
 		ITextMeasurer measurer,
 		string fontFamily,
 		bool all,
-		IReadOnlyList<ShapeBounds> texts)
+		IReadOnlyList<ShapeBounds> texts,
+		(double Top, double Right, double Bottom, double Left) room)
 	{
 		_states = states;
 		_roles = roles;
 		_fontFamily = fontFamily;
 		_all = all;
-		var (top, right, bottom, left) = states.HasElementOverlays ? StateDrawing.Margin : default;
+		var (top, right, bottom, left) = room;
 		var clear = new ShapeBounds(diagram.X - left, diagram.Y - top, diagram.X + diagram.Width + right, diagram.Y + diagram.Height + bottom);
 		var cache = new Dictionary<AnimationElement, AttentionPlace?>();
 		AttentionPlace? Place(AnimationElement element)

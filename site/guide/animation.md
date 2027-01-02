@@ -329,7 +329,8 @@ animation:
 A git graph's commits land one after another, each after the arrows into it have drawn. Name a commit by its `id:` or
 its `msg:`, or as `commit:3`, the third to land, and a range such as `api..fix` or `commit:2..commit:4`. `play` lands
 the commits it names, and `note` brackets a span of them below a graph that runs left to right, or right of a vertical
-one. A branch is named by its name, and an arrow by its ends, such as `api -> release`.
+one. A branch is named by its name, and an arrow by its ends, such as `api -> release`. What stands at a commit, such as its
+date, its tag and its note, comes with the commit, and a branch's sentence comes with its name.
 
 ```yaml
 animation:
