@@ -1,0 +1,20 @@
+figure A parcel is in two places at once
+subtitle: One chain says whose it is, and the other says where it stands.
+
+role owner = ask: whose it is
+role place = active: where it stands
+
+nest Whose is it?
+  Customer [owner]: Has an address and a phone number.
+    Order [owner]: One purchase, paid once.
+      Parcel
+nest Where is it?
+  Warehouse [place]: Open day and night.
+    Aisle [place]: One picker walks it.
+      Shelf [place]: Holds 40 parcels at most.
+        Parcel
+
+blocks:
+  Parcel: One box with one label.
+    Leaves the shelf: when the carrier comes
+    Leaves the order: never
