@@ -1,0 +1,46 @@
+figure Why poster 7 takes twelve minutes
+subtitle: A copy shop with three printers, in the half hour before a concert.
+
+role printing = active: a poster is printed
+role broken = fail: the printer does nothing
+kind free = good: a printer takes the next poster
+mark wide: Needs the wide paper, which only printer C takes
+
+time 0 .. 30 min, tick 5 min
+
+strip Poster 7 from the order to the customer: It is printed for a third of the time
+  waits for printer C [wait] 10 .. 17: 7 min
+  is printed [printing] .. 21: 4 min
+  dries [wait] .. 22: 1 min
+
+lane Orders: Ordered, and no printer has taken it
+  poster 4 [wait] 4 .. 6
+  poster 5 [wait] 5 .. 7
+  poster 6 [wait] 8 .. 12
+  poster 7 [wait, wide] 10 .. 17
+  poster 8 [wait] 11 .. 13
+lane Printers: Three, and each prints one poster at a time
+  Printer A
+    poster 1 [printing] 0 .. 6
+    poster 4 [printing] .. 12
+    poster 6 [printing] .. 18
+    poster 9 [printing] 18.5 .. 24
+  Printer B
+    poster 2 [printing] 1 .. 7
+    poster 5 [printing] .. 13
+    poster 8 [printing] .. 19
+  Printer C: The one for wide paper
+    poster 3 [printing, wide] 2 .. 9
+    no ink [broken] .. 17: The new ink was in the cellar.
+    poster 7 [printing, wide] .. 21
+    poster 10 [printing] 28 ..
+  free at 13 -> Orders: poster 8 is not wide
+  free at 17 -> Orders: printer C has ink
+  fail at 9: The ink is empty
+
+count Printers that take no new poster: none of the three is free
+  of: Printers
+  full at: 3
+
+callout poster 7 in Orders: It waits for one printer. Poster 8 comes later and is printed first, because it fits two.
+callout 9 in Printers: Out of ink: Nobody saw it coming, because only printer C uses this ink.
