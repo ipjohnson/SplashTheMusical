@@ -56,8 +56,8 @@ public class FigureSkillTests
 				builds.Should().Contain(type, question);
 			}
 
-			// Lanes are read and not drawn yet, and so are the routes of a map, so their rows say what to write too.
-			(until >= 0).Should().Be(new[] { FigureSyntax.Lane, FigureSyntax.Map }.Any(word => design.Contains($"[`{word}", StringComparison.Ordinal)), question);
+			// The routes of a map are not drawn yet, so its row says what to write too.
+			(until >= 0).Should().Be(design.Contains($"[`{FigureSyntax.Map}", StringComparison.Ordinal), question);
 		}
 	}
 

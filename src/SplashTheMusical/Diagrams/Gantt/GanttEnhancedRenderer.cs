@@ -171,22 +171,9 @@ internal static class GanttEnhancedRenderer
 	{
 		svg.StartElement(SvgName.Rect);
 		svg.WriteAttribute(SvgName.Class, @class);
-		Place(svg, box, radius);
+		ClockBar.Place(svg, box, radius);
 		svg.WriteAttribute(SvgName.Fill, fill);
 		svg.EndElement();
-	}
-
-	private static void Place(SvgWriter svg, ShapeBox box, double radius)
-	{
-		svg.WriteAttribute(SvgName.X, Round(box.Left));
-		svg.WriteAttribute(SvgName.Y, Round(box.Top));
-		svg.WriteAttribute(SvgName.Width, Round(box.Right - box.Left));
-		svg.WriteAttribute(SvgName.Height, Round(box.Bottom - box.Top));
-		if (radius > 0)
-		{
-			svg.WriteAttribute("rx", radius);
-			svg.WriteAttribute("ry", radius);
-		}
 	}
 
 	/// <param name="played">Whether the bar is in the group of an animation, which paints only the shapes of a group in it.</param>
@@ -216,23 +203,12 @@ internal static class GanttEnhancedRenderer
 			return;
 		}
 
-		svg.StartElement(SvgName.Rect);
-		svg.WriteAttribute(SvgName.Id, bar.Id);
-		svg.WriteAttribute(SvgName.Class, @class);
-
-		// The outline stands inside the bar, so a bar that ends where the next one starts does not cover it.
-		var inset = Math.Min(outlineWidth / 2.0, (box.Right - box.Left) / 4);
-		Place(svg, new ShapeBox(box.Left + inset, box.Top + inset, box.Right - inset, box.Bottom - inset), 3);
-		svg.WriteAttribute(SvgName.Fill, bar.Fill);
-		svg.WriteAttribute(SvgName.Stroke, bar.Outline);
-		svg.WriteAttribute("stroke-width", Round(2 * inset));
-		svg.EndElement();
+		var inside = ClockBar.Write(svg, box, bar.Fill, bar.Outline, outlineWidth, @class, bar.Id);
 		if (played)
 		{
 			svg.EndElement();
 		}
 
-		var inside = new ShapeBox(box.Left + (2 * inset), box.Top + (2 * inset), box.Right - (2 * inset), box.Bottom - (2 * inset));
 		var done = inside.Left + (bar.Progress * (inside.Right - inside.Left));
 		if (bar.ProgressFill is { } fill)
 		{
@@ -241,7 +217,7 @@ internal static class GanttEnhancedRenderer
 
 		if (bar.Wait is { } wait)
 		{
-			ToneDrawing.WriteHatch(svg, wait, Round(done), Round(inside.Top), Round(inside.Right - done), Round(inside.Bottom - inside.Top), 2);
+			ClockBar.WriteHatch(svg, wait, inside, done);
 		}
 	}
 

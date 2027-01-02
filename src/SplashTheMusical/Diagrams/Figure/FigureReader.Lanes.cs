@@ -860,7 +860,7 @@ internal ref partial struct FigureReader
 		}
 
 		var heading = _lines[_panels];
-		var panels = new FigurePanels { Heading = TextIn(heading.Start + FigureSyntax.Panels.Length + 1, heading.End) };
+		var panels = new FigurePanels { Heading = TextIn(heading.Start + FigureSyntax.Panels.Length + 1, heading.End), Line = heading.Line, Column = ColumnOf(heading, heading.Start) };
 		_document.Panels = panels;
 		var end = EndOf(_panels);
 		if (end == _panels + 1)

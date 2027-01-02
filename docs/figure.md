@@ -7,13 +7,14 @@ ipjohnson/SplashTheMusical#1122 tracks it.
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it),
 [questions over outcomes](#questions-over-outcomes), [tracks](#tracks-on-shared-stages),
 [lanes on one clock](#lanes-on-one-clock), [a map](#a-map-with-a-route) or [blocks inside blocks](#nesting), in
-`src/SplashTheMusical/Diagrams/Figure`. It [lays all but the lanes out](#the-layout) and
-[draws them](#what-a-render-draws) in every look and in both SVG outputs. Lanes are not drawn yet: a render refuses
-them, and `stm figure --check` gives the warning `NotBuilt`. The routes of a map are read and checked and place its
-groups, and are not drawn yet. `FigureBuilder` there builds a figure with a path in code. `stm figure --reference`
-prints the language and `stm figure --check` the problems of a file, in `src/SplashTheMusical.Commands`.
-`stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The skill `splashthemusical-figure` says
-when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds the figures that tests read.
+`src/SplashTheMusical/Diagrams/Figure`. It [lays them out](#the-layout) and [draws them](#what-a-render-draws) in every
+look and in both SVG outputs. The `strip`, the `panels:`, the `count` and the `callout` of lanes are not drawn yet: a
+render refuses a figure that has one, and `stm figure --check` gives the warning `NotBuilt` for each. The routes of a map
+are read and checked and place its groups, and are not drawn yet. `FigureBuilder` there builds a figure with a path in
+code. `stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
+`src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The skill
+`splashthemusical-figure` says when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds the
+figures that tests read.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
@@ -229,8 +230,8 @@ path, 9 on the path and 10 beside it.
 ![STM's drawing of the life cycle of an online order: a row of four blocks from a visit to an order, nine numbered states down the middle from placed to kept with two points, the blocks restock, substitute, parcel shop and second try on the left over a panel of notes, and the blocks payment problem, support case, lost, returning, refunded and cancelled on the right with dashed failure lines and dotted lines where a person acts](figure/online-order-calm.svg)
 
 [It is dark](figure/online-order-midnight.svg) in the look `midnight`. `mise run readme-figures` writes these, the two
-of [questions](#questions-over-outcomes), the two of [tracks](#tracks-on-shared-stages) and the four of
-[maps](#a-map-with-a-route) from the corpus.
+each of [questions](#questions-over-outcomes), [tracks](#tracks-on-shared-stages) and [lanes](#lanes-on-one-clock), and
+the four of [maps](#a-map-with-a-route) from the corpus.
 
 The picture below is a reference placed by hand, as the hand figure was. It is older than STM's drawing, and it is the
 bar the rules of this design are held to: a build of the type is good when a reader picks its drawing of this source as
@@ -427,12 +428,12 @@ A figure has one arrangement, which its first line of the kind decides.
 | [A path with blocks beside it](#a-path-with-blocks-beside-it) | `path:`, with `left:`, `right:`, `row:` and `table:` | What is the usual way, and what happens off it? | A rule, which a spike drew two figures by |
 | [Questions over outcomes](#questions-over-outcomes) | `questions:` and `outcomes:`, with `trace` | Which case leads where? | A rule, which a spike drew one figure by |
 | [Tracks on shared stages](#tracks-on-shared-stages) | `stages:` and `track`, with `table:` | How do these processes differ, stage by stage? | A rule, which is [built](#the-layout) |
-| [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, not tried yet. It is [read and not drawn](#lanes-on-one-clock) |
+| [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, which is [built](#lanes-and-their-clock) but for `strip`, `panels:`, `count` and `callout` |
 | [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | [A rule](#a-map-with-a-route), which is [built](#groups-and-parts). Its routes are not drawn yet |
 | [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | A rule, which is [built](#chains-and-their-seam) |
 
-The path, the questions, the tracks, the map and the nesting are built, and the lanes are read. A map's routes are not
-drawn yet, and a `blocks:` in a map is the error `NotBuilt`. A source with the lines of two arrangements is an error, and
+The path, the questions, the tracks, the lanes, the map and the nesting are built. A map's routes are not drawn yet, and
+a `blocks:` in a map is the error `NotBuilt`. A source with the lines of two arrangements is an error, and
 so is a source with none, which is told to write a `flowchart` when none of them fits. `direction:` and `point:` say
 nothing of another arrangement than a path, and get the warning `UnusedWords` there.
 
@@ -697,6 +698,12 @@ callout 08:03 in The bar: One order too many: The two places are taken for the n
 callout Ben in The line: He waits 9 minutes for a drink that takes 4.
 ```
 
+STM does not draw the strip, the panels, the count and the callouts yet. This is what it draws of lanes, from
+[corpus/figure/late-ferry.figure](../corpus/figure/late-ferry.figure), in the look `calm`.
+[In the look `midnight`](figure/late-ferry-midnight.svg) it is dark.
+
+![STM's drawing of a ferry that left late: three lanes named Ferry, Ramp and Crew under a clock from 08:30 to 09:20, where a green arrow leads from the end of docking to the start of lowered, a dashed red one from the start of jammed to the start of cutting the strap, and two green ones from the end of cutting the strap to the ramp and from there to the cars that drive on, and the last bar of the ferry has a torn edge](figure/late-ferry-calm.svg)
+
 Two cases are larger: [corpus/figure/night-outage.figure](../corpus/figure/night-outage.figure) is a day of an incident
 with a long quiet part, and [corpus/figure/poster-printers.figure](../corpus/figure/poster-printers.figure) is a pool of
 printers over half an hour.
@@ -746,11 +753,9 @@ coffee.figure:26:5: error SpansOverlap: The span 'Ada' starts at 08:09, and 'Cle
 
 **Not known yet:**
 
-- Where texts go when many short spans stand close together. The hand figures used numbered marks.
-- How many rows a lane gets before its spans are too small to read, when many of them overlap.
-- Whether the axis and the bars can be the gantt chart's code, as the plan wants. A time is in milliseconds as the
-  chart's `GanttClock` takes it.
-- Whether a moment should be held to a span that starts or ends at its time.
+- How many rows a lane gets before a reader loses the spans in it, when many of them overlap.
+- Whether a moment should be held to a span that starts or ends at its time. The drawing joins it to one when there is
+  one.
 
 ### A map with a route
 
@@ -1143,9 +1148,9 @@ from STM, in the three forms a mockup has:
 - **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by
   a test. It says first when to write a figure and when which Mermaid type, and gives the lines, the forms of a block,
   a hop, an edge, a `join`, a question, a line of a track and of a lane, a part of a map, a step and a block of a nest,
-  the tones, and a worked example of each arrangement. It names only what the parser takes. It says that lanes and the
-  routes of a map are not drawn yet. A host puts it in every session, so a test keeps it to 14,700 characters, which
-  are about 3,700 tokens. It was 6,000 for the path alone.
+  the tones, and a worked example of each arrangement. It names only what the parser takes. It says which parts of lanes
+  are not drawn yet, and that the routes of a map are not. A host puts it in every session, so a test keeps it to 14,700
+  characters, which are about 3,700 tokens. It was 6,000 for the path alone.
 - **Problems that say what to write**, `stm figure --check [input] [--json]`, in the form above. It exits with 1
   on an error and with 0 on warnings alone. A source whose first line is no keyword gets `NoKeyword`.
 - **A skill**, `src/SplashTheMusical/skills/splashthemusical-figure/SKILL.md`, beside the animation's. It says how to
@@ -1343,6 +1348,25 @@ held to it, and so will be the cases of the other arrangements.
 - The table stands under the last row, with each cell under its track and the headings under the names of the stages.
 - The notes stand under the picture, in as many columns as it has room for.
 
+### Lanes and their clock
+
+`FigureLanePlacer` gives every place as the `FigureLanePlaces` of the `FigurePlaces`:
+
+- The axis is the gantt chart's `GanttClock`, with the distance of `tick` or the finest whose labels have room. The days
+  stand over the hours in a figure with dates. The labels stand under the lanes too when those are taller than 620.
+- A lane is a band with its name, its sentence and its notes at the left. The names of its rows stand in a second column.
+- **The bars are to scale.** One is at least 3 wide. In a lane with no rows, a span takes the first row where it and the
+  name before it have room, and a span that follows another stays in its row.
+- **A text stands in its bar**, in at most three lines. The name of a bar that is too short stands beside it, and so does
+  its sentence. A text that has no room in either place stands under the picture, and a number in the bar or near it
+  leads there. When the name has no room, the number's text says the role and the times too.
+- **The line of a moment is upright at its time.** It leaves the bar that ends or starts then, or else one that runs then,
+  and it reaches the one that starts or ends then in the other lane. Two lines at one time stand 9 apart. A line runs
+  behind a bar, and has a gap at each text.
+- The text of a moment stands in its own lane, over the rows when it leads up or nowhere and under them when it leads
+  down, beside its line and where no other line runs.
+- The clock is 640 wide, or 800, 960 or 1,120 when fewer texts then stand under the picture.
+
 ### Groups and parts
 
 `FigureMapPlacer` gives every place as the `FigureMapPlaces` of the `FigurePlaces`, by
@@ -1375,8 +1399,6 @@ The routes are not drawn yet, and a render and a check say so with the warning `
 - One chain is as wide as its cards need to stand side by side, from 400 to 800.
 - The last frames of the two halves end together when each is the last thing in its half.
 
-[Lanes](#lanes-on-one-clock) have no layout yet. They are read, and their places follow from their clock.
-
 Each layout is written in InauguralSwim's subset from its first commit, with `swim check` on its folder, as the layout
 project's engines are.
 
@@ -1392,6 +1414,9 @@ of its own to go back to. The look gives the colours and the font:
   the lines of [tracks](#the-layout).
 - **Tracks have a thin rule between two rows**, which has a gap where a text of an edge stands on it. The legend ends
   with "Thin line: the track does not have this stage" when a track passes one.
+- **A span is a bar with the fill, the outline and the sign of its role's tone.** A wait is hatched where no text stands.
+  What runs on past the clock has a torn edge, and so have the bands of a clock with no end. The legend explains both.
+  A moment that leads nowhere is a diamond over its lane. `ClockBar` draws the bars of the gantt chart too.
 - **An edge with a kind has its tone's line, dash and sign**, and its text is a chip with the tone's fill. The text of an
   ordinary edge has no fill. A chip leaves a little room at each side of its text, because a font STM has no width table
   for, such as Trebuchet MS, draws some texts wider than they are measured.

@@ -6,7 +6,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// <summary>
 /// The legend of a figure: the roles, the point, the marks and the kinds that it uses, each in the order of the source's
 /// definitions and then of the ones STM knows, and the shapes of a map's parts after the roles. The dashed outline of a
-/// block that outlives its holder comes after the marks. Last is the line of a track past a stage that it does not have.
+/// block that outlives its holder comes after the marks. Last is the line of a track past a stage that it does not have,
+/// or the torn edge of what runs on past the clock.
 /// </summary>
 /// <remarks>
 /// A traced case adds how the answers that were asked and those that were not are drawn.
@@ -20,7 +21,10 @@ internal static class FigureLegend
 
 	private const string PointSays = "a rule with more than one answer";
 	private const string PassingSays = "Thin line: the track does not have this stage";
+	private const string RunsOnSays = "Torn edge: runs on past the end of the picture";
 	private const double PassingWidth = 28;
+	private const double TornWidth = 28;
+	private const double TornHeight = 14;
 	private const double OutlivesWidth = 28;
 	private const double OutlivesHeight = 16;
 	private const double NumberRadius = 6;
@@ -41,7 +45,7 @@ internal static class FigureLegend
 		var marks = new HashSet<string>(StringComparer.Ordinal);
 		var mapped = new List<FigureBlock>();
 		AddParts(document.Map?.Parts ?? [], mapped);
-		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, document.Outcomes?.Blocks, StationsOf(document), mapped, FigureChains.Blocks(document.Nests) })
+		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, document.Outcomes?.Blocks, StationsOf(document), SpansOf(document), mapped, FigureChains.Blocks(document.Nests) })
 		{
 			foreach (var block in blocks ?? [])
 			{
@@ -50,13 +54,20 @@ internal static class FigureLegend
 					roles[role] = block.End && roles.GetValueOrDefault(role, true);
 				}
 
+				if (document.Clock is not null && block.Wait)
+				{
+					// A wait is hatched in the tone of the role beside it too.
+					roles[FigureSyntax.Wait] = false;
+				}
+
 				marks.UnionWith(block.Marks);
 			}
 		}
 
 		foreach (var (name, words) in Used(document.Roles, FigureSyntax.KnownRoleTable, roles.ContainsKey))
 		{
-			entries.Add(LegendEntry.Box(Text(name, words), FigureTones.OfRole(document, name) is var tone and not DiagramTone.Plain ? tones[tone] : plain, roles[name]));
+			var paint = colors[FigureTones.OfRole(document, name)];
+			entries.Add(document.Clock is not null && name == FigureSyntax.Wait ? LegendEntry.Hatch(Text(name, words), paint) : LegendEntry.Box(Text(name, words), paint, roles[name]));
 		}
 
 		for (var i = 0; i < FigureSyntax.ShapeTable.Length; i++)
@@ -85,17 +96,18 @@ internal static class FigureLegend
 		}
 
 		var kinds = new HashSet<string>(StringComparer.Ordinal);
-		void AddKind(FigureEdge edge)
+		void AddKind(string? kind)
 		{
-			if (edge.Kind is { } kind and not FigureSyntax.Flow)
+			if (kind is not null and not FigureSyntax.Flow)
 			{
 				_ = kinds.Add(kind);
 			}
 		}
 
-		document.Left?.Edges.ForEach(AddKind);
-		document.Right?.Edges.ForEach(AddKind);
-		document.Tracks.ForEach(track => track.Edges.ForEach(AddKind));
+		document.Left?.Edges.ForEach(edge => AddKind(edge.Kind));
+		document.Right?.Edges.ForEach(edge => AddKind(edge.Kind));
+		document.Tracks.ForEach(track => track.Edges.ForEach(edge => AddKind(edge.Kind)));
+		document.Lanes.ForEach(lane => lane.Moments.ForEach(moment => AddKind(moment.Kind)));
 
 		foreach (var (name, words) in Used(document.Kinds, FigureSyntax.KnownKindTable, kinds.Contains))
 		{
@@ -116,7 +128,36 @@ internal static class FigureLegend
 			}));
 		}
 
+		if (document.Clock is { } clock && (clock.End is null || SpansRunOn(document)))
+		{
+			entries.Add(LegendEntry.Drawing(RunsOnSays, TornWidth, (svg, left, middle) => ClockBar.WriteTorn(
+				svg,
+				new ShapeBox(left, middle - (TornHeight / 2), left + TornWidth, middle + (TornHeight / 2)),
+				plain.Fill,
+				plain.Outline,
+				1,
+				"stm-legend-torn")));
+		}
+
 		return entries;
+	}
+
+	private static bool SpansRunOn(FigureDocument document) =>
+		document.Lanes.Exists(static lane => lane.Rows.Exists(static row => row.Spans.Exists(static span => span.End is null)));
+
+	/// <summary>The blocks of the spans of every lane.</summary>
+	private static List<FigureBlock> SpansOf(FigureDocument document)
+	{
+		var blocks = new List<FigureBlock>();
+		foreach (var lane in document.Lanes)
+		{
+			foreach (var row in lane.Rows)
+			{
+				row.Spans.ForEach(span => blocks.Add(span.Block));
+			}
+		}
+
+		return blocks;
 	}
 
 	/// <summary>The blocks of every track, with the ones beside them.</summary>

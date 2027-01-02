@@ -502,9 +502,9 @@ internal static class FigureProblems
 	public const string UnknownKey = "UnknownKey";
 
 	/// <summary>
-	/// A <c>blocks:</c> in a map, which <c>docs/figure.md</c> designs and STM does not have yet. As a warning, it is an
-	/// arrangement that STM reads and does not draw yet, which <c>stm figure --check</c> gives for lanes, or the routes of a
-	/// map, which a render gives.
+	/// A <c>blocks:</c> in a map, which <c>docs/figure.md</c> designs and STM does not have yet. As a warning, it is a part
+	/// of a figure that STM reads and does not draw yet, which <c>stm figure --check</c> gives for a part of lanes, or the
+	/// routes of a map, which a render gives.
 	/// </summary>
 	public const string NotBuilt = "NotBuilt";
 	public const string UnknownRole = "UnknownRole";

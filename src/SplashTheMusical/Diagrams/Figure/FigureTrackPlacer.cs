@@ -48,11 +48,6 @@ internal sealed class FigureTrackPlacer
 	/// <summary>The gap between a lane and the lane outside it, or the text between them.</summary>
 	private const double LaneGap = 12;
 	private const double TextGap = 4;
-	private const double ChipPaddingX = 5;
-	private const double ChipPaddingY = 1;
-
-	/// <summary>The part of a text's width that a coloured chip leaves free at each side, for a font that draws it wider than STM measures it.</summary>
-	private const double ChipSlack = 0.05;
 	private const double Clearance = 4;
 	private const double WidestText = 240;
 
@@ -380,7 +375,7 @@ internal sealed class FigureTrackPlacer
 			else
 			{
 				Report(left);
-				left.Lines = null;
+				left.Text = null;
 			}
 		}
 
@@ -452,17 +447,13 @@ internal sealed class FigureTrackPlacer
 			return;
 		}
 
-		edge.Lines = lines;
-		edge.SignRoom = _tones[FigureTones.OfKind(_document, edge.Source.Kind)].Sign == ToneSign.None ? 0 : FigureTones.SignRoom;
-		edge.TextPadding = ChipPaddingX + (edge.SignRoom > 0 ? Math.Ceiling(lines.Width * ChipSlack) : 0);
-		edge.ChipWidth = Math.Ceiling(lines.Width) + edge.SignRoom + (2 * edge.TextPadding);
-		edge.ChipHeight = lines.Height + (2 * ChipPaddingY);
+		edge.Text = new FigureChipText(lines, _tones[FigureTones.OfKind(_document, edge.Source.Kind)].Sign != ToneSign.None);
 	}
 
 	/// <summary>The heights between which the line of an edge and its text in the middle of it stand.</summary>
 	private static (double Low, double High) Reach(Edge edge)
 	{
-		var (middle, half) = ((edge.Low + edge.High) / 2, edge.Lines is null ? 0 : edge.ChipHeight / 2);
+		var (middle, half) = ((edge.Low + edge.High) / 2, edge.ChipHeight / 2);
 		return (Math.Min(edge.Low, middle - half) - Clearance, Math.Max(edge.High, middle + half) + Clearance);
 	}
 
@@ -476,7 +467,7 @@ internal sealed class FigureTrackPlacer
 
 		foreach (var edge in column.Edges)
 		{
-			if (edge.Lines is null)
+			if (edge.Text is null)
 			{
 				continue;
 			}
@@ -539,7 +530,7 @@ internal sealed class FigureTrackPlacer
 			for (; i < inOrder.Count && inOrder[i].Lane == lane; i++)
 			{
 				inOrder[i].Distance = distance;
-				width = Math.Max(width, inOrder[i].Lines is null ? 0 : TextGap + inOrder[i].ChipWidth);
+				width = Math.Max(width, inOrder[i].Text is null ? 0 : TextGap + inOrder[i].ChipWidth);
 			}
 
 			end = distance + width;
@@ -666,11 +657,9 @@ internal sealed class FigureTrackPlacer
 
 		var route = new FigureRoute(edge.Source, isDashed: false);
 		route.Lines.Add(stroke);
-		if (edge.Lines is { } lines && edge.ChipY is { } y)
+		if (edge.Text is { } text && edge.ChipY is { } y)
 		{
-			var box = new FigureBox(x - TextGap - edge.ChipWidth, y, edge.ChipWidth, edge.ChipHeight);
-			var label = new FigureLabel(lines, box.X + edge.TextPadding + edge.SignRoom, y + ChipPaddingY);
-			route.Chips.Add(new FigureChip(label, box, edge.SignRoom > 0 ? FigureTones.SignBefore(lines, label.X, label.Y) : null));
+			route.Chips.Add(text.At(x - TextGap - text.Width, y));
 		}
 
 		return route;
@@ -826,15 +815,11 @@ internal sealed class FigureTrackPlacer
 		public double Distance { get; set; }
 
 		/// <summary>The text, or <c>null</c> for an edge with none or with no place for it.</summary>
-		public FigureLines? Lines { get; set; }
+		public FigureChipText? Text { get; set; }
 
-		public double SignRoom { get; set; }
+		public double ChipWidth => Text?.Width ?? 0;
 
-		public double TextPadding { get; set; }
-
-		public double ChipWidth { get; set; }
-
-		public double ChipHeight { get; set; }
+		public double ChipHeight => Text?.Height ?? 0;
 
 		/// <summary>The top of the text with its padding.</summary>
 		public double? ChipY { get; set; }

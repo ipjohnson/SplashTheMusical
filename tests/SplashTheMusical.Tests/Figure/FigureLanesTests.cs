@@ -330,9 +330,19 @@ public class FigureLanesTests
 	}
 
 	[VerifyTest]
-	public void ARenderSaysThatLanesAreNotDrawnYet() =>
-		Throws<DiagramNotDrawnException>(() => Mermaid.Default.RenderSvg(FigureCorpusTests.Source("night-outage")))
-			.Message.Should().Be("STM parses and writes a figure with 'lane' but does not draw it yet.");
+	[Row("strip S:\n  a 1 .. 2\n", "'strip'")]
+	[Row("panels:\n  0 .. 9\n", "'panels'")]
+	[Row("count N:\n  of: A\n", "'count'")]
+	[Row("callout 5 in A: late\n", "'callout'")]
+	[Row("callout 5 in A: late\npanels:\n  0 .. 9\n", "'panels' and 'callout'")]
+	[Row("callout 5 in A: late\ncount N:\n  of: A\npanels:\n  0 .. 9\nstrip S:\n  a 1 .. 2\n", "'strip', 'panels', 'count' and 'callout'")]
+	public void ARenderRefusesAFigureWithAPartThatIsNotDrawnYet(string parts, string named)
+	{
+		const string Lanes = "figure\ntime 0 .. 9 min\nlane A\n  a 1 .. 2\n";
+
+		Throws<DiagramNotDrawnException>(() => Mermaid.Default.RenderSvg(Lanes + parts)).Message.Should().Be($"STM parses and writes a figure with {named} but does not draw it yet.");
+		Mermaid.Default.RenderSvg(Lanes).Should().StartWith("<svg");
+	}
 
 	[VerifyTest]
 	public void LanesAreHeldToTheLimits()
