@@ -62,11 +62,14 @@ public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout
 
 	public override void Write(TreemapDocument document, StringBuilder output) => TreemapWriter.Write(document, output);
 
+	internal override bool DrawsFrame(MermaidDocument document, DiagramRenderContext context) =>
+		context.Look.Enhances(DiagramType) && TreemapAnnotations.AsksForBars((TreemapDocument)document);
+
 	public override TreemapLayout Layout(TreemapDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		var layout = context.Look.Enhances(DiagramType) && TreemapAnnotations.AsksForBars(document)
+		var layout = DrawsFrame(document, context)
 			? TreemapBarsLayoutStep.Run(document, context)
 			: TreemapLayoutStep.Run(document, context);
 		layout.Document = document;

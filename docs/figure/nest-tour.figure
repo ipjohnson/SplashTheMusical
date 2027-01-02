@@ -1,0 +1,24 @@
+figure Whose instrument it is, and which case it travels in
+subtitle: Two instruments of one player travel in two cases of one van.
+
+role owner = ask: whose it is
+role place = active: where it stands
+
+nest Whose is it?
+  Orchestra [owner]: 60 players.
+    First violin [owner]: Has played here for 20 years.
+      Old violin
+      Second violin
+    Timpani: Belong to the orchestra itself.
+nest Where does it travel?
+  Van [place]: 18 degrees all the way.
+    Flight case [place]: Goes into the cabin at a border.
+      Old violin
+    Shelf case [place]: Holds six.
+      Second violin
+      Music stands: 30, folded.
+
+blocks:
+  Old violin: Lent by a foundation.
+    Insured: for one year at a time
+  Second violin: For the concerts outdoors.

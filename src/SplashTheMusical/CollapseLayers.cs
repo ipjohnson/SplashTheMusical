@@ -42,6 +42,7 @@ public static class CollapseLayers
 
 		var animation = new DiagramAnimation
 		{
+			MarksStill = !mermaid.Plays(flowchart, options),
 			Tracks = tracks,
 			Steps = [new AnimationStep(TimeSpan.Zero, span, "", null, null)],
 			Duration = span,

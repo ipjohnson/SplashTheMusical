@@ -1,0 +1,28 @@
+figure How a photo reaches the front page
+subtitle: One photo, from the street to the printed paper.
+
+map:
+  On the street: No desk and no cable.
+    Camera: Writes each photo twice.
+    Phone: Sends the small copy at once.
+  The newsroom: Open until midnight.
+    Inbox [folder]: New photos, by the hour.
+    Photo editor: Picks one of about 300.
+    Archive [folder]: Keeps every photo sent in.
+  The page desk: Works to a fixed time.
+    Layout: Sets the photo on the page.
+    Proof: The last look.
+  The print works: At the edge of the town.
+    Plates: One for each colour.
+    Press: Runs from one o'clock.
+
+route The photo: From the street to the paper
+  Camera -> Phone: The phone takes the small copy.
+  Phone -> Inbox: It arrives within a minute.
+  Inbox -> Photo editor: The editor looks every ten minutes.
+  Photo editor -> Layout: The picked photo goes to the page.
+  Layout -> Proof: A second person reads the page.
+  Proof -> Plates: The page is sent at half past twelve.
+  Plates -> Press: The plates go on the press.
+route The rest: What is not picked
+  Inbox -> Archive: Every photo is kept.

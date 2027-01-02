@@ -55,7 +55,7 @@ internal sealed class SequenceLayoutStep
 	{
 		var config = context.Config;
 		var db = SequenceDb.From(document, config.Wrap ?? config.Sequence.Wrap ?? false);
-		var title = document.DiagramTitle ?? document.Title;
+		var title = context.OwnTitle(document.DiagramTitle ?? document.Title);
 		return new SequenceLayoutStep(SequenceConf.From(config), context.TextMeasurer, new SequencePalette(config), context.Checkpoint)
 			.Draw(db, string.IsNullOrEmpty(title) ? null : title, config, context.Look);
 	}

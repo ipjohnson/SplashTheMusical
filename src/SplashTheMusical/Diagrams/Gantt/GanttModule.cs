@@ -117,6 +117,8 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 
 	public override void Write(GanttDocument document, StringBuilder output) => GanttWriter.Write(document, output);
 
+	internal override bool DrawsFrame(DiagramRenderContext context) => context.Look.Enhances(DiagramType);
+
 	/// <summary>
 	/// Lays the chart out as <see cref="GanttLayoutStep"/> or <see cref="GanttEnhancedLayoutStep"/> does, with its dates resolved against
 	/// <see cref="DiagramRenderContext.Now"/>. It refuses a chart whose dates the db cannot resolve, which
@@ -127,7 +129,7 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return context.Look.Enhances(DiagramType) ? GanttEnhancedLayoutStep.Run(document, context) : GanttLayoutStep.Run(document, context);
+		return DrawsFrame(context) ? GanttEnhancedLayoutStep.Run(document, context) : GanttLayoutStep.Run(document, context);
 	}
 
 	public override void Render(GanttDocument document, GanttLayout layout, SvgWriter svg, DiagramRenderContext context)

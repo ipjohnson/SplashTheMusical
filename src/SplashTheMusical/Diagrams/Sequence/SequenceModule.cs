@@ -43,11 +43,13 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 
 	public override void Write(SequenceDocument document, StringBuilder output) => SequenceWriter.Write(document, output);
 
+	internal override bool DrawsFrame(DiagramRenderContext context) => context.Look.Enhances(DiagramType);
+
 	public override SequenceLayout Layout(SequenceDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return context.Look.Enhances(DiagramType)
+		return DrawsFrame(context)
 			? SequenceEnhancedLayoutStep.Run(document, context)
 			: SequenceLayoutStep.Run(document, context);
 	}
