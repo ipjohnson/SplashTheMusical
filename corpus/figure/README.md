@@ -26,6 +26,7 @@ case is a `.figure` file, and its subject is made up.
 | `bike-repair` | A map with a step that two routes share, rows of a group and of a store, and a route whose name is one long word |
 | `tenant-project` | The nesting of docs/figure.md: two chains of two holders, a card in each, and one block in both with rows |
 | `street-market` | Two chains with 3 blocks in both, which sit in different holders. One of them holds 2 others. A holder that only one chain has, a mark, and a note |
+| `photo-sorter` | What a program may reach: frames that it may read and frames that it may change, each with exceptions of a role of their own, and a block in one chain and one in both that outlive their holder |
 
 `FigureCorpusTests` in `tests/SplashTheMusical.Tests/Figure` reads every `.figure` file here. Each one parses without
 an error or a warning, and is written back as the same figure by the writer and by `stm format`, which prints its own

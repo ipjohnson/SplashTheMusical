@@ -14,6 +14,12 @@ internal static class FigureSyntax
 	/// <summary>The role of a block where nothing happens until something else does.</summary>
 	public const string Wait = "wait";
 
+	/// <summary>The word in the brackets of a block under <c>nest</c> that outlives the block which holds it.</summary>
+	public const string Outlives = "outlives";
+
+	/// <summary>What the legend says of a block with <see cref="Outlives"/>.</summary>
+	public const string OutlivesSays = "Dashed outline: outlives the block that holds it";
+
 	/// <summary>The kind of an edge that names none.</summary>
 	public const string Flow = "flow";
 

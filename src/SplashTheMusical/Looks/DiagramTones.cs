@@ -135,7 +135,8 @@ internal sealed class DiagramTones
 
 	/// <summary>
 	/// The colours of a chart's series in their order, each at a contrast of at least 3 to 1 with the background. The
-	/// first is the look's colour of <c>active</c>, or near it. None is a red, which would read as a failure.
+	/// first is the look's colour of <c>active</c>, or near it. None is a red, which would read as a failure. Areas that
+	/// touch, such as the slices of a pie, take <see cref="Rendering.PartColors"/>.
 	/// </summary>
 	public string[] Series { get; }
 
@@ -149,16 +150,23 @@ internal sealed class DiagramTones
 	/// <param name="own">The look's colours of the roles, as <see cref="AnimationRoles.Of"/> gives them, or <c>null</c> for the defaults.</param>
 	public static DiagramTones From(MermaidValue? themeVariables, RoleColors? own)
 	{
-		SchemeColor Read(string name, string other, SchemeColor fallback) =>
-			AnimationRoles.Opaque(AnimationRoles.Variable(themeVariables, name) ?? AnimationRoles.Variable(themeVariables, other), fallback);
-
-		var background = Read("background", "background", SchemeColor.White);
-		var text = Read("primaryTextColor", "textColor", IsDark(background) ? SchemeColor.White : SchemeColor.Black);
-		var line = Read("lineColor", "lineColor", text);
-		var node = Read("mainBkg", "primaryColor", background);
-		var outline = Read("nodeBorder", "primaryBorderColor", line);
+		var background = BackgroundOf(themeVariables);
+		var text = TextOf(themeVariables, background);
+		var line = Read(themeVariables, "lineColor", "lineColor", text);
+		var node = Read(themeVariables, "mainBkg", "primaryColor", background);
+		var outline = Read(themeVariables, "nodeBorder", "primaryBorderColor", line);
 		return From(background, text, line, node, outline, own ?? AnimationRoles.Default(IsDark(background)));
 	}
+
+	/// <summary>The background the theme variables give a diagram, or white.</summary>
+	internal static SchemeColor BackgroundOf(MermaidValue? themeVariables) => Read(themeVariables, "background", "background", SchemeColor.White);
+
+	/// <summary>The text colour the theme variables give a diagram, or the one of black and white that reads on <paramref name="background"/>.</summary>
+	internal static SchemeColor TextOf(MermaidValue? themeVariables, SchemeColor background) =>
+		Read(themeVariables, "primaryTextColor", "textColor", IsDark(background) ? SchemeColor.White : SchemeColor.Black);
+
+	private static SchemeColor Read(MermaidValue? themeVariables, string name, string other, SchemeColor fallback) =>
+		AnimationRoles.Opaque(AnimationRoles.Variable(themeVariables, name) ?? AnimationRoles.Variable(themeVariables, other), fallback);
 
 	/// <summary>The tones of a look by its own colours, before a theme holds them.</summary>
 	public static DiagramTones From(SchemeColor background, SchemeColor text, SchemeColor line, SchemeColor node, SchemeColor outline, RoleColors roles)
@@ -315,7 +323,7 @@ internal sealed class DiagramTones
 		return Math.Min(distance, 360 - distance);
 	}
 
-	private static bool IsDark(SchemeColor background) => background.Luminance < 0.18;
+	internal static bool IsDark(SchemeColor background) => background.Luminance < 0.18;
 
 	private static SchemeColor Hex(string color) => SchemeColor.FromKhroma(color);
 }

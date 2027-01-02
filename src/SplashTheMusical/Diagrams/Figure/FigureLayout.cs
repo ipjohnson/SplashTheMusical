@@ -46,8 +46,14 @@ internal sealed class FigureLayout(FigurePlaces places, FrameLayout frame, Figur
 /// </remarks>
 internal sealed class FigureColors
 {
-	/// <summary>The part of the text's colour in the fill of an inner frame without a role.</summary>
-	private const double PlainFrame = 0.08;
+	/// <summary>The levels of frames that each have a fill of their own. Deeper ones take the last two in turn, so each still differs from the one around it.</summary>
+	internal const int FrameLevels = 6;
+
+	/// <summary>
+	/// The part of a tone's outline that each level adds to the fill of its frame. The outline is readable on the background
+	/// in every look, where the fill of a card may be faint, so a step is seen in every look too.
+	/// </summary>
+	private const double FrameStep = 0.07;
 
 	private readonly DiagramTones _tones;
 	private readonly TonePaint _plain;
@@ -91,20 +97,39 @@ internal sealed class FigureColors
 	/// <summary>The line to an outcome of a tone, readable on the background and on a band.</summary>
 	public string LineOf(DiagramTone tone) => SchemeColor.Readable(SchemeColor.FromKhroma(this[tone].Outline), _behind, DiagramTones.LineContrast).Hex;
 
-	/// <summary>
-	/// The fill of a block that holds others, and its text. The more frames are around it, the nearer is the fill to that of
-	/// its tone, so that a frame stands out from one of the same tone around it.
-	/// </summary>
+	/// <summary>The fill of a block that holds others. The more frames are around it, the further it is from the background.</summary>
 	/// <param name="level">How many frames are around it.</param>
-	public (string Fill, string Text) FrameOf(DiagramTone tone, int level)
+	public string FrameFill(DiagramTone tone, int level)
 	{
-		var (background, share) = (_behind[0], Math.Min(1, 0.5 + (0.25 * level)));
-		var text = SchemeColor.FromKhroma(this[tone].Text);
-		var fill = tone == DiagramTone.Plain
-			? SchemeColor.Mix(text, background, PlainFrame * share)
-			: SchemeColor.Mix(SchemeColor.FromKhroma(this[tone].Fill), background, share);
-		return (fill.Hex, SchemeColor.Readable(text, [fill], DiagramTones.TextContrast).Hex);
+		var steps = level < FrameLevels ? level + 1 : FrameLevels - ((level - FrameLevels + 1) % 2);
+		return SchemeColor.Mix(SchemeColor.FromKhroma(this[tone].Outline), _behind[0], FrameStep * steps).Hex;
 	}
+
+	/// <summary>The paint of a block of a chain, whose outline is readable on its fill and on what is around it.</summary>
+	/// <param name="around">The fill of each block that holds it, or the background.</param>
+	/// <param name="isShared">Whether it stands in both chains, where a block without a role has the colour of the lines.</param>
+	public TonePaint Nested(DiagramTone tone, string fill, List<string> around, bool isShared)
+	{
+		ArgumentNullException.ThrowIfNull(around);
+		var paint = this[tone];
+		var behind = new SchemeColor[around.Count + 1];
+		behind[0] = SchemeColor.FromKhroma(fill);
+		for (var i = 0; i < around.Count; i++)
+		{
+			behind[i + 1] = SchemeColor.FromKhroma(around[i]);
+		}
+
+		var outline = SchemeColor.FromKhroma(isShared && tone == DiagramTone.Plain ? Line : paint.Outline);
+		var text = SchemeColor.Readable(SchemeColor.FromKhroma(paint.Text), [behind[0]], DiagramTones.TextContrast).Hex;
+		return new TonePaint(fill, SchemeColor.Readable(outline, behind, DiagramTones.LineContrast).Hex, text, text, paint.Sign);
+	}
+
+	/// <summary>The outline of a mark's pill, readable on the pill and on <paramref name="ground"/>, the fill of its block.</summary>
+	public string MarkOutline(string ground) =>
+		SchemeColor.Readable(SchemeColor.FromKhroma(_plain.Outline), [SchemeColor.FromKhroma(_plain.Fill), SchemeColor.FromKhroma(ground)], DiagramTones.LineContrast).Hex;
+
+	/// <summary>The background of the picture.</summary>
+	public string Background => _behind[0].Hex;
 
 	public static FigureColors Of(DiagramRenderContext context, DiagramTones tones)
 	{

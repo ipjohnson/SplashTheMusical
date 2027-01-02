@@ -20,9 +20,6 @@ internal enum AnnotationValue : byte
 	/// <summary>The word has no value.</summary>
 	None,
 
-	/// <summary>A value or none, for a word whose type does not read it yet.</summary>
-	Unchecked,
-
 	/// <summary>Any value, which may not be missing.</summary>
 	Some,
 
@@ -109,6 +106,13 @@ internal sealed class AnnotationWords
 
 	private static AnnotationWords BuildLookAlone() => new("A figure", [new AnnotationWord("look", AnnotationValue.Some, "the name of a look", 1 << Diagram)]);
 
+	/// <summary>
+	/// <c>@focus</c>, which says that the diagram's title is about the part under it, for the own words of a type that
+	/// draws <see cref="Rendering.PartStrength"/>.
+	/// </summary>
+	/// <param name="places">The places of the statements that draw a part.</param>
+	public static AnnotationWord Focus(int places) => new("focus", AnnotationValue.None, "", places);
+
 	/// <summary>Whether a comment with another word is a plain comment, which gets no warning.</summary>
 	public bool IgnoresOthers { get; }
 
@@ -131,7 +135,7 @@ internal sealed class AnnotationWords
 	/// </summary>
 	public static AnnotationForm FormOf(ReadOnlySpan<char> word) => word switch
 	{
-		"look" or "view" or "owner" or "progress" or "planned" or "asof" or "took" or "fail" or "retry" or "ok" or "rows" or "date" => AnnotationForm.Short,
+		"look" or "view" or "owner" or "progress" or "planned" or "asof" or "took" or "fail" or "retry" or "ok" or "rows" or "date" or "focus" => AnnotationForm.Short,
 		_ => AnnotationForm.Text,
 	};
 
@@ -214,7 +218,6 @@ internal sealed class AnnotationWords
 	public static string? ValueProblem(AnnotationWord word, string? value) => word.Value switch
 	{
 		AnnotationValue.None => value is null ? null : $"'@{word.Name}' takes no value, and '{value}' is one.",
-		AnnotationValue.Unchecked => null,
 		_ when value is null => $"'@{word.Name}' takes {word.Takes}, and none is given.",
 		AnnotationValue.Percentage when Percentage(value) is null => Unreadable(word, value),
 		AnnotationValue.Duration when Duration(value) is null => Unreadable(word, value),

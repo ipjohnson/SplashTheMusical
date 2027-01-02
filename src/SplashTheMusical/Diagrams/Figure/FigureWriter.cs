@@ -523,6 +523,11 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 			tags.Add(FigureSyntax.Wait);
 		}
 
+		if (block.Outlives)
+		{
+			tags.Add(FigureSyntax.Outlives);
+		}
+
 		if (block.Shape != FigureShape.Card)
 		{
 			tags.Add(FigureSyntax.WordOf(block.Shape));

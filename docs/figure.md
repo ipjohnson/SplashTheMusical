@@ -972,6 +972,11 @@ blocks:
 - **`blocks:`** holds what a line in a chain has no room for: the rows of a block, and the role and the sentence of a
   block in two chains. It names only blocks that a chain has, and it adds none. A [map](#a-map-with-a-route) takes it
   too. A role or a sentence given in two places is an error.
+- **`outlives` in a block's brackets** says that the block stays when the one that holds it is gone, as
+  `Report [write, outlives]: Says which pictures were moved.` It stands beside a role, a mark, `end` or `wait`. A block in
+  two chains outlives one of its holders at least, and its sentence or a row says which. A block that nothing holds gets
+  a warning for the word, and so does any block of another arrangement. A role or a mark of a figure with `nest` has
+  another name.
 - **A block in two chains may hold others.** They are in both chains with it, so a line under either place puts them
   there. A block inside it that the other chain puts elsewhere is an error.
 
@@ -1009,6 +1014,12 @@ dark.
 chains stand in different frames, and one of them holds two others:
 
 ![STM's drawing of who runs a street market and where it stands: a bread stall and a soup kitchen on the seam between the food group and the north side, a pottery stall between the craft group and the south side, and a visiting circus with a closed border](figure/street-market-calm.svg)
+
+**What a program may reach** is [corpus/figure/photo-sorter.figure](../corpus/figure/photo-sorter.figure). Its roles say
+what the program may read, what it may change as well, and the exceptions to each. The dashed outlines are the blocks that
+`outlives` is written on:
+
+![STM's drawing of what a photo sorter may reach: blue frames for the folders it may read with two red exceptions inside, green frames for its own files with two grey exceptions inside, and its albums on the seam with a dashed outline](figure/photo-sorter-calm.svg)
 
 **What was tried**, on [the reference's source](../corpus/figure/tenant-project.figure) and on three more: [a
 parcel](figure/nest-parcel.figure), [a museum](figure/nest-museum.figure) with two pieces in both chains, and [a
@@ -1052,8 +1063,8 @@ left as a tree and takes those away that a frame of the second chain refuses, so
 **Not known yet:**
 
 - How often the first chain's order cuts a frame. It cut none in the spike's sources.
-- How deep a chain can go. Each level adds its words to the height, about 50 for a name and a sentence. The deepest here
-  has four levels.
+- How deep a chain can go before a reader is lost. Each level adds its words to the height, about 50 for a name and a
+  sentence. The deepest here has four levels, and [six have a fill of their own](#what-a-render-draws).
 - Whether cards should stand beside the block on the seam when they fit there, as in the reference.
 
 ## How it is drawn
@@ -1101,8 +1112,8 @@ suggested.
     with no stage
   - a line of `blocks:` that names no block or repeats its role or its sentence
   - a block of a chain that would hold itself (`HoldsItself`), a third chain (`TooManyChains`), a block in two places of
-    a chain, one in a shared block that the other chain puts elsewhere (`TwoHolders`), and two chains that no order
-    untangles (`TangledChains`)
+    a chain, one in a shared block that the other chain puts elsewhere (`TwoHolders`), two chains that no order
+    untangles (`TangledChains`), and a role or a mark named `outlives` in a figure with `nest`
   - an answer that names no outcome or several, a question with no answer, an answer that stands twice in its question,
     and a `trace` that names no answer or one that several questions have
   - a text that is no time or has another form than the figure's `time` line, and ticks that are too close
@@ -1124,7 +1135,8 @@ suggested.
   block no edge touches, a point no edge leaves, a stage no track has or an outcome no answer leads to, `OneTrack` for
   tracks with nothing to compare, `NotShown` for a span, a moment or a callout outside every panel, `OneChain` for one
   chain, `NoSharedBlock` for two that do not meet, and `UnusedWords` for a role, a kind, a mark or words of `point:`
-  that the figure does not use, and for a `direction:` without a path. Three lines are 120 characters, the width of a
+  that the figure does not use, for a `direction:` without a path, and for an `outlives` on a block that no other one
+  holds. Three lines are 120 characters, the width of a
   side block in the picture above. `Unreached` and `UnusedWords` wait until the source has no error. Three are warnings
   of the layout: `NoRoomForText` for an edge whose text covers something wherever it stands, `TooWide` for
   [questions that are wider than a screen](#questions-and-outcomes), and `NotBuilt` for a map, whose routes have no lines
@@ -1426,9 +1438,19 @@ entry in the legend.
 
 **Blocks inside blocks have the same cards, marks and texts.** `FigureNestRenderer` draws the rest:
 
-- **A frame has the fill of its tone, mixed with the background.** The deeper it is, the less background is in it. So a
-  frame stands out from one of the same tone around it. Its outline is 1.5 wide, and it has the sign of its tone.
+- **The deeper a frame is, the stronger is its fill.** Each level adds 7 in 100 of the outline of its tone to the
+  background, so a frame stands out from one of the same tone around it in every look. Six levels have a fill of their
+  own, and the deepest figure here has four with its cards. In a deeper chain the last two take turns. A frame still
+  differs from the one around it there, and only its place says how deep it is.
+- **A card in a frame of its own tone has the fill of the next level.** Any other card has that of its tone, and a plain
+  card on a light background has the background's.
+- **A frame's outline is 1.5 wide**, and it has the sign of its tone.
 - **A block of both chains has an outline of 2.5** in its tone, or in the colour of the lines when it has no role.
+- **A block that outlives the one that holds it has a dashed outline**, whether it is a card, a frame or a block of both
+  chains. The legend then has "Dashed outline: outlives the block that holds it".
+- **Every outline is at least 3 to 1 on both of its sides**, and so is every sign on its fill. A look's outline that is
+  fainter on a deep frame is moved towards black or white there. Text is at least 4.5 to 1. `FigureNestTests` measures
+  all of it from the SVG, in every look.
 
 **Questions have the same cards, marks and texts.** `FigureQuestionsRenderer` draws the rest:
 
@@ -1569,8 +1591,9 @@ built.
 
 3. **A map and a nesting**, with a reference placed by hand for each: [a web shop](#a-map-with-a-route) and
    [a tenant](#nesting). The corpus has both, a concert ticket,
-   [a map of a real size](../corpus/figure/weather-warning.figure) with four groups and fifteen parts, and a street market
-   with three blocks in both chains. `docs/figure` has the source of the five others that the rules were tried on.
+   [a map of a real size](../corpus/figure/weather-warning.figure) with four groups and fifteen parts, a street market
+   with three blocks in both chains, and what a photo sorter may reach. `docs/figure` has the source of the five others
+   that the rules were tried on.
 4. **The examples of [The arrangements](#the-arrangements).** Each is small. The step that builds an arrangement adds a
    target of a real size with a neutral subject.
 
