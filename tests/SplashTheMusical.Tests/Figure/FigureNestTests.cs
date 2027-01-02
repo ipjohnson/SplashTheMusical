@@ -301,7 +301,7 @@ public class FigureNestTests
 	[Row("blocks:\n  note: Text.", "14:3: error InvalidIndent: A note about a block has more indent than the block's name, and stands on a line under it.")]
 	[Row("blocks: More\n  bell", "13:9: error InvalidLine: 'blocks:' has no text. Write the name of each block on an indented line under it.")]
 	[Row("table:\n  Cut: twice", "13:1: error TwoArrangements: 'table:' stands under a 'path:' or under tracks, and the 'nest' of line 4 makes this a figure of blocks inside blocks. Write what a row says under the name of its block in 'blocks:'.")]
-	[Row("path:\n  a: A.", "13:1: error TwoArrangements: 'path' and the 'nest' of line 4 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', or 'nest' with 'blocks:'. A 'table:' goes with the first and the third. Write two figures.")]
+	[Row("path:\n  a: A.", "13:1: error TwoArrangements: 'path' and the 'nest' of line 4 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout', or 'nest' with 'blocks:'. A 'table:' goes with the first and the third. Write two figures.")]
 	public void AnErrorStopsARenderAndSaysWhatToWrite(string lines, string expected)
 	{
 		var (document, problems) = FigureReaderTests.Parse(Start + lines + "\n");

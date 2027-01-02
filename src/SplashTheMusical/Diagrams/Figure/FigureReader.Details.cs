@@ -9,7 +9,7 @@ internal ref partial struct FigureReader
 	private void ReadDetails()
 	{
 		// Another arrangement has refused the part as a whole.
-		if (_details == 0 || _arrangement is FigureArrangement.None or FigureArrangement.Path or FigureArrangement.Questions or FigureArrangement.Tracks)
+		if (_details == 0 || _arrangement is FigureArrangement.None or FigureArrangement.Path or FigureArrangement.Questions or FigureArrangement.Tracks or FigureArrangement.Lanes)
 		{
 			return;
 		}

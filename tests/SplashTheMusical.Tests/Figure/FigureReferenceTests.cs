@@ -126,6 +126,24 @@ public class FigureReferenceTests
 				+ "  next [role, mark]\ntrack Two: Second.\n  next\n");
 		}
 
+		foreach (var (form, _) in FigureReference.LaneForms)
+		{
+			var place = form.StartsWith("place", StringComparison.Ordinal) ? "" : "  first [role, mark] 08:00 .. 08:10\n";
+			Check(form, "figure T\nrole role = plain\nmark mark: m\ntime 08:00 .. 09:00\nlane lane\n" + place + Indented(form)
+				+ "lane other lane\n  name [role, mark] 08:10 .. 08:30\n");
+		}
+
+		var clock = "figure T\ntime 08:00 .. 10:00\nlane lane\n  name 08:10 .. 08:30\n";
+		foreach (var (form, _) in FigureReference.PanelForms)
+		{
+			Check(form, clock + "panels:\n" + (form.StartsWith("break", StringComparison.Ordinal) ? "  08:00 .. 08:30\n" + Indented(form) + "  09:00 .. 10:00\n" : Indented(form)));
+		}
+
+		foreach (var (form, _) in FigureReference.CountForms)
+		{
+			Check(form, clock + "count name: words\n" + Indented(form));
+		}
+
 		const string Chain = "figure T\nrole role = plain\nmark mark: m\nnest\n";
 		foreach (var (form, _) in FigureReference.NestForms)
 		{
@@ -223,6 +241,25 @@ public class FigureReferenceTests
 	}
 
 	[VerifyTest]
+	public void TheExampleOfLanesHasNoProblemAndUsesEveryPart()
+	{
+		var (document, problems) = FigureReaderTests.Parse(FigureReference.LanesExample);
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		FigureReference.Text.Should().Contain("\n\n" + string.Concat(FigureReference.LanesExample.ReplaceLineEndings("\n").Split('\n').Select(line => $"  {line}\n")));
+		var figure = NotNull(document);
+		var spans = figure.Lanes.SelectMany(lane => lane.Rows).SelectMany(row => row.Spans).ToList();
+		figure.Strip.Should().NotBeNull();
+		figure.Panels!.Panels.Any(panel => panel.Break is not null).Should().BeTrue();
+		figure.Lanes.Any(lane => lane.Rows.Exists(row => row.Name is not null)).Should().BeTrue();
+		figure.Lanes.Any(lane => lane.Moments.Exists(moment => moment.Target is not null)).Should().BeTrue();
+		spans.Any(span => span.Follows).Should().BeTrue();
+		spans.Any(span => span.End is null).Should().BeTrue();
+		figure.Counts[0].Limit.Should().Be(2);
+		figure.Callouts[0].Text.Heading.Should().Be("Ten minutes late");
+	}
+
+	[VerifyTest]
 	public void TheExampleOfBlocksInsideBlocksHasNoProblemAndUsesEveryPart()
 	{
 		var (document, problems) = FigureReaderTests.Parse(FigureReference.NestExample);
@@ -238,13 +275,13 @@ public class FigureReferenceTests
 	}
 
 	/// <summary>
-	/// A host puts the page in every session, so it stays under about 2,750 tokens. The bound is in characters, and the
+	/// A host puts the page in every session, so it stays under about 3,300 tokens. The bound is in characters, and the
 	/// page has about four of them to a token.
 	/// </summary>
 	[VerifyTest]
 	public void ThePageIsShortAndNoWiderThanAPage()
 	{
-		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(11000);
+		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(13_200);
 		FigureReference.Text.Split('\n').Where(line => line.Length > 118).Should().BeEmpty();
 	}
 

@@ -11,6 +11,9 @@ internal enum FigureBlockPart
 	Outcomes,
 	Track,
 
+	/// <summary>A lane or the strip.</summary>
+	Span,
+
 	/// <summary>A chain, where a line under a block is a block inside it.</summary>
 	Nest,
 
