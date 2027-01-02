@@ -38,17 +38,19 @@ internal ref struct StateParser
 	private string? _expected;
 	private int _errorAt;
 
+	private AnnotationReader _annotations;
 	private PooledStringTable _ids;
 	private PooledList<StateStatement> _statements;
 	private PooledChars _scratch;
 
-	private StateParser(ReadOnlySpan<char> text, ReadOnlySpan<StateToken> tokens, DiagramParseContext context, StateDocument document)
+	private StateParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<StateToken> tokens, DiagramParseContext context, StateDocument document)
 	{
 		_text = text;
 		_tokens = tokens;
 		_document = document;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, StateNotes.Words);
 	}
 
 	public static StateDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -61,7 +63,7 @@ internal ref struct StateParser
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			StateLexer.Lex(text.AsSpan(), ref tokens);
 			var document = new StateDocument();
-			var parser = new StateParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			var parser = new StateParser(source, text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				if (!parser.ParseStart())
@@ -69,6 +71,8 @@ internal ref struct StateParser
 					parser.Report(source, context);
 					return null;
 				}
+
+				parser._annotations.Finish(document);
 			}
 			finally
 			{
@@ -93,6 +97,7 @@ internal ref struct StateParser
 
 	private void Dispose()
 	{
+		_annotations.Dispose();
 		_ids.Dispose();
 		_statements.Dispose();
 		_scratch.Dispose();
@@ -121,6 +126,7 @@ internal ref struct StateParser
 			return Fail("'SPACE', 'NL', 'SD'");
 		}
 
+		_annotations.ReadPreamble();
 		_document.Keyword = Plain(StateLexer.Trim(Take().Text(_text)));
 		return ParseDocument(false, _document.Statements);
 	}
@@ -156,7 +162,40 @@ internal ref struct StateParser
 		}
 	}
 
+	/// <summary>Parses one statement, and keeps the annotations above it with it.</summary>
 	private bool ParseStatement()
+	{
+		// The text of an id starts with the space before it, line breaks too.
+		var start = Current.Start;
+		while (start < _text.Length && PreambleParser.IsSpace(_text[start]))
+		{
+			start++;
+		}
+
+		var above = _annotations.Above(start, IsSetting() ? AnnotationWords.Setting : StateNotes.Statement);
+		if (!ParseUnannotated())
+		{
+			return false;
+		}
+
+		if (above.Count > 0)
+		{
+			_statements[_statements.Count - 1].Annotations = above;
+		}
+
+		return true;
+	}
+
+	/// <summary>Whether the next statement is one of <see cref="StateNotes.IsSetting"/> or an accessibility statement.</summary>
+	private readonly bool IsSetting() => Peek switch
+	{
+		Kind.ClassDef or Kind.HideEmpty or Kind.Scale or Kind.AccTitle or Kind.AccDescr or Kind.AccDescrMultilineValue => true,
+		Kind.Direction => _depth == 0,
+		Kind.Note => _tokens[Math.Min(_at + 1, _tokens.Length - 1)].Kind == Kind.NoteText,
+		_ => false,
+	};
+
+	private bool ParseUnannotated()
 	{
 		var token = Current;
 		switch (token.Kind)
@@ -358,6 +397,7 @@ internal ref struct StateParser
 		}
 
 		_depth--;
+		_annotations.End(Current.Start);
 		_ = Take();
 		block.Statements = statements;
 		return true;

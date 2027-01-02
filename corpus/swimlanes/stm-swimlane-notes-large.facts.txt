@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a405a631d908bb8a
+accept	yes
+config	layout	"swimlane"
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	bring	scan	none	arrow	solid
+edge	look	repair	none	arrow	solid	yes
+edge	look	shelf	none	arrow	solid	no
+edge	repair	shelf	none	arrow	solid
+edge	scan	look	none	arrow	solid
+edge	shelf	fetch	none	arrow	solid
+group	desk	Front desk	look,scan
+group	reader	Reader	bring,fetch
+group	room	Back room	repair,shelf
+node	bring	Bring the book	rect
+node	fetch	Fetch another	rect
+node	look	Damaged?	diam
+node	repair	Repair it	rect
+node	scan	Scan it	rect
+node	shelf	Shelve it	rect
+type	swimlane

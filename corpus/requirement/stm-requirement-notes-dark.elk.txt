@@ -1,0 +1,79 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0e9d5616d1ca4308
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	DOWN
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	growth	root	323.25	184
+node	water	root	227.25	184
+node	warmth	root	294.828125	184
+node	valve	root	144.53125	136
+node	heater	root	116.078125	112
+node	logbook	root	116.078125	112
+edge	growth-water-0	root	growth	water
+label	edge	growth-water-0	0	&lt;&lt;contains&gt;&gt;	96.96875	24
+option	edge-label	growth-water-0	0	edgeLabels.inline	true
+option	edge-label	growth-water-0	0	edgeLabels.placement	CENTER
+edge	growth-warmth-1	root	growth	warmth
+label	edge	growth-warmth-1	0	&lt;&lt;contains&gt;&gt;	96.96875	24
+option	edge-label	growth-warmth-1	0	edgeLabels.inline	true
+option	edge-label	growth-warmth-1	0	edgeLabels.placement	CENTER
+edge	valve-water-2	root	valve	water
+label	edge	valve-water-2	0	&lt;&lt;satisfies&gt;&gt;	95.171875	24
+option	edge-label	valve-water-2	0	edgeLabels.inline	true
+option	edge-label	valve-water-2	0	edgeLabels.placement	CENTER
+edge	heater-warmth-3	root	heater	warmth
+label	edge	heater-warmth-3	0	&lt;&lt;satisfies&gt;&gt;	95.171875	24
+option	edge-label	heater-warmth-3	0	edgeLabels.inline	true
+option	edge-label	heater-warmth-3	0	edgeLabels.placement	CENTER
+edge	logbook-growth-4	root	logbook	growth
+label	edge	logbook-growth-4	0	&lt;&lt;verifies&gt;&gt;	88.0625	24
+option	edge-label	logbook-growth-4	0	edgeLabels.inline	true
+option	edge-label	logbook-growth-4	0	edgeLabels.placement	CENTER
+edge	logbook-logbook-5	root	logbook	logbook
+label	edge	logbook-logbook-5	0	&lt;&lt;derives&gt;&gt;	88.953125	24
+option	edge-label	logbook-logbook-5	0	edgeLabels.inline	true
+option	edge-label	logbook-logbook-5	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	687.859375	712
+place	growth	root	168.078125	228	323.25	184
+place	water	root	386.23697916666663	516	227.25	184
+place	warmth	root	19.243489583333314	516	294.828125	184
+place	valve	root	531.328125	276	144.53125	136
+place	heater	root	12	300	116.078125	112
+place	logbook	root	271.6640625	12	116.078125	112
+route	growth-water-0	root	root
+section	growth-water-0	growth-water-0_s0	380.24479166666663,412	465.3203125,516	380.24479166666663,432 388.1875,432 388.1875,496 465.3203125,496	growth	water
+place-label	edge	growth-water-0	0	339.6875	452	96.96875	24
+route	growth-warmth-1	root	root
+section	growth-warmth-1	growth-warmth-1_s0	279.1614583333333,412	212.46223958333331,516	279.1614583333333,432 271.21875,432 271.21875,496 212.46223958333331,496	growth	warmth
+place-label	edge	growth-warmth-1	0	222.71875	452	96.96875	24
+route	valve-water-2	root	root
+section	valve-water-2	valve-water-2_s0	603.59375,412	534.4036458333334,516	603.59375,496 534.4036458333334,496	valve	water
+place-label	edge	valve-water-2	0	555.59375	452	95.171875	24
+route	heater-warmth-3	root	root
+section	heater-warmth-3	heater-warmth-3_s0	70.0390625,412	120.85286458333331,516	70.0390625,496 120.85286458333331,496	heater	warmth
+place-label	edge	heater-warmth-3	0	22.0390625	452	95.171875	24
+route	logbook-growth-4	root	root
+section	logbook-growth-4	logbook-growth-4_s0	329.703125,124	329.703125,228		logbook	growth
+place-label	edge	logbook-growth-4	0	285.203125	164	88.0625	24
+route	logbook-logbook-5	root	root
+section	logbook-logbook-5	logbook-logbook-5_s0	271.6640625,53.333333333333336	271.6640625,82.66666666666667	251.6640625,53.333333333333336 251.6640625,82.66666666666667	logbook	logbook
+place-label	edge	logbook-logbook-5	0	158.7109375	56	88.953125	24

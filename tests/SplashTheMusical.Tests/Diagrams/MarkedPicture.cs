@@ -12,6 +12,11 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public sealed class MarkedPicture
 {
+	// Half of a mark and half a line around an edge.
+	private const double Near = 1.5;
+
+	public static readonly RenderOptions Attributes = new() { Output = SvgOutput.Attributes };
+
 	private readonly Dictionary<string, XElement> _parts = [];
 
 	public MarkedPicture(string svg)
@@ -47,7 +52,7 @@ public sealed class MarkedPicture
 			{
 				_parts[id] = element;
 			}
-			else if ((string?)element.Attribute("data-id") is { } group && Class(element).StartsWith("cluster", StringComparison.Ordinal))
+			else if ((string?)element.Attribute("data-id") is { } group && Class(element).Contains("cluster", StringComparison.Ordinal))
 			{
 				_parts[group] = element;
 			}
@@ -62,6 +67,26 @@ public sealed class MarkedPicture
 			var own = words.Where(w => Number(w, "x") > box.Left && Number(w, "x") < right && Number(w, "y") > box.Top && Number(w, "y") < next).ToList();
 			Notes.Add((number, string.Join(' ', own.Where(w => Class(w) == "stm-frame-note-heading").Select(w => w.Value)), string.Join(' ', own.Where(w => Class(w) == "stm-frame-note").Select(w => w.Value))));
 		}
+	}
+
+	/// <summary>Draws the diagram in both outputs, and fails when <see cref="Problems"/> finds one or the outputs have other marks.</summary>
+	/// <param name="count">How many notes have a number.</param>
+	public static MarkedPicture Draw(string source, int count, RenderOptions? options = null)
+	{
+		var picture = new MarkedPicture(Mermaid.Default.RenderSvg(source, (options ?? Attributes) with { Output = SvgOutput.Attributes }));
+		var problems = picture.Problems(count);
+		problems.Should().BeEmpty($"{source}\n{string.Join('\n', problems)}");
+		var styled = Mermaid.Default.RenderSvg(source, (options ?? Attributes) with { Output = SvgOutput.Stylesheet });
+		styled.Split("class=\"stm-mark\"").Should().HaveCount((2 * count) + 1, "a number in the picture and one under it");
+		return picture;
+	}
+
+	public static (double X, double Y) Middle(Box box) => ((box.Left + box.Right) / 2, (box.Top + box.Bottom) / 2);
+
+	public static void ShouldBeAt(Box mark, double x, double y)
+	{
+		Middle(mark).X.Should().BeInRange(x - Near, x + Near);
+		Middle(mark).Y.Should().BeInRange(y - Near, y + Near);
 	}
 
 	public XElement Root { get; }
@@ -132,9 +157,8 @@ public sealed class MarkedPicture
 		{
 			foreach (var circle in state.Descendants().Where(e => e.Name.LocalName == "circle"))
 			{
-				var (x, y) = Move(circle);
 				var radius = Number(circle, "r");
-				signs.Add(new Box("", "", x - radius, y - radius, x + radius, y + radius));
+				signs.Add(ToRoot(new Box("", "", -radius, -radius, radius, radius), circle));
 			}
 
 			if (Class(state) is not ("stm-state stm-state-mark" or "stm-state stm-state-replica"))
@@ -151,13 +175,17 @@ public sealed class MarkedPicture
 	/// <summary>The box of a <c>rect</c>, moved by the transforms of <paramref name="from"/> and what it is in.</summary>
 	private static Box At(XElement rect, XElement from)
 	{
-		var (x, y) = Move(from);
-		return Moved(new Box("", "", Number(rect, "x"), Number(rect, "y"), Number(rect, "x") + Number(rect, "width"), Number(rect, "y") + Number(rect, "height")), x, y);
+		return ToRoot(new Box("", "", Number(rect, "x"), Number(rect, "y"), Number(rect, "x") + Number(rect, "width"), Number(rect, "y") + Number(rect, "height")), from);
 	}
 
 	private static Box Shape(XElement node)
 	{
-		var (x, y) = Move(node);
+		// A lane has a rect for its title and one for the rest.
+		if (Class(node).Contains("swimlane", StringComparison.Ordinal) && node.Elements().Where(e => e.Name.LocalName == "rect").Select(e => At(e, node)).ToList() is { Count: > 1 } rects)
+		{
+			return Around(rects);
+		}
+
 		if (node.Descendants().FirstOrDefault(e => e.Name.LocalName == "rect") is { } rect)
 		{
 			return At(rect, node);
@@ -165,23 +193,22 @@ public sealed class MarkedPicture
 
 		var path = node.Descendants().First(e => e.Name.LocalName == "path");
 		var box = NotNull(PathSampler.Read((string)path.Attribute("d")!)).Bounds()!.Value;
-		return Moved(new Box("", "", box.MinX, box.MinY, box.MaxX, box.MaxY), x, y);
+		return ToRoot(new Box("", "", box.MinX, box.MinY, box.MaxX, box.MaxY), node);
 	}
 
 	private static Box Text(XElement text)
 	{
-		var (dx, dy) = Move(text);
 		var spans = text.Elements().Where(e => e.Name.LocalName == "tspan" && e.Value.Length > 0).ToList();
 		var boxes = new List<Box>();
 
-		// A part with no place of its own follows the one before it on the same line.
+		// A part with no place of its own follows the one before it on the same line. SVG draws no space at the start of a line.
 		foreach (var line in Lines(spans.Count > 0 ? spans : [text]))
 		{
 			var (width, ascent, descent) = (0.0, 0.0, 0.0);
 			foreach (var part in line)
 			{
 				var weight = Inherited(part, "font-weight") switch { null or "normal" => 400, "bold" => 700, var value => (int)Parse(value) };
-				var metrics = TextMeasurer.Default.Measure(part.Value, new FontSpec(Inherited(part, "font-family") ?? "sans-serif", Parse((Inherited(part, "font-size") ?? "16").Replace("px", "", StringComparison.Ordinal)), weight));
+				var metrics = TextMeasurer.Default.Measure(ReferenceEquals(part, line[0]) ? part.Value.TrimStart() : part.Value, new FontSpec(Inherited(part, "font-family") ?? "sans-serif", Parse((Inherited(part, "font-size") ?? "16").Replace("px", "", StringComparison.Ordinal)), weight));
 				(width, ascent, descent) = (width + metrics.Width, Math.Max(ascent, metrics.Ascent), Math.Max(descent, metrics.Descent));
 			}
 
@@ -190,7 +217,7 @@ public sealed class MarkedPicture
 			boxes.Add(new Box("", "", left, y - ascent, left + width, y + descent));
 		}
 
-		return Moved(new Box("", text.Value, boxes.Min(b => b.Left), boxes.Min(b => b.Top), boxes.Max(b => b.Right), boxes.Max(b => b.Bottom)), dx, dy);
+		return ToRoot(Around(boxes) with { Id = text.Value }, text);
 	}
 
 	private static List<List<XElement>> Lines(List<XElement> parts)
@@ -209,24 +236,29 @@ public sealed class MarkedPicture
 		return lines;
 	}
 
-	private static Box Moved(Box box, double x, double y) => box with { Left = box.Left + x, Top = box.Top + y, Right = box.Right + x, Bottom = box.Bottom + y };
+	private static Box Around(List<Box> boxes) => new("", "", boxes.Min(b => b.Left), boxes.Min(b => b.Top), boxes.Max(b => b.Right), boxes.Max(b => b.Bottom));
 
-	private static (double X, double Y) Move(XElement element)
+	/// <summary>The box, moved, scaled and turned by the transforms of <paramref name="from"/> and what it is in.</summary>
+	private static Box ToRoot(Box box, XElement from)
 	{
-		var (x, y) = (0.0, 0.0);
-		foreach (var transform in element.AncestorsAndSelf().Select(e => (string?)e.Attribute("transform")).OfType<string>())
+		foreach (var transform in from.AncestorsAndSelf().Select(e => (string?)e.Attribute("transform")).OfType<string>())
 		{
-			if (!transform.StartsWith("translate(", StringComparison.Ordinal) || transform.IndexOf(')', StringComparison.Ordinal) != transform.Length - 1)
+			foreach (var step in transform.Split(')', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Reverse())
 			{
-				throw new InvalidOperationException($"{transform} is not only a translation.");
+				var name = step[..step.IndexOf('(', StringComparison.Ordinal)];
+				var numbers = step[(name.Length + 1)..].Split([',', ' '], StringSplitOptions.RemoveEmptyEntries).Select(Parse).ToList();
+				box = (name, numbers) switch
+				{
+					("translate", [var x, var y]) => box with { Left = box.Left + x, Top = box.Top + y, Right = box.Right + x, Bottom = box.Bottom + y },
+					("rotate", [-90]) => box with { Left = box.Top, Top = -box.Right, Right = box.Bottom, Bottom = -box.Left },
+					("rotate", [90]) => box with { Left = -box.Bottom, Top = box.Left, Right = -box.Top, Bottom = box.Right },
+					("scale", [> 0 and var x, .. var rest]) when rest is [] or [> 0] => box with { Left = box.Left * x, Top = box.Top * rest.DefaultIfEmpty(x).First(), Right = box.Right * x, Bottom = box.Bottom * rest.DefaultIfEmpty(x).First() },
+					_ => throw new InvalidOperationException($"{transform} is not a move, a scale or a quarter turn."),
+				};
 			}
-
-			var numbers = transform["translate(".Length..^1].Split(',');
-			x += Parse(numbers[0]);
-			y += Parse(numbers[1]);
 		}
 
-		return (x, y);
+		return box;
 	}
 
 	private static string? Inherited(XElement element, string name) => (string?)element.AncestorsAndSelf().Select(e => e.Attribute(name)).FirstOrDefault(a => a is not null);

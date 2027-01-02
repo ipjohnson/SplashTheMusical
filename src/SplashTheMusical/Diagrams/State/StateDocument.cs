@@ -16,7 +16,15 @@ public sealed class StateDocument : MermaidDocument
 }
 
 /// <summary>One statement of a state diagram's body or of a composite state.</summary>
-public abstract class StateStatement;
+public abstract class StateStatement
+{
+	/// <summary>
+	/// The annotations above the statement, such as <c>%% @note Opens at six</c>, in source order. A write puts them above
+	/// it again. Those above a statement that sets something of the whole diagram, such as a <c>classDef</c> or a
+	/// <c>direction</c> outside every composite state, are in <see cref="MermaidDocument.DiagramAnnotations"/>.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+}
 
 /// <summary>
 /// A state as a statement or a transition names it: an id, or <c>[*]</c> for the start or end of the document it is in,

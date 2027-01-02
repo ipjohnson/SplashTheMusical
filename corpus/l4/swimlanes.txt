@@ -71,3 +71,6 @@ swimlanes/parser-swimlanesdiagram-006	pass
 swimlanes/stm-self-loop-dagre	pass
 swimlanes/stm-self-loop-on-lane	n/a
 swimlanes/stm-self-loop	n/a
+swimlanes/stm-swimlane-notes-dark	fail
+swimlanes/stm-swimlane-notes-large	pass
+swimlanes/stm-swimlane-notes-small	pass

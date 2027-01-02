@@ -170,3 +170,9 @@ gh-goaskaway-supramark-1	L3
 gh-greenshoegarage-mermaid-1	L3
 gh-j-arts-sketchdraw-io-2	L3
 gh-jdmichaud-m2svg-1	L3
+stm-requirement-notes-dark	L2
+stm-requirement-notes-dark	L3
+stm-requirement-notes-large	L2
+stm-requirement-notes-large	L3
+stm-requirement-notes-long	L3
+stm-requirement-notes-small	L3

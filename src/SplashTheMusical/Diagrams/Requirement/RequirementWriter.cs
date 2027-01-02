@@ -9,7 +9,7 @@ namespace SplashTheMusical.Diagrams.Requirement;
 /// indented two spaces, and each field of a requirement or an element on a line of its own inside the braces. A name or
 /// a value is bare when it lexes as one <c>unqString</c> that is all of it, and quoted otherwise. An id of a
 /// <c>style</c>, <c>classDef</c> or <c>class</c> statement is bare when it is one word. <c>a:::b</c> on its own line is
-/// written as <c>class a b</c>, which the db reads the same way.
+/// written as <c>class a b</c>, which the db reads the same way. The annotations of a statement stand above it.
 /// </summary>
 /// <remarks>
 /// A value that no text reads back as itself is refused: text with a <c>"</c> that is not one bare
@@ -26,16 +26,48 @@ internal static class RequirementWriter
 		output.Append("requirementDiagram\n");
 		PreambleWriter.WriteAccessibility(output, document, "  ");
 		var directions = new List<int>();
+		var comments = new List<(int Start, int End)>();
 		foreach (var statement in document.Statements)
 		{
+			if (statement.Annotations.Count > 0)
+			{
+				if (statement is RequirementClassDefinition or RequirementDirection)
+				{
+					throw new ArgumentException($"An annotation above a {(statement is RequirementDirection ? "direction" : "classDef")} reads back as one of the diagram. Add it to DiagramAnnotations.", nameof(document));
+				}
+
+				var comment = output.Length;
+				AnnotationWriter.WriteAbove(output, statement.Annotations, RequirementNotes.Words, "  ");
+				comments.Add((comment - start, output.Length - start));
+			}
+
 			output.Append("  ");
 			WriteStatement(statement, output, directions);
 			output.Append('\n');
 		}
 
 		var text = output.ToString(start, output.Length - start);
+		if (comments.Count > 0)
+		{
+			text = WithoutComments(text, comments);
+		}
+
 		CheckDirections(text, directions, start);
 		CheckSemicolons(text);
+	}
+
+	/// <summary>The text as the lexer reads it, with space in the place of each comment.</summary>
+	private static string WithoutComments(string text, List<(int Start, int End)> comments)
+	{
+		var kept = new StringBuilder(text.Length);
+		var at = 0;
+		foreach (var (start, end) in comments)
+		{
+			_ = kept.Append(text, at, start - at).Append(' ', end - start);
+			at = end;
+		}
+
+		return kept.Append(text, at, text.Length - at).ToString();
 	}
 
 	private static void WriteStatement(RequirementStatement statement, StringBuilder output, List<int> directions)

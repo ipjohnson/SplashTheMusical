@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f31cf7f41eaec8a6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Shelf	Loan	none	arrow	solid	a reader takes the book to the desk and shows a card that is not older than a year
+group	Loan	Everything that can happen while a reader has the book at home	Out
+node	Out	Out	rounded
+node	Shelf	A shelf with a name that is far longer than the name of any other shelf in the library	rounded
+type	stateDiagram

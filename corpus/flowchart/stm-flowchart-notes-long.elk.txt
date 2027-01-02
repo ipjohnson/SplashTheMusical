@@ -1,0 +1,57 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 32eb49b490f882c5
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	RIGHT
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	group	root
+option	node	group		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	group		nodeSize.minimum	(410.359375, 0)
+option	node	group		spacing.baseValue	24
+option	node	group		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	group		elk.spacing.edgeEdge	20
+option	node	group		spacing.nodeNode	50
+option	node	group		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	group		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	group		elk.layered.mergeEdges	false
+option	node	group		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	group		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	group		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	group		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	group		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	group		elk.hierarchyHandling	INCLUDE_CHILDREN
+label	node	group	0	Everything that stands behind the wall with the painted birds on it	402.359375	19
+node	second	group	152	87
+option	node	second		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	first	root	152	129
+option	node	first		elk.hierarchyHandling	INCLUDE_CHILDREN
+edge	L_first_second_0	root	first	second
+label	edge	L_first_second_0	0	the cart takes every book that is not damaged and not asked for by another reader	200	63
+option	edge-label	L_first_second_0	0	edgeLabels.inline	true
+option	edge-label	L_first_second_0	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	878.359375	183
+place	group	root	454	12	412.359375	159
+place-label	node	group	0	5	5	402.359375	19
+place	second	group	24	48	152	87
+place	first	root	12	39	152	129
+route	L_first_second_0	root	root
+section	L_first_second_0	L_first_second_0_s0	164,103.5	478,103.5	444,103.5	first	second
+place-label	edge	L_first_second_0	0	204	71.5	200	63

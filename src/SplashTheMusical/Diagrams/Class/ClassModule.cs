@@ -45,7 +45,7 @@ public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		Flowchart.FlowchartRenderer.PlaceOf(((ClassLayout)layout).Root, element, 0, 0);
 
-	internal override IReadOnlyList<PartNote> PartNotes(MermaidDocument document)
+	internal override IReadOnlyList<PartNote> PartNotes(MermaidDocument document, DiagramRenderContext context)
 	{
 		var diagram = (ClassDocument)document;
 		return ClassNotes.Any(diagram.Statements) ? ClassData.From(diagram).PartNotes() : [];
@@ -68,14 +68,7 @@ public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>
 	internal override MarkSurroundings MarkSurroundings(DiagramLayout layout, DiagramRenderContext context)
 	{
 		var drawn = (ClassLayout)layout;
-		var around = new MarkSurroundings();
-		Flowchart.FlowchartMarks.Surround(drawn.Root, around);
-		if (drawn.TitleBox is { } title)
-		{
-			around.Texts.Add(title);
-		}
-
-		return around;
+		return Flowchart.FlowchartMarks.Surroundings(drawn.Root, drawn.Title);
 	}
 
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => ClassStyles.Rules(config);

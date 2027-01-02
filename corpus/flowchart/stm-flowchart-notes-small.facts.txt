@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5813be035ce6331b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	desk	shelf	none	arrow	solid
+node	desk	Front desk	rect
+node	shelf	Shelf	rect
+type	flowchart-v2

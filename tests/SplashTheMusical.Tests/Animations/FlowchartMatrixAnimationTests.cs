@@ -72,6 +72,29 @@ public class FlowchartMatrixAnimationTests
 		Cells(Frame(animated, 1)).Should().Equal(["e1", "e4", "e2", "e5", "e3", "e3"]);
 	}
 
+	/// <summary>The texts under the matrix stay, and the marks in it show with the name, the title or the cell they are about.</summary>
+	[VerifyTest]
+	public void AMarkOfANoteShowsWithItsPart()
+	{
+		const string Noted = """
+			flowchart LR
+			    %% @note The only shop.
+			    subgraph shop [Shop]
+			        %% @note Open all night.
+			        Web
+			        Orders
+			    end
+			    %% @note Once an hour.
+			    Web e1@--> Orders
+			""";
+		const string Block = "---\nanimation:\n  steps:\n    - show: [Web]\n    - show: [Orders, e1]\n    - show: [shop]\n---\n";
+		var animated = NotNull(Mermaid.Default.Render(Block + View + Noted, Attributes).Animation);
+
+		Marks(Frame(animated, 0)).Should().Equal(["2", "1", "2", "3"]);
+		Marks(Frame(animated, 1)).Should().Equal(["3", "2", "1", "2", "3"]);
+		Marks(Frame(animated, 2)).Should().Equal(["3", "1", "2", "1", "2", "3"]);
+	}
+
 	/// <summary>The cell of two edges is drawn for each, so it is there while one of them is.</summary>
 	[VerifyTest]
 	public void ACellOfTwoEdgesPlaysEach()
@@ -348,6 +371,9 @@ public class FlowchartMatrixAnimationTests
 	private static bool Shows(XElement element) => element.AncestorsAndSelf().All(a => (string?)a.Attribute("opacity") != "0");
 
 	private static bool IsCell(XElement element) => ((string?)element.Attribute("class"))?.StartsWith("stm-matrix-cell", StringComparison.Ordinal) ?? false;
+
+	private static List<string> Marks(XDocument frame) =>
+		[.. frame.Descendants().Where(e => (string?)e.Attribute("class") == "stm-mark" && Shows(e)).Select(e => e.Value)];
 
 	private static List<string?> Cells(XDocument frame) => [.. frame.Descendants().Where(e => IsCell(e) && e.Attribute("data-id") is not null && Shows(e)).Select(e => (string?)e.Attribute("data-id"))];
 

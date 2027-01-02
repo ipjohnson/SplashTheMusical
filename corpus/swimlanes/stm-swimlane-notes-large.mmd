@@ -1,0 +1,27 @@
+%% @title How a book comes back
+%% @subtitle Who has the book, from the door to the shelf.
+%% @source The library's handbook
+swimlane-beta LR
+  subgraph reader[Reader]
+    bring[Bring the book]
+    %% @note Two days after the letter.
+    fetch[Fetch another]
+  end
+  %% @note One of them is a volunteer.
+  subgraph desk[Front desk]
+    %% @note The machine reads the label.
+    scan[Scan it]
+    look{Damaged?}
+  end
+  %% @note Nobody but the binder works here.
+  subgraph room[Back room]
+    repair[Repair it]
+    shelf[Shelve it]
+  end
+  bring --> scan --> look
+  %% @note One in forty: A torn page is the usual reason.
+  look -->|yes| repair
+  look -->|no| shelf
+  repair --> shelf
+  %% @note A letter goes out.
+  shelf --> fetch

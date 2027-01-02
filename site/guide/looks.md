@@ -131,8 +131,21 @@ Every other type keeps mermaid.js's layout, and takes the comments of the whole 
 
 <LookDiagram look="calm" diagram="shares" />
 
-In a class diagram a `@note` above a class, a member, a relation or a namespace is about that part. A number stands at the
-part, and the same number stands under the picture with the text:
+In a flowchart, a swimlane diagram, a class diagram, a state diagram and a requirement diagram, a `@note` above a statement is
+about the part that the statement draws. A number stands at the part, and the same number stands under the picture with the
+text:
+
+```mermaid
+flowchart TD
+  %% @note The machine reads the label.
+  drop([Book drop]) --> sorted{Damaged?}
+  %% @note Three people work here.
+  subgraph back[Back room]
+    sorted -->|yes| repair[Repair desk]
+  end
+```
+
+A note inside a collapsed group is in the picture once the group opens. A member of a class can have a note too:
 
 ```mermaid
 classDiagram

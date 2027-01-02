@@ -49,6 +49,7 @@ internal static class FlowchartStrict
 					Direction = subgraph.Direction,
 					Classes = classes,
 					Metadata = subgraph.Metadata,
+					Annotations = subgraph.Annotations,
 				};
 			}
 
@@ -107,6 +108,7 @@ internal static class FlowchartStrict
 			Constraint = node.Constraint,
 			AssetWidth = node.AssetWidth,
 			AssetHeight = node.AssetHeight,
+			Annotations = node.Annotations,
 		};
 	}
 
@@ -139,6 +141,7 @@ internal static class FlowchartStrict
 			Animate = edge.Animate,
 			Animation = edge.Animation,
 			Step = edge.Step,
+			Annotations = edge.Annotations,
 		};
 	}
 }

@@ -23,6 +23,9 @@ internal sealed class FlowchartMatrixDrawing(FrameLayout frame, FlowchartMatrixC
 	/// <summary>The cells with an edge, by rows.</summary>
 	public List<FlowchartMatrixCell> Cells { get; } = [];
 
+	/// <summary>The numbers after the names and the titles, whose texts are under the picture.</summary>
+	public List<FlowchartMatrixMark> Marks { get; } = [];
+
 	/// <summary>The cells of each edge by its id, in the order of the source: two for one with an arrowhead at both ends.</summary>
 	public Dictionary<string, List<FlowchartMatrixCell>> CellsOf { get; } = new(StringComparer.Ordinal);
 
@@ -138,8 +141,22 @@ internal sealed class FlowchartMatrixCell(List<string> edges, int from, int to, 
 	/// <summary>Whether the cell is on the diagonal or on the side of it that only a cycle reaches.</summary>
 	public bool ClosesCycle { get; } = closesCycle;
 
-	/// <summary>The number whose text under the picture is the edge's label, or 0.</summary>
+	/// <summary>The number whose text under the picture is the edge's label and its notes, or 0.</summary>
 	public int Mark { get; } = mark;
+}
+
+/// <summary>The number of a note about a node or a subgraph, with the box of its mark.</summary>
+internal sealed class FlowchartMatrixMark(string owner, string element, int number, ShapeBounds box)
+{
+	/// <summary>The id of the node or the subgraph.</summary>
+	public string Owner { get; } = owner;
+
+	/// <summary>The id an animation plays the mark with, a follower of the node or the subgraph.</summary>
+	public string Element { get; } = element;
+
+	public int Number { get; } = number;
+
+	public ShapeBounds Box { get; } = box;
 }
 
 internal enum FlowchartMatrixTextKind

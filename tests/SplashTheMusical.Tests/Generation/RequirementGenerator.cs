@@ -7,7 +7,8 @@ namespace SplashTheMusical.Tests.Generation;
 /// Random requirement diagrams in the form <see cref="RequirementParser"/> gives them: every statement of the model,
 /// requirements of every kind with any of their fields, elements, relationships of every type, styles, classes and
 /// directions. Names and values are bare and quoted ones, such as <c>test</c> and <c>a-b</c>, which lex as a keyword or
-/// end an <c>unqString</c> bare, and text with a <c>:</c>, which only a quoted value holds.
+/// end an <c>unqString</c> bare, and text with a <c>:</c>, which only a quoted value holds. Every second diagram has
+/// notes above its statements.
 /// </summary>
 /// <remarks>
 /// No text holds <c>direction</c>, which the writer refuses when a direction follows it, or <c>"</c>, which only a bare
@@ -97,6 +98,13 @@ public static class RequirementGenerator
 				AccessibilityTitle = accTitle,
 				AccessibilityDescription = accDescr,
 				Statements = WithDefinedEnds(statements),
+			}).WithNotes((document, pick) =>
+			{
+				// A note above one of these two reads back as one of the whole diagram.
+				foreach (var statement in document.Statements.Where(s => s is not (RequirementClassDefinition or RequirementDirection)))
+				{
+					statement.Annotations = pick();
+				}
 			});
 
 	/// <summary>The statements without the relationships to a name no requirement or element defines, which mermaid.js refuses.</summary>

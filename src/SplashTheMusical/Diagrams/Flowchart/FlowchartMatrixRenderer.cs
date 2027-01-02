@@ -136,6 +136,13 @@ internal static class FlowchartMatrixRenderer
 			AnimationPlayers.End(svg, played);
 		}
 
+		foreach (var mark in drawing.Marks)
+		{
+			var played = players.Start(svg, players.Plays ? mark.Element : null);
+			NumberedMark.Write(svg, colors.Tones, mark.Number, (mark.Box.MinX + mark.Box.MaxX) / 2, (mark.Box.MinY + mark.Box.MaxY) / 2, fontFamily, measurer);
+			AnimationPlayers.End(svg, played);
+		}
+
 		foreach (var caption in drawing.Captions)
 		{
 			Text(svg, caption, fontFamily, measurer, null);

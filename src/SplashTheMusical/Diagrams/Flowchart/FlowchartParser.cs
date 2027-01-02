@@ -40,6 +40,12 @@ internal ref struct FlowchartParser
 	private int _at;
 	private string? _error;
 	private int _errorAt;
+	private AnnotationReader _annotations;
+
+	// The annotations above statements about a node or a subgraph, in source order. Which of the two an id names is known
+	// at the end. Null for a source that has none.
+	private List<IdAnnotations>? _ofIds;
+	private List<MermaidAnnotation>? _ofDiagram;
 
 	// Every id the parse meets, with what it names: a node, the first edge with that id, a subgraph, the subgraph that
 	// holds it, and the stamp of the last subgraph member list it was seen in.
@@ -74,7 +80,7 @@ internal ref struct FlowchartParser
 	private int _subgraphCount;
 	private int _stamp;
 
-	private FlowchartParser(ReadOnlySpan<char> text, ReadOnlySpan<FlowchartToken> tokens, DiagramParseContext context, FlowchartDocument document)
+	private FlowchartParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<FlowchartToken> tokens, DiagramParseContext context, FlowchartDocument document)
 	{
 		_text = text;
 		_tokens = tokens;
@@ -82,6 +88,7 @@ internal ref struct FlowchartParser
 		_document = document;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, FlowchartAnnotations.WordsOf(document.DiagramType));
 	}
 
 	public static FlowchartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -102,16 +109,12 @@ internal ref struct FlowchartParser
 			}
 
 			var document = FlowchartDocument.OfType(context.DiagramType is "flowchart-elk" or "swimlane" ? context.DiagramType : "flowchart-v2");
-			var parser = new FlowchartParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			var parser = new FlowchartParser(source, text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				if (parser.ParseStart() && parser.Finish())
 				{
-					if (document.DiagramType != FlowchartModule.Swimlane)
-					{
-						FlowchartAnnotations.Read(source, context, document);
-					}
-
+					parser.FinishAnnotations();
 					return document;
 				}
 
@@ -132,6 +135,7 @@ internal ref struct FlowchartParser
 
 	private void Dispose()
 	{
+		_annotations.Dispose();
 		_ids.Dispose();
 		_nodeOf.Dispose();
 		_edgeOf.Dispose();
@@ -176,6 +180,7 @@ internal ref struct FlowchartParser
 			return Fail("'GRAPH'");
 		}
 
+		_annotations.ReadPreamble();
 		_document.Keyword = TextOf(Token).ToString();
 		_at++;
 		if (Peek == Kind.NoDir)
@@ -251,7 +256,102 @@ internal ref struct FlowchartParser
 		}
 	}
 
+	/// <summary>Parses one statement, and keeps the annotations above it with what it is about.</summary>
 	private bool ParseStatement(int depth)
+	{
+		var isSetting = Peek is Kind.ClassDef or Kind.AccTitle or Kind.AccDescr or Kind.AccDescrMultilineValue || (depth == 0 && IsDirection(Peek));
+		var above = _annotations.Above(Token.Start, isSetting ? AnnotationWords.Setting : FlowchartAnnotations.Statement);
+		if (above.Count == 0)
+		{
+			return ParseUnannotated(depth);
+		}
+
+		// A subgraph takes the place in the order here, before the statements in it, and its id once it is known.
+		var start = _at;
+		var edges = _edges.Count;
+		var ofIds = _ofIds ??= [];
+		var index = ofIds.Count;
+		ofIds.Add(new IdAnnotations(above) { Depth = _tokens[start].Kind == Kind.Subgraph ? depth + 1 : depth });
+		if (!ParseUnannotated(depth))
+		{
+			return false;
+		}
+
+		switch (_tokens[start].Kind)
+		{
+			case Kind.Subgraph or Kind.DirectionTb or Kind.DirectionBt or Kind.DirectionRl or Kind.DirectionLr or Kind.DirectionTd:
+				break;
+			case Kind.LinkStyle:
+				// The tokens are linkStyle, a space and the first number or `default`.
+				if (EdgeIndex(TextOf(_tokens[start + 2])) is var number and >= 0)
+				{
+					_edges[number].Annotations = Joined(_edges[number].Annotations, above);
+				}
+				else
+				{
+					(_ofDiagram ??= []).AddRange(above);
+				}
+
+				ofIds.RemoveAt(index);
+				break;
+			case Kind.Style or Kind.Class:
+				SetAnnotated(index, First(IdAt(start + 2)));
+				break;
+			case Kind.Click:
+				SetAnnotated(index, First(TextOf(_tokens[start])));
+				break;
+			default:
+				if (_edges.Count > edges)
+				{
+					_edges[edges].Annotations = above;
+					ofIds.RemoveAt(index);
+				}
+				else
+				{
+					SetAnnotated(index, _statementIds[0]);
+				}
+
+				break;
+		}
+
+		return true;
+	}
+
+	private static bool IsDirection(Kind kind) => kind is Kind.DirectionTb or Kind.DirectionBt or Kind.DirectionRl or Kind.DirectionLr or Kind.DirectionTd;
+
+	/// <summary>The id whose tokens start at <paramref name="token"/>.</summary>
+	private readonly ReadOnlySpan<char> IdAt(int token)
+	{
+		var end = token;
+		while (IsIdStringToken(_tokens[end].Kind))
+		{
+			end++;
+		}
+
+		return _text[_tokens[token].Start.._tokens[end - 1].End];
+	}
+
+	private static ReadOnlySpan<char> First(ReadOnlySpan<char> ids) => ids.IndexOf(',') is >= 0 and var comma ? ids[..comma] : ids;
+
+	/// <summary>Gives the annotations at <paramref name="index"/> to the edge of <paramref name="id"/>, or to what the id names at the end.</summary>
+	private void SetAnnotated(int index, scoped ReadOnlySpan<char> id)
+	{
+		var annotated = _ofIds![index];
+		if (Lookup(id, ref _subgraphOf) < 0 && Lookup(id, ref _edgeOf) is var edge and >= 0)
+		{
+			_edges[edge].Annotations = Joined(_edges[edge].Annotations, annotated.Annotations);
+			_ofIds.RemoveAt(index);
+		}
+		else
+		{
+			annotated.Id = id.ToString();
+		}
+	}
+
+	private static IReadOnlyList<MermaidAnnotation> Joined(IReadOnlyList<MermaidAnnotation> first, IReadOnlyList<MermaidAnnotation> then) =>
+		first.Count == 0 ? then : [.. first, .. then];
+
+	private bool ParseUnannotated(int depth)
 	{
 		switch (Peek)
 		{
@@ -1129,15 +1229,88 @@ internal ref struct FlowchartParser
 			return Fail("'end'");
 		}
 
+		_annotations.End(Token.Start);
 		_at++;
 		var frame = _frames[_frames.Count - 1];
 		var direction = _frameDirections[_frameDirections.Count - 1];
 		var subgraphId = AddSubgraph(id, title, titleType, frame, direction);
+		SetAnnotatedSubgraph(depth + 1, subgraphId);
 		_members.Truncate(frame);
 		_frames.Truncate(_frames.Count - 1);
 		_frameDirections.Truncate(_frameDirections.Count - 1);
 		AddMember(subgraphId, depth);
 		return true;
+	}
+
+	/// <summary>Gives <paramref name="id"/>, the subgraph that ends, the annotations above its line and above each <c>direction</c> in it.</summary>
+	private readonly void SetAnnotatedSubgraph(int depth, string id)
+	{
+		if (_ofIds is not { } ofIds)
+		{
+			return;
+		}
+
+		foreach (var annotated in ofIds)
+		{
+			if (annotated.Id is null && annotated.Depth == depth)
+			{
+				annotated.Id = id;
+			}
+		}
+	}
+
+	/// <summary>
+	/// Reads the annotations after the last statement, and gives each one its node or subgraph. One about an id that names
+	/// neither goes to the diagram.
+	/// </summary>
+	private void FinishAnnotations()
+	{
+		_annotations.Finish(_document);
+		if (_ofIds is { } ofIds)
+		{
+			foreach (var annotated in ofIds)
+			{
+				var id = annotated.Id;
+				if (Lookup(id, ref _subgraphOf) is var subgraph and >= 0)
+				{
+					_subgraphs[subgraph].Annotations = Joined(_subgraphs[subgraph].Annotations, annotated.Annotations);
+				}
+				else if (Lookup(id, ref _nodeOf) is var node and >= 0)
+				{
+					_nodes[node].Annotations = Joined(_nodes[node].Annotations, annotated.Annotations);
+				}
+				else if (Lookup(id, ref _edgeOf) is var edge and >= 0)
+				{
+					_edges[edge].Annotations = Joined(_edges[edge].Annotations, annotated.Annotations);
+				}
+				else
+				{
+					(_ofDiagram ??= []).AddRange(annotated.Annotations);
+				}
+			}
+		}
+
+		if (_ofDiagram is { } ofDiagram)
+		{
+			_document.DiagramAnnotations = Joined(_document.DiagramAnnotations, ofDiagram);
+		}
+
+		if (_document.DiagramType != FlowchartModule.Swimlane)
+		{
+			FlowchartAnnotations.CheckView(_context, _document);
+		}
+	}
+
+	/// <summary>The annotations above a statement about what <see cref="Id"/> names.</summary>
+	private sealed class IdAnnotations(IReadOnlyList<MermaidAnnotation> annotations)
+	{
+		public IReadOnlyList<MermaidAnnotation> Annotations { get; } = annotations;
+
+		/// <summary>The id, or <c>null</c> for a subgraph that has not ended.</summary>
+		public string? Id { get; set; }
+
+		/// <summary>How many subgraphs hold what the annotations are about, with the one that has not ended.</summary>
+		public int Depth { get; init; }
 	}
 
 	// ---- flowDb actions ----

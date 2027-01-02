@@ -214,6 +214,50 @@ public class FlowchartMatrixTests
 	}
 
 	[VerifyTest]
+	public void ANoteHasItsNumberAtTheNameOrTheCellOfItsPart()
+	{
+		var picture = Draw($"""
+			{View}flowchart LR
+			%% @note The group
+			subgraph S [The team]
+			%% @note The node
+			%% @note The node again
+			A[Shop]
+			B
+			end
+			%% @note The edge
+			A -->|orders| B
+			%% @note Only here: The plain edge
+			B --> C
+			%% @note Another edge
+			A --> C
+			%% @note Not drawn
+			C ~~~ A
+			%% @note The last
+			C
+			""");
+
+		string.Join(" | ", picture.Edges).Should().Be("A>B 4 | A>C 5 | B>C 6");
+		string.Join('|', picture.FrameLines.SkipWhile(t => t != "The team")).Should().Be(
+			"The team|The group|Shop|The node|Shop|The node again|Shop → B|orders|The edge|Shop → C|Another edge|Only here|The plain edge|C|The last|C and Shop|Not drawn");
+		var (shop, team) = (picture.Rows[0], picture.Titles.Single());
+		foreach (var (number, name) in new (int, FlowchartMatrixPicture.Box)[] { (1, team), (2, shop), (3, shop), (7, picture.Rows[2]) })
+		{
+			var mark = picture.Marks.First(m => m.Number == number).Box;
+			mark.MiddleY.Should().BeInRange(name.MiddleY - 1, name.MiddleY + 1);
+			(mark.Left - name.Right).Should().BeInRange(0, 30);
+		}
+	}
+
+	[VerifyTest]
+	public void TheLongestNameKeepsRoomForItsNumbers()
+	{
+		var notes = string.Concat(Enumerable.Range(1, 12).Select(i => $"%% @note Text {i}\n"));
+		Draw($"{View}flowchart LR\n{notes}A[The page that lists every room with its free days] --> B\n%% @note One\n%% @note Two\nA\n%% @note Three\nsubgraph S[The team that looks after everything a visitor sees]\nB\nend\n")
+			.Marks.Should().HaveCount(8);
+	}
+
+	[VerifyTest]
 	public void TheLegendHasAnEntryForEachSortOfCellThatIsDrawn()
 	{
 		const string Points = "The row points at the column";

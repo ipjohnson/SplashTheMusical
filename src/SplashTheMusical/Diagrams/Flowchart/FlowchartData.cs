@@ -345,50 +345,8 @@ internal static class FlowchartData
 			}
 		}
 
-		bool IsCollapsed(string id) => closed is not null
-			? closed.Contains(id)
-			: lookup.TryGetValue(id, out var s) && s.Metadata is { Kind: MermaidValueKind.Mapping } metadata
-				&& metadata.Entries.TryGetValue("view", out var view) && view is { Kind: MermaidValueKind.String, String: "collapsed" };
-
-		string? OutermostCollapsed(string id)
-		{
-			string? result = null;
-			var seen = new HashSet<string>(StringComparer.Ordinal);
-			for (string? current = id; current is not null && seen.Add(current); current = subgraphParent.GetValueOrDefault(current))
-			{
-				if (IsCollapsed(current))
-				{
-					result = current;
-				}
-			}
-
-			return result;
-		}
-
-		var hidden = new HashSet<string>(StringComparer.Ordinal);
-		var collapsedAncestor = new Dictionary<string, string>(StringComparer.Ordinal);
-		foreach (var subgraph in subgraphs)
-		{
-			if (OutermostCollapsed(subgraph.Id) is not { } ancestor)
-			{
-				continue;
-			}
-
-			if (subgraph.Id != ancestor)
-			{
-				_ = hidden.Add(subgraph.Id);
-				collapsedAncestor[subgraph.Id] = ancestor;
-			}
-
-			foreach (var child in subgraph.Nodes)
-			{
-				if (child != ancestor)
-				{
-					_ = hidden.Add(child);
-					collapsedAncestor[child] = ancestor;
-				}
-			}
-		}
+		// The nodes and the subgraphs inside a collapsed subgraph, each with the outermost one that hides it.
+		var collapsedAncestor = FlowchartCollapse.Hidden(document, lookup, subgraphParent, closed);
 
 		// declarationIndex: the subgraphs numbered depth first from each top-level one, in the order of the list.
 		var childrenOf = new Dictionary<string, List<string>>(StringComparer.Ordinal);
@@ -438,7 +396,7 @@ internal static class FlowchartData
 		for (var i = subgraphs.Count - 1; i >= 0; i--)
 		{
 			var subgraph = subgraphs[i];
-			if (hidden.Contains(subgraph.Id))
+			if (collapsedAncestor.ContainsKey(subgraph.Id))
 			{
 				continue;
 			}
@@ -470,12 +428,12 @@ internal static class FlowchartData
 		for (var i = subgraphs.Count - 1; i >= 0; i--)
 		{
 			var subgraph = subgraphs[i];
-			if (hidden.Contains(subgraph.Id))
+			if (collapsedAncestor.ContainsKey(subgraph.Id))
 			{
 				continue;
 			}
 
-			var collapsed = IsCollapsed(subgraph.Id);
+			var collapsed = FlowchartCollapse.IsClosed(subgraph.Id, lookup, closed);
 			_ = ids.Add(subgraph.Id);
 			nodes.Add(new FlowNode
 			{
@@ -500,7 +458,7 @@ internal static class FlowchartData
 		for (var i = 0; i < document.Nodes.Count; i++)
 		{
 			var vertex = document.Nodes[i];
-			if (hidden.Contains(vertex.Id))
+			if (collapsedAncestor.ContainsKey(vertex.Id))
 			{
 				continue;
 			}

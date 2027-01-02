@@ -13,6 +13,9 @@ internal static class FlowchartMarks
 	// How far an arrowhead or another sign at the end of an edge reaches.
 	private const double SignReach = 12;
 
+	/// <summary>The end of the id of the middle piece of a self loop, which has its label.</summary>
+	private const string LoopMiddle = "-cyclic-special-mid";
+
 	/// <summary>The place of a mark at the node, or <c>null</c> when the drawing has none with the id.</summary>
 	public static MarkPlace? OfNode(FlowchartDrawing drawing, string id) => Node(drawing, id, 0, 0) is var (_, box) ? MarkPlace.Around(box) : null;
 
@@ -52,10 +55,24 @@ internal static class FlowchartMarks
 	public static MarkPlace? OfGroup(FlowchartDrawing drawing, string id) => Group(drawing, id, 0, 0) is { } box ? MarkPlace.AroundArea(box) : null;
 
 	/// <summary>The place of a mark beside the label of the edge, or on the middle of its line, or <c>null</c>.</summary>
-	public static MarkPlace? OfEdge(FlowchartDrawing drawing, string id) => Edge(drawing, id, 0, 0);
+	/// <param name="loop">
+	/// The <see cref="FlowchartEdgeDrawing.Index"/> of an edge that starts and ends at one part, which dagre draws in three
+	/// pieces with ids of their own in some types. Negative for any other edge.
+	/// </param>
+	public static MarkPlace? OfEdge(FlowchartDrawing drawing, string id, int loop = -1) => Edge(drawing, id, loop, 0, 0);
 
-	/// <summary>Adds the texts, the nodes and the ends of the edges of the drawing.</summary>
-	public static void Surround(FlowchartDrawing drawing, MarkSurroundings around) => Surround(drawing, around, 0, 0);
+	/// <summary>The texts, the nodes and the ends of the edges of the drawing, and its title.</summary>
+	public static MarkSurroundings Surroundings(FlowchartDrawing drawing, FlowchartTitle? title)
+	{
+		var around = new MarkSurroundings();
+		Surround(drawing, around, 0, 0);
+		if (title is not null)
+		{
+			around.Texts.Add(title.Box);
+		}
+
+		return around;
+	}
 
 	private static (FlowchartNodeDrawing Node, ShapeBounds Box)? Node(FlowchartDrawing drawing, string id, double dx, double dy)
 	{
@@ -104,11 +121,11 @@ internal static class FlowchartMarks
 		return null;
 	}
 
-	private static MarkPlace? Edge(FlowchartDrawing drawing, string id, double dx, double dy)
+	private static MarkPlace? Edge(FlowchartDrawing drawing, string id, int loop, double dx, double dy)
 	{
 		foreach (var edge in drawing.Edges)
 		{
-			if (edge.Id != id || edge.Invisible)
+			if (edge.Invisible || (edge.Id != id && !(edge.Index == loop && edge.Id.EndsWith(LoopMiddle, StringComparison.Ordinal))))
 			{
 				continue;
 			}
@@ -126,7 +143,7 @@ internal static class FlowchartMarks
 
 		foreach (var node in drawing.Nodes)
 		{
-			if (node.Subgraph is { } subgraph && Edge(subgraph, id, dx + node.X, dy + node.Y) is { } found)
+			if (node.Subgraph is { } subgraph && Edge(subgraph, id, loop, dx + node.X, dy + node.Y) is { } found)
 			{
 				return found;
 			}
@@ -215,7 +232,7 @@ internal static class FlowchartMarks
 		{
 			foreach (var (box, left, top) in labels)
 			{
-				Add(box, left, top);
+				Add(box, left, top + box.Y);
 			}
 		}
 		else if (node.Label is { } label)

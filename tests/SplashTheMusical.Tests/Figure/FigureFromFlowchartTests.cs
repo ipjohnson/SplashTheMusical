@@ -297,6 +297,15 @@ public class FigureFromFlowchartTests
 	}
 
 	[VerifyTest]
+	public void ANoteAboveAStatementIsANoteWithTheNameOfItsPart()
+	{
+		var (figure, _) = Convert("%% @note Open from nine.\na[Front desk]\n%% @note Twice: At noon and at six.\na -->|by cart| b\n%% @note Three people work here.\nsubgraph s [Back room]\nb\nend");
+
+		string.Join('\n', figure.Notes.Select(note => $"{note.Heading} / {note.Text}")).Should().Be(
+			"Front desk / Open from nine.\nTwice / At noon and at six.\nBack room / Three people work here.\nBack room / b");
+	}
+
+	[VerifyTest]
 	public void ASubgraphIsANoteAndAnEdgeOfOneEndsAtItsFirstOrLastBlock()
 	{
 		var (figure, problems) = Convert("""

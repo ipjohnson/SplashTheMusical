@@ -1,0 +1,10 @@
+stateDiagram-v2
+  direction LR
+  %% @note Everyone who comes in before noon leaves the books here, and the machine sorts them while the reader is still at the door, unless the machine is full and somebody has to empty it by hand.
+  state "A shelf with a name that is far longer than the name of any other shelf in the library" as Shelf
+  %% @note The cart is pushed twice a day.
+  Shelf --> Loan : a reader takes the book to the desk and shows a card that is not older than a year
+  %% @note A group with a long title keeps its number at its corner.
+  state "Everything that can happen while a reader has the book at home" as Loan {
+    Out
+  }

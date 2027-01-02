@@ -1,0 +1,12 @@
+%% @title A library with its back room closed
+flowchart LR
+  desk[Front desk]
+  %% @note Three people work here.
+  subgraph back[Back room]
+    %% @note This one waits until the group opens.
+    sort[Sort] --> repair[Repair]
+  end
+  back@{ view: collapsed }
+  %% @note Twice a day.
+  desk --> sort
+  repair --> shelf[Shelf]

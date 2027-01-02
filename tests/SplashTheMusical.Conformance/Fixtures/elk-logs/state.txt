@@ -50849,3 +50849,814 @@ bk-fixed	root	LEFTUP	312
 case	state/parser-staterenderer-v3-unified-001
 layout	1
 task	0	Recursive Graph Layout
+case	state/stm-state-notes-dark
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+module	0	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+module	1	org.eclipse.elk.alg.layered.intermediate.EdgeAndLayerConstraintEdgeReverser
+module	2	org.eclipse.elk.alg.layered.p1cycles.DepthFirstCycleBreaker
+module	3	org.eclipse.elk.alg.layered.intermediate.LabelDummyInserter
+module	4	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPreprocessor
+module	5	org.eclipse.elk.alg.layered.p2layers.NetworkSimplexLayerer
+module	6	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPostprocessor
+module	7	org.eclipse.elk.alg.layered.intermediate.LongEdgeSplitter
+module	8	org.eclipse.elk.alg.layered.intermediate.PortSideProcessor
+module	9	org.eclipse.elk.alg.layered.intermediate.PortListSorter
+module	10	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	11	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	12	org.eclipse.elk.alg.layered.intermediate.InLayerConstraintProcessor
+module	13	org.eclipse.elk.alg.layered.intermediate.LabelAndNodeSizeProcessor
+module	14	org.eclipse.elk.alg.layered.intermediate.InnermostNodeMarginCalculator
+module	15	org.eclipse.elk.alg.layered.intermediate.LabelDummySwitcher
+module	16	org.eclipse.elk.alg.layered.intermediate.LabelSideSelector
+module	17	org.eclipse.elk.alg.layered.p4nodes.bk.BKNodePlacer
+module	18	org.eclipse.elk.alg.layered.intermediate.LayerSizeAndGraphHeightCalculator
+module	19	org.eclipse.elk.alg.layered.p5edges.OrthogonalEdgeRouter
+module	20	org.eclipse.elk.alg.layered.intermediate.LongEdgeJoiner
+module	21	org.eclipse.elk.alg.layered.intermediate.LabelDummyRemover
+module	22	org.eclipse.elk.alg.layered.intermediate.EndLabelSorter
+module	23	org.eclipse.elk.alg.layered.intermediate.ReversedEdgeRestorer
+module	24	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+task	2	Graph transformation (TO_INPUT_DIRECTION)
+task	2	Edge and layer constraint edge reversal
+task	2	Depth-first cycle removal
+task	2	Label dummy insertions
+task	2	Layer constraint preprocessing
+task	2	Network simplex layering
+task	3	Network simplex
+task	2	Layer constraint postprocessing
+task	2	Edge splitting
+task	2	Port side processing
+task	2	Port order processing
+task	2	Minimize Crossings BARYCENTER
+task	2	Minimize Crossings TWO_SIDED_GREEDY_SWITCH
+task	2	Layer constraint edge reversal
+task	2	Node and Port Label Placement and Node Sizing
+task	2	Node margin calculation
+task	2	Label dummy switching
+task	2	Label side selection (SMART_UP)
+task	2	Brandes & Koepf node placement
+bk-size	divider-id-1	RIGHTDOWN	234.46458333333334
+bk-size	divider-id-1	RIGHTUP	229.03125
+bk-size	divider-id-1	LEFTDOWN	234.46458333333334
+bk-size	divider-id-1	LEFTUP	229.03125
+bk-feasible	divider-id-1	BALANCED	true
+bk-chosen	divider-id-1	BALANCED
+bk-order	divider-id-1		divider-id-1_start Out (label)0 (label)1 Late
+task	2	Layer size calculation
+task	2	Orthogonal edge routing
+task	2	Edge joining
+task	2	Label dummy removal
+task	2	Sort end labels
+task	2	Restoring reversed edges
+task	2	Graph transformation (TO_INTERNAL_LTR)
+task	1	Layered layout
+module	0	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+module	1	org.eclipse.elk.alg.layered.intermediate.EdgeAndLayerConstraintEdgeReverser
+module	2	org.eclipse.elk.alg.layered.p1cycles.DepthFirstCycleBreaker
+module	3	org.eclipse.elk.alg.layered.intermediate.LabelDummyInserter
+module	4	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPreprocessor
+module	5	org.eclipse.elk.alg.layered.p2layers.NetworkSimplexLayerer
+module	6	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPostprocessor
+module	7	org.eclipse.elk.alg.layered.intermediate.LongEdgeSplitter
+module	8	org.eclipse.elk.alg.layered.intermediate.PortSideProcessor
+module	9	org.eclipse.elk.alg.layered.intermediate.PortListSorter
+module	10	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	11	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	12	org.eclipse.elk.alg.layered.intermediate.InLayerConstraintProcessor
+module	13	org.eclipse.elk.alg.layered.intermediate.LabelAndNodeSizeProcessor
+module	14	org.eclipse.elk.alg.layered.intermediate.InnermostNodeMarginCalculator
+module	15	org.eclipse.elk.alg.layered.intermediate.LabelDummySwitcher
+module	16	org.eclipse.elk.alg.layered.intermediate.LabelSideSelector
+module	17	org.eclipse.elk.alg.layered.p4nodes.bk.BKNodePlacer
+module	18	org.eclipse.elk.alg.layered.intermediate.LayerSizeAndGraphHeightCalculator
+module	19	org.eclipse.elk.alg.layered.p5edges.OrthogonalEdgeRouter
+module	20	org.eclipse.elk.alg.layered.intermediate.LongEdgeJoiner
+module	21	org.eclipse.elk.alg.layered.intermediate.LabelDummyRemover
+module	22	org.eclipse.elk.alg.layered.intermediate.EndLabelSorter
+module	23	org.eclipse.elk.alg.layered.intermediate.ReversedEdgeRestorer
+module	24	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+task	2	Graph transformation (TO_INPUT_DIRECTION)
+task	2	Edge and layer constraint edge reversal
+task	2	Depth-first cycle removal
+task	2	Label dummy insertions
+task	2	Layer constraint preprocessing
+task	2	Network simplex layering
+task	3	Network simplex
+task	2	Layer constraint postprocessing
+task	2	Edge splitting
+task	2	Port side processing
+task	2	Port order processing
+task	2	Minimize Crossings BARYCENTER
+task	2	Minimize Crossings TWO_SIDED_GREEDY_SWITCH
+task	2	Layer constraint edge reversal
+task	2	Node and Port Label Placement and Node Sizing
+task	2	Node margin calculation
+task	2	Label dummy switching
+task	2	Label side selection (SMART_UP)
+task	2	Brandes & Koepf node placement
+bk-size	id-0jwx9va30tua-2	RIGHTDOWN	142.3125
+bk-size	id-0jwx9va30tua-2	RIGHTUP	142.3125
+bk-size	id-0jwx9va30tua-2	LEFTDOWN	142.3125
+bk-size	id-0jwx9va30tua-2	LEFTUP	142.3125
+bk-feasible	id-0jwx9va30tua-2	BALANCED	true
+bk-chosen	id-0jwx9va30tua-2	BALANCED
+bk-order	id-0jwx9va30tua-2		Free (label)0 Asked
+task	2	Layer size calculation
+task	2	Orthogonal edge routing
+task	2	Edge joining
+task	2	Label dummy removal
+task	2	Sort end labels
+task	2	Restoring reversed edges
+task	2	Graph transformation (TO_INTERNAL_LTR)
+task	1	Layered layout
+task	2	Component Layout
+module	0	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+module	1	org.eclipse.elk.alg.layered.intermediate.EdgeAndLayerConstraintEdgeReverser
+module	2	org.eclipse.elk.alg.layered.p1cycles.DepthFirstCycleBreaker
+module	3	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPreprocessor
+module	4	org.eclipse.elk.alg.layered.p2layers.NetworkSimplexLayerer
+module	5	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPostprocessor
+module	6	org.eclipse.elk.alg.layered.intermediate.LongEdgeSplitter
+module	7	org.eclipse.elk.alg.layered.intermediate.PortSideProcessor
+module	8	org.eclipse.elk.alg.layered.intermediate.PortListSorter
+module	9	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	10	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	11	org.eclipse.elk.alg.layered.intermediate.InLayerConstraintProcessor
+module	12	org.eclipse.elk.alg.layered.intermediate.LabelAndNodeSizeProcessor
+module	13	org.eclipse.elk.alg.layered.intermediate.InnermostNodeMarginCalculator
+module	14	org.eclipse.elk.alg.layered.p4nodes.bk.BKNodePlacer
+module	15	org.eclipse.elk.alg.layered.intermediate.LayerSizeAndGraphHeightCalculator
+module	16	org.eclipse.elk.alg.layered.p5edges.OrthogonalEdgeRouter
+module	17	org.eclipse.elk.alg.layered.intermediate.LongEdgeJoiner
+module	18	org.eclipse.elk.alg.layered.intermediate.EndLabelSorter
+module	19	org.eclipse.elk.alg.layered.intermediate.ReversedEdgeRestorer
+module	20	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Minimize Crossings BARYCENTER
+task	3	Minimize Crossings TWO_SIDED_GREEDY_SWITCH
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Brandes & Koepf node placement
+bk-size	Loan	RIGHTDOWN	277.03125
+bk-size	Loan	RIGHTUP	277.03125
+bk-size	Loan	LEFTDOWN	277.03125
+bk-size	Loan	LEFTUP	277.03125
+bk-feasible	Loan	BALANCED	true
+bk-chosen	Loan	BALANCED
+bk-order	Loan		divider-id-1
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Component Layout
+module	0	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+module	1	org.eclipse.elk.alg.layered.intermediate.EdgeAndLayerConstraintEdgeReverser
+module	2	org.eclipse.elk.alg.layered.p1cycles.DepthFirstCycleBreaker
+module	3	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPreprocessor
+module	4	org.eclipse.elk.alg.layered.p2layers.NetworkSimplexLayerer
+module	5	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPostprocessor
+module	6	org.eclipse.elk.alg.layered.intermediate.LongEdgeSplitter
+module	7	org.eclipse.elk.alg.layered.intermediate.PortSideProcessor
+module	8	org.eclipse.elk.alg.layered.intermediate.PortListSorter
+module	9	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	10	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	11	org.eclipse.elk.alg.layered.intermediate.InLayerConstraintProcessor
+module	12	org.eclipse.elk.alg.layered.intermediate.LabelAndNodeSizeProcessor
+module	13	org.eclipse.elk.alg.layered.intermediate.InnermostNodeMarginCalculator
+module	14	org.eclipse.elk.alg.layered.p4nodes.bk.BKNodePlacer
+module	15	org.eclipse.elk.alg.layered.intermediate.LayerSizeAndGraphHeightCalculator
+module	16	org.eclipse.elk.alg.layered.p5edges.OrthogonalEdgeRouter
+module	17	org.eclipse.elk.alg.layered.intermediate.LongEdgeJoiner
+module	18	org.eclipse.elk.alg.layered.intermediate.EndLabelSorter
+module	19	org.eclipse.elk.alg.layered.intermediate.ReversedEdgeRestorer
+module	20	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Minimize Crossings BARYCENTER
+task	3	Minimize Crossings TWO_SIDED_GREEDY_SWITCH
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Brandes & Koepf node placement
+bk-size	Loan	RIGHTDOWN	190.3125
+bk-size	Loan	RIGHTUP	190.3125
+bk-size	Loan	LEFTDOWN	190.3125
+bk-size	Loan	LEFTUP	190.3125
+bk-feasible	Loan	BALANCED	true
+bk-chosen	Loan	BALANCED
+bk-order	Loan		id-0jwx9va30tua-2
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Self-Loop pre-processing
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	root_start	0 >> 3 Shelf
+sorted-ports	root	Shelf	0 >> 1 (label)0	1 >> 1 (long_edge)1	2 >> 1 (long_edge)2	3 << 0 root_start
+sorted-ports	root	Loan	0 >> 1 (label)0	1 << 0 (label)0
+sorted-ports	root	check	0 >> 1 (label)0	1 << 0 (long_edge)1	2 << 0 (label)0
+sorted-ports	root	Repair	0 >> 1 (label)0	1 >> 0 Repair----parent	2 << 0 (long_edge)1	3 << 0 (label)0
+sorted-ports	root	Repair----parent	0 << 1 Repair
+sorted-ports	root	root_end	0 << 0 (label)0
+sorted	root	0	root_start
+sorted	root	1	Shelf
+sorted	root	2	(label)0 (long_edge)1 (long_edge)2
+sorted	root	3	Loan (label)1 (long_edge)2
+sorted	root	4	(label)0 (long_edge)1 (long_edge)2
+sorted	root	5	check (long_edge)1
+sorted	root	6	(label)0 (long_edge)1
+sorted	root	7	Repair
+sorted	root	8	(label)0 Repair----parent
+sorted	root	9	root_end
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	Repair----parent	RIGHTDOWN	150
+bk-size	Repair----parent	RIGHTUP	150
+bk-size	Repair----parent	LEFTDOWN	150
+bk-size	Repair----parent	LEFTUP	150
+bk-feasible	Repair----parent	BALANCED	true
+bk-chosen	Repair----parent	BALANCED
+bk-order	Repair----parent		(external_port)0 Repair----note-12
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Self-Loop ordering
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Self-Loop routing
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	642.15625
+bk-size	root	RIGHTUP	751.625
+bk-size	root	LEFTDOWN	668.34375
+bk-size	root	LEFTUP	751.625
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	root_start
+bk-order	root	1	Shelf
+bk-order	root	2	(label)0 (long_edge)1 (long_edge)2
+bk-order	root	3	Loan (label)1 (long_edge)2
+bk-order	root	4	(label)0 (long_edge)1 (long_edge)2
+bk-order	root	5	check (long_edge)1
+bk-order	root	6	(label)0 (long_edge)1
+bk-order	root	7	Repair
+bk-order	root	8	(label)0 Repair----parent
+bk-order	root	9	root_end
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Self-Loop post-processing
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	642.15625
+bk-fixed	root	RIGHTUP	751.625
+bk-fixed	root	LEFTDOWN	668.34375
+bk-fixed	root	LEFTUP	751.625
+case	state/stm-state-notes-large
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+module	0	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+module	1	org.eclipse.elk.alg.layered.intermediate.EdgeAndLayerConstraintEdgeReverser
+module	2	org.eclipse.elk.alg.layered.p1cycles.DepthFirstCycleBreaker
+module	3	org.eclipse.elk.alg.layered.intermediate.LabelDummyInserter
+module	4	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPreprocessor
+module	5	org.eclipse.elk.alg.layered.p2layers.NetworkSimplexLayerer
+module	6	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPostprocessor
+module	7	org.eclipse.elk.alg.layered.intermediate.LongEdgeSplitter
+module	8	org.eclipse.elk.alg.layered.intermediate.PortSideProcessor
+module	9	org.eclipse.elk.alg.layered.intermediate.PortListSorter
+module	10	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	11	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	12	org.eclipse.elk.alg.layered.intermediate.InLayerConstraintProcessor
+module	13	org.eclipse.elk.alg.layered.intermediate.LabelAndNodeSizeProcessor
+module	14	org.eclipse.elk.alg.layered.intermediate.InnermostNodeMarginCalculator
+module	15	org.eclipse.elk.alg.layered.intermediate.LabelDummySwitcher
+module	16	org.eclipse.elk.alg.layered.intermediate.LabelSideSelector
+module	17	org.eclipse.elk.alg.layered.p4nodes.bk.BKNodePlacer
+module	18	org.eclipse.elk.alg.layered.intermediate.LayerSizeAndGraphHeightCalculator
+module	19	org.eclipse.elk.alg.layered.p5edges.OrthogonalEdgeRouter
+module	20	org.eclipse.elk.alg.layered.intermediate.LongEdgeJoiner
+module	21	org.eclipse.elk.alg.layered.intermediate.LabelDummyRemover
+module	22	org.eclipse.elk.alg.layered.intermediate.EndLabelSorter
+module	23	org.eclipse.elk.alg.layered.intermediate.ReversedEdgeRestorer
+module	24	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+task	2	Graph transformation (TO_INPUT_DIRECTION)
+task	2	Edge and layer constraint edge reversal
+task	2	Depth-first cycle removal
+task	2	Label dummy insertions
+task	2	Layer constraint preprocessing
+task	2	Network simplex layering
+task	3	Network simplex
+task	2	Layer constraint postprocessing
+task	2	Edge splitting
+task	2	Port side processing
+task	2	Port order processing
+task	2	Minimize Crossings BARYCENTER
+task	2	Minimize Crossings TWO_SIDED_GREEDY_SWITCH
+task	2	Layer constraint edge reversal
+task	2	Node and Port Label Placement and Node Sizing
+task	2	Node margin calculation
+task	2	Label dummy switching
+task	2	Label side selection (SMART_UP)
+task	2	Brandes & Koepf node placement
+bk-size	divider-id-1	RIGHTDOWN	213.83958333333334
+bk-size	divider-id-1	RIGHTUP	202.90625
+bk-size	divider-id-1	LEFTDOWN	213.83958333333334
+bk-size	divider-id-1	LEFTUP	202.90625
+bk-feasible	divider-id-1	BALANCED	true
+bk-chosen	divider-id-1	BALANCED
+bk-order	divider-id-1		divider-id-1_start Out (label)0 (label)1 Late
+task	2	Layer size calculation
+task	2	Orthogonal edge routing
+task	2	Edge joining
+task	2	Label dummy removal
+task	2	Sort end labels
+task	2	Restoring reversed edges
+task	2	Graph transformation (TO_INTERNAL_LTR)
+task	1	Layered layout
+module	0	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+module	1	org.eclipse.elk.alg.layered.intermediate.EdgeAndLayerConstraintEdgeReverser
+module	2	org.eclipse.elk.alg.layered.p1cycles.DepthFirstCycleBreaker
+module	3	org.eclipse.elk.alg.layered.intermediate.LabelDummyInserter
+module	4	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPreprocessor
+module	5	org.eclipse.elk.alg.layered.p2layers.NetworkSimplexLayerer
+module	6	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPostprocessor
+module	7	org.eclipse.elk.alg.layered.intermediate.LongEdgeSplitter
+module	8	org.eclipse.elk.alg.layered.intermediate.PortSideProcessor
+module	9	org.eclipse.elk.alg.layered.intermediate.PortListSorter
+module	10	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	11	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	12	org.eclipse.elk.alg.layered.intermediate.InLayerConstraintProcessor
+module	13	org.eclipse.elk.alg.layered.intermediate.LabelAndNodeSizeProcessor
+module	14	org.eclipse.elk.alg.layered.intermediate.InnermostNodeMarginCalculator
+module	15	org.eclipse.elk.alg.layered.intermediate.LabelDummySwitcher
+module	16	org.eclipse.elk.alg.layered.intermediate.LabelSideSelector
+module	17	org.eclipse.elk.alg.layered.p4nodes.bk.BKNodePlacer
+module	18	org.eclipse.elk.alg.layered.intermediate.LayerSizeAndGraphHeightCalculator
+module	19	org.eclipse.elk.alg.layered.p5edges.OrthogonalEdgeRouter
+module	20	org.eclipse.elk.alg.layered.intermediate.LongEdgeJoiner
+module	21	org.eclipse.elk.alg.layered.intermediate.LabelDummyRemover
+module	22	org.eclipse.elk.alg.layered.intermediate.EndLabelSorter
+module	23	org.eclipse.elk.alg.layered.intermediate.ReversedEdgeRestorer
+module	24	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+task	2	Graph transformation (TO_INPUT_DIRECTION)
+task	2	Edge and layer constraint edge reversal
+task	2	Depth-first cycle removal
+task	2	Label dummy insertions
+task	2	Layer constraint preprocessing
+task	2	Network simplex layering
+task	3	Network simplex
+task	2	Layer constraint postprocessing
+task	2	Edge splitting
+task	2	Port side processing
+task	2	Port order processing
+task	2	Minimize Crossings BARYCENTER
+task	2	Minimize Crossings TWO_SIDED_GREEDY_SWITCH
+task	2	Layer constraint edge reversal
+task	2	Node and Port Label Placement and Node Sizing
+task	2	Node margin calculation
+task	2	Label dummy switching
+task	2	Label side selection (SMART_UP)
+task	2	Brandes & Koepf node placement
+bk-size	id-518zk6biokk-2	RIGHTDOWN	136
+bk-size	id-518zk6biokk-2	RIGHTUP	136
+bk-size	id-518zk6biokk-2	LEFTDOWN	136
+bk-size	id-518zk6biokk-2	LEFTUP	136
+bk-feasible	id-518zk6biokk-2	BALANCED	true
+bk-chosen	id-518zk6biokk-2	BALANCED
+bk-order	id-518zk6biokk-2		Free (label)0 Asked
+task	2	Layer size calculation
+task	2	Orthogonal edge routing
+task	2	Edge joining
+task	2	Label dummy removal
+task	2	Sort end labels
+task	2	Restoring reversed edges
+task	2	Graph transformation (TO_INTERNAL_LTR)
+task	1	Layered layout
+task	2	Component Layout
+module	0	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+module	1	org.eclipse.elk.alg.layered.intermediate.EdgeAndLayerConstraintEdgeReverser
+module	2	org.eclipse.elk.alg.layered.p1cycles.DepthFirstCycleBreaker
+module	3	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPreprocessor
+module	4	org.eclipse.elk.alg.layered.p2layers.NetworkSimplexLayerer
+module	5	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPostprocessor
+module	6	org.eclipse.elk.alg.layered.intermediate.LongEdgeSplitter
+module	7	org.eclipse.elk.alg.layered.intermediate.PortSideProcessor
+module	8	org.eclipse.elk.alg.layered.intermediate.PortListSorter
+module	9	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	10	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	11	org.eclipse.elk.alg.layered.intermediate.InLayerConstraintProcessor
+module	12	org.eclipse.elk.alg.layered.intermediate.LabelAndNodeSizeProcessor
+module	13	org.eclipse.elk.alg.layered.intermediate.InnermostNodeMarginCalculator
+module	14	org.eclipse.elk.alg.layered.p4nodes.bk.BKNodePlacer
+module	15	org.eclipse.elk.alg.layered.intermediate.LayerSizeAndGraphHeightCalculator
+module	16	org.eclipse.elk.alg.layered.p5edges.OrthogonalEdgeRouter
+module	17	org.eclipse.elk.alg.layered.intermediate.LongEdgeJoiner
+module	18	org.eclipse.elk.alg.layered.intermediate.EndLabelSorter
+module	19	org.eclipse.elk.alg.layered.intermediate.ReversedEdgeRestorer
+module	20	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Minimize Crossings BARYCENTER
+task	3	Minimize Crossings TWO_SIDED_GREEDY_SWITCH
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Brandes & Koepf node placement
+bk-size	Loan	RIGHTDOWN	250.90625
+bk-size	Loan	RIGHTUP	250.90625
+bk-size	Loan	LEFTDOWN	250.90625
+bk-size	Loan	LEFTUP	250.90625
+bk-feasible	Loan	BALANCED	true
+bk-chosen	Loan	BALANCED
+bk-order	Loan		divider-id-1
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Component Layout
+module	0	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+module	1	org.eclipse.elk.alg.layered.intermediate.EdgeAndLayerConstraintEdgeReverser
+module	2	org.eclipse.elk.alg.layered.p1cycles.DepthFirstCycleBreaker
+module	3	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPreprocessor
+module	4	org.eclipse.elk.alg.layered.p2layers.NetworkSimplexLayerer
+module	5	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPostprocessor
+module	6	org.eclipse.elk.alg.layered.intermediate.LongEdgeSplitter
+module	7	org.eclipse.elk.alg.layered.intermediate.PortSideProcessor
+module	8	org.eclipse.elk.alg.layered.intermediate.PortListSorter
+module	9	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	10	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	11	org.eclipse.elk.alg.layered.intermediate.InLayerConstraintProcessor
+module	12	org.eclipse.elk.alg.layered.intermediate.LabelAndNodeSizeProcessor
+module	13	org.eclipse.elk.alg.layered.intermediate.InnermostNodeMarginCalculator
+module	14	org.eclipse.elk.alg.layered.p4nodes.bk.BKNodePlacer
+module	15	org.eclipse.elk.alg.layered.intermediate.LayerSizeAndGraphHeightCalculator
+module	16	org.eclipse.elk.alg.layered.p5edges.OrthogonalEdgeRouter
+module	17	org.eclipse.elk.alg.layered.intermediate.LongEdgeJoiner
+module	18	org.eclipse.elk.alg.layered.intermediate.EndLabelSorter
+module	19	org.eclipse.elk.alg.layered.intermediate.ReversedEdgeRestorer
+module	20	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Minimize Crossings BARYCENTER
+task	3	Minimize Crossings TWO_SIDED_GREEDY_SWITCH
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Brandes & Koepf node placement
+bk-size	Loan	RIGHTDOWN	184
+bk-size	Loan	RIGHTUP	184
+bk-size	Loan	LEFTDOWN	184
+bk-size	Loan	LEFTUP	184
+bk-feasible	Loan	BALANCED	true
+bk-chosen	Loan	BALANCED
+bk-order	Loan		id-518zk6biokk-2
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Self-Loop pre-processing
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	root_start	0 >> 3 Shelf
+sorted-ports	root	Shelf	0 >> 1 (label)0	1 >> 1 (long_edge)1	2 >> 1 (long_edge)2	3 << 0 root_start
+sorted-ports	root	Loan	0 >> 1 (label)0	1 << 0 (label)0
+sorted-ports	root	check	0 >> 1 (label)0	1 << 0 (long_edge)1	2 << 0 (label)0
+sorted-ports	root	Repair	0 >> 1 (label)0	1 >> 0 Repair----parent	2 << 0 (long_edge)1	3 << 0 (label)0
+sorted-ports	root	Repair----parent	0 << 1 Repair
+sorted-ports	root	root_end	0 << 0 (label)0
+sorted	root	0	root_start
+sorted	root	1	Shelf
+sorted	root	2	(label)0 (long_edge)1 (long_edge)2
+sorted	root	3	Loan (label)1 (long_edge)2
+sorted	root	4	(label)0 (long_edge)1 (long_edge)2
+sorted	root	5	check (long_edge)1
+sorted	root	6	(label)0 (long_edge)1
+sorted	root	7	Repair
+sorted	root	8	(label)0 Repair----parent
+sorted	root	9	root_end
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	Repair----parent	RIGHTDOWN	150
+bk-size	Repair----parent	RIGHTUP	150
+bk-size	Repair----parent	LEFTDOWN	150
+bk-size	Repair----parent	LEFTUP	150
+bk-feasible	Repair----parent	BALANCED	true
+bk-chosen	Repair----parent	BALANCED
+bk-order	Repair----parent		(external_port)0 Repair----note-12
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Self-Loop ordering
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Self-Loop routing
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	604.5
+bk-size	root	RIGHTUP	702.5
+bk-size	root	LEFTDOWN	633.40625
+bk-size	root	LEFTUP	702.5
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	root_start
+bk-order	root	1	Shelf
+bk-order	root	2	(label)0 (long_edge)1 (long_edge)2
+bk-order	root	3	Loan (label)1 (long_edge)2
+bk-order	root	4	(label)0 (long_edge)1 (long_edge)2
+bk-order	root	5	check (long_edge)1
+bk-order	root	6	(label)0 (long_edge)1
+bk-order	root	7	Repair
+bk-order	root	8	(label)0 Repair----parent
+bk-order	root	9	root_end
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Self-Loop post-processing
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	604.5
+bk-fixed	root	RIGHTUP	702.5
+bk-fixed	root	LEFTDOWN	633.40625
+bk-fixed	root	LEFTUP	702.5
+case	state/stm-state-notes-long
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+module	0	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+module	1	org.eclipse.elk.alg.layered.intermediate.EdgeAndLayerConstraintEdgeReverser
+module	2	org.eclipse.elk.alg.layered.p1cycles.DepthFirstCycleBreaker
+module	3	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPreprocessor
+module	4	org.eclipse.elk.alg.layered.p2layers.NetworkSimplexLayerer
+module	5	org.eclipse.elk.alg.layered.intermediate.LayerConstraintPostprocessor
+module	6	org.eclipse.elk.alg.layered.intermediate.LongEdgeSplitter
+module	7	org.eclipse.elk.alg.layered.intermediate.PortSideProcessor
+module	8	org.eclipse.elk.alg.layered.intermediate.PortListSorter
+module	9	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	10	org.eclipse.elk.alg.layered.p3order.LayerSweepCrossingMinimizer
+module	11	org.eclipse.elk.alg.layered.intermediate.InLayerConstraintProcessor
+module	12	org.eclipse.elk.alg.layered.intermediate.LabelAndNodeSizeProcessor
+module	13	org.eclipse.elk.alg.layered.intermediate.InnermostNodeMarginCalculator
+module	14	org.eclipse.elk.alg.layered.p4nodes.bk.BKNodePlacer
+module	15	org.eclipse.elk.alg.layered.intermediate.LayerSizeAndGraphHeightCalculator
+module	16	org.eclipse.elk.alg.layered.p5edges.OrthogonalEdgeRouter
+module	17	org.eclipse.elk.alg.layered.intermediate.LongEdgeJoiner
+module	18	org.eclipse.elk.alg.layered.intermediate.EndLabelSorter
+module	19	org.eclipse.elk.alg.layered.intermediate.ReversedEdgeRestorer
+module	20	org.eclipse.elk.alg.layered.intermediate.GraphTransformer
+task	2	Graph transformation (TO_INPUT_DIRECTION)
+task	2	Edge and layer constraint edge reversal
+task	2	Depth-first cycle removal
+task	2	Layer constraint preprocessing
+task	2	Network simplex layering
+task	3	Network simplex
+task	2	Layer constraint postprocessing
+task	2	Edge splitting
+task	2	Port side processing
+task	2	Port order processing
+task	2	Minimize Crossings BARYCENTER
+task	2	Minimize Crossings TWO_SIDED_GREEDY_SWITCH
+task	2	Layer constraint edge reversal
+task	2	Node and Port Label Placement and Node Sizing
+task	2	Node margin calculation
+task	2	Brandes & Koepf node placement
+bk-size	Loan	RIGHTDOWN	136
+bk-size	Loan	RIGHTUP	136
+bk-size	Loan	LEFTDOWN	136
+bk-size	Loan	LEFTUP	136
+bk-feasible	Loan	BALANCED	true
+bk-chosen	Loan	BALANCED
+bk-order	Loan		Out
+task	2	Layer size calculation
+task	2	Orthogonal edge routing
+task	2	Edge joining
+task	2	Sort end labels
+task	2	Restoring reversed edges
+task	2	Graph transformation (TO_INTERNAL_LTR)
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	Shelf	0 >> 1 (label)0
+sorted-ports	root	Loan	0 << 0 (label)0
+sorted	root	0	Shelf
+sorted	root	1	(label)0
+sorted	root	2	Loan
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_DOWN)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	174
+bk-size	root	RIGHTUP	174
+bk-size	root	LEFTDOWN	174
+bk-size	root	LEFTUP	174
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	Shelf
+bk-order	root	1	(label)0
+bk-order	root	2	Loan
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	174
+bk-fixed	root	RIGHTUP	174
+bk-fixed	root	LEFTDOWN	174
+bk-fixed	root	LEFTUP	174
+case	state/stm-state-notes-small
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	Shelf	0 >> 1 (label)0
+sorted-ports	root	Loan	0 << 0 (label)0
+sorted	root	0	Shelf
+sorted	root	1	(label)0
+sorted	root	2	Loan
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	136
+bk-size	root	RIGHTUP	136
+bk-size	root	LEFTDOWN	136
+bk-size	root	LEFTUP	136
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	Shelf
+bk-order	root	1	(label)0
+bk-order	root	2	Loan
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	136
+bk-fixed	root	RIGHTUP	136
+bk-fixed	root	LEFTDOWN	136
+bk-fixed	root	LEFTUP	136

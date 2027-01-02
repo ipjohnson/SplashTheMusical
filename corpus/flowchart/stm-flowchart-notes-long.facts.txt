@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 32eb49b490f882c5
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	first	second	none	arrow	solid	the cart takes every book that is not damaged and not asked for by another reader
+group	group	Everything that stands behind the wall with the painted birds on it	second
+node	first	A desk with a name that is far longer than the name of any other desk in the library	rect
+node	second	Shelves of the reading hall on the second floor	rect
+type	flowchart-v2

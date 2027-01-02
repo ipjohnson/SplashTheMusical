@@ -14,7 +14,15 @@ public sealed class RequirementDocument : MermaidDocument
 }
 
 /// <summary>One statement of a requirement diagram's body.</summary>
-public abstract class RequirementStatement;
+public abstract class RequirementStatement
+{
+	/// <summary>
+	/// The annotations above the statement, such as <c>%% @note Checked each spring</c>, and above the lines inside its
+	/// braces, in source order. A write puts them above the statement. Those above a <c>classDef</c> or a <c>direction</c>,
+	/// which set something of the whole diagram, are in <see cref="MermaidDocument.DiagramAnnotations"/>.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+}
 
 /// <summary>The keyword of a requirement, which mermaid.js shows as its stereotype.</summary>
 public enum RequirementKind

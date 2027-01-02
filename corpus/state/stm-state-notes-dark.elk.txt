@@ -1,0 +1,216 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82ae20ee473a9358
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	DOWN
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	root_start	root	14	14
+node	Shelf	root	136	40
+node	Loan	root
+option	node	Loan		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	Loan		nodeSize.minimum	(43.59375, 0)
+option	node	Loan		spacing.baseValue	24
+option	node	Loan		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	Loan		elk.spacing.edgeEdge	20
+option	node	Loan		spacing.nodeNode	50
+option	node	Loan		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	Loan		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	Loan		elk.layered.mergeEdges	false
+option	node	Loan		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	Loan		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	Loan		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	Loan		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	Loan		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	Loan		elk.algorithm	elk.layered
+option	node	Loan		elk.direction	DOWN
+option	node	Loan		elk.hierarchyHandling	SEPARATE_CHILDREN
+label	node	Loan	0	Loan	35.59375	22
+node	divider-id-1	Loan
+option	node	divider-id-1		spacing.baseValue	24
+option	node	divider-id-1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	divider-id-1		elk.spacing.edgeEdge	20
+option	node	divider-id-1		spacing.nodeNode	50
+option	node	divider-id-1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	divider-id-1		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	divider-id-1		elk.layered.mergeEdges	false
+option	node	divider-id-1		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	divider-id-1		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	divider-id-1		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	divider-id-1		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	divider-id-1		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	divider-id-1		elk.algorithm	elk.layered
+option	node	divider-id-1		elk.direction	DOWN
+option	node	divider-id-1		elk.hierarchyHandling	SEPARATE_CHILDREN
+label	node	divider-id-1	0		0	0
+node	divider-id-1_start	divider-id-1	14	14
+node	Out	divider-id-1	136	40
+node	Late	divider-id-1	136	40
+node	id-0jwx9va30tua-2	Loan
+option	node	id-0jwx9va30tua-2		spacing.baseValue	24
+option	node	id-0jwx9va30tua-2		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	id-0jwx9va30tua-2		elk.spacing.edgeEdge	20
+option	node	id-0jwx9va30tua-2		spacing.nodeNode	50
+option	node	id-0jwx9va30tua-2		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	id-0jwx9va30tua-2		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	id-0jwx9va30tua-2		elk.layered.mergeEdges	false
+option	node	id-0jwx9va30tua-2		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	id-0jwx9va30tua-2		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	id-0jwx9va30tua-2		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	id-0jwx9va30tua-2		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	id-0jwx9va30tua-2		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	id-0jwx9va30tua-2		elk.algorithm	elk.layered
+option	node	id-0jwx9va30tua-2		elk.direction	DOWN
+option	node	id-0jwx9va30tua-2		elk.hierarchyHandling	SEPARATE_CHILDREN
+label	node	id-0jwx9va30tua-2	0		0	0
+node	Free	id-0jwx9va30tua-2	136	40
+node	Asked	id-0jwx9va30tua-2	136	40
+node	check	root	28	28
+node	Repair	root	136	40
+option	node	Repair		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	root_end	root	14.013293266296387	14
+node	Repair----parent	root
+option	node	Repair----parent		spacing.baseValue	24
+option	node	Repair----parent		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	Repair----parent		elk.spacing.edgeEdge	20
+option	node	Repair----parent		spacing.nodeNode	50
+option	node	Repair----parent		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	Repair----parent		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	Repair----parent		elk.layered.mergeEdges	false
+option	node	Repair----parent		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	Repair----parent		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	Repair----parent		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	Repair----parent		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	Repair----parent		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	Repair----parent		elk.hierarchyHandling	INCLUDE_CHILDREN
+label	node	Repair----parent	0	Mermaid's own note stays here	220.9375	22
+node	Repair----note-12	Repair----parent	150	78
+option	node	Repair----note-12		elk.hierarchyHandling	INCLUDE_CHILDREN
+edge	edge0	root	root_start	Shelf
+label	edge	edge0	0		0	0
+option	edge-label	edge0	0	edgeLabels.inline	true
+option	edge-label	edge0	0	edgeLabels.placement	CENTER
+edge	edge1	root	divider-id-1_start	Out
+label	edge	edge1	0		0	0
+option	edge-label	edge1	0	edgeLabels.inline	true
+option	edge-label	edge1	0	edgeLabels.placement	CENTER
+edge	edge2	root	Out	Late
+label	edge	edge2	0	after three weeks	122.734375	24
+option	edge-label	edge2	0	edgeLabels.inline	true
+option	edge-label	edge2	0	edgeLabels.placement	CENTER
+edge	edge3	root	Late	Out
+label	edge	edge3	0	asked again	86.296875	24
+option	edge-label	edge3	0	edgeLabels.inline	true
+option	edge-label	edge3	0	edgeLabels.placement	CENTER
+edge	edge4	root	Free	Asked
+label	edge	edge4	0	another reader asks	142.3125	24
+option	edge-label	edge4	0	edgeLabels.inline	true
+option	edge-label	edge4	0	edgeLabels.placement	CENTER
+edge	edge5	root	Shelf	Loan
+label	edge	edge5	0	borrowed	66.703125	24
+option	edge-label	edge5	0	edgeLabels.inline	true
+option	edge-label	edge5	0	edgeLabels.placement	CENTER
+edge	edge6	root	Loan	check
+label	edge	edge6	0	brought back	92.515625	24
+option	edge-label	edge6	0	edgeLabels.inline	true
+option	edge-label	edge6	0	edgeLabels.placement	CENTER
+edge	edge7	root	check	Shelf
+label	edge	edge7	0	whole	41.8125	24
+option	edge-label	edge7	0	edgeLabels.inline	true
+option	edge-label	edge7	0	edgeLabels.placement	CENTER
+edge	edge8	root	check	Repair
+label	edge	edge8	0	torn	27.578125	24
+option	edge-label	edge8	0	edgeLabels.inline	true
+option	edge-label	edge8	0	edgeLabels.placement	CENTER
+edge	edge9	root	Repair	Shelf
+label	edge	edge9	0		0	0
+option	edge-label	edge9	0	edgeLabels.inline	true
+option	edge-label	edge9	0	edgeLabels.placement	CENTER
+edge	edge10	root	Shelf	Shelf
+label	edge	edge10	0	dusted	48.046875	24
+option	edge-label	edge10	0	edgeLabels.inline	true
+option	edge-label	edge10	0	edgeLabels.placement	CENTER
+edge	edge11	root	Repair	root_end
+label	edge	edge11	0	lost	24.90625	24
+option	edge-label	edge11	0	edgeLabels.inline	true
+option	edge-label	edge11	0	edgeLabels.placement	CENTER
+edge	Repair-Repair----note-12	root	Repair	Repair----note-12
+label	edge	Repair-Repair----note-12	0		0	0
+option	edge-label	Repair-Repair----note-12	0	edgeLabels.inline	true
+option	edge-label	Repair-Repair----note-12	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	671.9869791666666	1160
+place	root_start	root	559.25	12	14	14
+place	Shelf	root	501.25	66	136	40
+place	Loan	root	12	230	539.34375	385
+place-label	node	Loan	0	251.875	5	35.59375	22
+place	divider-id-1	Loan	238.3125	51	277.03125	310
+place-label	node	divider-id-1	0	0	0	0	0
+place	divider-id-1_start	divider-id-1	118.84843749999999	24	14	14
+place	Out	divider-id-1	61.64843749999999	62	136	40
+place	Late	divider-id-1	61.64843749999999	246	136	40
+place	id-0jwx9va30tua-2	Loan	24	51	190.3125	200
+place-label	node	id-0jwx9va30tua-2	0	0	0	0	0
+place	Free	id-0jwx9va30tua-2	27.5	24	136	40
+place	Asked	id-0jwx9va30tua-2	27.5	136	136	40
+place	check	root	433.0078125	719	28	28
+place	Repair	root	400.08072916666663	851	136	40
+place	root_end	root	376.64322916666663	1134	14.013293266296387	14
+place	Repair----parent	root	450.51822916666663	941	198	153
+place-label	node	Repair----parent	0	-11.46875	5	220.9375	22
+place	Repair----note-12	Repair----parent	24	51	150	78
+route	edge0	root	root
+section	edge0	edge0_s0	569.25,26	569.25,66		root_start	Shelf
+place-label	edge	edge0	0	0	0	0	0
+route	edge1	root	divider-id-1
+section	edge1	edge1_s0	129.6484375,38	129.6484375,62		divider-id-1_start	Out
+place-label	edge	edge1	0	0	0	0	0
+route	edge2	root	divider-id-1
+section	edge2	edge2_s0	148.71510416666666,102	148.71510416666666,246	148.71510416666666,132 191.796875,132 191.796875,216 148.71510416666666,216	Out	Late
+place-label	edge	edge2	0	130.296875	162	122.734375	24
+route	edge3	root	divider-id-1
+section	edge3	edge3_s0	110.58177083333334,246	110.58177083333334,102	110.58177083333334,216 67.5,216 67.5,132 110.58177083333334,132	Late	Out
+place-label	edge	edge3	0	24	162	86.296875	24
+route	edge4	root	id-0jwx9va30tua-2
+section	edge4	edge4_s0	95.5,64	95.5,136		Free	Asked
+place-label	edge	edge4	0	24	88	142.3125	24
+route	edge5	root	root
+section	edge5	edge5_s0	540.25,106	281.671875,230	540.25,126 281.671875,126	Shelf	Loan
+place-label	edge	edge5	0	248.171875	166	66.703125	24
+route	edge6	root	root
+section	edge6	edge6_s0	281.671875,615	445.6744791666667,719	281.671875,699 445.6744791666667,699	Loan	check
+place-label	edge	edge6	0	235.171875	655	92.515625	24
+route	edge7	root	root
+section	edge7	edge7_s0	448.3411458333333,719	569.25,106	448.3411458333333,699 612.34375,699 612.34375,667 612.34375,178 612.34375,146 569.25,146	check	Shelf
+place-label	edge	edge7	0	591.34375	410.5	41.8125	24
+route	edge8	root	root
+section	edge8	edge8_s0	447.0078125,747	448.7473958333333,851	447.0078125,831 448.7473958333333,831	check	Repair
+place-label	edge	edge8	0	433.0078125	787	27.578125	24
+route	edge9	root	root
+section	edge9	edge9_s0	487.4140625,851	598.25,106	487.4140625,831 653.15625,831 653.15625,799 653.15625,733 653.15625,667 653.15625,422.5 653.15625,178 653.15625,126 598.25,126	Repair	Shelf
+place-label	edge	edge9	0	0	0	0	0
+route	edge10	root	root
+section	edge10	edge10_s0	501.25,83.33333333333334	501.25,88.66666666666667	481.25,83.33333333333334 481.25,88.66666666666667	Shelf	Shelf
+place-label	edge	edge10	0	429.203125	74	48.046875	24
+route	edge11	root	root
+section	edge11	edge11_s0	448.7473958333333,891	386.64322916666663,1134	448.7473958333333,911 386.64322916666663,911	Repair	root_end
+place-label	edge	edge11	0	374.14322916666663	1000.5	24.90625	24
+route	Repair-Repair----note-12	root	root
+section	Repair-Repair----note-12	Repair-Repair----note-12_s0	487.4140625,891	549.5182291666666,992	487.4140625,911 549.5182291666666,911 549.5182291666666,931	Repair	Repair----note-12
+place-label	edge	Repair-Repair----note-12	0	0	0	0	0

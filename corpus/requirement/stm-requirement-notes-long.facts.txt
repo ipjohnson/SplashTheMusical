@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f4630b0c1d65d1f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+element	the valve behind the wall with the painted birds	part
+label	1
+label	part
+label	satisfies
+label	the beds of the long house stay wet from the first warm day to the last
+label	the earth of every bed is wet to the depth of one hand at noon and at night
+label	the valve behind the wall with the painted birds
+relation	the valve behind the wall with the painted birds	the beds of the long house stay wet from the first warm day to the last	satisfies
+requirement	the beds of the long house stay wet from the first warm day to the last	requirement	1	the earth of every bed is wet to the depth of one hand at noon and at night	high	test
+type	requirement

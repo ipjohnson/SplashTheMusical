@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source accffe32e9d7c8d6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Free	Asked	none	arrow	solid	another reader asks
+edge	Late	Out	none	arrow	solid	asked again
+edge	Loan	check	none	arrow	solid	brought back
+edge	Out	Late	none	arrow	solid	after three weeks
+edge	Repair	Shelf	none	arrow	solid
+edge	Repair	[*]end@root	none	arrow	solid	lost
+edge	Shelf	Loan	none	arrow	solid	borrowed
+edge	Shelf	Shelf	none	arrow	solid	dusted
+edge	[*]start@divider-id-1	Out	none	arrow	solid
+edge	[*]start@root	Shelf	none	arrow	solid
+edge	check	Repair	none	arrow	solid	torn
+edge	check	Shelf	none	arrow	solid	whole
+group	Loan	Loan	divider-id-1,divider-id-3
+group	divider-id-1		Late,Out,[*]start@divider-id-1
+group	divider-id-3		Asked,Free
+node	Asked	Asked	rounded
+node	Free	Free	rounded
+node	Late	Late	rounded
+node	Out	Out	rounded
+node	Repair	Repair	rounded
+node	Shelf	On the shelf	rounded
+node	[*]end@root		fr-circ
+node	[*]start@divider-id-1		sm-circ
+node	[*]start@root		sm-circ
+node	check		diam
+note	Repair	Mermaid's own note stays here
+type	stateDiagram

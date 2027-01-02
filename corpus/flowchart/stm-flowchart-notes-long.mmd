@@ -1,0 +1,9 @@
+flowchart LR
+  %% @note Everyone who comes in before noon leaves the books here, and the machine sorts them while the reader is still at the door, unless the machine is full and somebody has to empty it by hand.
+  first["A desk with a name that is far longer than the name of any other desk in the library"]
+  %% @note The cart is pushed twice a day.
+  first -->|the cart takes every book that is not damaged and not asked for by another reader| second["Shelves of the reading hall on the second floor"]
+  %% @note A group with a long title keeps its number at its corner.
+  subgraph group["Everything that stands behind the wall with the painted birds on it"]
+    second
+  end

@@ -10,11 +10,12 @@ draws a source's own statements, its comments and its animations, and which ever
 `%% @view bars` is drawn as [sorted bars](#the-treemaps-bars) in the same looks, and a flowchart with `%% @view matrix` as
 [a matrix](#the-flowcharts-matrix). Around the picture of
 [every other Mermaid type](#the-frame-of-the-other-types) stand the title, the subtitle, the notes and the sources of its
-comments. In a [class diagram](#class-diagram) a note can also be about one part of the picture, and
-[a numbered mark](#the-marks-on-the-parts-of-a-picture) stands at that part. The section of each other type's layout says
-what it draws and whether a look turns it on, and
-[What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
-and when to write a [figure](figure.md), and it gives the words the two share.
+comments. In a [flowchart](#flowchart), a [swimlane diagram](#swimlane-diagram), a [class diagram](#class-diagram), a
+[state diagram](#state-diagram) and a [requirement diagram](#requirement-diagram) a note can also be about one part of the
+picture, and [a numbered mark](#the-marks-on-the-parts-of-a-picture) stands at that part. The section of each other type's
+layout says what it draws and whether a look turns it on, and [What is read now](#what-is-read-now) says which comments are
+read. This document also says when to write a Mermaid type and when to write a [figure](figure.md), and it gives the words
+the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
@@ -227,15 +228,16 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. These are the
-gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and the class diagram. In
-every other type such a note gets a warning, and a write leaves it out, as [What is read now](#what-is-read-now) says.
+gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph, the flowchart, the swimlane
+diagram, the class diagram, the state diagram and the requirement diagram. In every other type such a note gets a warning,
+and a write leaves it out, as [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and the
-class diagram read the annotations above their statements. For every other Mermaid type
-`src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram. The parsers of the treemap and
-the flowchart read the same words, and they check the value of `@view` too:
+The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph, the
+flowchart, the swimlane diagram, the class diagram, the state diagram and the requirement diagram read the annotations above
+their statements. For every other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the
+whole diagram. The parser of the treemap reads the same words. It and the flowchart's check the value of `@view` too:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
 |---|---|---|
@@ -616,9 +618,68 @@ classDiagram
 
 [The marks on the parts of a picture](#the-marks-on-the-parts-of-a-picture) says where each number stands.
 
+### State diagram
+
+A state diagram has no word of its own. It takes the words of every type, and a `@note` above a statement.
+
+```mermaid
+stateDiagram-v2
+    %% @note On one of two floors.
+    Shelf : On the shelf
+    %% @note Three weeks: A reader can ask for three more.
+    state Loan {
+        Out --> Late
+        %% @note Runs beside the loan, for the next reader.
+        --
+        Free --> Asked
+    }
+    %% @note One in nine is late.
+    Shelf --> Loan : borrowed
+```
+
+| The note stands above | It is about | Its heading, when it gives none |
+|---|---|---|
+| A state, its description, `state "label" as id`, a fork, a join or a choice | The state | What the picture calls it |
+| A `style`, a `class` or a `click` | The first state the statement names | What the picture calls it |
+| A composite state | The composite state | Its label |
+| A transition | Its line | Both states, and the label when it has one, such as `On the shelf and Loan: borrowed`. A `[*]` is `Start` or `End` |
+| A `--` | The region that starts under it | None |
+| A `direction` in a composite state | The composite state | Its label |
+| A `note left of` or a `note right of` | The box that the statement draws | None |
+| A `direction` outside a composite state, a `classDef`, a `scale`, `hide empty description`, a floating note, `accTitle` or `accDescr` | The whole diagram. A write puts it above the keyword line | None |
+
+- **A state can have several statements.** The notes of all of them stand side by side at the state.
+- **A note above the `}` of a composite state** has no statement under it, and gets a warning.
+
+### Requirement diagram
+
+A requirement diagram has no word of its own. It takes the words of every type, and a `@note` above a statement.
+
+```mermaid
+requirementDiagram
+    %% @note Measured at noon.
+    requirement water {
+        id: 1
+        text: the beds stay wet
+    }
+    element valve {
+        type: part
+    }
+    %% @note One valve for two beds.
+    valve - satisfies -> water
+```
+
+| The note stands above | It is about | Its heading, when it gives none |
+|---|---|---|
+| A requirement or an element, or a field in its braces | The requirement or the element. A write puts a field's note above the statement | Its name |
+| A `style`, a `class` or `water:::old` | The first requirement or element the statement names | Its name |
+| A relationship | Its line | Both names and the relationship, such as `valve and water: satisfies` |
+| A `direction`, a `classDef`, `accTitle` or `accDescr` | The whole diagram. A write puts it above the keyword line | None |
+
 ### Flowchart
 
-A flowchart takes the words of [every type](#the-words-of-every-type), and one of them asks for another picture of it:
+A flowchart takes a `@note` above a statement and the words of [every type](#the-words-of-every-type), and one of them asks
+for another picture of it:
 
 | Word | Above | Value | It says |
 |---|---|---|---|
@@ -648,6 +709,42 @@ flowchart LR
   cell, as [the matrix's animation](#its-animation) says.
 
 [The flowchart's matrix](#the-flowcharts-matrix) says what is drawn.
+
+A note above a statement is about one part of the picture:
+
+```mermaid
+flowchart TD
+    %% @note The machine reads the label.
+    drop([Book drop]) --> sorted{Damaged?}
+    %% @note Three people work here.
+    subgraph back[Back room]
+        %% @note One in forty: A torn page is the usual reason.
+        sorted -->|yes| repair[Repair desk]
+        %% @note Glue needs a day to dry.
+        repair
+    end
+```
+
+| The note stands above | It is about | Its heading, when it gives none |
+|---|---|---|
+| A statement with edges, such as `A --> B --> C` | The first edge the statement adds | Both nodes, and the label when it has one, such as `Damaged? and Repair desk: yes` |
+| A statement that adds no edge, such as `A[Shelf]` or `A & B` | The first node it names | The node's label |
+| A `style`, a `class` or a `click` | The first node, edge or subgraph it names | Its label |
+| A `linkStyle` with numbers | The edge of the first number | As for an edge |
+| A `subgraph`, or a `direction` in one | The subgraph | Its title |
+| A `direction` outside a subgraph, a `classDef`, `linkStyle default`, `accTitle` or `accDescr` | The whole diagram. A write puts it above the keyword line | None |
+
+- **A write gives each node and each edge a statement of its own**, so a note stands above the part it is about, however many
+  parts the statement had.
+- **A collapsed subgraph hides the notes of what is in it.** They are in the picture once the subgraph opens. The note of the
+  subgraph itself stays.
+- **A note above `end`** has no statement under it, and gets a warning.
+- **With `%% @view matrix`** a number stands after the name of its node or subgraph, or in the cell of its edge.
+
+### Swimlane diagram
+
+The statements of a swimlane diagram are a flowchart's, and a note above one is about the same part. A note above `subgraph` is
+about the lane. It has no word of its own and no matrix.
 
 ## The words shared with a figure
 
@@ -740,29 +837,30 @@ the words `@title`, `@subtitle`, `@note`, `@source` and `@leftout` for the whole
 
 A note above a statement in a type without an enhanced layout is a numbered mark at the part the statement draws, with its
 text under the picture. A note with no heading of its own has the part's name as its heading. `PartMarks` in
-`src/SplashTheMusical/Rendering` numbers, places and draws the marks of every such type. The class diagram is the first
-whose parser keeps the notes.
+`src/SplashTheMusical/Rendering` numbers, places and draws the marks of every such type. The types are the flowchart, the
+swimlane diagram, the class diagram, the state diagram and the requirement diagram, whichever engine lays them out.
 
 - **A mark stands at the top right corner of its part**, half over the edge. A mark of a class's member stands at the right
-  edge of the class, at the member's row. A mark of a relation stands beside its label, or on the middle of its line when it
-  has none.
+  edge of the class, at the member's row. A mark of an edge, a transition, a relation or a relationship stands beside its
+  label, or on the middle of its line when it has none.
 - **Two marks at one part stand side by side**, in the order of the source.
 - **A mark moves along the edge of its part** when it would cover a text, another mark, another part or an arrowhead. When
   every place covers something, it stands where it covers the least, and a text counts a thousand times as much as a shape.
 - **The numbers follow the order of the picture.** `PartMarks` splits it into rows, each row into columns and so on, and
-  reads them from the top left. A namespace comes before its classes, and a class before its members.
+  reads them from the top left. A group, such as a subgraph or a namespace, comes before what is in it, and a class before its
+  members.
 - **The picture grows for a mark at its edge**, and nothing else in it moves.
 - **In an animation a mark comes and fades with its part**, and stands still while the part is raised. It keeps off the signs
   that the actions `mark`, `badge`, `count`, `fill`, `cut` and `scale` draw at the parts. The texts under the picture are
   always shown.
-- **A note about something the picture does not draw**, such as a `style` of a class that no statement adds, keeps its text
-  under the picture, without a number.
+- **A note about something the picture does not draw**, such as a flowchart's `A ~~~ B` or a `style` of a class that no
+  statement adds, keeps its text under the picture, without a number.
 
 A module says what its notes are about, where a mark can stand and what it keeps off, as
 [adding-a-diagram-type.md](adding-a-diagram-type.md) describes.
 
-`PartMarkTests` in the conformance project draws every case of the class corpus with notes above its statements and its
-members, in both outputs. It fails when a mark covers a text or another mark, is cut, or has no text with its number.
+`PartMarkTests` in the conformance project draws every corpus case of these types with a note above each statement and member,
+in both outputs. It fails when a mark covers a text or another mark, is cut, or has no text with its number.
 
 `FramedDiagramTests` in the conformance project draws cases of each corpus folder with these words, in every look and both
 outputs. It also holds that no text of a picture is cut with `@title` that is whole without it.
@@ -1462,8 +1560,10 @@ the edges are those of `FlowchartData`, which the flowchart's own layouts draw, 
   is one row.
 - **Each row and each column ends in the number of its filled cells.** The largest number under the columns is bold, which is the
   node that most others use.
-- **A label has a numbered mark in its cell** and its text below the picture, under the names of the two nodes. The labels of
-  several edges between the same two nodes share a mark.
+- **A label has a numbered mark in its cell** and its text below the picture, under the names of the two nodes. The labels and
+  the notes of several edges between the same two nodes share a mark.
+- **A note about a node or a subgraph has its number after the name** before the rows. The numbers run from the top row to the
+  last.
 - **An edge with no arrowhead is a hollow cell**, from the node that the source names first. An edge with two arrowheads fills
   both cells, so it is a cycle of two. An invisible edge is left out.
 - **A legend explains the cells** that the picture has.
@@ -1491,6 +1591,8 @@ players what each element is here:
   diagnostics say so once, as an `OptionNotApplicable` warning. What `auto` picks gives no warning.
 - **A mark rings both names**, and the one before the row has its glyph. The badge, the count, the replica tag and the meter stand
   on one line after the row's count, because other rows are close over and under it. `scale` shows the tag alone.
+- **The number of a note shows with its part.** The one after a name fades with the node's counts, the one after a title with the
+  band, and the one in a cell with the cell. The texts under the matrix stay.
 - **mermaid.js's own `step` of an edge plays** as a highlight of its cell in its step, in both outputs. The dashes of `animate`
   have no step and stay still.
 
@@ -1536,7 +1638,7 @@ them.
 | 8 | The words shared with a figure | One meaning and one drawing for each, in [one table](#the-words-shared-with-a-figure) | This document's |
 | 9 | Colours | A closed set of tones that the looks draw | The plan's |
 | 10 | Where a `@note` above a statement is taken | Only in a type whose parser reads annotations | The owner's, Dec 31, 2026, chosen on a card. The card's words were "Limit it: a statement's @note is for the types that read annotations" |
-| 11 | The frame of a type without an enhanced layout | It stands around mermaid.js's own drawing, and `@title` takes the place of the type's title. A `@note` above a statement is [a numbered mark at its part](#the-marks-on-the-parts-of-a-picture) in a class diagram, and comes to each other type with the step that reads it there | The plan's, which answers what was open question 2 |
+| 11 | The frame of a type without an enhanced layout | It stands around mermaid.js's own drawing, and `@title` takes the place of the type's title. A `@note` above a statement is [a numbered mark at its part](#the-marks-on-the-parts-of-a-picture) in a flowchart, a swimlane diagram, a class diagram, a state diagram and a requirement diagram, and comes to each other type with the step that reads it there | The plan's, which answers what was open question 2 |
 
 ## Open questions
 

@@ -66,7 +66,8 @@ Reuse what is shared rather than copy it:
   module whose element does not fill its box, such as a slice, overrides `MarkPlace`, and `MarkPlace.Around`, `AroundArea`,
   `Beside` and `On` make the usual places. `MarkSurroundings` gives the texts and the shapes a mark keeps off.
   `ClassModule.cs` in `src/SplashTheMusical/Diagrams/Class` is the example. A type that is drawn from a `FlowchartDrawing`
-  takes all of it from `src/SplashTheMusical/Diagrams/Flowchart/FlowchartMarks.cs`.
+  takes the places from `src/SplashTheMusical/Diagrams/Flowchart/FlowchartMarks.cs` and `FlowchartNotes.PlaceOf`, as
+  `RequirementModule.cs` in `src/SplashTheMusical/Diagrams/Requirement` does.
 - Writing: `src/SplashTheMusical/Writing/PreambleWriter.cs` writes the front matter, the directives and the annotations of
   the whole diagram. A module writes only the body.
 - Rendering: `src/SplashTheMusical/Rendering/SvgWriter.cs`, `src/SplashTheMusical/Rendering/MermaidStylesheet.cs`,

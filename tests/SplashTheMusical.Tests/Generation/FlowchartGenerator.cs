@@ -7,8 +7,9 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary>
 /// Random flowcharts in the form <see cref="FlowchartParser"/> gives them: every node shape, every edge type and stroke,
 /// labels of every label type with the text of <see cref="GenText.Label"/>, edge ids as the parser generates them or as
-/// the source gives them, <c>style</c>, <c>linkStyle</c>, <c>class</c> and <c>classDef</c>, curves and edge animation,
-/// and nested subgraphs. <see cref="FlowchartGeneratorTests"/> shows the coverage.
+/// the source gives them, <c>style</c>, <c>linkStyle</c>, <c>class</c> and <c>classDef</c>, curves, edge animation,
+/// nested subgraphs, and notes above the nodes, the edges and the subgraphs of every second flowchart.
+/// <see cref="FlowchartGeneratorTests"/> shows the coverage.
 /// </summary>
 public static class FlowchartGenerator
 {
@@ -191,14 +192,21 @@ public static class FlowchartGenerator
 	/// <summary>The flowcharts of <see cref="Document"/> under one of <paramref name="keywords"/>, each read as its detector reads it.</summary>
 	/// <param name="selfLoops">Whether an edge may start and end on the same node.</param>
 	public static Gen<FlowchartDocument> WithKeywords(string[] keywords, bool selfLoops) =>
-		from header in Gen.Select(Gen.OneOf(keywords), Gen.OneOf(Directions), GenText.Line.OrNull(), GenText.Line.OrNull())
-		from accDescr in Gen.OneOf<string>(GenText.Line, GenText.Lines).OrNull()
-		from nodes in GenNode.Array[1, 8]
-		from edges in GenEdge.Array[0, 10]
-		from subgraphs in GenSubgraph.Array[0, 3]
-		from classes in GenClasses
-		from defaults in Gen.Select(OrNull(Gen.OneOf(Curves), 4), OrNull(Subset(StyleDeclarations, 2).Where(s => s.Length > 0), 4))
-		select Build(header.Item1, header.Item2, header.Item3, header.Item4, accDescr, nodes, edges, subgraphs, classes, defaults.Item1, defaults.Item2, selfLoops);
+		(from header in Gen.Select(Gen.OneOf(keywords), Gen.OneOf(Directions), GenText.Line.OrNull(), GenText.Line.OrNull())
+		 from accDescr in Gen.OneOf<string>(GenText.Line, GenText.Lines).OrNull()
+		 from nodes in GenNode.Array[1, 8]
+		 from edges in GenEdge.Array[0, 10]
+		 from subgraphs in GenSubgraph.Array[0, 3]
+		 from classes in GenClasses
+		 from defaults in Gen.Select(OrNull(Gen.OneOf(Curves), 4), OrNull(Subset(StyleDeclarations, 2).Where(s => s.Length > 0), 4))
+		 select Build(header.Item1, header.Item2, header.Item3, header.Item4, accDescr, nodes, edges, subgraphs, classes, defaults.Item1, defaults.Item2, selfLoops)).WithNotes(Annotate);
+
+	private static void Annotate(FlowchartDocument document, Func<MermaidAnnotation[]> pick)
+	{
+		document.Nodes.ForEach(node => node.Annotations = pick());
+		document.Edges.ForEach(edge => edge.Annotations = pick());
+		document.Subgraphs.ForEach(subgraph => subgraph.Annotations = pick());
+	}
 
 	private static FlowchartDocument Build(
 		string keyword,

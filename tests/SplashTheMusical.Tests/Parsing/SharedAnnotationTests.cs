@@ -1,6 +1,5 @@
 using CsCheck;
 using SplashTheMusical.Diagrams;
-using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Tests.Generation;
 
@@ -14,8 +13,8 @@ public class SharedAnnotationTests
 {
 	private const string FlowchartWords = "Its words are @view, @title, @subtitle, @source, @leftout, @look and @note.";
 
-	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph, the treemap, the flowchart, the class diagram and the figure read their own, and the others are STM's own types, which take none.
-	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "journey", "gitGraph", "treemap", "flowchart-v2", "flowchart-elk", "classDiagram", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
+	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph, the treemap, the flowchart, the swimlane diagram, the class diagram, the state diagram, the requirement diagram and the figure read their own, and the others are STM's own types, which take none.
+	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "journey", "gitGraph", "treemap", "flowchart-v2", "flowchart-elk", "swimlane", "classDiagram", "stateDiagram", "requirement", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
 
 	[VerifyTest]
 	public void EveryCoreModuleHasSharedWordsOrIsNamedHere() =>
@@ -96,7 +95,7 @@ public class SharedAnnotationTests
 	[VerifyTest]
 	[Row("flowchart TD\n%% @titel T\nA --> B\n", "2:4: warning: A flowchart has no word '@titel'. Did you mean '@title'? " + FlowchartWords)]
 	[Row("flowchart TD\n%% @owner Ada\nA --> B\n", "2:4: warning: A flowchart has no word '@owner'. " + FlowchartWords)]
-	[Row("flowchart TD\n%% @note Hi\nA --> B\n", "2:4: warning: A flowchart does not keep '@note' above a statement yet, so a write leaves it out.")]
+	[Row("pie\n%% @note Hi\n\"a\" : 1\n", "2:4: warning: A pie chart does not keep '@note' above a statement yet, so a write leaves it out.")]
 	[Row("flowchart TD\nA --> B\n%% @note Hi\n\n%% plain\n", "3:4: warning: '@note' has no statement under it.")]
 	[Row("flowchart TD\nA --> B\n%% @title\n", "3:4: warning: '@title' takes a text, and none is given.")]
 	[Row("%% @look @title T\nflowchart TD\nA --> B\n", "1:4: warning: '@look' takes the name of a look, and none is given.", "%% @title T\n")]
@@ -203,14 +202,13 @@ public class SharedAnnotationTests
 public class SharedAnnotationAllocationTests
 {
 	[VerifyTest]
-	[Row("flowchart TD\n  A --> B\n")]
-	[Row("%% a comment\nflowchart TD\n  %% @2 is no word\n  A --> B\n  %% mail ada@example.org\n  %%\n")]
+	[Row("pie\n  \"a\" : 1\n")]
+	[Row("%% a comment\npie\n  %% @2 is no word\n  \"a\" : 1\n  %% mail ada@example.org\n  %%\n")]
 	public void ASourceWithNoAnnotationAllocatesNothing(string source)
 	{
 		var document = Mermaid.Default.Parse(source);
-		var context = new DiagramParseContext("flowchart-v2", source.IndexOf("flowchart", StringComparison.Ordinal), ResourceLimits.Default, []);
+		var context = new DiagramParseContext("pie", source.IndexOf("pie", StringComparison.Ordinal), ResourceLimits.Default, []);
 
-		Allocations.Measure(() => FlowchartAnnotations.Read(source, context, (FlowchartDocument)document)).Should().Be(0);
 		Allocations.Measure(() => SharedAnnotations.Read(source, context, document)).Should().Be(0);
 
 		context.Diagnostics.Should().BeEmpty();

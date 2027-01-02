@@ -2285,6 +2285,7 @@ public sealed class FlowchartEdge
   public FlowchartEdgeType Type { get; set; }
   public FlowchartLabelType LabelType { get; set; }
   public FlowchartStroke Stroke { get; set; }
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public List<string> Classes { get; init; }
   public List<string>? Styles { get; set; }
   public bool IsUserDefinedId { get; set; }
@@ -2327,6 +2328,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 public sealed class FlowchartNode
   public FlowchartLabelType LabelType { get; set; }
   public FlowchartNode(string id)
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public KeyValuePair<string, string>? Property { get; set; }
   public List<string> Classes { get; init; }
   public List<string> Styles { get; init; }
@@ -2354,6 +2356,7 @@ public enum FlowchartStroke : int
 public sealed class FlowchartSubgraph
   public FlowchartLabelType LabelType { get; set; }
   public FlowchartSubgraph(string id, string title)
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public List<string> Classes { get; init; }
   public List<string> Nodes { get; init; }
   public MermaidValue? Metadata { get; set; }
@@ -2950,6 +2953,7 @@ public enum RequirementRisk : int
   Medium = 1
 public abstract class RequirementStatement
   protected RequirementStatement()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
 public sealed class RequirementStyle : RequirementStatement
   public List<string> Ids { get; }
   public List<string> Styles { get; }
@@ -3220,6 +3224,7 @@ public sealed class StateScale : StateStatement
   public string Width { get; }
 public abstract class StateStatement
   protected StateStatement()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
 public sealed class StateStyle : StateStatement
   public StateStyle(string ids, string styles)
   public string Ids { get; }

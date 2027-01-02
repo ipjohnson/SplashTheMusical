@@ -15,14 +15,12 @@ namespace SplashTheMusical.Diagrams.Class;
 /// </summary>
 public sealed class ClassLayout : DiagramLayout
 {
-	private readonly ClassTitle? _title;
-
 	internal ClassLayout(
 		double width,
 		double? height,
 		SvgViewBox viewBox,
 		FlowchartDrawing root,
-		ClassTitle? title,
+		FlowchartTitle? title,
 		FlowchartStyle style,
 		IReadOnlyList<DagreInput> dagreInputs,
 		IReadOnlyList<StyleClass> classes)
@@ -30,7 +28,7 @@ public sealed class ClassLayout : DiagramLayout
 	{
 		ViewBox = viewBox;
 		Root = root;
-		_title = title;
+		Title = title;
 		Style = style;
 		DagreInputs = dagreInputs;
 		Classes = classes;
@@ -43,10 +41,7 @@ public sealed class ClassLayout : DiagramLayout
 
 	internal FlowchartDrawing Root { get; }
 
-	internal FlowchartTitle? Title => _title?.Title;
-
-	/// <summary>The box of the text of <see cref="Title"/>, or <c>null</c>.</summary>
-	internal ShapeBounds? TitleBox => _title is null ? null : _title.Box;
+	internal FlowchartTitle? Title { get; }
 
 	internal FlowchartStyle Style { get; }
 
@@ -58,14 +53,6 @@ public sealed class ClassLayout : DiagramLayout
 	/// of <c>ClassDB.getData</c>: a relation and its label by <c>start --&gt; end</c>.
 	/// </summary>
 	internal IReadOnlyList<FlowchartBox> Boxes() => FlowchartLayout.BoxesOf(Root);
-}
-
-/// <summary>The title of a class diagram with the box of its text.</summary>
-internal sealed class ClassTitle(FlowchartTitle title, ShapeBounds box)
-{
-	public FlowchartTitle Title { get; } = title;
-
-	public ShapeBounds Box { get; } = box;
 }
 
 /// <summary>
@@ -94,16 +81,19 @@ internal static class ClassLayoutStep
 			bounds = new ShapeBounds(0, 0, 0, 0);
 		}
 
-		ClassTitle? title = null;
+		FlowchartTitle? title = null;
 		if (context.OwnTitle(document.Title) is { Length: > 0 } titleText)
 		{
 			var y = -(state.TitleTopMargin ?? 25);
-			var placed = new FlowchartTitle(titleText, bounds.MinX + (bounds.Width / 2), y, "classDiagramTitleText");
+			var x = bounds.MinX + (bounds.Width / 2);
+
 			// The styles' .classTitleText rule does not match the title's class, so it takes the diagram's font size.
 			var metrics = context.TextMeasurer.Measure(titleText, new Text.FontSpec(measure.Font.Family, measure.Font.Size));
-			var box = new ShapeBounds(placed.X - (metrics.Width / 2), y - Math.Floor(metrics.Ascent + 0.5), placed.X + (metrics.Width / 2), y + Math.Floor(metrics.Descent + 0.5));
-			title = new ClassTitle(placed, box);
-			bounds = bounds.Union(box);
+			title = new FlowchartTitle(titleText, x, y, "classDiagramTitleText")
+			{
+				Box = new ShapeBounds(x - (metrics.Width / 2), y - Math.Floor(metrics.Ascent + 0.5), x + (metrics.Width / 2), y + Math.Floor(metrics.Descent + 0.5)),
+			};
+			bounds = bounds.Union(title.Box);
 		}
 
 		var width = bounds.Width + (ViewPadding * 2);

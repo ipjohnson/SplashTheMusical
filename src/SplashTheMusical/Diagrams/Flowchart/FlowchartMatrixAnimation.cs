@@ -141,6 +141,11 @@ internal static class FlowchartMatrixAnimation
 			if (node.Id == element.Id)
 			{
 				var name = node.Row.Box;
+				foreach (var mark in drawing.Marks)
+				{
+					name = mark.Owner == node.Id ? name.Union(mark.Box) : name;
+				}
+
 				var box = new ShapeBounds(name.MinX - Room, name.MinY, name.MaxX + Room, name.MaxY);
 				return new AttentionPlace(box, box);
 			}
@@ -165,7 +170,7 @@ internal static class FlowchartMatrixAnimation
 		return box;
 	}
 
-	/// <summary>The boxes of the names, the titles, the counts and the captions.</summary>
+	/// <summary>The boxes of the names, the titles, their marks, the counts and the captions.</summary>
 	public static List<ShapeBounds> TextBoxes(FlowchartMatrixDrawing drawing)
 	{
 		ArgumentNullException.ThrowIfNull(drawing);
@@ -181,6 +186,11 @@ internal static class FlowchartMatrixAnimation
 		foreach (var node in drawing.Nodes)
 		{
 			boxes.AddRange([node.Row.Box, node.Column.Box, node.RowCount.Box, node.ColumnCount.Box]);
+		}
+
+		foreach (var mark in drawing.Marks)
+		{
+			boxes.Add(mark.Box);
 		}
 
 		foreach (var caption in drawing.Captions)

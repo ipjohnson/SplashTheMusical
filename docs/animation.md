@@ -1339,8 +1339,9 @@ drawn by the id `ErDB` gives it, such as `entity-CUSTOMER-0`, so its layer and i
 while a step's `from` and `to` keep its name. `AnimationScope.Of` builds each type's targets, and `AnimationOrder.Graph`
 keys the natural order by source id.
 
-The [numbered marks](enhanced-diagrams.md#the-marks-on-the-parts-of-a-picture) that notes put on a class diagram are a
-follower `<part>~marks` of each class, namespace and relation with one. The marks of a class's members are in the follower
+The [numbered marks](enhanced-diagrams.md#the-marks-on-the-parts-of-a-picture) that notes put on a flowchart, a
+swimlane diagram, a class diagram, a state diagram and a requirement diagram are a follower `<part>~marks` of each box, group
+and line with one. The marks of a class's members are in the follower
 of the class. It takes the `opacity` tracks of its part and no `translate` or `scale`, so the number can be read while the
 part moves. A mark keeps off the overlays of the part's role, badge, count, meter, cut and replicas, and a callout's line
 keeps off the mark. The mark of Mermaid's own note is always shown, as the note is.

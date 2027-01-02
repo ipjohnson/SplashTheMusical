@@ -1238,7 +1238,7 @@ other one goes under `left:`.
 **What a figure has no place for is a warning on stderr:** the styles, a link, a tooltip, an image, the config and the
 animation. A subgraph is one too. Its title goes into a note with the names of what it holds, and an edge to or from it
 goes to its first or from its last block. The title, the accessibility text and the annotations of the whole flowchart
-are kept as the frame's words.
+are kept as the frame's words. A `@note` above a statement becomes a note too, with the name of its part as its heading.
 
 **The check's problems come after them**, under the name `<stdout>` with their line in the figure. Every block the
 conversion gives no sentence gets `NoSentence`, which tells the agent what to add. An end gets none, as in every figure.

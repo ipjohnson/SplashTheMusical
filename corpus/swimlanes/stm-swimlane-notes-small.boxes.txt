@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 71044412d1b97b78
+box	edge	take --> sort	-50	22.5	96	0
+box	group	desk	-252	-36	252	117
+box	group	room	0	-36	252	117
+box	node	sort	50	0	152	45
+box	node	take	-202	0	152	45
+canvas	-260	-44	520	133
+font	Liberation Sans	92

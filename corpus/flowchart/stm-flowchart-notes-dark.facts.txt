@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f3e029b8a31e4ac
+accept	yes
+config	flowchart.theme	"dark"
+config	look	"neo"
+config	theme	"dark"
+drawn	yes
+edge	cart	shelf	none	arrow	solid
+edge	desk	cart	none	arrow	dotted	a reader asks
+edge	drop	sorted	none	arrow	solid
+edge	repair	cart	none	arrow	solid
+edge	repair	repair	none	arrow	solid	not yet
+edge	shelf	desk	none	arrow	solid
+edge	sorted	cart	none	arrow	solid	no
+edge	sorted	repair	none	arrow	solid	yes
+group	back	Back room	cart,repair,sorted
+group	hall	Reading hall	desk,shelf
+node	cart	Book cart	cyl
+node	desk	Front desk	rect
+node	drop	Book drop	stadium
+node	repair	Repair desk	rect
+node	shelf	Shelf	rect
+node	sorted	Is it damaged?	diam
+preamble-config	theme	"dark"
+type	flowchart-v2

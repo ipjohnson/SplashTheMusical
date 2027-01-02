@@ -1,0 +1,30 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ea7adbde70e0f2f2
+layout	1
+option	direction	TB
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	desk		group			8
+node	reader		group			8
+node	bring	reader		152	48	15
+node	scan	desk		152	72	15
+node	edge-label-bring-scan-L_bring_scan_0	desk	edge-label,dummy	56.9375	24
+edge	L_bring_scan_0	bring	scan		edge-label-bring-scan-L_bring_scan_0
+edge	L_bring_scan_0-to-label	bring	edge-label-bring-scan-L_bring_scan_0	layout-only
+edge	L_bring_scan_0-from-label	edge-label-bring-scan-L_bring_scan_0	scan	layout-only
+placed	desk	126	36	358.9375	144
+placed	reader	-232.9375	36	358.9375	144
+placed	bring	-232.9375	36	152	48
+placed	scan	126	36	152	72
+placed	edge-label-bring-scan-L_bring_scan_0	-28.46875	36	56.9375	24
+route	L_bring_scan_0	-156.9375,36 50,36
+result
+place	desk	126	36	358.9375	144
+place	reader	-232.9375	36	358.9375	144
+place	bring	-232.9375	36	152	48
+place	scan	126	36	152	72
+place	edge-label-bring-scan-L_bring_scan_0	-105.203125	36	56.9375	24

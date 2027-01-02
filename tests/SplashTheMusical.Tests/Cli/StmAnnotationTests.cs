@@ -2,7 +2,7 @@ using SplashTheMusical.Cli;
 
 namespace SplashTheMusical.Tests.Cli;
 
-/// <summary>What <c>stm format</c> and <c>stm parse</c> do with the annotations of a type whose parser reads none.</summary>
+/// <summary>What <c>stm format</c> and <c>stm parse</c> do with the annotations of a diagram and of its parts.</summary>
 public class StmAnnotationTests
 {
 	[VerifyTest]
@@ -20,8 +20,14 @@ public class StmAnnotationTests
 	}
 
 	[VerifyTest]
+	[Row("flowchart TB\n    A\n    B\n    %% @note N\n    A --> B\n")]
+	[Row("stateDiagram-v2\n  %% @note N\n  A : The first\n")]
+	[Row("requirementDiagram\n  %% @note N\n  element valve {\n    type: part\n  }\n")]
+	public void FormatKeepsANoteAboveItsStatement(string source) => Run(source, "format").Should().Be((0, source, ""));
+
+	[VerifyTest]
 	[Row("%% @titel T", "2:4: warning: A flowchart has no word '@titel'. Did you mean '@title'? Its words are @view, @title, @subtitle, @source, @leftout, @look and @note.")]
-	[Row("%% @note Hi", "2:4: warning: A flowchart does not keep '@note' above a statement yet, so a write leaves it out.")]
+	[Row("%% @note", "2:4: warning: '@note' takes a text, and none is given.")]
 	public void ParseWarnsAndTheFlowchartRenders(string comment, string warning)
 	{
 		var source = $"flowchart TD\n{comment}\nA --> B\n";

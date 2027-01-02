@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 71044412d1b97b78
+accept	yes
+config	layout	"swimlane"
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	take	sort	none	arrow	solid
+group	desk	Front desk	take
+group	room	Back room	sort
+node	sort	Sort the books	rect
+node	take	Take the book	rect
+type	swimlane

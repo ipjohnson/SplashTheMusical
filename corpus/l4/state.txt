@@ -425,3 +425,7 @@ state/parser-statenoteedge-001	fail
 state/parser-statenotenode-001	fail
 state/parser-staterenderer-001	fail
 state/parser-staterenderer-v3-unified-001	pass
+state/stm-state-notes-dark	fail
+state/stm-state-notes-large	fail
+state/stm-state-notes-long	fail
+state/stm-state-notes-small	fail

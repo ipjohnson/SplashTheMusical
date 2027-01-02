@@ -79,4 +79,22 @@ public sealed class StateModule : DiagramModule<StateDocument, StateLayout>
 
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		Flowchart.FlowchartRenderer.PlaceOf(((StateLayout)layout).Root, element, 0, 0);
+
+	internal override IReadOnlyList<PartNote> PartNotes(MermaidDocument document, DiagramRenderContext context)
+	{
+		var diagram = (StateDocument)document;
+		return StateNotes.Any(diagram.Statements) ? StateData.From(diagram, null).PartNotes() : [];
+	}
+
+	internal override MarkPlace? MarkPlace(DiagramLayout layout, DiagramRenderContext context, PartNote note)
+	{
+		ArgumentNullException.ThrowIfNull(note);
+		return Flowchart.FlowchartNotes.PlaceOf(((StateLayout)layout).Root, note);
+	}
+
+	internal override MarkSurroundings MarkSurroundings(DiagramLayout layout, DiagramRenderContext context)
+	{
+		var drawn = (StateLayout)layout;
+		return Flowchart.FlowchartMarks.Surroundings(drawn.Root, drawn.Title);
+	}
 }

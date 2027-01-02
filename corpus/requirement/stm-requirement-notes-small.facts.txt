@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8ff8631e40d1dfb9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+element	valve	part
+label	1
+label	part
+label	satisfies
+label	the beds stay wet
+label	valve
+label	water
+relation	valve	water	satisfies
+requirement	water	requirement	1	the beds stay wet
+type	requirement

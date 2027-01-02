@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0e9d5616d1ca4308
+box	element	heater	12	300	116.078	112
+box	element	logbook	271.664	12	116.078	112
+box	element	valve	531.328	276	144.531	136
+box	relation	growth --> warmth	212.462	412	66.699	104
+box	relation	growth --> water	380.245	412	85.076	104
+box	relation	heater --> warmth	70.039	412	50.814	104
+box	relation	logbook --> growth	329.703	124	0	104
+box	relation	logbook --> logbook	251.664	53.333	20	29.333
+box	relation	valve --> water	534.404	412	69.19	104
+box	relation-label	growth --> warmth	230.677	452	96.969	24
+box	relation-label	growth --> water	331.76	452	96.969	24
+box	relation-label	heater --> warmth	22.039	452	95.172	24
+box	relation-label	logbook --> growth	285.203	164	88.063	24
+box	relation-label	logbook --> logbook	158.711	56	88.953	24
+box	relation-label	valve --> water	555.594	452	95.172	24
+box	requirement	growth	168.078	228	323.25	184
+box	requirement	warmth	19.243	516	294.828	184
+box	requirement	water	386.237	516	227.25	184
+canvas	4	4	679.859	704
+font	Liberation Sans	948
