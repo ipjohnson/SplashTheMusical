@@ -35,10 +35,12 @@ ipjohnson/SplashTheMusical#1132 tracks it.
 - [The comments](#the-comments)
 - [The words of every type](#the-words-of-every-type)
 - [What is read now](#what-is-read-now)
+- [The part in focus](#the-part-in-focus)
 - [Each type's words](#each-types-words)
 - [The words shared with a figure](#the-words-shared-with-a-figure)
 - [The frame](#the-frame)
 - [The tones](#the-tones)
+- [The parts of a chart](#the-parts-of-a-chart)
 - [The default and the way back](#the-default-and-the-way-back)
 - [What a plain source gets](#what-a-plain-source-gets)
 - [What was dropped, renamed and merged](#what-was-dropped-renamed-and-merged)
@@ -124,10 +126,11 @@ The form of a line:
 
 - **It starts with `%%`**, then spaces or none, then `@` and a word. A word is lower-case letters, with a space or the
   end of the line after it.
-- **A word's value follows it after a space.** Three words, `@fail`, `@retry` and `@ok`, have no value.
+- **A word's value follows it after a space.** Four words, `@fail`, `@retry`, `@ok` and `@focus`,
+  have no value.
 - **A short value ends at the next ` @` and a word**, so one line may hold several words. The words with a short
-  value are `@look`, `@view`, `@owner`, `@progress`, `@planned`, `@asof`, `@took`, `@fail`, `@retry`, `@ok`, `@rows`
-  and `@date`.
+  value are `@look`, `@view`, `@owner`, `@progress`, `@planned`, `@asof`, `@took`, `@fail`, `@retry`, `@ok`, `@rows`,
+  `@date` and `@focus`.
 - **A text takes the rest of its line.** Every other word has a text, so `%% @note Ask @ada first` is one note. A text
   stands last on its line, and it is one line however long it is.
 - **A value with a name and a text has a colon between them**, as `@target 500: Under half a second`. The colon is the
@@ -248,6 +251,27 @@ STM's own types, [mockup](mockup.md), [openapi](openapi.md), [asyncapi](asyncapi
 [data documents](data-documents.md), take no annotations.
 
 A [figure](figure.md#the-file) takes `@look` alone, and every other annotation is a comment in one.
+
+## The part in focus
+
+`%% @focus` above a statement says that the title is about the part the statement draws. It has no value. No type takes it
+yet: the sankey, the pie, the timeline and the quadrant chart each take it with their enhanced layout, and until then it
+gets the warning of an unknown word.
+
+```text
+%% @title Repairs take almost half of the workshop's hours
+pie
+    %% @focus
+    "Repairs" : 46
+    "New orders" : 34
+    "Cleaning" : 20
+```
+
+- **It adds nothing to the picture.** The part is there without it. It is drawn stronger and the others lighter, each in
+  its own colour, as [The parts of a chart](#the-parts-of-a-chart) says. The word gives no reason, so the title says why
+  the part matters.
+- **Two parts may have it**, and both are in focus then. With every part in focus, none stands out.
+- **Without it no part is lighter.** STM never picks a part itself.
 
 ## Each type's words
 
@@ -667,6 +691,41 @@ An edge kind has a tone and draws in its colour, with the tone's sign beside the
 and a kind with the tone `other` dash-dotted. Every other edge is solid.
 
 [looks-and-svg-writers.md](looks-and-svg-writers.md#the-tones) says where each colour comes from.
+
+## The parts of a chart
+
+The slices of a pie, the nodes of a sankey and the sections of a timeline are areas that stand side by side. `PartColors` in
+`src/SplashTheMusical/Rendering` gives them their colours. No type draws with it yet.
+
+- **The colours are the ten that mermaid.js gives a sankey's nodes**, in their order and in every look, because the owner
+  chose that scheme. After ten they start again. On a dark background a colour is made lighter until it has a contrast of 3
+  to 1 with it.
+- **An author's colour wins.** `PartColors.Given` finds the theme variables, such as `pie1` to `pie12`, that the source or the
+  host's config sets. The colour a theme gives such a variable is not the author's and is not used.
+- **Two parts that touch differ in lightness too**, by a contrast of 1.25 to 1 or more. A part that would have its
+  neighbour's colour, such as the eleventh slice beside the first, takes another of the ten. Two colours of an author are
+  kept as they are.
+- **An outline and a gap stand between two parts.** The outline is a shade of the part's own colour with a contrast of 3 to
+  1 with the background, and the gap is the background. So the edge shows to a reader who sees no hue, in a pale colour
+  and between two equal ones too.
+- **A text on a part has a contrast of 4.5 to 1 with it.** It has the look's text colour, or the background's where only that
+  reads. A text beside a part has the look's own colour.
+
+Each colour comes in three strengths, which [`@focus`](#the-part-in-focus) asks for:
+
+| Strength | The area | Its outline | A flow that others cross |
+|---|---|---|---|
+| Plain | The colour | 1 wide | At an opacity of 0.4 |
+| In focus | The colour, a fifth stronger against a light background, and at least 1.9 to 1. On a dark one the colour itself, at 3.6 to 1 or more | 2.5 wide, stronger than the area and at 4.5 to 1 or more | In the area's colour, at 0.8 |
+| Beside a part in focus | The colour mixed into the background, to 1.35 to 1 at most, or 2.4 to 1 on a dark one | 1 wide | At 0.15 |
+
+**The series of an XY chart keep their own colours**, which [the tones](#the-tones) give. They are for lines and bars, which a
+marker or a texture tells apart. Each is dark enough for a thin line, so they are all about as light as each other: two
+that follow each other have a contrast of as little as 1.02 to 1, and neighbours of the ten have 1.38 to 1 or more. Two areas
+in them that touch would differ by their hue alone. The ten are no colours for a line in turn, because the palest has a
+contrast of 1.6 to 1 with white.
+
+`PartColorsTests` holds the contrasts, the neighbours and the part in focus in every look.
 
 ## The default and the way back
 

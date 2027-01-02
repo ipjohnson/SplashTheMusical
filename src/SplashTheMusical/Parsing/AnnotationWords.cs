@@ -109,6 +109,13 @@ internal sealed class AnnotationWords
 
 	private static AnnotationWords BuildLookAlone() => new("A figure", [new AnnotationWord("look", AnnotationValue.Some, "the name of a look", 1 << Diagram)]);
 
+	/// <summary>
+	/// <c>@focus</c>, which says that the diagram's title is about the part under it, for the own words of a type that
+	/// draws <see cref="Rendering.PartStrength"/>.
+	/// </summary>
+	/// <param name="places">The places of the statements that draw a part.</param>
+	public static AnnotationWord Focus(int places) => new("focus", AnnotationValue.None, "", places);
+
 	/// <summary>Whether a comment with another word is a plain comment, which gets no warning.</summary>
 	public bool IgnoresOthers { get; }
 
@@ -131,7 +138,7 @@ internal sealed class AnnotationWords
 	/// </summary>
 	public static AnnotationForm FormOf(ReadOnlySpan<char> word) => word switch
 	{
-		"look" or "view" or "owner" or "progress" or "planned" or "asof" or "took" or "fail" or "retry" or "ok" or "rows" or "date" => AnnotationForm.Short,
+		"look" or "view" or "owner" or "progress" or "planned" or "asof" or "took" or "fail" or "retry" or "ok" or "rows" or "date" or "focus" => AnnotationForm.Short,
 		_ => AnnotationForm.Text,
 	};
 
