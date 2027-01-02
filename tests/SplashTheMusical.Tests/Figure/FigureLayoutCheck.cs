@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Figure;
 /// <summary>
 /// What is wrong with a figure's finished layout, for every arrangement: a text over another text, a line through a block
 /// or a text, two lines that run along each other or meet with no gap, and a part off the canvas. Each problem names both
-/// parts.
+/// parts. The rules between the rows of tracks are held to the texts and the blocks alone, because every line crosses them.
 /// </summary>
 internal static class FigureLayoutCheck
 {
@@ -123,6 +123,13 @@ internal static class FigureLayoutCheck
 			}
 		}
 
+		foreach (var rule in places.Tracks?.Rules.SelectMany(rule => rule.Pieces()) ?? [])
+		{
+			var box = new FigureBox(rule[0].X, rule[0].Y, rule[1].X - rule[0].X, 0);
+			OnCanvas("a rule", box);
+			problems.AddRange(texts.Concat(blocks.Select(block => (block.Name, block.Box))).Where(part => Overlap(part.Item2, box)).Select(part => $"{part.Item1} covers a rule"));
+		}
+
 		for (var i = 0; i < lines.Count; i++)
 		{
 			var line = lines[i];
@@ -170,7 +177,7 @@ internal static class FigureLayoutCheck
 	private static List<(string Name, FigureBox Box, bool IsPoint, double Radius)> Blocks(FigurePlaces places)
 	{
 		var blocks = new List<(string, FigureBox, bool, double)>();
-		foreach (var block in places.Row.Concat(places.Path).Concat(places.Left).Concat(places.Right))
+		foreach (var block in places.Row.Concat(places.Path).Concat(places.Left).Concat(places.Right).Concat(places.Tracks?.Stations ?? []))
 		{
 			blocks.Add(($"the block '{block.Card.Block.Display}'", block.Box, false, block.Card.Radius));
 		}
@@ -238,6 +245,18 @@ internal static class FigureLayoutCheck
 		{
 			net++;
 			line.Pieces().ForEach(piece => Add("a line of the row", piece));
+		}
+
+		foreach (var line in places.Tracks?.Lines ?? [])
+		{
+			net++;
+			Add("the line of a track", line.Stroke.Points);
+		}
+
+		foreach (var way in places.Tracks?.Ways ?? [])
+		{
+			net++;
+			Add("the line to what stands beside a stage", way.Points);
 		}
 
 		foreach (var stub in places.Stubs)

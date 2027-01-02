@@ -60,6 +60,38 @@ internal sealed class FigureCards(FigureDocument document, FigureTexts texts, Di
 		return card;
 	}
 
+	/// <summary>The least width of a block in which no word breaks.</summary>
+	public double WordWidth(FigureBlock block)
+	{
+		var sign = tones[FigureTones.OfRole(document, FigureTones.RoleOf(block))].Sign == ToneSign.None ? 0 : SignSize + Gap;
+		var word = texts.WidestWord(FigureTextKind.Name, FigureTexts.Runs(block.Names)) + sign;
+		word = Math.Max(word, texts.WidestWord(FigureTextKind.Sentence, FigureTexts.Runs(block.Sentence)));
+		foreach (var row in block.Rows)
+		{
+			word = Math.Max(word, texts.WidestWord(FigureTextKind.Row, FigureTexts.Runs(row.Heading is null ? null : row.Heading + ":", bold: true)));
+			word = Math.Max(word, texts.WidestWord(FigureTextKind.Row, FigureTexts.Runs(row.Text)));
+		}
+
+		foreach (var note in block.Notes)
+		{
+			word = Math.Max(word, texts.WidestWord(FigureTextKind.Note, FigureTexts.Runs(note)));
+		}
+
+		foreach (var mark in block.Marks)
+		{
+			word = Math.Max(word, texts.WidestWord(FigureTextKind.Mark, [new FigureRun(mark)]) + (2 * PillPadding));
+		}
+
+		return Math.Ceiling(word) + (2 * (block.End ? EndPadding : Padding));
+	}
+
+	/// <summary>Makes a card as high as the others of its row. Its texts stay at its top.</summary>
+	public static void Stretch(FigureCard card, double height)
+	{
+		card.Height = height;
+		card.Radius = card.Block.End ? Math.Min(EndCorner, height / 2) : Corner;
+	}
+
 	/// <summary>
 	/// Places the number, the name, the marks and the sign. The marks stand between the name and the sign, or in lines
 	/// of their own under the name when they have no room there. Returns the width that is used.

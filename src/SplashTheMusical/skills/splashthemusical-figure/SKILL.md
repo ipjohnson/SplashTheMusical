@@ -1,13 +1,14 @@
 ---
 name: splashthemusical-figure
-description: Pick the right picture to explain something, and write it as a SplashTheMusical figure when it is a life cycle, a pipeline or a procedure with one usual way and other things that happen off it. Use it when the user asks for a diagram or a picture that explains how something works, before you choose between a figure and a Mermaid type such as a gantt chart, a sequence, state or ER diagram or a flowchart, and when `stm figure --check` reports a problem.
+description: Pick the right picture to explain something, and write it as a SplashTheMusical figure when it is a life cycle, a pipeline or a procedure with one usual way and other things that happen off it, or when it compares processes stage by stage. Use it when the user asks for a diagram or a picture that explains how something works, before you choose between a figure and a Mermaid type such as a gantt chart, a sequence, state or ER diagram or a flowchart, and when `stm figure --check` reports a problem.
 ---
 
 # Writing a figure
 
-A `figure` is a diagram type of SplashTheMusical (STM). It explains how something works: one way straight through, what
-happens off it at the sides, a sentence in every block, a legend and notes. Its source says what things mean and holds
-no colour, size, position or route.
+A `figure` is a diagram type of SplashTheMusical (STM). It explains how something works, in one of two arrangements: a
+path straight through with what happens off it at the sides, or tracks that stand beside each other on shared stages. It
+has a sentence in its blocks, a legend and notes. Its source says what things mean and holds no colour, size, position
+or route.
 
 ## When to write one, and when a Mermaid type
 
@@ -22,7 +23,7 @@ Pick before you write. Find the question your reader asks:
 | What does a database hold, and how do its tables relate? | The tables of a shop | `erDiagram` |
 | When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` |
 | How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `gantt` |
-| How do several processes differ, stage by stage? | Three ways a parcel is delivered | `flowchart` |
+| How do several processes differ, stage by stage? | Three ways a parcel is delivered | `figure` |
 | Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `flowchart` |
 | What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `flowchart` |
 | What sits inside what, in one tree? | A folder. A topic with its parts | `treeView-beta` or `mindmap` |
@@ -82,7 +83,55 @@ have no sentence. Write those sentences, give each mark its words, and check tha
 Put the figure in a `figure` fence, or in a `mermaid` fence where the host draws STM's types there. The first line
 inside the fence is `figure` and the title.
 
-## An example
+## Processes side by side
+
+When the reader asks how several processes differ, the figure has `stages:` and a `track` for each process, and no
+`path:`. A reader goes along a row to see which processes have a stage and which pass it by.
+
+| The reader asks | Where the answer goes |
+|---|---|
+| Which stages are there, in which order? | A line for each under `stages:`. Stages of one phase stand under its name |
+| What is this process? | The sentence of its `track` |
+| Does this process have the stage? | A line with the stage's name under the track, or no line. Do not write "none" or "skipped" |
+| What does this process call it, or do there? | `tested as tried by a few`, and the sentence after the colon |
+| Where does it go back to, and how often? | An edge under the track, `fail tested -> built: a test fails, 3 times at most` |
+| Where does something wait beside the stage, or end there? | `beside tested as waiting for a tester [wait]: No one is free.` |
+| How do they compare in time, cost or risk? | `table:`, with a cell for each track in the order of the tracks |
+
+```figure
+figure Two ways to change a recipe
+subtitle: A bakery with one test oven.
+
+role baker = active: a baker works
+role guest = ask: guests decide
+
+stages:
+  Try
+    written down
+    baked once: One loaf in the test oven
+    tasted
+  Sell
+    on the shelf
+
+track A new bread: Nobody has eaten it yet.
+  written down [baker]
+  baked once [baker]: It takes a morning.
+  beside baked once as waiting for the oven [wait]: Another loaf is in it.
+  tasted [guest]: Ten guests say what they think.
+  on the shelf [end]
+  fail tasted -> written down: fewer than 7 like it
+track A small change: The same bread with less salt.
+  written down [baker]
+  on the shelf as on the shelf for a week [guest]: Guests who notice tell the staff.
+
+table:
+  It takes: 2 weeks | 1 day
+  It can go wrong: in the test oven | in front of guests
+```
+
+Two to six tracks fit. With more, leave out the ones that differ least, and name them in `leftout:`.
+
+## An example of a path
 
 ```figure
 figure Life of a table reservation
@@ -135,7 +184,8 @@ The command prints each problem with its line, its column and what to write, and
 with 1 on an error. Fix the warnings too. Each one is something a reader misses:
 
 - `NoSentence` asks for the sentence that says what happens in a block.
-- `Unreached` names a side block that no edge reaches, or a point that no edge leaves.
+- `Unreached` names a side block that no edge reaches, a point that no edge leaves, or a stage that no track has.
+- `OneTrack` says that there is nothing to compare. One process is a `path:`.
 - `UnusedWords` names a line of the legend that the figure does not use. Leave the line out. Do not add a block or a
   point to use it.
 
@@ -153,4 +203,8 @@ found no place and is left out. Make the text shorter, or take out an edge that 
 - **A block named after a kind**, such as `pay machine` beside `kind pay`. Name it `machine`.
 - **A hop after the last block.** A hop stands between two blocks. Write when it ends in the last block's sentence.
 - **An edge for a hop.** The path joins its own blocks.
+- **A `path:` and `stages:` in one figure.** A figure has one of them. Write two figures.
+- **A stage that only says a process does not have it.** Leave the line out of the track, and its line passes the stage
+  thin.
+- **An edge to a track's next stage.** The track joins its own stages.
 - **A subject with no usual way, bent into a path.** Go back to the table, and write the Mermaid type.

@@ -74,7 +74,7 @@ public class FigureReaderTests
 		string.Join('|', document.Notes.Select(n => n.Heading ?? "-")).Should().Be("Why the goods are held so early|The two checks|-");
 	}
 
-	/// <summary>The figures of the design: the built arrangement has no problem, and every other says that it is not built.</summary>
+	/// <summary>The figures of the design: a built arrangement has no problem, and every other says that it is not built.</summary>
 	[VerifyTest]
 	public void EachFigureOfTheDesignParsesOrIsNotBuilt()
 	{
@@ -83,7 +83,7 @@ public class FigureReaderTests
 		foreach (var source in fences)
 		{
 			var (document, problems) = Parse(source);
-			if (source.Contains("\npath:", StringComparison.Ordinal))
+			if (source.Contains("\npath:", StringComparison.Ordinal) || source.Contains("\nstages:", StringComparison.Ordinal))
 			{
 				built++;
 				problems.Should().BeEmpty($"{string.Join('\n', problems)}");
@@ -97,9 +97,10 @@ public class FigureReaderTests
 			}
 		}
 
-		built.Should().Be(2);
+		built.Should().Be(3);
 		fences.Should().HaveCount(7);
 		fences[0].Should().Be(FigureCorpusTests.Source("pull-request"), "corpus/figure/pull-request.figure is the example of docs/figure.md");
+		fences.Should().Contain(FigureCorpusTests.Source("parcel-ways"));
 	}
 
 	[VerifyTest]

@@ -5,7 +5,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// The legend of a figure: the roles, the point, the marks and the kinds that it uses, each in the order of the source's
-/// definitions and then of the ones STM knows.
+/// definitions and then of the ones STM knows. Last is the line of a track past a stage that it does not have.
 /// </summary>
 /// <remarks>
 /// A role is used when a block has its tone from it, so <c>end</c> beside another role is not. A plain block without a
@@ -15,7 +15,12 @@ internal static class FigureLegend
 {
 	private const string PointSays = "a rule with more than one answer";
 
-	public static List<LegendEntry> Of(FigureDocument document, DiagramTones tones, TonePaint plain)
+	private const string PassingSays = "Thin line: the track does not have this stage";
+
+	private const double PassingWidth = 28;
+
+	/// <param name="passing">The colour of the line of a track that passes a stage by, or <c>null</c> when none does.</param>
+	public static List<LegendEntry> Of(FigureDocument document, DiagramTones tones, TonePaint plain, string? passing = null)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(tones);
@@ -24,7 +29,7 @@ internal static class FigureLegend
 		// The value of a role says whether all its blocks are ends, which are pills.
 		var roles = new Dictionary<string, bool>(StringComparer.Ordinal);
 		var marks = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks })
+		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, StationsOf(document) })
 		{
 			foreach (var block in blocks ?? [])
 			{
@@ -53,23 +58,56 @@ internal static class FigureLegend
 		}
 
 		var kinds = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var edges in new[] { document.Left?.Edges, document.Right?.Edges })
+		void AddKind(FigureEdge edge)
 		{
-			foreach (var edge in edges ?? [])
+			if (edge.Kind is { } kind and not FigureSyntax.Flow)
 			{
-				if (edge.Kind is { } kind and not FigureSyntax.Flow)
-				{
-					kinds.Add(kind);
-				}
+				_ = kinds.Add(kind);
 			}
 		}
+
+		document.Left?.Edges.ForEach(AddKind);
+		document.Right?.Edges.ForEach(AddKind);
+		document.Tracks.ForEach(track => track.Edges.ForEach(AddKind));
 
 		foreach (var (name, words) in Used(document.Kinds, FigureSyntax.KnownKindTable, kinds.Contains))
 		{
 			entries.Add(LegendEntry.Edge(Text(name, words), tones, FigureTones.OfKind(document, name)));
 		}
 
+		if (passing is not null)
+		{
+			entries.Add(LegendEntry.Drawing(PassingSays, PassingWidth, (svg, left, middle) =>
+			{
+				svg.StartElement(SvgName.Path);
+				svg.WriteAttribute(SvgName.D, $"M{FrameLayout.Round(left)},{FrameLayout.Round(middle)}L{FrameLayout.Round(left + PassingWidth)},{FrameLayout.Round(middle)}");
+				svg.WriteAttribute(SvgName.Fill, "none");
+				svg.WriteAttribute(SvgName.Stroke, passing);
+				svg.WriteAttribute("stroke-width", FigureRenderer.PassingLine);
+				svg.EndElement();
+			}));
+		}
+
 		return entries;
+	}
+
+	/// <summary>The blocks of every track, with the ones beside them.</summary>
+	private static List<FigureBlock> StationsOf(FigureDocument document)
+	{
+		var blocks = new List<FigureBlock>();
+		foreach (var track in document.Tracks)
+		{
+			foreach (var station in track.Stations)
+			{
+				blocks.Add(station.Block);
+				if (station.Beside is { } beside)
+				{
+					blocks.Add(beside);
+				}
+			}
+		}
+
+		return blocks;
 	}
 
 	/// <summary>The used names with their words, which are STM's own for a known one that the source gives none.</summary>

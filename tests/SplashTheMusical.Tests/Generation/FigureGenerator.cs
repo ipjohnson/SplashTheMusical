@@ -5,7 +5,7 @@ using SplashTheMusical.Looks;
 namespace SplashTheMusical.Tests.Generation;
 
 /// <summary>
-/// Random figures with a main path: names that need quotes and names that do not, blocks with two names, roles and marks
+/// Random figures with a main path, and random ones with tracks on shared stages: names that need quotes and names that do not, blocks with two names, roles and marks
 /// of the source and the ones STM knows, hops with an event, a point, both or neither, and each form of an edge.
 /// </summary>
 internal static class FigureGenerator
@@ -13,7 +13,7 @@ internal static class FigureGenerator
 	private static readonly string[] Names =
 	[
 		"draft", "handed over", "changes-requested", "日本語", "x1", "any", "any time", "at the depot", "break", "join", "join table", "note", "flow",
-		"fail safe", "refund due", "a, b", "x (y)", "[z]", "a -> b", "c->d", "e <-> f", "g: h", "i:", "j + k", "+ l", "m +", "n=o", "> p", "%% q", "path", "8:30",
+		"fail safe", "refund due", "a, b", "x (y)", "[z]", "a -> b", "c->d", "e <-> f", "g: h", "i:", "j + k", "+ l", "m +", "n=o", "> p", "%% q", "path", "8:30", "beside x", "sent as post",
 	];
 
 	private static readonly string[] TagNames = ["work", "decision", "stopped", "stock level", "a, b", "c = d", "any", "flow", "role"];
@@ -66,6 +66,90 @@ internal static class FigureGenerator
 		from notes in Row.Array[0, 3]
 		from across in Gen.Bool
 		select Build([.. names.Order(StringComparer.Ordinal)], cuts, tags, blocks, events, points, edges, frame, lists, notes, across);
+
+	// A cell is refused when it holds a bar between spaces, and a backtick may start code that holds one.
+	private static readonly Gen<string> Cell = GenText.Line.Select(text => GenText.Without(text, "|`"));
+
+	/// <summary>Figures of two to six tracks. Each has some of the stages, which stand in groups or in none.</summary>
+	public static Gen<FigureDocument> Tracks { get; } =
+		from names in Gen.OneOf(Names).HashSet[8, 20]
+		from tags in Tags
+		from counts in Gen.Int[2, 6].Select(Gen.Int[0, 4], Gen.Int[0, 3])
+		from blocks in Block.Array[counts.Item1 * 8]
+		from picks in Gen.Int[0, 9].Array[counts.Item1 * 8]
+		from edges in Edge.Array[0, 8]
+		from texts in Text.Array[24]
+		from cells in Cell.Array[counts.Item1 * 3]
+		from headings in Heading.Array[3]
+		select BuildTracks([.. names.Order(StringComparer.Ordinal)], tags, counts, blocks, picks, edges, texts, cells, headings);
+
+	private static FigureDocument BuildTracks(
+		string[] names,
+		(int Roles, FigureDefinition[] Tags) tags,
+		(int Tracks, int Cut, int Rows) counts,
+		(bool End, bool Wait, int Role, int[] Marks, string? Sentence, FigureText[] Rows, string[] Notes, bool Code)[] blocks,
+		int[] picks,
+		(int Form, int Kind, int[] Ends, bool Both, string?[] Texts)[] edges,
+		string?[] texts,
+		string[] cells,
+		string[] headings)
+	{
+		// The first five names are stages, the next two groups, and the others the tracks' own names.
+		var stages = names[..5].Select((name, i) => new FigureStage(new FigureName(name, picks[i] == 0), texts[i])).ToList();
+		var document = new FigureDocument
+		{
+			FigureTitle = texts[5],
+			Roles = [.. tags.Tags[..tags.Roles]],
+			Kinds = [new FigureDefinition("refund", DiagramTone.Other, texts[6])],
+			Marks = [.. tags.Tags[tags.Roles..]],
+			Stages = new FigureStages { Heading = texts[7] },
+			Table = counts.Rows == 0 ? null : new FigureTable
+			{
+				Heading = texts[8],
+				Rows = [.. Enumerable.Range(0, counts.Rows).Select(row => new FigureTableRow(headings[row], [.. cells[(row * counts.Tracks)..((row + 1) * counts.Tracks)]]))],
+			},
+		};
+		if (counts.Cut == 0)
+		{
+			document.Stages.Stages.AddRange(stages);
+		}
+		else
+		{
+			document.Stages.Stages.Add(new FigureStage(new FigureName(names[5]), texts[9]) { Stages = stages[..counts.Cut] });
+			document.Stages.Stages.AddRange(picks[5] < 5 ? stages[counts.Cut..] : [new FigureStage(new FigureName(names[6]), texts[10]) { Stages = stages[counts.Cut..] }]);
+		}
+
+		for (var i = 0; i < counts.Tracks; i++)
+		{
+			var track = new FigureTrack(new FigureName("way " + i), texts[11 + i]);
+			document.Tracks.Add(track);
+			for (var j = 0; j < stages.Count; j++)
+			{
+				var (at, pick) = ((i * 8) + j, picks[(i * 8) + j]);
+				if (pick < 3 && (j < stages.Count - 1 || track.Stations.Count > 0))
+				{
+					continue;
+				}
+
+				var block = Make("x", blocks[at], tags);
+				block.Names[0] = pick == 9 ? new FigureName("own " + j, blocks[at].Code) : stages[j].Name;
+				track.Stations.Add(new FigureStation(stages[j].Name.Text, block) { Beside = pick == 8 ? Make(names[7] + " b", blocks[(at + 1) % blocks.Length], tags) : null });
+			}
+		}
+
+		foreach (var (edge, i) in edges.Select((edge, i) => (edge, i)))
+		{
+			var track = document.Tracks[i % document.Tracks.Count];
+			var (from, to) = (edge.Ends[0] % track.Stations.Count, edge.Ends[1] % track.Stations.Count);
+			FigureStop Stop(int station, bool own) => new([new FigureEnd(FigureEndKind.Block, [own ? track.Stations[station].Block.Names[0].Text : track.Stations[station].Stage])]);
+			if (to != from + 1)
+			{
+				track.Edges.Add(new FigureChain { Kind = edge.Kind switch { 0 => "fail", 1 => "refund", 2 => "flow", _ => null }, Text = edge.Texts[0], Stops = [Stop(from, edge.Both), Stop(to, edge.Both)] });
+			}
+		}
+
+		return document;
+	}
 
 	private static FigureDocument Build(
 		string[] names,

@@ -11,10 +11,15 @@ case is a `.figure` file, and its subject is made up.
 | `library-loan` | The edges that need a way of their own: from a block of the row, from one side to the other, from a block to itself, between neighbours of a side and back, and from `any` into the path |
 | `repair-desk` | A path to the right, with long texts on its hops and its edges |
 | `letter-round` | Code and bold words in each kind of text: the subtitle, the legend, sentences, notes, hops, edges, the source and what is left out |
+| `parcel-ways` | The track example of docs/figure.md: 3 tracks with groups of stages, a track that passes three stages, a line back and a table |
+| `release-ways` | 3 ways to release a program: what waits and what ends beside a stage, 2 lines back in one track, and a stage with rows |
+| `two-reviews` | 2 tracks, one of which passes two stages, with a wait beside a stage and 2 lines back |
+| `six-breads` | 6 tracks, where the blocks are narrow, and one track goes on past the last stage it has |
 
 `FigureCorpusTests` in `tests/SplashTheMusical.Tests/Figure` reads every `.figure` file here. Each one parses without an
 error or a warning, and is written back as the same figure by the writer and by `stm format`, which prints its own text
 again the second time. A new file needs no change to a test. `FigureReaderTests` there holds the text of `pull-request`
-to the example in docs/figure.md. `FigureRoutesTests` and `FigureRenderTests` lay each one out with its path down and to
-the right, without the frame and with it, and hold the layout to `FigureLayoutCheck`. `FigureRenderTests` draws each one
+and of `parcel-ways` to the examples in docs/figure.md. `FigureRoutesTests` and `FigureRenderTests` lay each path out down
+and to the right, without the frame and with it, and hold the layout to `FigureLayoutCheck`. `FigureTracksTests` does so
+for the cases with tracks. `FigureRenderTests` draws each one
 in every look and both SVG outputs, and `FigureSvgs` writes the attribute output that the flutter probe draws.
