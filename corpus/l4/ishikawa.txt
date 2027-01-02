@@ -31,5 +31,9 @@ ishikawa/stm-ishikawa-keyword-only	pass
 ishikawa/stm-ishikawa-keyword-prefix	pass
 ishikawa/stm-ishikawa-keyword-words	pass
 ishikawa/stm-ishikawa-levels	pass
+ishikawa/stm-ishikawa-notes-bakery	pass
+ishikawa/stm-ishikawa-notes-dark	pass
+ishikawa/stm-ishikawa-notes-long	pass
+ishikawa/stm-ishikawa-notes-small	pass
 ishikawa/stm-ishikawa-tabs	pass
 ishikawa/stm-ishikawa-text	pass

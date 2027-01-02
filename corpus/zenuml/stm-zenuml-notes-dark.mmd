@@ -1,0 +1,40 @@
+---
+config:
+  theme: dark
+---
+%% @title The order of a loaf, in the dark
+%% @source The shop's handbook
+zenuml
+  title The order of a loaf
+  %% @note Pays when the loaf is ready.
+  @Actor Customer
+  %% @note The front room
+  group Shop {
+    %% @note Open from six.
+    Till
+    Oven
+  }
+  %% @note Written by hand until last May.
+  @Database Orders
+  %% @note Most orders come before eight.
+  // rings the bell
+  Customer->Till.order(loaf) {
+        %% @note Kept for seven years.
+    row = Orders.add(loaf)
+%% @note Skipped when one is left: The till asks first.
+    if(none left) {
+      %% @note Forty minutes.
+      %% @note Longer on Monday.
+      loaf = Oven.bake()
+    } else {
+      %% @note The shelf is behind the till.
+      count()
+    }
+    %% @note Still warm.
+    return loaf
+  }
+  %% @note The shop closes here.
+  == closed ==
+  %% @note A new one each evening.
+  new Report()
+  Till->Orders: totals

@@ -20,6 +20,9 @@ internal ref struct AnnotationReader
 	/// <summary>The place of an annotation above a statement of a type whose model has no place for it.</summary>
 	private const int Unkept = -2;
 
+	/// <summary>The place of a comment line that is no annotation, whatever it says.</summary>
+	private const int Unread = -3;
+
 	private readonly ReadOnlySpan<char> _text;
 	private readonly DiagramParseContext _context;
 	private readonly AnnotationWords _words;
@@ -51,6 +54,9 @@ internal ref struct AnnotationReader
 	}
 
 	public void Dispose() => _scratch.Dispose();
+
+	/// <summary>Whether the source has an annotation. Every list is empty when it has none.</summary>
+	public readonly bool Active => _active;
 
 	/// <summary>Reads the annotations between the front matter and the keyword line. It comes before every <see cref="Above"/>.</summary>
 	public void ReadPreamble()
@@ -87,26 +93,44 @@ internal ref struct AnnotationReader
 			return [];
 		}
 
-		while (true)
-		{
-			var end = _text[_textLineStart..].IndexOf('\n');
-			_statementLineEnd = end < 0 ? _text.Length : _textLineStart + end + 1;
-			if (offset < _statementLineEnd || end < 0)
-			{
-				break;
-			}
-
-			if (!IsBlank(_text[_textLineStart..(_statementLineEnd - 1)]))
-			{
-				_textLines++;
-			}
-
-			_textLineStart = _statementLineEnd;
-		}
-
+		FindLine(offset);
 		_above = null;
 		ReadLines(_cursor.Source.Length, _textLines, place);
 		return _above is { } above ? above : [];
+	}
+
+	/// <summary>
+	/// <paramref name="above"/>, the annotations above the statement that was read last, and after them the ones on lines
+	/// inside it, for a statement that goes on for more than one line. Without this the next statement would get those.
+	/// </summary>
+	/// <param name="last">The offset in the text of a character on the statement's last line.</param>
+	public IReadOnlyList<MermaidAnnotation> Through(IReadOnlyList<MermaidAnnotation> above, int last, int place) => Join(above, Above(last, place));
+
+	/// <summary>
+	/// Passes the lines up to the one at <paramref name="offset"/> of the text and reads no comment of them, for a part of
+	/// a statement whose lines are data even where they start with <c>%%</c>.
+	/// </summary>
+	public void Pass(int offset)
+	{
+		if (_active && offset >= _statementLineEnd)
+		{
+			FindLine(offset);
+			ReadLines(_cursor.Source.Length, _textLines, Unread);
+		}
+	}
+
+	/// <summary>Both lists in one.</summary>
+	public static IReadOnlyList<MermaidAnnotation> Join(IReadOnlyList<MermaidAnnotation> first, IReadOnlyList<MermaidAnnotation> then)
+	{
+		if (first.Count == 0 || then.Count == 0)
+		{
+			return first.Count == 0 ? then : first;
+		}
+
+		var all = new List<MermaidAnnotation>(first.Count + then.Count);
+		all.AddRange(first);
+		all.AddRange(then);
+		return all;
 	}
 
 	/// <summary>
@@ -173,6 +197,32 @@ internal ref struct AnnotationReader
 		return false;
 	}
 
+	/// <summary>
+	/// Counts the lines of the text before the one at <paramref name="offset"/>, as <see cref="ReadLines"/> counts those of
+	/// the source. A text that keeps its comments, as an event model's does, has lines that do not count.
+	/// </summary>
+	private void FindLine(int offset)
+	{
+		while (true)
+		{
+			var end = _text[_textLineStart..].IndexOf('\n');
+			_statementLineEnd = end < 0 ? _text.Length : _textLineStart + end + 1;
+			if (offset < _statementLineEnd || end < 0)
+			{
+				return;
+			}
+
+			var line = _text[_textLineStart..(_statementLineEnd - 1)];
+			var start = SkipSpace(line, 0);
+			if (start < line.Length && !IsCommentAt(line, start))
+			{
+				_textLines++;
+			}
+
+			_textLineStart = _statementLineEnd;
+		}
+	}
+
 	/// <summary>Reads the comments up to <paramref name="end"/> or to the counted line number <paramref name="line"/>, which stays unread.</summary>
 	private void ReadLines(int end, int line, int place)
 	{
@@ -195,7 +245,7 @@ internal ref struct AnnotationReader
 			}
 
 			var lineEnd = _cursor.Position + length;
-			if (isComment && SkipSpace(kept, start + 2) is var at && AnnotationWords.IsWordAt(kept, at))
+			if (isComment && place != Unread && SkipSpace(kept, start + 2) is var at && AnnotationWords.IsWordAt(kept, at))
 			{
 				ReadAnnotations(written, kept, at, place);
 			}
@@ -431,8 +481,6 @@ internal ref struct AnnotationReader
 
 		return at;
 	}
-
-	private static bool IsBlank(ReadOnlySpan<char> line) => SkipSpace(line, 0) == line.Length;
 
 	private static int SkipSpace(ReadOnlySpan<char> line, int at)
 	{

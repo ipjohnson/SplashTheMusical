@@ -88,7 +88,7 @@ internal sealed class ZenUmlData
 {
 	public const string DefaultStarter = "_STARTER_";
 
-	private const string MissingParticipant = "Missing `Participant`";
+	internal const string MissingParticipant = "Missing `Participant`";
 	private const string MissingConstructor = "Missing Constructor";
 
 	private readonly Dictionary<string, ZenUmlDataParticipant> _byName = new(StringComparer.Ordinal);

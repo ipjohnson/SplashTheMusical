@@ -24,6 +24,9 @@ public sealed class EventModelingLayout : DiagramLayout
 	/// <summary>The relations in the order <c>getState</c> adds them.</summary>
 	internal IReadOnlyList<EventModelingRelationDrawing> Relations { get; init; } = [];
 
+	/// <summary>The family of every text.</summary>
+	internal string FontFamily { get; init; } = "";
+
 	/// <summary>The id of the arrowhead's <c>marker</c>, <c>em-arrowhead-</c> and the SVG's id.</summary>
 	internal string MarkerId { get; init; } = "";
 

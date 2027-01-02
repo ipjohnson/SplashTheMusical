@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d195ffcc8e2bea63
+box	edge	Loaf / Flour	195.231	44.658	91.379	0
+box	edge	Loaf / Water	71.039	44.658	94.192	0
+box	node	Loaf	150.573	15	59.316	59.316
+box	node	Loaf / Flour	263.383	27.658	76.453	34
+box	node	Loaf / Water	15	27.658	82.078	34
+canvas	5	5	344.836	79.316
+font	Liberation Sans	28

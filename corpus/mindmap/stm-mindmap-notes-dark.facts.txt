@@ -1,0 +1,38 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1660865721371b25
+accept	yes
+config	theme	"dark"
+drawn	yes
+label	Cold
+label	Fed daily
+label	Flour
+label	Kept cold
+label	Loaf
+label	Oven
+label	Rye
+label	Salt
+label	Spelt
+label	Steam
+label	Stone
+label	The starter
+label	Warm
+label	Water
+label	Wheat
+node	Loaf	circle
+node	Loaf / Flour	default
+node	Loaf / Flour / Rye	default
+node	Loaf / Flour / Spelt	rounded
+node	Loaf / Flour / Wheat	rect
+node	Loaf / Oven	circle
+node	Loaf / Oven / Steam	default
+node	Loaf / Oven / Stone	default
+node	Loaf / Salt	default
+node	Loaf / The starter	cloud
+node	Loaf / The starter / Fed daily	hex
+node	Loaf / The starter / Kept cold	default
+node	Loaf / Water	default
+node	Loaf / Water / Cold	default
+node	Loaf / Water / Warm	bang
+preamble-config	theme	"dark"
+type	mindmap

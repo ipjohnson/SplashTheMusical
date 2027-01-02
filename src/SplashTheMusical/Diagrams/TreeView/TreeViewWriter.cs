@@ -11,7 +11,8 @@ namespace SplashTheMusical.Diagrams.TreeView;
 /// with <c>/</c> after a directory's, then <c>:::class</c>, <c>icon(…)</c> and <c>## description</c>. A name is written
 /// bare where <c>BARE_NAME</c> reads it back as itself before the row's annotations, and otherwise in double quotes, or in single quotes when it has a
 /// double quote. When a name holds a box-drawing character, which would make <c>boxDrawingPreprocessor.ts</c> read the
-/// rows as box-drawn, the rows below the top are written after <c>├── </c>, with each name quoted.
+/// rows as box-drawn, the rows below the top are written after <c>├── </c>, with each name quoted. The annotations of a
+/// row stand above it, with its indentation.
 /// </summary>
 /// <remarks>
 /// A value that no text reads back as itself is refused: a file whose name ends with <c>/</c>, a name with both quotes
@@ -51,15 +52,10 @@ internal static class TreeViewWriter
 
 		PreambleWriter.WriteAccessibility(header, document, "");
 		var written = Indented(header, document, preferQuotes: false);
-		if (!ReadsAsIndented(written, null))
+		var boxed = !ReadsAsIndented(written, null);
+		if (boxed)
 		{
-			var boxed = new StringBuilder().Append(header);
-			foreach (var node in document.Nodes)
-			{
-				WriteBoxed(boxed, node, 0);
-			}
-
-			var box = boxed.ToString();
+			var box = Boxed(header, document);
 			if (!ReadsAsIndented(box, Indented(header, document, preferQuotes: true)))
 			{
 				throw new ArgumentException($"The text {written} cannot be written so that the box-drawing step reads it back as itself.", nameof(document));
@@ -73,8 +69,16 @@ internal static class TreeViewWriter
 			throw new ArgumentException($"The text {written} cannot be written so that it reads back as itself.", nameof(document));
 		}
 
+		if (Annotated(document.Nodes))
+		{
+			// mermaid.js takes the lines of the annotations out first, so the text without them is the one to check.
+			written = boxed ? Boxed(header, document, annotations: true) : Indented(header, document, preferQuotes: false, annotations: true);
+		}
+
 		output.Append(written);
 	}
+
+	private static bool Annotated(List<TreeViewNode> nodes) => nodes.Exists(static node => node.Annotations.Count > 0 || Annotated(node.Children));
 
 	/// <summary>
 	/// Whether <paramref name="token"/>, a name with the <c>/</c> of a directory, is one <c>BARE_NAME</c> that reads back
@@ -91,20 +95,36 @@ internal static class TreeViewWriter
 		&& CommonTerminals.AccTitle(token) == 0
 		&& CommonTerminals.AccDescr(token) == 0;
 
-	private static string Indented(StringBuilder header, TreeViewDocument document, bool preferQuotes)
+	private static string Boxed(StringBuilder header, TreeViewDocument document, bool annotations = false)
 	{
 		var output = new StringBuilder().Append(header);
 		foreach (var node in document.Nodes)
 		{
-			WriteIndented(output, node, 0, preferQuotes);
+			WriteBoxed(output, node, 0, annotations);
 		}
 
 		return output.ToString();
 	}
 
-	private static void WriteIndented(StringBuilder output, TreeViewNode node, int depth, bool preferQuotes)
+	private static string Indented(StringBuilder header, TreeViewDocument document, bool preferQuotes, bool annotations = false)
+	{
+		var output = new StringBuilder().Append(header);
+		foreach (var node in document.Nodes)
+		{
+			WriteIndented(output, node, 0, preferQuotes, annotations);
+		}
+
+		return output.ToString();
+	}
+
+	private static void WriteIndented(StringBuilder output, TreeViewNode node, int depth, bool preferQuotes, bool annotations)
 	{
 		ArgumentNullException.ThrowIfNull(node);
+		if (annotations)
+		{
+			WriteAnnotations(output, node, depth);
+		}
+
 		for (var level = 0; level < depth; level++)
 		{
 			output.Append(Indent);
@@ -113,12 +133,20 @@ internal static class TreeViewWriter
 		WriteRow(output, node, preferQuotes);
 		foreach (var child in node.Children)
 		{
-			WriteIndented(output, child, depth + 1, preferQuotes);
+			WriteIndented(output, child, depth + 1, preferQuotes, annotations);
 		}
 	}
 
-	private static void WriteBoxed(StringBuilder output, TreeViewNode node, int depth)
+	private static void WriteAnnotations(StringBuilder output, TreeViewNode node, int depth) =>
+		AnnotationWriter.WriteAbove(output, node.Annotations, TreeViewParser.Words, new string(' ', depth * Indent.Length));
+
+	private static void WriteBoxed(StringBuilder output, TreeViewNode node, int depth, bool annotations)
 	{
+		if (annotations)
+		{
+			WriteAnnotations(output, node, Math.Max(depth - 1, 0));
+		}
+
 		if (depth > 0)
 		{
 			for (var level = 1; level < depth; level++)
@@ -132,7 +160,7 @@ internal static class TreeViewWriter
 		WriteRow(output, node, preferQuotes: true);
 		foreach (var child in node.Children)
 		{
-			WriteBoxed(output, child, depth + 1);
+			WriteBoxed(output, child, depth + 1, annotations);
 		}
 	}
 

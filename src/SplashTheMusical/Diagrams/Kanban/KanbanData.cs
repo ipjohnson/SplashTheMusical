@@ -42,7 +42,7 @@ internal sealed class KanbanData
 
 			var metadata = node.Metadata;
 			var section = added.Count == 0 || node.Indent == added[0].Level ? null : sections[^1];
-			var data = new KanbanDataNode(id, node.Indent, FlowchartLabels.Sanitized(AddedLabel(node)))
+			var data = new KanbanDataNode(id, node.Indent, FlowchartLabels.Sanitized(AddedLabel(node)), added.Count)
 			{
 				IsGroup = section is null,
 				ParentId = section?.Id,
@@ -82,13 +82,16 @@ internal sealed class KanbanData
 }
 
 /// <summary>A column or a card of <c>getData</c>. <see cref="Label"/> is sanitized again there, as the db sanitizes it twice.</summary>
-internal sealed class KanbanDataNode(string id, int level, string label)
+internal sealed class KanbanDataNode(string id, int level, string label, int index)
 {
 	public string Id { get; } = id;
 
 	public int Level { get; } = level;
 
 	public string Label { get; } = label;
+
+	/// <summary>The index of the node in <see cref="KanbanDocument.Nodes"/>, which tells two nodes of one id apart.</summary>
+	public int Index { get; } = index;
 
 	/// <summary>Whether the node is a column.</summary>
 	public bool IsGroup { get; init; }

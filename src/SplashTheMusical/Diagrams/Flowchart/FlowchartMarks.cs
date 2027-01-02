@@ -13,8 +13,31 @@ internal static class FlowchartMarks
 	// How far an arrowhead or another sign at the end of an edge reaches.
 	private const double SignReach = 12;
 
+	// How far apart the points along an outline are, the most of them, and those of a circle.
+	private const double OutlineStep = 4;
+	private const int MostOutlinePoints = 400;
+	private const int CirclePoints = 72;
+
 	/// <summary>The place of a mark at the node, or <c>null</c> when the drawing has none with the id.</summary>
 	public static MarkPlace? OfNode(FlowchartDrawing drawing, string id) => Node(drawing, id, 0, 0) is var (_, box) ? MarkPlace.Around(box) : null;
+
+	/// <summary>
+	/// The place of a mark at the node, which stands on the node's outline where that is no box, as a circle's is not. It
+	/// is <c>null</c> when the drawing has no node with the id.
+	/// </summary>
+	public static MarkPlace? OnOutline(FlowchartDrawing drawing, string id)
+	{
+		if (Node(drawing, id, 0, 0) is not var (node, box))
+		{
+			return null;
+		}
+
+		// The box is the node's in the drawing, and the outline is drawn from the node's own middle.
+		var geometry = node.Geometry!;
+		return Outline(geometry.Elements, box.MinX - geometry.Bounds.MinX, box.MinY - geometry.Bounds.MinY) is { } outline
+			? MarkPlace.OnOutline(box, outline)
+			: MarkPlace.Around(box);
+	}
 
 	/// <summary>
 	/// The place of a mark at a row of the node, half over its right edge or its left one, or beside the node where a text
@@ -56,6 +79,78 @@ internal static class FlowchartMarks
 
 	/// <summary>Adds the texts, the nodes and the ends of the edges of the drawing.</summary>
 	public static void Surround(FlowchartDrawing drawing, MarkSurroundings around) => Surround(drawing, around, 0, 0);
+
+	/// <summary>Adds the lines of the edges that <see cref="Surround(FlowchartDrawing, MarkSurroundings)"/> leaves out, for marks that stand where edges start.</summary>
+	public static void SurroundLines(FlowchartDrawing drawing, MarkSurroundings around)
+	{
+		foreach (var edge in drawing.Edges)
+		{
+			if (edge.Invisible || PathSampler.Read(edge.PathData) is not { } line || line.PointAtLength(0) is not { } start)
+			{
+				continue;
+			}
+
+			var from = start;
+			var pieces = Math.Clamp((int)Math.Ceiling(line.TotalLength / OutlineStep), 1, MostOutlinePoints);
+			for (var i = 1; i <= pieces; i++)
+			{
+				if (line.PointAtLength(line.TotalLength * i / pieces) is { } to)
+				{
+					around.AddLine(from.X, from.Y, to.X, to.Y);
+					from = to;
+				}
+			}
+		}
+	}
+
+	/// <summary>Points along the first circle, polygon or path of the shape, moved by the offset, or <c>null</c> for another shape.</summary>
+	private static List<ShapePoint>? Outline(IReadOnlyList<ShapeElement> elements, double dx, double dy)
+	{
+		if (elements.Count == 0)
+		{
+			return null;
+		}
+
+		var element = elements[0];
+		var (x, y) = element.Translate is { } translate ? (dx + translate.X, dy + translate.Y) : (dx, dy);
+		var points = new List<ShapePoint>();
+		switch (element.Kind)
+		{
+			case ShapeElementKind.Circle:
+				foreach (var point in ShapePaths.CirclePoints(0, 0, element.Rx, CirclePoints, 0, 360, negate: false))
+				{
+					points.Add(new ShapePoint(x + element.X + point.X, y + element.Y + point.Y));
+				}
+
+				return points;
+			case ShapeElementKind.Polygon when element.Points is { Count: > 2 } corners:
+				for (var i = 0; i < corners.Count; i++)
+				{
+					var (from, to) = (corners[i], corners[(i + 1) % corners.Count]);
+					var length = Math.Sqrt(((to.X - from.X) * (to.X - from.X)) + ((to.Y - from.Y) * (to.Y - from.Y)));
+					var steps = Math.Clamp((int)Math.Ceiling(length / OutlineStep), 1, MostOutlinePoints);
+					for (var j = 0; j < steps; j++)
+					{
+						points.Add(new ShapePoint(x + from.X + ((to.X - from.X) * j / steps), y + from.Y + ((to.Y - from.Y) * j / steps)));
+					}
+				}
+
+				return points;
+			case ShapeElementKind.Path when element.PathData is { } data && PathSampler.Read(data) is { } line && line.TotalLength > 0:
+				var count = Math.Clamp((int)Math.Ceiling(line.TotalLength / OutlineStep), 1, MostOutlinePoints);
+				for (var i = 0; i < count; i++)
+				{
+					if (line.PointAtLength(line.TotalLength * i / count) is { } point)
+					{
+						points.Add(new ShapePoint(x + point.X, y + point.Y));
+					}
+				}
+
+				return points;
+			default:
+				return null;
+		}
+	}
 
 	private static (FlowchartNodeDrawing Node, ShapeBounds Box)? Node(FlowchartDrawing drawing, string id, double dx, double dy)
 	{

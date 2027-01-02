@@ -32,6 +32,12 @@ public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLay
 
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => TreeViewAnimation.Place((TreeViewLayout)layout, element);
 
+	internal override IReadOnlyList<PartNote> PartNotes(MermaidDocument document) => TreeViewMarks.Notes((TreeViewDocument)document);
+
+	internal override MarkPlace? MarkPlace(DiagramLayout layout, DiagramRenderContext context, PartNote note) => TreeViewMarks.Place((TreeViewLayout)layout, note);
+
+	internal override MarkSurroundings MarkSurroundings(DiagramLayout layout, DiagramRenderContext context) => TreeViewMarks.Surroundings((TreeViewLayout)layout);
+
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => TreeViewStyles.Rules(config);
 
 	public override string DiagramType => "treeView";

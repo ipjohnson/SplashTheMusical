@@ -1,6 +1,7 @@
 using System.Text;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;
+using SplashTheMusical.Writing;
 
 namespace SplashTheMusical.Diagrams.Kanban;
 
@@ -9,7 +10,7 @@ namespace SplashTheMusical.Diagrams.Kanban;
 /// as many spaces before it as its <see cref="KanbanNode.Indent"/>, and its <c>::icon()</c> and <c>:::</c> lines after
 /// it with the same indentation. A node's text is written as it is between its delimiters when the lexer reads it back
 /// as one <c>NODE_DESCR</c>, and in double quotes otherwise. A <c>@{ }</c> block is one line of the keys that are set,
-/// each value a YAML double-quoted string.
+/// each value a YAML double-quoted string. The annotations of a node stand above it, with its indentation.
 /// </summary>
 /// <remarks>
 /// A value that no text reads back as itself is refused: an id that is not one <c>NODE_ID</c>, empty text, text that
@@ -24,6 +25,23 @@ internal static class KanbanWriter
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(output);
 		var body = new StringBuilder();
+		var annotated = Write(document, body, annotations: false);
+		var written = body.ToString();
+		CheckPrepared(written);
+		if (annotated)
+		{
+			_ = Write(document, output, annotations: true);
+		}
+		else
+		{
+			output.Append(written);
+		}
+	}
+
+	/// <summary>Writes the body with the annotations or without them, and returns whether it has any.</summary>
+	private static bool Write(KanbanDocument document, StringBuilder body, bool annotations)
+	{
+		var annotated = false;
 		body.Append("kanban\n");
 		var nodes = document.Nodes;
 		for (var i = 0; i < nodes.Count; i++)
@@ -32,6 +50,12 @@ internal static class KanbanWriter
 			if (i > 1 && nodes[i - 1].Indent < nodes[0].Indent)
 			{
 				throw new ArgumentException($"The node {node.Id ?? node.Description} follows a node indented less than the first, which mermaid.js refuses.", nameof(document));
+			}
+
+			annotated |= node.Annotations.Count > 0;
+			if (annotations)
+			{
+				AnnotationWriter.WriteAbove(body, node.Annotations, KanbanParser.Words, new string(' ', node.Indent));
 			}
 
 			body.Append(' ', node.Indent);
@@ -58,9 +82,7 @@ internal static class KanbanWriter
 			}
 		}
 
-		var written = body.ToString();
-		CheckPrepared(written);
-		output.Append(written);
+		return annotated;
 	}
 
 	private static void WriteNode(KanbanNode node, StringBuilder output)

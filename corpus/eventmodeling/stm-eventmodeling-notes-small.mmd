@@ -1,0 +1,6 @@
+eventmodeling
+  %% @note The customer picks the loaf.
+  tf 01 ui OrderForm
+  tf 02 cmd PlaceOrder ->> 01
+  %% @note Kept for seven years.
+  tf 03 evt OrderPlaced ->> 02

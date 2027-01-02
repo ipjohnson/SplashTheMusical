@@ -199,7 +199,7 @@ internal static class TreeViewLayoutStep
 	}
 
 	/// <summary>A db text as the SVG shows it, with mermaid.js's entity codes as the characters they name.</summary>
-	private static string Shown(string text) => text.Length == 0 ? text : EntityCodes.Decode(text);
+	internal static string Shown(string text) => text.Length == 0 ? text : EntityCodes.Decode(text);
 
 	/// <summary>
 	/// The text as the stylesheet's <c>white-space: pre</c> lays it out: each tab and line end as a space, and every
@@ -296,10 +296,12 @@ internal static class TreeViewLayoutStep
 			}
 
 			var nodeType = Node?.NodeType ?? TreeViewNodeType.Directory;
-			Add(TreeViewLayoutStep.Box(measurer, Pre(Name), new FontSpec(family, fontSize, nodeType == TreeViewNodeType.Directory ? 700 : 400), LabelX, CenterY));
+			var texts = new List<TreeViewBox> { TreeViewLayoutStep.Box(measurer, Pre(Name), new FontSpec(family, fontSize, nodeType == TreeViewNodeType.Directory ? 700 : 400), LabelX, CenterY) };
+			Add(texts[0]);
 			if (Description is { } description)
 			{
-				Add(TreeViewLayoutStep.Box(measurer, Pre(description), new FontSpec(family, fontSize, 400, FontStyle.Italic), descriptionX, CenterY));
+				texts.Add(TreeViewLayoutStep.Box(measurer, Pre(description), new FontSpec(family, fontSize, 400, FontStyle.Italic), descriptionX, CenterY));
+				Add(texts[1]);
 			}
 
 			return new TreeViewRow(
@@ -318,6 +320,7 @@ internal static class TreeViewLayoutStep
 				minX > maxX ? null : new TreeViewBox(minX, minY, maxX - minX, maxY - minY))
 			{
 				Owner = Owner,
+				Texts = texts,
 			};
 		}
 	}

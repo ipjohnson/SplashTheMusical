@@ -93,6 +93,10 @@ treeView/stm-treeview-keyword-comment	n/a
 treeView/stm-treeview-keyword-prefix-name	pass
 treeView/stm-treeview-keyword-trailing-space	n/a
 treeView/stm-treeview-name-starts-with-title	pass
+treeView/stm-treeview-notes-bakery	pass
+treeView/stm-treeview-notes-dark	pass
+treeView/stm-treeview-notes-long	pass
+treeView/stm-treeview-notes-small	pass
 treeView/stm-treeview-quoted-space-before-comment	n/a
 treeView/stm-treeview-quoted-trailing-space-before-indented-row	n/a
 treeView/stm-treeview-quoted-trailing-space	pass

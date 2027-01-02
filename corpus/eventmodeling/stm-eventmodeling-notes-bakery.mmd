@@ -1,0 +1,34 @@
+%% @title How a loaf is ordered
+%% @subtitle From the form to the list in the kitchen.
+eventmodeling
+  %% @note Sold only on market days.
+  entity Loaf
+  entity Shop.OrderPlaced
+  %% @note The customer picks the loaf.
+  tf 01 ui OrderForm [[order]]
+      %% @note Refused when the oven is full: The form says so.
+  tf 02 cmd PlaceOrder ->> 01
+%% @note Kept for seven years.
+  tf 03 evt Shop.OrderPlaced ->> 02 { loaf: rye }
+  tf 04 rmo OpenOrders ->> 03
+  %% @note Every ten minutes.
+  %% @note Not on Sunday.
+  tf 05 pcr Printer ->> 04
+  tf 06 cmd BakeLoaf ->> 05
+  tf 07 evt Oven.LoafBaked ->> 06
+  %% @note The fields of the form.
+  data order {
+%% @note This line is data, because it stands in the block.
+  loaf: rye
+  count: 2
+}
+  %% @note Asked at the till.
+  note 02 {
+Asks the oven
+}
+  %% @note The rule of the shop.
+  gwt 06
+    given
+      evt OrderPlaced
+    then
+      evt LoafBaked

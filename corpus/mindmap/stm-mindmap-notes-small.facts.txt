@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d195ffcc8e2bea63
+accept	yes
+drawn	yes
+label	Flour
+label	Loaf
+label	Water
+node	Loaf	circle
+node	Loaf / Flour	default
+node	Loaf / Water	default
+type	mindmap

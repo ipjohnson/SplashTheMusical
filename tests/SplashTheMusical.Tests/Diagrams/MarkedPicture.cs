@@ -39,7 +39,7 @@ public sealed class MarkedPicture
 				var mark = (int.Parse(element.Value, CultureInfo.InvariantCulture), At(element.Elements().First(e => e.Name.LocalName == "rect"), element));
 				(inPicture ? Marks : under).Add(mark);
 			}
-			else if (element.Name.LocalName == "text" && inPicture && element.Value.Trim().Length > 0 && Class(element.Parent!) != "stm-mark")
+			else if (element.Name.LocalName == "text" && inPicture && element.Value.Trim().Length > 0 && Class(element.Parent!) != "stm-mark" && !IsInIcon(element))
 			{
 				Texts.Add(Text(element));
 			}
@@ -58,8 +58,7 @@ public sealed class MarkedPicture
 		{
 			// The words of a mark start in its first line and end at the next mark of its column.
 			var next = under.Where(u => u.Box.Top > box.Top && Math.Abs(u.Box.Left - box.Left) < 20).Select(u => u.Box.Top).DefaultIfEmpty(double.PositiveInfinity).Min();
-			var right = under.Where(u => u.Box.Left > box.Left + 20).Select(u => u.Box.Left).DefaultIfEmpty(double.PositiveInfinity).Min();
-			var own = words.Where(w => Number(w, "x") > box.Left && Number(w, "x") < right && Number(w, "y") > box.Top && Number(w, "y") < next).ToList();
+			var own = words.Where(w => Number(w, "x") > box.Left && Number(w, "x") < box.Right + 20 && Number(w, "y") > box.Top && Number(w, "y") < next).ToList();
 			Notes.Add((number, string.Join(' ', own.Where(w => Class(w) == "stm-frame-note-heading").Select(w => w.Value)), string.Join(' ', own.Where(w => Class(w) == "stm-frame-note").Select(w => w.Value))));
 		}
 	}
@@ -83,6 +82,24 @@ public sealed class MarkedPicture
 
 	/// <summary>The box of the mark with the number.</summary>
 	public Box this[int number] => Marks.Single(m => m.Number == number).Box;
+
+	/// <summary>The rectangles of the picture that are no part of a mark.</summary>
+	public IEnumerable<Box> Rects() => Picture()
+		.Descendants()
+		.Where(e => e.Name.LocalName == "rect" && !e.Ancestors().Any(a => a.Name.LocalName is "defs" or "clipPath" || Class(a) == "stm-mark"))
+		.Select(rect => At(rect, rect));
+
+	/// <summary>What the picture draws without its marks, in its own coordinates.</summary>
+	public string Drawn()
+	{
+		var picture = new XElement(Picture());
+		picture.Descendants().Where(e => Class(e) == "stm-mark").ToList().ForEach(mark => mark.Remove());
+		picture.Attributes().Remove();
+
+		// The attribute output writes an empty text before some elements, for flutter_svg. It draws nothing.
+		picture.Descendants().Where(e => e.Name.LocalName == "text" && !e.Nodes().Any()).ToList().ForEach(text => text.Remove());
+		return picture.ToString();
+	}
 
 	/// <summary>The numbers whose text under the picture is <paramref name="text"/>.</summary>
 	public int NumberOf(string text) => Notes.Single(n => n.Text == text).Number;
@@ -146,6 +163,11 @@ public sealed class MarkedPicture
 		return signs;
 	}
 
+	private XElement Picture() => Root.Elements().Single(e => Class(e) == "stm-framed-picture");
+
+	/// <summary>Whether the text is a part of an icon, which is scaled.</summary>
+	private static bool IsInIcon(XElement text) => text.Ancestors().Any(a => ((string?)a.Attribute("transform"))?.Contains("scale(", StringComparison.Ordinal) == true);
+
 	private static string Class(XElement element) => (string?)element.Attribute("class") ?? "";
 
 	/// <summary>The box of a <c>rect</c>, moved by the transforms of <paramref name="from"/> and what it is in.</summary>
@@ -181,7 +203,7 @@ public sealed class MarkedPicture
 			foreach (var part in line)
 			{
 				var weight = Inherited(part, "font-weight") switch { null or "normal" => 400, "bold" => 700, var value => (int)Parse(value) };
-				var metrics = TextMeasurer.Default.Measure(part.Value, new FontSpec(Inherited(part, "font-family") ?? "sans-serif", Parse((Inherited(part, "font-size") ?? "16").Replace("px", "", StringComparison.Ordinal)), weight));
+				var metrics = TextMeasurer.Default.Measure(Collapsed(part.Value), new FontSpec(Inherited(part, "font-family") ?? "sans-serif", Parse((Inherited(part, "font-size") ?? "16").Replace("px", "", StringComparison.Ordinal)), weight));
 				(width, ascent, descent) = (width + metrics.Width, Math.Max(ascent, metrics.Ascent), Math.Max(descent, metrics.Descent));
 			}
 
@@ -191,6 +213,22 @@ public sealed class MarkedPicture
 		}
 
 		return Moved(new Box("", text.Value, boxes.Min(b => b.Left), boxes.Min(b => b.Top), boxes.Max(b => b.Right), boxes.Max(b => b.Bottom)), dx, dy);
+	}
+
+	/// <summary>The text as an SVG viewer draws it, with one space for each run of white space.</summary>
+	private static string Collapsed(string text)
+	{
+		var output = new System.Text.StringBuilder(text.Length);
+		foreach (var c in text)
+		{
+			var space = c is ' ' or '\t' or '\n' or '\r';
+			if (!space || output.Length == 0 || output[^1] != ' ')
+			{
+				output.Append(space ? ' ' : c);
+			}
+		}
+
+		return output.ToString();
 	}
 
 	private static List<List<XElement>> Lines(List<XElement> parts)
@@ -221,7 +259,7 @@ public sealed class MarkedPicture
 				throw new InvalidOperationException($"{transform} is not only a translation.");
 			}
 
-			var numbers = transform["translate(".Length..^1].Split(',');
+			var numbers = transform["translate(".Length..^1].Split([',', ' '], StringSplitOptions.RemoveEmptyEntries);
 			x += Parse(numbers[0]);
 			y += Parse(numbers[1]);
 		}

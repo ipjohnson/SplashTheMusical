@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7c4333f6339fab6a
+box	card	Clean the oven	107.5	-226	185	44
+box	card	Clean the oven #2	107.5	-226	185	44
+box	card	buns	312.5	-214	185	56
+box	card	flour	107.5	-275	185	44
+box	card	menu	107.5	-177	185	56
+box	card	rye	312.5	-275	185	56
+box	card	spelt	517.5	-226	185	44
+box	column	doing	305	-300	200	152
+box	column	done	510	-300	200	128
+box	column	todo	100	-300	200	189
+canvas	90	-310	630	209
+font	Liberation Sans	212

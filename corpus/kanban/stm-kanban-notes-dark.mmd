@@ -1,0 +1,31 @@
+---
+config:
+  theme: dark
+---
+%% @title In the dark: The bakery's week
+%% @subtitle What is planned, what is in the oven and what is sold.
+%% @note The board is wiped on Sunday.
+kanban
+%% @note Nothing here has a baker yet.
+  todo[To do]
+        %% @note Ask the mill first: They close at noon.
+    %% @note The order is for twelve sacks.
+    flour[Order flour]
+    [Clean the oven]
+  %% @note A note may be indented less than its card.
+    menu[Write the menu]@{ assigned: 'Ada' }
+  doing[In the oven]
+    %% @note The oven is full at six.
+    rye[Rye loaf]@{
+      ticket: BR-7
+%% @note The line above the priority is in the card too.
+      priority: 'High'
+    }
+    buns[Buns]@{ ticket: BR-8, priority: 'Low' }
+  %% @note Paid before they leave the shop.
+  done[Sold]
+    %% @note The same title as two columns to the left, and a card of its own.
+    [Clean the oven]
+    spelt[Spelt loaf]
+    %% @note Above the icon, so about the card before it.
+    ::icon(mdi:bread)

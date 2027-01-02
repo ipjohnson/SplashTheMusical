@@ -1,0 +1,50 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e91ca2123acb7116
+accept	yes
+comment	rings the bell
+divider	closed
+drawn	yes
+fragment	alt	none left
+group	Shop	Till,Oven
+icon	Customer
+icon	Orders
+icon	_STARTER_
+label	Customer
+label	Orders
+label	Oven
+label	Report
+label	Shop
+label	The order of a loaf
+label	Till
+label	add(loaf)
+label	bake()
+label	closed
+label	count()
+label	else
+label	loaf
+label	loaf
+label	none left
+label	order(loaf)
+label	rings the bell
+label	row
+label	totals
+label	«create»
+message	async	Till	Orders	totals
+message	create	_STARTER_	Report	«create»
+message	return	Orders	Till	row
+message	return	Oven	Till	loaf
+message	return	Till	Customer	loaf
+message	sync	Customer	Till	order(loaf)
+message	sync	Till	Orders	add(loaf)
+message	sync	Till	Oven	bake()
+message	sync	Till	Till	count()
+participant	0	_STARTER_
+participant	1	Customer	Customer
+participant	2	Till	Till
+participant	3	Oven	Oven
+participant	4	Orders	Orders
+participant	5	Report	Report
+section	alt	else
+title	The order of a loaf
+type	zenuml

@@ -30,6 +30,9 @@ namespace SplashTheMusical.Diagrams.TreeView;
 /// </remarks>
 internal ref struct TreeViewParser
 {
+	/// <summary>The words of every type, with a <c>@note</c> above a row.</summary>
+	public static AnnotationWords Words { get; } = new("A tree view", ["a row"], []);
+
 	private readonly ReadOnlySpan<char> _text;
 	private readonly ReadOnlySpan<TreeViewToken> _tokens;
 	private readonly TreeViewDocument _document;
@@ -43,14 +46,31 @@ internal ref struct TreeViewParser
 	private PooledList<OpenNode> _open;
 	private PooledChars _value;
 	private PooledChars _restored;
+	private AnnotationReader _annotations;
 
-	private TreeViewParser(ReadOnlySpan<char> text, ReadOnlySpan<TreeViewToken> tokens, DiagramParseContext context, TreeViewDocument document)
+	// The text before the box-drawing step, whose lines the annotations are found by, the line of it that each line of
+	// _text comes from, and the offsets and the numbers of the last line of each that was asked for.
+	private readonly ReadOnlySpan<char> _prepared;
+	private readonly ReadOnlySpan<int> _lines;
+	private int _lineStart;
+	private int _line;
+	private int _preparedStart;
+	private int _preparedLine;
+
+	/// <param name="source">The whole source.</param>
+	/// <param name="prepared">What <see cref="FlowchartText.Prepare"/> made of it.</param>
+	/// <param name="text">The text that is read: <paramref name="prepared"/>, or what the box-drawing step made of it.</param>
+	/// <param name="lines">The number of the line of <paramref name="prepared"/> that each line of <paramref name="text"/> comes from, or nothing when they are one text.</param>
+	private TreeViewParser(ReadOnlySpan<char> source, ReadOnlySpan<char> prepared, ReadOnlySpan<char> text, ReadOnlySpan<int> lines, ReadOnlySpan<TreeViewToken> tokens, DiagramParseContext context, TreeViewDocument document)
 	{
 		_text = text;
 		_tokens = tokens;
 		_document = document;
 		_guard = ResourceGuard.Start(text, context.Limits);
 		_cursor = new SourceCursor(text);
+		_prepared = prepared;
+		_lines = lines;
+		_annotations = new AnnotationReader(source, prepared, context, Words);
 	}
 
 	/// <summary>A node that the rows after it may be children of, with its row's indentation.</summary>
@@ -86,7 +106,7 @@ internal ref struct TreeViewParser
 
 			var lexerError = TreeViewLexer.Lex(text, ref tokens);
 			var document = new TreeViewDocument();
-			var parser = new TreeViewParser(text, tokens.AsSpan(), context, document);
+			var parser = new TreeViewParser(source, prepared.AsSpan(), text, lines.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				if (!parser.ParseTreeView() || lexerError is not null)
@@ -95,6 +115,7 @@ internal ref struct TreeViewParser
 					return null;
 				}
 
+				parser._annotations.Finish(document);
 				return document;
 			}
 			finally
@@ -116,6 +137,42 @@ internal ref struct TreeViewParser
 		_open.Dispose();
 		_value.Dispose();
 		_restored.Dispose();
+		_annotations.Dispose();
+	}
+
+	/// <summary>The annotations above the statement at <paramref name="offset"/> of the text, which ends at <paramref name="last"/>, and inside it.</summary>
+	private IReadOnlyList<MermaidAnnotation> Above(int offset, int last, int place)
+	{
+		if (!_annotations.Active)
+		{
+			return [];
+		}
+
+		var above = _annotations.Above(PreparedOffset(offset), place);
+		return _annotations.Through(above, PreparedOffset(last), place);
+	}
+
+	/// <summary>An offset of the prepared text on the line that the text's line at <paramref name="offset"/> comes from. The offsets asked for never fall.</summary>
+	private int PreparedOffset(int offset)
+	{
+		if (_lines.Length == 0)
+		{
+			return offset;
+		}
+
+		while (_text[_lineStart..].IndexOf('\n') is >= 0 and var end && _lineStart + end < offset)
+		{
+			_lineStart += end + 1;
+			_line++;
+		}
+
+		while (_preparedLine < _lines[_line] - 1)
+		{
+			_preparedStart += _prepared[_preparedStart..].IndexOf('\n') + 1;
+			_preparedLine++;
+		}
+
+		return _preparedStart;
 	}
 
 	private readonly TreeViewToken Current => _tokens[_at];
@@ -136,6 +193,7 @@ internal ref struct TreeViewParser
 			return Fail("Expecting token of type 'treeView-beta' but found");
 		}
 
+		_annotations.ReadPreamble();
 		_ = Take();
 		while (Peek is Kind.AccDescr or Kind.AccTitle or Kind.Title)
 		{
@@ -167,6 +225,7 @@ internal ref struct TreeViewParser
 	private void ParseTitleOrAccessibility()
 	{
 		var token = Take();
+		_ = Above(token.Start, token.Start + token.Length - 1, AnnotationWords.Setting);
 		var text = _text.Slice(token.Start, token.Length);
 		_value.Truncate(0);
 		switch (token.Kind)
@@ -196,6 +255,7 @@ internal ref struct TreeViewParser
 		}
 
 		var nameToken = Take();
+		var end = nameToken;
 		TreeViewToken? classToken = null;
 		TreeViewToken? iconToken = null;
 		TreeViewToken? descToken = null;
@@ -204,13 +264,13 @@ internal ref struct TreeViewParser
 			switch (Peek)
 			{
 				case Kind.ClassAnnotation:
-					classToken = Take();
+					classToken = end = Take();
 					continue;
 				case Kind.IconAnnotation:
-					iconToken = Take();
+					iconToken = end = Take();
 					continue;
 				case Kind.DescAnnotation:
-					descToken = Take();
+					descToken = end = Take();
 					continue;
 			}
 
@@ -246,6 +306,11 @@ internal ref struct TreeViewParser
 			{
 				node.Description = Store(description);
 			}
+		}
+
+		if (Above(nameToken.Start, end.Start + end.Length - 1, AnnotationWords.FirstStatement) is { Count: > 0 } above)
+		{
+			node.Annotations = above;
 		}
 
 		Add(node, level);

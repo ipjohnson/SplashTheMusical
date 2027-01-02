@@ -1340,10 +1340,12 @@ while a step's `from` and `to` keep its name. `AnimationScope.Of` builds each ty
 keys the natural order by source id.
 
 The [numbered marks](enhanced-diagrams.md#the-marks-on-the-parts-of-a-picture) that notes put on a class diagram are a
-follower `<part>~marks` of each class, namespace and relation with one. The marks of a class's members are in the follower
-of the class. It takes the `opacity` tracks of its part and no `translate` or `scale`, so the number can be read while the
+follower `<part>~marks` of each class, namespace and relation with one, and so are those of a kanban board, a mindmap, a tree
+view, an Ishikawa diagram, an event model and a ZenUML diagram of each element an animation can name. The marks of a class's
+members are in the follower of the class. It takes the `opacity` tracks of its part and no `translate` or `scale`, so the number can be read while the
 part moves. A mark keeps off the overlays of the part's role, badge, count, meter, cut and replicas, and a callout's line
-keeps off the mark. The mark of Mermaid's own note is always shown, as the note is.
+keeps off the mark. The mark of Mermaid's own note is always shown, as the note is, and so
+is the mark of a ZenUML group, block or divider and of a card whose id an earlier card has.
 
 In the [enhanced layout](enhanced-diagrams.md#the-er-diagrams-layout) of an ER diagram `ErAnimation` gives the places, the
 colours and the lines. An entity plays as its card with every row, a relationship as its line with its signs and its label, and

@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3e8fc76e6a97b842
+accept	yes
+drawn	yes
+icon	orders / 2027 / january.csv	none
+label	2027
+label	Not closed yet
+label	README.md
+label	The one that sells most
+label	Three days from the start
+label	emmer.md
+label	february.csv
+label	january.csv
+label	old
+label	orders
+label	recipes
+label	rye.md
+label	spelt.md
+label	wheat.md
+node	README.md	file
+node	orders	dir
+node	orders / 2027	dir
+node	orders / 2027 / february.csv	file	Not closed yet
+node	orders / 2027 / january.csv	file
+node	recipes	dir
+node	recipes / old	dir
+node	recipes / old / emmer.md	file
+node	recipes / old / spelt.md	file
+node	recipes / rye.md	file	Three days from the start
+node	recipes / wheat.md	file	The one that sells most
+type	treeView

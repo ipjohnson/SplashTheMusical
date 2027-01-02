@@ -29,6 +29,14 @@ public sealed class ZenUmlModule : DiagramModule<ZenUmlDocument, ZenUmlLayout>
 
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => ZenUmlAnimation.Place((ZenUmlLayout)layout, element);
 
+	internal override IReadOnlyList<PartNote> PartNotes(MermaidDocument document) => ZenUmlMarks.Notes((ZenUmlDocument)document);
+
+	internal override MarkPlace? MarkPlace(DiagramLayout layout, DiagramRenderContext context, PartNote note) =>
+		ZenUmlMarks.Place((ZenUmlLayout)layout, context.TextMeasurer, note);
+
+	internal override MarkSurroundings MarkSurroundings(DiagramLayout layout, DiagramRenderContext context) =>
+		ZenUmlMarks.Surroundings((ZenUmlLayout)layout, context.TextMeasurer);
+
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => ZenUmlStyles.Rules();
 
 	public override string DiagramType => "zenuml";

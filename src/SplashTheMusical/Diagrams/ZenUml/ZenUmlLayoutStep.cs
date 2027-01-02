@@ -319,13 +319,28 @@ internal sealed class ZenUmlLayoutStep
 	}
 
 	/// <summary>The messages <paramref name="document"/> draws, in the order they happen, as <see cref="Order"/> gives them.</summary>
-	internal static List<ZenUmlSent> Sent(ZenUmlDocument document, Checkpoint checkpoint)
+	internal static List<ZenUmlSent> Sent(ZenUmlDocument document, Checkpoint checkpoint) => Order(Walk(document, checkpoint));
+
+	/// <summary>The statements <paramref name="document"/> draws, in the order they stand in it, and its messages as <see cref="Sent"/> gives them.</summary>
+	internal static (List<ZenUmlNumbered> Statements, List<ZenUmlSent> Sent) Numbered(ZenUmlDocument document, Checkpoint checkpoint)
+	{
+		var infos = Walk(document, checkpoint);
+		var statements = new List<ZenUmlNumbered>(infos.Count);
+		foreach (var info in infos)
+		{
+			statements.Add(new ZenUmlNumbered(info.Statement, info.Number, info.From, info.To, info.Drawn.Label, info.Kind == ZenUmlDrawnKind.Fragment ? info.Drawn.FragmentKind : null));
+		}
+
+		return (statements, Order(infos));
+	}
+
+	private static List<StatementInfo> Walk(ZenUmlDocument document, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var step = new ZenUmlLayoutStep(document, new FontTableTextMeasurer(), checkpoint);
 		var infos = new List<StatementInfo>();
 		step.WalkBlock(document.Statements, Starter, new Dictionary<string, int>(StringComparer.Ordinal), "", 0, null, 0, step.Root, infos);
-		return Order(infos);
+		return infos;
 	}
 
 	/// <summary>
@@ -584,7 +599,7 @@ internal sealed class ZenUmlLayoutStep
 
 	// The parse tree walks.
 
-	private static List<List<ZenUmlStatement>?> Blocks(ZenUmlStatement statement)
+	internal static List<List<ZenUmlStatement>?> Blocks(ZenUmlStatement statement)
 	{
 		var blocks = new List<List<ZenUmlStatement>?>();
 		switch (statement)
@@ -1708,7 +1723,7 @@ internal sealed class ZenUmlLayoutStep
 					}
 
 				case ZenUmlDrawnKind.Divider:
-					built.Dividers.Add(new ZenUmlDividerGeometry(coord.Top + adjust + (coord.Height / 2), diagramWidth, info.Drawn.Label, FontWidth(info.Drawn.Label, 14)));
+					built.Dividers.Add(new ZenUmlDividerGeometry(coord.Top + adjust + (coord.Height / 2), diagramWidth, info.Drawn.Label, FontWidth(info.Drawn.Label, 14)) { Number = number });
 					break;
 			}
 		}

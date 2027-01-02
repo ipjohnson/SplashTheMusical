@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0127e6d1d062ddd4
+accept	yes
+drawn	yes
+frame	0	01	ui	TheFormThatTheCustomerFillsInBeforeTheMarketOpens	0
+frame	1	02	cmd	PlaceTheOrderForEveryLoafOfTheWeek	100	{ loaf: rye, and wheat, and spelt, and every other loaf that the shop has on its list }
+frame	2	03	evt	Bakery.EveryLoafOfTheWeekWasOrdered	201
+frame	3	04	rmo	List	100
+label	Command/Read Model
+label	List
+label	PlaceTheOrderForEveryLoafOfTheWeek
+label	Stream: Bakery
+label	TheFormThatTheCustomerFillsInBeforeTheMarketOpens
+label	UI/Automation
+lane	0	UI/Automation
+lane	100	Command/Read Model
+lane	201	Stream: Bakery
+relation	01	02
+relation	02	03
+relation	03	04
+type	eventmodeling

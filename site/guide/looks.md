@@ -145,6 +145,18 @@ classDiagram
   Order *-- Loaf : holds
 ```
 
+A kanban board, a mindmap, a tree view, an Ishikawa diagram, an event model and a ZenUML diagram take such a note too, above a
+card, a node, a row, a cause, a frame, a participant or a message. Its indentation changes no nesting:
+
+```mermaid
+mindmap
+  %% @note A loaf needs a day from the start.
+  root((Loaf))
+    Flour
+    %% @note Never above 30 degrees.
+    Water
+```
+
 `@title` takes the place of a title that the diagram has in Mermaid's own syntax. A diagram that plays an
 [animation](/guide/animation#a-title-and-notes-around-it) plays it between them.
 

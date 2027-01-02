@@ -14,8 +14,8 @@ public class SharedAnnotationTests
 {
 	private const string FlowchartWords = "Its words are @view, @title, @subtitle, @source, @leftout, @look and @note.";
 
-	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph, the treemap, the flowchart, the class diagram and the figure read their own, and the others are STM's own types, which take none.
-	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "journey", "gitGraph", "treemap", "flowchart-v2", "flowchart-elk", "classDiagram", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
+	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph, the treemap, the flowchart, the class diagram, the kanban board, the mindmap, the tree view, the Ishikawa diagram, the event model, the ZenUML diagram and the figure read their own, and the others are STM's own types, which take none.
+	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "journey", "gitGraph", "treemap", "flowchart-v2", "flowchart-elk", "classDiagram", "kanban", "mindmap", "treeView", "ishikawa", "eventmodeling", "zenuml", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
 
 	[VerifyTest]
 	public void EveryCoreModuleHasSharedWordsOrIsNamedHere() =>

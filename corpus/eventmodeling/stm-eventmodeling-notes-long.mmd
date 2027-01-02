@@ -1,0 +1,9 @@
+eventmodeling
+  %% @note The name is as long as the page it was read from, and nobody has shortened it so far, because a report names it.
+  tf 01 ui TheFormThatTheCustomerFillsInBeforeTheMarketOpens
+  %% @note The name is as long as the page it was read from, and nobody has shortened it so far, because a report names it.
+  %% @note A batch can stand still for a day. Then the page says so, and it does not guess a time.
+  tf 02 cmd PlaceTheOrderForEveryLoafOfTheWeek ->> 01 { loaf: rye, and wheat, and spelt, and every other loaf that the shop has on its list }
+  %% @note A batch can stand still for a day. Then the page says so, and it does not guess a time.
+  tf 03 evt Bakery.EveryLoafOfTheWeekWasOrdered ->> 02
+  tf 04 rmo List ->> 03

@@ -1,0 +1,34 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8d2512366f25548e
+box	edge	Loaf / Flour	383.871	233.775	96.421	10.325
+box	edge	Loaf / Flour / Rye	510.12	219.88	98.83	10.685
+box	edge	Loaf / Flour / Spelt	504.9	243.625	52.922	62.502
+box	edge	Loaf / Flour / Wheat	500.605	156.313	23.865	61.87
+box	edge	Loaf / Oven	369.161	141.11	1.223	89.589
+box	edge	Loaf / Oven / Steam	379.272	44.231	49.45	69.65
+box	edge	Loaf / Oven / Stone	280.448	64.102	77.782	53.508
+box	edge	Loaf / Salt	270.764	195.022	84.863	43.796
+box	edge	Loaf / The starter	243.675	250.825	111.185	40.444
+box	edge	Loaf / The starter / Fed daily	128.928	306.073	89.189	75.294
+box	edge	Loaf / The starter / Kept cold	82.838	256.682	132.262	35.796
+box	edge	Loaf / Water	372.963	260.152	20.14	72.662
+box	edge	Loaf / Water / Cold	327.985	357.115	57.807	50.292
+box	edge	Loaf / Water / Warm	406.521	358.949	61.862	76.76
+box	node	Loaf	339.299	216.039	59.316	59.316
+box	node	Loaf / Flour	456.98	215.178	76.453	34
+box	node	Loaf / Flour / Rye	589.636	201.268	68.453	34
+box	node	Loaf / Flour / Spelt	534.28	290.575	66.469	54
+box	node	Loaf / Flour / Wheat	486.743	120.318	86.25	44
+box	node	Loaf / Oven	338.011	93.534	65.156	65.156
+box	node	Loaf / Oven / Steam	394.281	15	86.25	34
+box	node	Loaf / Oven / Stone	227.183	38.601	81.812	34
+box	node	Loaf / Salt	223.646	171.143	67.578	34
+box	node	Loaf / The starter	175.972	259.688	111.124	75.99
+box	node	Loaf / The starter / Fed daily	64.006	369.043	106.922	44
+box	node	Loaf / The starter / Kept cold	15	235.764	106.719	34
+box	node	Loaf / Water	356.07	330.269	82.078	34
+box	node	Loaf / Water / Cold	280.215	400.253	72.906	34
+box	node	Loaf / Water / Warm	422.558	408.988	115.078	80
+canvas	5	5	663.09	493.989
+font	Liberation Sans	164

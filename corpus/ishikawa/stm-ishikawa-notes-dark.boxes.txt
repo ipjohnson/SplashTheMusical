@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f7bf19d0a6524be8
+box	cause	Dough	-240.327	497.056	87.156	21.32
+box	cause	Dough / Too short a rest	-295.549	406.303	79.11	33.8
+box	cause	Dough / Too warm	-275.443	341.35	69.313	17
+box	cause	Flour	-89.154	497.056	76.453	21.016
+box	cause	Flour / Damp sacks	-158.587	414.703	87.969	17.318
+box	cause	Flour / Too little protein	-118.981	332.95	58.672	34.118
+box	cause	Oven	-97.784	-20.078	78.25	21.016
+box	cause	Oven / Door leaks	-155.432	61.691	76.438	17
+box	cause	Oven / Runs cold	-165.774	199.228	71.11	17
+box	cause	Oven / Runs cold / Old seal	-130.502	126.241	58.672	17
+box	cause	People	-249.394	-20.078	89.828	21.32
+box	cause	People / New baker	-298.032	84.614	76.438	17
+box	cause	People / Too few hands	-311.833	176.305	103.125	17
+box	head	Loaves too flat	0	224.978	95.887	105.6
+canvas	-331.895	-40.078	447.782	578.454
+font	Liberation Sans	266

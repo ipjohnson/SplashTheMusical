@@ -39,7 +39,7 @@ internal static class EventModelingLayoutStep
 	/// <summary><c>calculateTextProps</c>'s font, which <c>wrapLabel</c> and <c>calculateTextDimensions</c> measure in.</summary>
 	private const string MeasureFamily = "\"trebuchet ms\", verdana, arial, sans-serif";
 
-	private const double FontSize = 16;
+	internal const double FontSize = 16;
 
 	/// <summary>
 	/// The height of a line of the HTML: Liberation Sans's ascent and descent at 16 pixels, each rounded, and its line
@@ -162,6 +162,7 @@ internal static class EventModelingLayoutStep
 			LaneWidth = laneWidth,
 			Boxes = boxDrawings,
 			Relations = relations,
+			FontFamily = drawFamily,
 			MarkerId = "em-arrowhead-" + context.SvgId,
 			ArrowheadFill = Paint(theme, "emArrowhead") ?? "#000000",
 			RelationStroke = Paint(theme, "emRelationStroke") ?? "#000",
@@ -371,7 +372,7 @@ internal static class EventModelingLayoutStep
 		measurer.Measure(text.Replace(' ', ' '), font).Width;
 
 	/// <summary><c>extractName</c>: the second part of an identifier of exactly two parts, or the identifier.</summary>
-	private static string ExtractName(string identifier)
+	internal static string ExtractName(string identifier)
 	{
 		var dot = identifier.IndexOf('.', StringComparison.Ordinal);
 		return dot >= 0 && identifier.IndexOf('.', dot + 1) < 0 ? identifier[(dot + 1)..] : identifier;

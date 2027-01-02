@@ -65,7 +65,7 @@ public static class TreeViewGenerator
 				}
 
 				return document;
-			});
+			}).WithNestedNotes();
 
 	/// <summary>A file, or a directory with up to <paramref name="depth"/> levels below it.</summary>
 	private static Gen<TreeViewNode> Node(int depth, Gen<string> name)

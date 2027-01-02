@@ -218,6 +218,23 @@ internal sealed class ZenUmlSent(string number, string from, string to, string l
 	public bool Occurs { get; } = occurs;
 }
 
+/// <summary>A statement the diagram draws: the number its geometry carries, its label, and the kind of a fragment.</summary>
+internal sealed class ZenUmlNumbered(ZenUmlStatement statement, string number, string from, string to, string label, string? fragment)
+{
+	public ZenUmlStatement Statement { get; } = statement;
+
+	public string Number { get; } = number;
+
+	public string From { get; } = from;
+
+	public string To { get; } = to;
+
+	public string Label { get; } = label;
+
+	/// <summary>The <see cref="ZenUmlFragmentGeometry.Kind"/> of a fragment, or <c>null</c>.</summary>
+	public string? Fragment { get; } = fragment;
+}
+
 internal sealed class ZenUmlCreationGeometry(ZenUmlParticipantGeometry participant, ZenUmlMessageGeometry message)
 {
 	public ZenUmlParticipantGeometry Participant { get; } = participant;
@@ -303,6 +320,9 @@ internal sealed class ZenUmlDividerGeometry(double y, double width, string label
 	public string Label { get; } = label;
 
 	public double LabelWidth { get; } = labelWidth;
+
+	/// <summary>The number of the divider's statement, which the diagram does not draw.</summary>
+	public string? Number { get; init; }
 }
 
 internal sealed class ZenUmlCommentGeometry

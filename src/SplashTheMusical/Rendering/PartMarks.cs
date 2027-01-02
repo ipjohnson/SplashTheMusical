@@ -257,17 +257,18 @@ internal sealed class PartMarks
 
 	/// <summary>
 	/// Puts the parts in the reading order of the picture. The parts of one element, such as the members of a class, stand
-	/// together, in the order of their first places.
+	/// together, in the order of their first places. Two boxes with one id, such as two cards of a kanban board, do not.
 	/// </summary>
 	private static void Order(List<Part> parts, Checkpoint checkpoint)
 	{
 		var elements = new List<List<Part>>();
-		var byElement = new Dictionary<AnimationElement, List<Part>>();
+		var byElement = new Dictionary<(AnimationElement Element, double X, double Y), List<Part>>();
 		foreach (var part in parts)
 		{
-			if (!byElement.TryGetValue(part.Element, out var own))
+			var key = (part.Element, part.Place.Order.MinX, part.Place.Order.MinY);
+			if (!byElement.TryGetValue(key, out var own))
 			{
-				byElement[part.Element] = own = [];
+				byElement[key] = own = [];
 				elements.Add(own);
 			}
 

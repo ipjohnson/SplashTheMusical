@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c294f57532eb127a
+box	message	Customer --> Till	65.813	105	124.188	19.25
+box	participant	Customer	19.824	63	111.352	38
+box	participant	Till	151	63	78	38
+canvas	0	0	251	179
+font	Liberation Sans	46

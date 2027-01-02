@@ -84,6 +84,12 @@ public sealed class KanbanNode
 
 	/// <summary>The text of the last <c>:::classes</c> line after the node, or <c>null</c>.</summary>
 	public string? CssClasses { get; set; }
+
+	/// <summary>
+	/// The annotations above the node, such as <c>%% @note Made once a day</c>, and above its <c>::icon()</c> and
+	/// <c>:::</c> lines, in source order. A write puts them all above the node.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 /// <summary>

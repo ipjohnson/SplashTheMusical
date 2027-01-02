@@ -22,7 +22,7 @@ public static class IshikawaGenerator
 	public static Gen<IshikawaDocument> Document { get; } =
 		Gen.Frequency(
 			(1, Gen.Const(0).Select(_ => new IshikawaDocument())),
-			(19, Node(4).Select(root => new IshikawaDocument { Root = root })));
+			(19, Node(4).Select(root => new IshikawaDocument { Root = root }))).WithNestedNotes();
 
 	/// <summary>A node with up to <paramref name="depth"/> levels below it.</summary>
 	private static Gen<IshikawaNode> Node(int depth) =>

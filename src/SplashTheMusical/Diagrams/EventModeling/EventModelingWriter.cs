@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Writing;
 
 namespace SplashTheMusical.Diagrams.EventModeling;
 
@@ -7,7 +8,7 @@ namespace SplashTheMusical.Diagrams.EventModeling;
 /// the entities, the frames, the data statements, the notes and the given-when-then blocks, one statement per line
 /// indented four spaces. A data block's lines are written as the model holds them, so its <c>}</c> starts a line. A
 /// given-when-then block puts each keyword on a line indented eight spaces and each statement on a line indented
-/// twelve.
+/// twelve. The annotations of a statement stand above it, with its indentation.
 /// </summary>
 /// <remarks>
 /// The writer parses its text back and refuses a document that does not read back as itself: a name the grammar does
@@ -31,9 +32,26 @@ internal static class EventModelingWriter
 
 		var body = new StringBuilder();
 		body.Append("eventmodeling\n");
-		foreach (var entity in document.Entities)
+		foreach (var above in document.EntityAnnotations ?? [])
 		{
+			if (above.Index >= document.Entities.Count)
+			{
+				throw new ArgumentException($"The annotations of the entity {above.Index} have no statement: the diagram has {document.Entities.Count}.", nameof(document));
+			}
+		}
+
+		for (var i = 0; i < document.Entities.Count; i++)
+		{
+			var entity = document.Entities[i];
 			ArgumentNullException.ThrowIfNull(entity, nameof(document));
+			foreach (var above in document.EntityAnnotations ?? [])
+			{
+				if (above.Index == i)
+				{
+					WriteAnnotations(body, above.Annotations);
+				}
+			}
+
 			body.Append(Indent).Append("entity ").Append(entity).Append('\n');
 		}
 
@@ -45,6 +63,7 @@ internal static class EventModelingWriter
 		foreach (var data in document.Data)
 		{
 			ArgumentNullException.ThrowIfNull(data, nameof(document));
+			WriteAnnotations(body, data.Annotations);
 			body.Append(Indent).Append("data ").Append(data.Name);
 			WriteBlock(body, data.DataType, data.Block);
 		}
@@ -52,6 +71,7 @@ internal static class EventModelingWriter
 		foreach (var note in document.Notes)
 		{
 			ArgumentNullException.ThrowIfNull(note, nameof(document));
+			WriteAnnotations(body, note.Annotations);
 			body.Append(Indent).Append("note ").Append(note.Frame);
 			WriteBlock(body, note.DataType, note.Block);
 		}
@@ -59,6 +79,7 @@ internal static class EventModelingWriter
 		foreach (var gwt in document.Gwts)
 		{
 			ArgumentNullException.ThrowIfNull(gwt, nameof(document));
+			WriteAnnotations(body, gwt.Annotations);
 			body.Append(Indent).Append("gwt ").Append(gwt.Frame).Append('\n');
 			WriteGwtStatements(body, "given", gwt.Given);
 			if (gwt.When.Count > 0)
@@ -74,16 +95,21 @@ internal static class EventModelingWriter
 		var read = EventModelingParser.Parse(written, new DiagramParseContext("eventmodeling", 0, ResourceLimits.Unlimited, diagnostics));
 		if (read is null || !Same(document, read))
 		{
-			var reason = diagnostics.Count > 0 ? $" {diagnostics[0].Message}" : "";
+			var error = diagnostics.FindIndex(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+			var reason = error < 0 ? "" : $" {diagnostics[error].Message}";
 			throw new ArgumentException($"The text {written} cannot be written so that it reads back as itself.{reason}", nameof(document));
 		}
 
 		output.Append(written);
 	}
 
+	private static void WriteAnnotations(StringBuilder body, IReadOnlyList<MermaidAnnotation> annotations) =>
+		AnnotationWriter.WriteAbove(body, annotations, EventModelingParser.Words, Indent);
+
 	private static void WriteFrame(StringBuilder body, EventModelingFrame frame)
 	{
 		ArgumentNullException.ThrowIfNull(frame);
+		WriteAnnotations(body, frame.Annotations);
 		body.Append(Indent)
 			.Append(frame.Kind == EventModelingFrameKind.ResetFrame ? "rf " : "tf ")
 			.Append(frame.Name)

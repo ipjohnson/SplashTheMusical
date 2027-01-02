@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5f08bee0685726b7
+box	cause	Flour	-60.314	514.073	76.453	21.016
+box	cause	Oven	-128.712	-17.915	78.25	21.016
+box	cause	Oven / Door leaks	-161.234	242.651	76.441	17.001
+box	head	Loaves too flat	0	447.2	95.887	105.6
+canvas	-181.278	-37.915	297.165	610.715
+font	Liberation Sans	66

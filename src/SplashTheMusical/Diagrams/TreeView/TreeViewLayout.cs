@@ -113,6 +113,9 @@ internal sealed class TreeViewRow(
 
 	public TreeViewBox? Drawn { get; } = drawn;
 
+	/// <summary>The box of the label's text, and of the description's when the row has one.</summary>
+	public IReadOnlyList<TreeViewBox> Texts { get; init; } = [];
+
 	public override bool Equals(object? obj) =>
 		obj is TreeViewRow other
 		&& Equals(Node, other.Node)

@@ -56,5 +56,8 @@ public sealed class TreeViewNode(string name, TreeViewNodeType nodeType = TreeVi
 	/// </summary>
 	public string? Description { get; set; }
 
+	/// <summary>The annotations above the row, such as <c>%% @note Made once a day</c>, in source order. A write puts them above it again.</summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+
 	public List<TreeViewNode> Children { get; init; } = [];
 }

@@ -75,7 +75,7 @@ public static class ZenUmlGenerator
 				Declarations = declarations,
 				Starter = starter,
 				Statements = starter is null && statements.Count > 0 ? [Untyped(statements[0]), .. statements.Skip(1)] : statements,
-			});
+			}).WithNestedNotes();
 
 	/// <summary>
 	/// The statement without the type of its assignment. Without a starter, the head would read the type of a first

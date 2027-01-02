@@ -1,0 +1,11 @@
+zenuml
+  %% @note The name is as long as the page it was read from, and nobody has shortened it so far, because a report names it.
+  Shop as "The shop on the corner that sells bread and coffee"
+  Oven
+  %% @note The name is as long as the page it was read from, and nobody has shortened it so far, because a report names it.
+  Shop->Oven: bakes every loaf that was ordered before noon and writes the time on the slip
+  %% @note A batch can stand still for a day. Then the page says so, and it does not guess a time.
+  %% @note A batch can stand still for a day. Then the page says so, and it does not guess a time.
+  Oven->Shop.ready(everyLoafThatWasOrderedBeforeNoon, theTimeItWasDone)
+  %% @note A batch can stand still for a day. Then the page says so, and it does not guess a time.
+  Oven->Oven: a

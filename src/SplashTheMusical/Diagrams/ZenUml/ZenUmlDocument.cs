@@ -26,7 +26,11 @@ public sealed class ZenUmlDocument : MermaidDocument
 }
 
 /// <summary>A participant or a group of the head.</summary>
-public abstract class ZenUmlDeclaration;
+public abstract class ZenUmlDeclaration
+{
+	/// <summary>The annotations above the declaration, such as <c>%% @note Made once a day</c>, in source order. A write puts them above it again.</summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+}
 
 /// <summary>
 /// <c>participantType? stereotype? emoji? name width? label? COLOR?</c>, or a stereotype or participant type alone,
@@ -71,6 +75,9 @@ public sealed class ZenUmlGroup : ZenUmlDeclaration
 public sealed class ZenUmlStarter
 {
 	public string? Name { get; init; }
+
+	/// <inheritdoc cref="ZenUmlDeclaration.Annotations"/>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 /// <summary>One <c>stat</c> of a block.</summary>
@@ -81,6 +88,12 @@ public abstract class ZenUmlStatement
 	/// <c>getComment</c> gives them, or <c>null</c>.
 	/// </summary>
 	public string? Comment { get; init; }
+
+	/// <summary>
+	/// The annotations above the statement and on lines inside it, such as <c>%% @note Made once a day</c>, in source
+	/// order. A write puts them all above it, before its <see cref="Comment"/>.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 /// <summary><c>type? assignee =</c> before a message or a creation. Both are kept as written.</summary>
