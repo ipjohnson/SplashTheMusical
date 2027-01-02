@@ -312,9 +312,14 @@ internal ref partial struct FigureReader
 	private void RefuseBlock(FigureLine line, int offset, int length, string name, string head)
 	{
 		var nearest = _points.ContainsKey(name) ? $"({name})" : Nearest(name, _blockNames);
+		if (nearest is null && _hasRefusedNested)
+		{
+			return;
+		}
+
 		Error(
 			FigureProblems.UnknownBlock,
-			$"The edge '{Shown(head)}' names no block '{name}'.{(nearest is null ? $" Write a line for it under 'path:', 'left:' or 'right:': '{name}: <what happens there>'." : Meant(nearest))}",
+			$"The edge '{Shown(head)}' names no block '{name}'.{(nearest is not null ? Meant(nearest) : _arrangement == FigureArrangement.Nest ? $" Write a line for it under a 'nest': '{name}: <what it is>'." : $" Write a line for it under 'path:', 'left:' or 'right:': '{name}: <what happens there>'.")}",
 			line,
 			offset,
 			length);

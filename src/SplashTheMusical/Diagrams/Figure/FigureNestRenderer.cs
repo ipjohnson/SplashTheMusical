@@ -5,15 +5,15 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// Draws the chains of a <see cref="FigureLayout"/>: the frames from the outermost, each with its words, then the cards,
-/// and then the blocks on the seam, whose outline is the strongest of the figure. A block that outlives the one that holds
-/// it has a dashed outline.
+/// then the blocks on the seam, whose outline is the strongest of the figure, and then the edges. A block that outlives the
+/// one that holds it has a dashed outline.
 /// </summary>
 internal static class FigureNestRenderer
 {
 	/// <summary>The <c>stroke-dasharray</c> of a block that outlives the one that holds it.</summary>
 	public const string OutlivesDash = "6 4";
 
-	private const double Radius = 8;
+	public const double Radius = 8;
 	private const double FrameOutline = 1.5;
 	private const double SharedOutline = 2.5;
 
@@ -40,7 +40,7 @@ internal static class FigureNestRenderer
 		var outliving = FigureChains.Outliving(layout.Document.Nests);
 		TonePaint PaintOf(FigurePlacedBlock block, bool isShared)
 		{
-			var around = holders[block.Card.Block].ConvertAll(holder => holder is null ? colors.Background : colors.FrameFill(holder.Tone, holder.Level));
+			var around = holders[block.Card.Block].ConvertAll(FillOf);
 			var fill = frames.TryGetValue(block.Card.Block, out var frame) ? colors.FrameFill(frame.Tone, frame.Level) : CardFill(colors, block.Card.Tone, holders[block.Card.Block]);
 			return colors.Nested(block.Card.Tone, fill, around, isShared);
 		}
@@ -79,10 +79,36 @@ internal static class FigureNestRenderer
 		}
 
 		svg.EndElement();
+		string FillOf(FigureNestFrame? frame) => frame is null ? colors.Background : colors.FrameFill(frame.Tone, frame.Level);
+		if (places.Edges.Count > 0)
+		{
+			pen.Start("stm-figure-lines");
+			foreach (var edge in places.Edges)
+			{
+				checkpoint.Check();
+				var paint = layout.Tones.Edge(FigureTones.OfKind(layout.Document, edge.Route.Edge.Kind));
+				var color = FigureColors.On(paint.Line, edge.Under.ConvertAll(FillOf), DiagramTones.LineContrast);
+				foreach (var line in edge.Route.Lines)
+				{
+					pen.Line(line, color, FigureRenderer.EdgeLine, FigureRenderer.EdgeArrow, paint.Dash, "stm-figure-edge");
+				}
+			}
+
+			svg.EndElement();
+		}
+
 		pen.Start("stm-figure-texts");
 		foreach (var label in layout.Places.Labels)
 		{
 			pen.Label(label, colors.Quiet);
+		}
+
+		foreach (var edge in places.Edges)
+		{
+			foreach (var chip in edge.Route.Chips)
+			{
+				pen.Chip(edge.Route.Edge, chip, FigureColors.On(colors.Text, [FillOf(edge.UnderText)], DiagramTones.TextContrast));
+			}
 		}
 
 		svg.EndElement();

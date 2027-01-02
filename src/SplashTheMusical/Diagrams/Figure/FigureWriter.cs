@@ -6,7 +6,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// Writes a figure's body, the inverse of <see cref="FigureReader"/>, in one order: the frame's first lines, the
 /// definitions, the row, the path, the sides with their blocks before their edges, the outcomes, the questions, the trace,
 /// the stages, the tracks with their edges last, the table, the clock, the strip, the panels, the lanes with their spans
-/// before their moments, the counts, the callouts, the map, its routes, the chains of blocks inside blocks, what
+/// before their moments, the counts, the callouts, the map, its routes, the chains of blocks inside blocks with their edges last, what
 /// <c>blocks:</c> says of them, the notes, the sources and what was left out.
 /// </summary>
 internal sealed class FigureWriter(FigureDocument document, StringBuilder output)
@@ -364,6 +364,10 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 			_ = output.Append('\n');
 			Line("", FigureSyntax.Nest + (nest.Heading is null ? "" : " " + Text(nest.Heading)));
 			Nested(nest.Blocks, Indent, shared);
+			foreach (var edge in nest.Edges)
+			{
+				Chain(edge);
+			}
 		}
 
 		Details(FigureChains.Blocks(document.Nests), shared, hasNotes: true);

@@ -172,6 +172,7 @@ is not the owner's.
 | 27 | A map before the lines of its routes are drawn | It is drawn with the steps under it and the warning `NotBuilt`, and the table of [enhanced-diagrams.md](enhanced-diagrams.md#which-one-to-write) keeps its `flowchart` | This document's. A map without its way answers half of its reader's question |
 | 28 | A step that two routes share | It has one number, and each route's column has it in its place with a sentence. A second sentence says what happens there in that route | This document's. A reader follows one column from its first step to its last, and the line on the map needs one number |
 | 29 | How routes are told apart | By the width and the dash of their stroke, and not by a colour | This document's. A colour in a figure is a role's or a kind's |
+| 30 | An edge of a nesting that no line can be drawn for | It is left out, and the warning `NoRoomForEdge` names its two blocks | This document's. A line over a frame that holds neither block would say something false, and the rest of the figure still holds |
 
 ## An example
 
@@ -417,6 +418,9 @@ fail join -> support case: someone has to look
 - **A row that starts with `->`** is an edge that leaves the joined line for another target.
 
 **`any`** is the only source of its edge, which has one arrow. No `join` takes it.
+
+**In a [nesting](#nesting)** an edge has one arrow, `->` or `<->`, between two blocks, with a kind and a text as here. It
+takes no comma, no `join` and no `any`.
 
 The author joins edges, with `join` or with commas. Edges on lines of their own stay lines of their own. An edge with no
 text has no label.
@@ -971,8 +975,12 @@ blocks:
 
 - **A block under a block sits inside it.** What follows `nest` is the heading of its chain. It may be left out, and a
   colon after the word is read too.
-- **A chain has no edge**, and a name stands in it once. A block that would hold itself is an error that names the blocks
-  between it and itself, `House > Board > key > House`. So is one that would do so through both chains.
+- **A name stands in a chain once.** A block that would hold itself is an error that names the blocks between it and
+  itself, `House > Board > key > House`. So is one that would do so through both chains.
+- **An edge joins two blocks** of which none holds the other, such as a folder and the program that writes it. It stands
+  under either `nest` with the indent of the outermost blocks, `Repair book -> Shed: a copy hangs at the door`, and
+  names blocks of both chains, those of later lines too. An edge between a block and one that holds it is an error that
+  names both, because the frame says that already. It is one through either chain.
 - **A name that stands in two chains is one block.** It is drawn once, where the chains meet.
 - **`blocks:`** holds what a line in a chain has no room for: the rows of a block, and the role and the sentence of a
   block in two chains. It names only blocks that a chain has, and it adds none. A [map](#a-map-with-a-route) takes it
@@ -1003,6 +1011,17 @@ blocks:
    follows it. Where that order cuts a frame in two, because another block comes between two of its own, the first order
    that cuts none takes its place. They may sit in different frames, as the two instruments of
    [the tour](figure/nest-tour.figure) do.
+8. **An edge leaves the border of its first block and ends at the border of the second.** Its line goes around every
+   card and all words of the frames. It crosses the border of a frame that holds one of its two blocks and not the
+   other, and no other border. Where the halves meet, two frames that each hold one of the blocks have no border, so a
+   line may cross the seam there.
+9. **The text of an edge stands beside its line**, off every border and every word. The gaps between blocks grow until
+   the lines and the texts have room.
+10. **An edge that has no such way is not drawn**, and a text that finds no place is left out. The render gives a
+    warning that names the two blocks, `NoRoomForEdge` or `NoRoomForText`. A line through a frame would say that the
+    frame has a part in it. It happens where many edges meet at one block.
+
+A nesting without an edge is placed by the first seven alone.
 
 **What an author gives** is the two chains and nothing about a place. The first `nest` is the left one.
 
@@ -1025,6 +1044,24 @@ what the program may read, what it may change as well, and the exceptions to eac
 `outlives` is written on:
 
 ![STM's drawing of what a photo sorter may reach: blue frames for the folders it may read with two red exceptions inside, green frames for its own files with two grey exceptions inside, and its albums on the seam with a dashed outline](figure/photo-sorter-calm.svg)
+
+**Edges between the blocks** are in [corpus/figure/allotment-shed.figure](../corpus/figure/allotment-shed.figure). Two
+of them go from one chain to the other, and the third has a kind of its own:
+
+```text
+nest Where it stands
+  Allotment: Between the railway and the brook.
+    Shed [place]: Locked at night.
+      Mower
+      Petrol can: Ten litres.
+    Rain tank: 1,000 litres.
+    Beds: Four rows of ten.
+  Repair book -> Shed: a copy hangs at the door
+  Seed swap -> Beds: seedlings in May
+  water Rain tank -> Beds: a hose, by hand
+```
+
+![STM's drawing of what the tools of an allotment belong to and where they stand: a line from the repair book at the left to the frame of the shed at the right, one from the seed swap to the beds, and a dashed one from the rain tank to the beds, each with its text beside it](figure/allotment-shed-calm.svg)
 
 **What was tried**, on [the reference's source](../corpus/figure/tenant-project.figure) and on three more: [a
 parcel](figure/nest-parcel.figure), [a museum](figure/nest-museum.figure) with two pieces in both chains, and [a
@@ -1071,6 +1108,7 @@ left as a tree and takes those away that a frame of the second chain refuses, so
 - How deep a chain can go before a reader is lost. Each level adds its words to the height, about 50 for a name and a
   sentence. The deepest here has four levels, and [six have a fill of their own](#what-a-render-draws).
 - Whether cards should stand beside the block on the seam when they fit there, as in the reference.
+- How many edges a nesting carries before a reader loses a line. The case here has three.
 
 ## How it is drawn
 
@@ -1111,7 +1149,10 @@ suggested.
   - an unknown role, tone or kind, a role or a kind of the author's without a tone, and a mark without words
   - two blocks with one name, by the rule of [Blocks](#blocks), and a path that visits a block twice
   - a role, a kind, a mark, a lane, a track or a route defined twice, and a role and a mark with one name
-  - an edge that names no block or no point, and an edge that stands outside `left:` and `right:`
+  - an edge that names no block or no point, and an edge that stands outside `left:` and `right:` or under a block of a
+    `nest` (`MisplacedEdge`)
+  - an edge of a `nest` between a block and one that holds it (`EdgeToHolder`), from a block to itself, or with more
+    than one block at a side
   - a name that needs quotes and has none, a tab in an indent, and a line that no line above it takes
   - a line of a track that names no stage, one it has already or one that comes before the stage above it, and a track
     with no stage
@@ -1141,11 +1182,10 @@ suggested.
   tracks with nothing to compare, `NotShown` for a span, a moment or a callout outside every panel, `OneChain` for one
   chain, `NoSharedBlock` for two that do not meet, and `UnusedWords` for a role, a kind, a mark or words of `point:`
   that the figure does not use, for a `direction:` without a path, and for an `outlives` on a block that no other one
-  holds. Three lines are 120 characters, the width of a
-  side block in the picture above. `Unreached` and `UnusedWords` wait until the source has no error. Three are warnings
-  of the layout: `NoRoomForText` for an edge whose text covers something wherever it stands, `TooWide` for
-  [questions that are wider than a screen](#questions-and-outcomes), and `NotBuilt` for a map, whose routes have no lines
-  yet.
+  holds. Three lines are 120 characters, the width of a side block in the picture above. `Unreached` and `UnusedWords`
+  wait until the source has no error. Four are warnings of the layout: `NoRoomForText` for an edge whose text covers
+  something wherever it stands, `NoRoomForEdge` for an edge of a `nest` whose line does, `TooWide` for [questions that
+  are wider than a screen](#questions-and-outcomes), and `NotBuilt` for a map, whose routes have no lines yet.
 - **The codes** are in `FigureProblems`, in `src/SplashTheMusical/Diagrams/Figure/FigureSyntax.cs`.
 - **Limits** are `ResourceLimits`', as for every type.
 
@@ -1422,6 +1462,18 @@ read both from `FigureMapPlaces.Routes`. The lines are not drawn yet, and a rend
 - One chain is as wide as its cards need to stand side by side, from 400 to 800.
 - The last frames of the two halves end together when each is the last thing in its half.
 
+`FigureNestRouter` adds the edges. Without one it changes nothing. With one the gaps of 16 are 24:
+
+- `FigureNestGrid` finds the cheapest way of level and upright parts for each edge, one after the other. A way is cheap
+  when it is short and has few bends and few crossings. It keeps 8 from each card and from each line beside it, and
+  starts and ends with a straight part.
+- A later line may cross an earlier one and does not run along it. The level one has a gap where they cross.
+- A text stands beside its line in rows of at most 200, as near to the line's start as it can. It keeps 8 from the
+  words of a frame.
+- A line with no way or a text with no place makes its gaps larger, and everything is placed again. A line that found
+  none is the first to be drawn in the next round. What finds none in 8 rounds is left out with its warning.
+- A line that runs around the outside of both halves makes the picture wider.
+
 Each layout is written in InauguralSwim's subset from its first commit, with `swim check` on its folder, as the layout
 project's engines are.
 
@@ -1473,6 +1525,9 @@ entry in the legend.
 - **A block of both chains has an outline of 2.5** in its tone, or in the colour of the lines when it has no role.
 - **A block that outlives the one that holds it has a dashed outline**, whether it is a card, a frame or a block of both
   chains. The legend then has "Dashed outline: outlives the block that holds it".
+- **An edge's line, arrow and text are those of every other edge.** Each keeps its colour on a pale frame. A line that
+  would have less than 3 to 1 on one of the fills it runs over is moved towards black or white, and so is a text with
+  less than 4.5 to 1. A figure without an edge has no group for lines.
 - **Every outline is at least 3 to 1 on both of its sides**, and so is every sign on its fill. A look's outline that is
   fainter on a deep frame is moved towards black or white there. Text is at least 4.5 to 1. `FigureNestTests` measures
   all of it from the SVG, in every look.
@@ -1617,8 +1672,8 @@ built.
 3. **A map and a nesting**, with a reference placed by hand for each: [a web shop](#a-map-with-a-route) and
    [a tenant](#nesting). The corpus has both, a concert ticket,
    [a map of a real size](../corpus/figure/weather-warning.figure) with four groups and fifteen parts, a street market
-   with three blocks in both chains, and what a photo sorter may reach. `docs/figure` has the source of the five others
-   that the rules were tried on.
+   with three blocks in both chains, what a photo sorter may reach, and the tools of an allotment with edges between
+   their blocks. `docs/figure` has the source of the five others that the rules were tried on.
 4. **The examples of [The arrangements](#the-arrangements).** Each is small. The step that builds an arrangement adds a
    target of a real size with a neutral subject.
 

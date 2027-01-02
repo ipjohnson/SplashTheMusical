@@ -124,6 +124,13 @@ internal sealed class FigureColors
 		return new TonePaint(fill, SchemeColor.Readable(outline, behind, DiagramTones.LineContrast).Hex, text, text, paint.Sign);
 	}
 
+	/// <summary>A colour that is readable on each fill it lies on.</summary>
+	public static string On(string color, List<string> fills, double contrast)
+	{
+		ArgumentNullException.ThrowIfNull(fills);
+		return SchemeColor.Readable(SchemeColor.FromKhroma(color), fills.ConvertAll(SchemeColor.FromKhroma).ToArray(), contrast).Hex;
+	}
+
 	/// <summary>The outline of a mark's pill, readable on the pill and on <paramref name="ground"/>, the fill of its block.</summary>
 	public string MarkOutline(string ground) =>
 		SchemeColor.Readable(SchemeColor.FromKhroma(_plain.Outline), [SchemeColor.FromKhroma(_plain.Fill), SchemeColor.FromKhroma(ground)], DiagramTones.LineContrast).Hex;
@@ -188,7 +195,7 @@ internal static class FigureLayoutStep
 				? FigureTrackPlacer.Place(document, stages, context)
 				: document.Clock is { } clock ? FigureLanePlacer.Place(document, clock, context)
 				: document.Map is { } map ? FigureMapPlacer.Place(document, map, context)
-				: document.Nests.Count > 0 ? FigureNestPlacer.Place(document, context)
+				: document.Nests.Count > 0 ? FigureNestRouter.Route(document, context)
 				: FigureRouter.Route(document, context);
 		if (places.Map is not null && document.Routes.Count > 0)
 		{

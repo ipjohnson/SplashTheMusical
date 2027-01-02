@@ -68,8 +68,14 @@ public class FigureRenderTests
 		Gen.OneOf(FigureGenerator.Document, FigureGenerator.Tracks, FigureLanePlacesTests.Drawn, FigureGenerator.Map, FigureGenerator.Nests).Sample(
 			document =>
 			{
-				var problems = FigureLayoutCheck.Problems(FigureLayoutStep.Run(document, Context(document)));
+				var reports = new List<MermaidDiagnostic>();
+				var found = FigureLayoutCheck.Problems(FigureLayoutStep.Run(document, Context(document, reports))).ToLookup(FigureLayoutCheck.IsLeftOut);
+				var problems = found[false].ToList();
 				problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+				if (document.Nests.Count > 0)
+				{
+					reports.Should().HaveCount(found[true].Count(), "what is left out is reported");
+				}
 			},
 			iter: 1000);
 
@@ -247,7 +253,7 @@ public class FigureRenderTests
 		using var source = new CancellationTokenSource();
 		source.Cancel();
 
-		Throws<OperationCanceledException>(() => FigureLayoutStep.Run(document, Context(document, source.Token)));
+		Throws<OperationCanceledException>(() => FigureLayoutStep.Run(document, Context(document, cancellationToken: source.Token)));
 	}
 
 	private static bool NotesInside(FigureLayout layout, FigureBox panel)
@@ -293,6 +299,6 @@ public class FigureRenderTests
 		return FigureLayoutStep.Run(document, Context(document));
 	}
 
-	private static DiagramRenderContext Context(FigureDocument document, CancellationToken cancellationToken = default) =>
-		new(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, IconRegistry.Default, [], ResourceLimits.Unlimited, cancellationToken: cancellationToken);
+	private static DiagramRenderContext Context(FigureDocument document, List<MermaidDiagnostic>? diagnostics = null, CancellationToken cancellationToken = default) =>
+		new(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, IconRegistry.Default, [], ResourceLimits.Unlimited, diagnostics: diagnostics, cancellationToken: cancellationToken);
 }

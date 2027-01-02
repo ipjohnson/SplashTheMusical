@@ -1,3 +1,4 @@
+figure/allotment-shed
 figure/bike-repair
 figure/book-donation
 figure/concert-ticket

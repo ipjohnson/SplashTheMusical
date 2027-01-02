@@ -16,6 +16,9 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// Both halves are filled from the top down. At a shared block the half that is there first waits for the other one, and
 /// the last blocks of both end together. <see cref="FigureNestOrder"/> gives the order of the shared blocks.
 /// </para>
+/// <para>
+/// A figure with edges has more room around each block, where <see cref="FigureNestRouter"/> draws them.
+/// </para>
 /// </remarks>
 internal sealed class FigureNestPlacer
 {
@@ -33,14 +36,11 @@ internal sealed class FigureNestPlacer
 	/// <summary>The widest that a block gets for a long word.</summary>
 	private const double MostWordWidth = 304;
 
-	/// <summary>The distance between the sides of a frame and what it holds, and between the seam and a card.</summary>
-	private const double Inset = 16;
+	/// <summary>The gap between two blocks, and between a block and the sides of its frame or the seam, in a figure without edges.</summary>
+	private const double UsualGap = 16;
 
-	/// <summary>The gap between two blocks.</summary>
-	private const double Gap = 16;
-
-	/// <summary>The gap between the words of a frame and what it holds.</summary>
-	private const double HeadGap = 8;
+	/// <summary>The gap between the words of a frame and what it holds, in a figure without edges.</summary>
+	private const double UsualHeadGap = 8;
 	private const double HeadingGap = 8;
 
 	/// <summary>The gap between the seam and the words of a frame at its right, which the words have from a border too.</summary>
@@ -50,8 +50,11 @@ internal sealed class FigureNestPlacer
 	private readonly Checkpoint _checkpoint;
 	private readonly FigureTexts _texts;
 	private readonly FigureCards _cards;
-	private readonly FigurePlaces _places = new(FigureDirection.Down);
-	private readonly FigureNestPlaces _nest = new();
+	private FigurePlaces _places = new(FigureDirection.Down);
+	private FigureNestPlaces _nest = new();
+
+	/// <summary>The room for the edges, or <c>null</c> for a figure without one.</summary>
+	private FigureNestRoom? _room;
 
 	// What each block holds, in every chain.
 	private readonly Dictionary<FigureBlock, List<FigureBlock>> _held = [];
@@ -60,34 +63,54 @@ internal sealed class FigureNestPlacer
 	private readonly Dictionary<FigureBlock, int> _onSeam = [];
 	private readonly Dictionary<FigureBlock, double> _leastWidths = [];
 
-	private FigureNestPlacer(FigureDocument document, DiagramRenderContext context)
+	public FigureNestPlacer(FigureDocument document, DiagramRenderContext context)
 	{
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(context);
 		_document = document;
 		_checkpoint = context.Checkpoint;
 		var family = Mermaid.FontFamily(context.Config);
 		_texts = new FigureTexts(context.TextMeasurer, family, _checkpoint);
 		_cards = new FigureCards(document, _texts, DiagramTones.Of(context), family, context.TextMeasurer);
-		_places.Nest = _nest;
 		foreach (var nest in document.Nests)
 		{
 			AddHeld(nest.Blocks);
 		}
 	}
 
+	public FigureTexts Texts => _texts;
+
+	/// <summary>The distance between the sides of a frame and what it holds, and between the seam and a card.</summary>
+	private double Inset => _room?.Gap ?? UsualGap;
+
+	/// <summary>The gap between two blocks.</summary>
+	private double Gap => _room?.Gap ?? UsualGap;
+
+	/// <summary>The gap between the words of a frame and what it holds.</summary>
+	private double HeadGap => _room?.Gap ?? UsualHeadGap;
+
 	/// <summary>Places the one chain or the two of a figure.</summary>
+	/// <param name="room">The room for the edges, or <c>null</c> for none.</param>
 	/// <exception cref="ArgumentException">The figure has more chains, or two that no order of the shared blocks fits, which no parse gives.</exception>
-	public static FigurePlaces Place(FigureDocument document, DiagramRenderContext context)
+	public FigurePlaces Place(FigureNestRoom? room)
 	{
-		ArgumentNullException.ThrowIfNull(document);
-		ArgumentNullException.ThrowIfNull(context);
-		var placer = new FigureNestPlacer(document, context);
-		return document.Nests.Count switch
+		_room = room;
+		_nest = new FigureNestPlaces();
+		_places = new FigurePlaces(FigureDirection.Down) { Nest = _nest };
+		_onSeam.Clear();
+		return _document.Nests.Count switch
 		{
-			1 => placer.PlaceOne(document.Nests[0]),
-			2 => placer.PlaceTwo(document.Nests[0], document.Nests[1]),
-			_ => throw new ArgumentException($"A figure has one chain or two, and this one has {document.Nests.Count}.", nameof(document)),
+			1 => PlaceOne(_document.Nests[0]),
+			2 => PlaceTwo(_document.Nests[0], _document.Nests[1]),
+			_ => throw new ArgumentException($"A figure has one chain or two, and this one has {_document.Nests.Count}.", nameof(room)),
 		};
 	}
+
+	/// <summary>The room for the text of an edge over a block, beside the gap there.</summary>
+	private double Above(FigureBlock block) => _room?.Above.GetValueOrDefault(block) ?? 0;
+
+	/// <summary>The same under the last block that a frame holds.</summary>
+	private double Under(FigureBlock block) => _room?.Under.GetValueOrDefault(block) ?? 0;
 
 	private void AddHeld(List<FigureNested> blocks)
 	{
@@ -140,7 +163,7 @@ internal sealed class FigureNestPlacer
 		}
 
 		shared = FigureCards.Up(shared);
-		var (left, right) = (new Half(FigureNestOpening.Right), new Half(FigureNestOpening.Left));
+		var (left, right) = (new Half(FigureNestOpening.Right, Gap), new Half(FigureNestOpening.Left, Gap));
 		Plan(left, first.Blocks.ConvertAll(static nested => nested.Block), 0);
 		Plan(right, second.Blocks.ConvertAll(static nested => nested.Block), 0);
 		var half = FigureCards.Up(Math.Max(LeastHalf, Math.Max(WidthOf(left, shared), WidthOf(right, shared))));
@@ -155,7 +178,7 @@ internal sealed class FigureNestPlacer
 		{
 			Fill(left, half);
 			Fill(right, half);
-			var y = Math.Max(left.Next, right.Next);
+			var y = Math.Max(left.Next, right.Next) + Above(block);
 			var bottom = PlaceShared(block, half - (shared / 2), y, shared, Math.Max(left.Level, right.Level));
 			left.End(bottom);
 			right.End(bottom);
@@ -170,7 +193,8 @@ internal sealed class FigureNestPlacer
 	}
 
 	/// <summary>The top of what stands under headings of a height.</summary>
-	private static double Top(double heading) => heading > 0 ? FigureCards.Up(heading + HeadingGap, Grid) : 0;
+	private double Top(double heading) =>
+		heading > 0 ? FigureCards.Up(heading + (_room is null ? HeadingGap : Gap), Grid) + (_room?.Top ?? 0) : 0;
 
 	private FigureLines Heading(string? text, double width) => _texts.Wrap(FigureTextKind.Heading, FigureTexts.Runs(text), width);
 
@@ -297,8 +321,9 @@ internal sealed class FigureNestPlacer
 			if (step.Kind == StepKind.Open)
 			{
 				var textLeft = isLeft ? x : x + SeamGap;
-				var head = Head(step.Blocks[0], textLeft, half.Next, right - textLeft);
-				var frame = new FigureNestFrame(head, new FigureBox(x, half.Next, right - x, head.Box.Height), half.Opening, step.Level, isShared: false);
+				var y = half.Next + Above(step.Blocks[0]);
+				var head = Head(step.Blocks[0], textLeft, y, right - textLeft);
+				var frame = new FigureNestFrame(head, new FigureBox(x, y, right - x, head.Box.Height), half.Opening, step.Level, isShared: false);
 				_nest.Frames.Add(frame);
 				half.Open.Add(frame);
 				half.Start(head.Box.Bottom);
@@ -308,7 +333,7 @@ internal sealed class FigureNestPlacer
 			{
 				var frame = half.Open[^1];
 				half.Open.RemoveAt(half.Open.Count - 1);
-				half.End(half.Y + Inset);
+				half.End(half.Y + Inset + Under(frame.Block));
 				frame.StretchTo(half.Y);
 				half.Level = step.Level;
 				half.Last = step.Level == 0 ? frame : half.Last;
@@ -337,7 +362,7 @@ internal sealed class FigureNestPlacer
 			y = i == 0 ? y : bottom + Gap;
 			if (_held[blocks[i]].Count > 0)
 			{
-				bottom = PlaceClosed(blocks[i], x, y, width, level, isShared: false);
+				bottom = PlaceClosed(blocks[i], x, y + Above(blocks[i]), width, level, isShared: false);
 				i++;
 				continue;
 			}
@@ -363,9 +388,15 @@ internal sealed class FigureNestPlacer
 		for (var i = 0; i < blocks.Count; i += columns)
 		{
 			_checkpoint.Check();
-			y = i == 0 ? y : bottom + Gap;
-			var cards = blocks.GetRange(i, Math.Min(columns, blocks.Count - i)).ConvertAll(block => _cards.Measure(block, cardWidth));
-			var height = 0.0;
+			var row = blocks.GetRange(i, Math.Min(columns, blocks.Count - i));
+			var (above, height) = (0.0, 0.0);
+			foreach (var block in row)
+			{
+				above = Math.Max(above, Above(block));
+			}
+
+			y = (i == 0 ? y : bottom + Gap) + above;
+			var cards = row.ConvertAll(block => _cards.Measure(block, cardWidth));
 			foreach (var card in cards)
 			{
 				height = Math.Max(height, card.Height);
@@ -390,7 +421,7 @@ internal sealed class FigureNestPlacer
 		var head = Head(block, x, y, width);
 		var frame = new FigureNestFrame(head, new FigureBox(x, y, width, head.Box.Height), FigureNestOpening.None, level, isShared);
 		_nest.Frames.Add(frame);
-		var bottom = PlaceIn(_held[block], x + Inset, head.Box.Bottom, width - (2 * Inset), level + 1) + Inset;
+		var bottom = PlaceIn(_held[block], x + Inset, head.Box.Bottom, width - (2 * Inset), level + 1) + Inset + Under(block);
 		frame.StretchTo(bottom);
 		return bottom;
 	}
@@ -453,7 +484,8 @@ internal sealed class FigureNestPlacer
 
 	/// <summary>A half, as far as it is filled.</summary>
 	/// <param name="opening">The side at which its frames are open.</param>
-	private sealed class Half(FigureNestOpening opening)
+	/// <param name="gap">The gap between two blocks.</param>
+	private sealed class Half(FigureNestOpening opening, double gap)
 	{
 		private bool _isAtStart = true;
 
@@ -474,7 +506,7 @@ internal sealed class FigureNestPlacer
 		public double Y { get; set; }
 
 		/// <summary>The top of what comes next.</summary>
-		public double Next => _isAtStart ? Y : Y + Gap;
+		public double Next => _isAtStart ? Y : Y + gap;
 
 		/// <summary>The last block that no frame is around, or <c>null</c> when it holds none or stands on the seam.</summary>
 		public FigureNestFrame? Last { get; set; }

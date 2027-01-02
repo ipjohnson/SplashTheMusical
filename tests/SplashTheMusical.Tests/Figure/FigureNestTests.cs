@@ -13,7 +13,7 @@ using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Figure;
 
-/// <summary>A figure's <c>nest</c> and <c>blocks:</c>: what a read keeps, each problem, the order of the shared blocks, and where <see cref="FigureNestPlacer"/> puts them.</summary>
+/// <summary>A figure's <c>nest</c> and <c>blocks:</c>: what a read keeps, each problem, the order of the shared blocks, where <see cref="FigureNestPlacer"/> puts them, and the edges that <see cref="FigureNestRouter"/> draws between them.</summary>
 public class FigureNestTests
 {
 	/// <summary>The least distance between the border of a block and what it holds.</summary>
@@ -103,15 +103,80 @@ public class FigureNestTests
 
 		""";
 
+	/// <summary>Edges between outer frames, between inner ones, down the seam, across it, around the outside, and back into a frame.</summary>
+	private const string Edged = """
+		figure
+		kind water = other: where the water goes
+		nest Left
+		  A: First holder.
+		    a1: One.
+		    B: Inner.
+		      b1: Two.
+		      S: Shared one.
+		  C: Second holder.
+		    c1: Three.
+		    S2: Shared two.
+		nest Right
+		  X: Outer right.
+		    x1: Four.
+		    Y: Inner right.
+		      S
+		      y1: Five.
+		  Z [end]: Last.
+		    S2
+		    z1 [end]: Six.
+		  A -> X: both outer
+		  water B -> Y: both inner
+		  c1 <-> x1: far away
+		  S -> S2: down the seam
+		  a1 -> y1
+		  fail z1 -> X: back up to the frame that holds four things and has a long text
+
+		""";
+
+	/// <summary>A block in both chains that holds some, with edges between those, out of it at each side, and to it.</summary>
+	private const string EdgedShared = """
+		figure
+		nest Who
+		  Owner: One person.
+		    Box: Of wood.
+		      Coin: Old.
+		      Letter: Older.
+		    Key: On a hook.
+		  Guest: For a week.
+		  Coin -> Key: is locked up with
+		  Letter -> Guest: is for
+		nest Where
+		  House: Small.
+		    Box
+		    Hall: Dark.
+		  Coin -> Letter: lies under
+		  Letter -> Hall: is read there
+		  Guest -> Box: looks for
+
+		""";
+
+	/// <summary>The sources with an edge.</summary>
+	public static IEnumerable<(string Name, string Source)> EdgedFigures() =>
+	[
+		("allotment-shed", FigureCorpusTests.Source("allotment-shed")),
+		("edged", Edged),
+		("edged shared", EdgedShared),
+		("edged chain", OneChain + "  Lemonade -> Cheese: goes with it\n  Fork -> Grapes: picks them up\n  Umbrella -> Blanket: covers\n  Lemonade -> Cheese\n"),
+		("edged crowded", Crowded.Replace("nest Short\n", "  Donaudampfschifffahrtsgesellschaft -> Verwaltungsvorschriftenprüfungskommission: Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz\nnest Short\n  fail F -> B: a text that is long enough for three lines of the width that an edge has here\n", StringComparison.Ordinal)),
+		("every part", LookCases.FigureNest),
+	];
+
 	public static IEnumerable<(string Name, string Source)> Cases() =>
 		FigureCorpusTests.Cases().Select(name => (Name: name, Source: FigureCorpusTests.Source(name))).Where(item => item.Source.Contains("\nnest", StringComparison.Ordinal));
 
 	public static IEnumerable<(string Name, string Source)> Figures() =>
 		Cases().Append(("crowded", Crowded)).Append(("reordered", Reordered)).Append(("one chain", OneChain)).Append(("every part", LookCases.FigureNest)).Append(("start", Start))
-			.Append(("not together", "figure\nnest\n  a: A.\n    b: B.\nnest\n  c: C.\n    d: D.\n")).Append(("shared alone", "figure\nnest\n  a: A.\nnest\n  a\n"));
+			.Append(("not together", "figure\nnest\n  a: A.\n    b: B.\nnest\n  c: C.\n    d: D.\n")).Append(("shared alone", "figure\nnest\n  a: A.\nnest\n  a\n"))
+			.Concat(EdgedFigures().Where(item => item.Name.StartsWith("edged", StringComparison.Ordinal)));
 
 	[VerifyTest]
-	public void TheCorpusHasThreeCases() => Cases().Select(item => item.Name).Should().Contain("tenant-project").And.Contain("street-market").And.Contain("photo-sorter");
+	public void TheCorpusHasFourCases() => Cases().Select(item => item.Name).Should().Contain("tenant-project").And.Contain("street-market").And.Contain("photo-sorter").And.Contain("allotment-shed");
 
 	[VerifyTest]
 	public void AReadKeepsWhatTheSourceSaid()
@@ -165,20 +230,135 @@ public class FigureNestTests
 	[RowSource(nameof(Figures))]
 	public void ACaseHasNoFault(string name, string source)
 	{
-		var problems = FigureLayoutCheck.Problems(Place(source).Places);
+		var (document, places) = Place(source);
+		var problems = FigureLayoutCheck.Problems(document, places);
 		problems.Should().BeEmpty($"{name}: {string.Join('\n', problems)}");
 	}
 
+	/// <summary>A line or a text may be left out of a crowded figure with a warning, which is rare, and nothing else may be wrong.</summary>
 	[VerifyTest]
-	public void TheRulesHoldForRandomChains() =>
+	public void TheRulesHoldForRandomChains()
+	{
+		var (edges, leftOut) = (0, 0);
 		FigureGenerator.Nests.Sample(
 			document =>
 			{
-				var places = Place(document);
-				var problems = Outside(document, places).Concat(FigureLayoutCheck.Problems(places)).ToList();
+				var reports = new List<MermaidDiagnostic>();
+				var places = Place(document, reports);
+				var found = FigureLayoutCheck.Problems(document, places).ToLookup(FigureLayoutCheck.IsLeftOut);
+				var problems = Outside(document, places).Concat(found[false]).ToList();
 				problems.Should().BeEmpty($"{string.Join('\n', problems)}\n{Mermaid.Default.Write(document)}");
+				reports.Should().HaveCount(found[true].Count(), "what is left out is reported");
+				_ = Interlocked.Add(ref edges, document.Nests.Sum(nest => nest.Edges.Count));
+				_ = Interlocked.Add(ref leftOut, reports.Count);
 			},
 			iter: 2000);
+
+		edges.Should().BeGreaterThan(1000);
+		((double)leftOut / edges).Should().BeLessThan(0.02);
+	}
+
+	/// <summary>The criterion of an edge: its line goes from the one block to the other and crosses only the frames of one of them, and its text stands beside it.</summary>
+	[VerifyTest]
+	[RowSource(nameof(EdgedFigures))]
+	public void EachEdgeIsDrawnWithItsText(string name, string source)
+	{
+		var document = (FigureDocument)Mermaid.Default.Parse(source);
+		var reports = new List<MermaidDiagnostic>();
+		var places = Place(document, reports);
+		var edges = document.Nests.SelectMany(nest => nest.Edges).ToList();
+
+		reports.Should().BeEmpty(name);
+		edges.Should().NotBeEmpty();
+		places.Routes.Select(route => route.Edge).Should().Equal(edges);
+		FigureLayoutCheck.Problems(document, places).Should().BeEmpty(name);
+		foreach (var route in places.Routes)
+		{
+			var line = Single(route.Lines);
+			(line.HasArrowAtStart, line.HasArrowAtEnd).Should().Be((((FigureChain)route.Edge).Stops[1].Both, true));
+			foreach (var chip in route.Chips)
+			{
+				var nearest = line.Points.Skip(1).Select((to, i) => Away(chip.Box, line.Points[i], to)).Min();
+				nearest.Should().BeLessThanOrEqualTo(8, "a text stands beside its own line");
+			}
+		}
+
+		static double Away(FigureBox box, FigurePoint from, FigurePoint to) =>
+			Math.Max(0, Math.Max(box.X - Math.Max(from.X, to.X), Math.Min(from.X, to.X) - box.Right)) + Math.Max(0, Math.Max(box.Y - Math.Max(from.Y, to.Y), Math.Min(from.Y, to.Y) - box.Bottom));
+	}
+
+	/// <summary>The check finds a line that crosses a frame of neither block, that misses its block, that runs along a border, and a text on one.</summary>
+	[VerifyTest]
+	public void TheCheckFindsALineInAFrameOfNeitherBlock()
+	{
+		const string Source = "figure\nnest\n  a: A.\n  F: F.\n    f: f.\n  b: B.\n  a -> b: goes\nnest\n  c: C.\n    a\n";
+		var (document, places) = Place(Source);
+		var (a, b) = (NotNull(places.Nest).Shared[0].Box, NotNull(places.Nest).Cards.Single(card => card.Card.Block.Display == "b").Box);
+		var frame = NotNull(places.Nest).Frames.Single(item => item.Block.Display == "F").Box;
+		FigureLayoutCheck.Problems(document, places).Should().BeEmpty();
+
+		List<string> With(params FigurePoint[] points)
+		{
+			var route = places.Routes[0];
+			route.Lines[0] = new FigureStroke([.. points], hasArrowAtStart: false, hasArrowAtEnd: true);
+			return FigureLayoutCheck.Problems(document, places);
+		}
+
+		var x = frame.Right - 12;
+		With(new(x, a.Bottom), new(x, b.Y)).Should().Contain("the line of 'a -> b' is in the frame of 'F', which holds neither of its blocks").And.Contain("the line of 'a -> b' crosses the border of 'F'");
+		With(new(frame.Right + 4, a.Bottom), new(frame.Right + 4, b.Y)).Should().Contain("the line of 'a -> b' runs along the border of 'F'").And.Contain("the line of 'a -> b' does not end at the border of 'b'");
+		places.Routes.Clear();
+		FigureLayoutCheck.Problems(document, places).Should().Equal(["the line of 'a -> b' is not drawn"]);
+	}
+
+	/// <summary>A block has room for so many lines. The others are left out, and a warning names each.</summary>
+	[VerifyTest]
+	public void AnEdgeWithNoWayIsLeftOutWithAWarning()
+	{
+		var source = "figure\nnest\n  a: A.\n  b: B.\n" + string.Concat(Enumerable.Repeat("  a -> b\n", 90)) + "nest\n  c: C.\n    a\n";
+		var document = (FigureDocument)Mermaid.Default.Parse(source);
+		var reports = new List<MermaidDiagnostic>();
+		var places = Place(document, reports);
+
+		places.Routes.Count.Should().BeGreaterThan(5);
+		reports.Should().HaveCount(90 - places.Routes.Count);
+		reports.All(report => report.Code == FigureProblems.NoRoomForEdge && report.Severity == DiagnosticSeverity.Warning && report.Line >= 5).Should().BeTrue();
+		reports[0].Message.Should().Be("The edge from 'a' to 'b' is not drawn, because its line has no way that crosses no block and no text. Leave out an edge that says what another one says.");
+		FigureLayoutCheck.Problems(document, places).All(problem => problem == "the line of 'a -> b' is not drawn").Should().BeTrue();
+	}
+
+	/// <summary>An edge that no parse gives has no picture, and says why.</summary>
+	[VerifyTest]
+	[Row("bell", "zebra")]
+	[Row("bell", "Owner")]
+	[Row("House", "key")]
+	[Row("bell", "bell")]
+	public void AnEdgeThatNoParseGivesIsRefused(string from, string to)
+	{
+		var document = (FigureDocument)Mermaid.Default.Parse(Start);
+		static FigureStop Stop(string name) => new([new FigureEnd(FigureEndKind.Block, [name])]);
+		document.Nests[1].Edges.Add(new FigureChain { Stops = [Stop(from), Stop(to)] });
+
+		Throws<ArgumentException>(() => Place(document));
+	}
+
+	/// <summary>A figure without an edge has no group for lines, and the gaps of one without them.</summary>
+	[VerifyTest]
+	public void AnEdgeAloneMakesRoomForLines()
+	{
+		static int Groups(string source) => XDocument.Parse(Mermaid.Default.RenderSvg(source)).Descendants().Count(e => (string?)e.Attribute("class") == "stm-figure-lines");
+		Groups(Start).Should().Be(0);
+		Groups(Start + "  bell -> Board: rings\n").Should().Be(1);
+
+		static double Gap(string source)
+		{
+			var nest = NotNull(Place(source).Places.Nest);
+			return NotNull(nest.Seam) - nest.Cards.Single(card => card.Card.Block.Display == "bell").Box.Right;
+		}
+
+		Gap(Start).Should().Be(Inset);
+		Gap(Start + "  bell -> Board: rings\n").Should().Be(24);
+	}
 
 	/// <summary>The check finds a block that is moved out of its holder, and names both.</summary>
 	[VerifyTest]
@@ -273,6 +453,38 @@ public class FigureNestTests
 		refused.Should().BeGreaterThan(50);
 	}
 
+	/// <summary>An edge stands under either chain and names a block of any, one that a later line has too, and a write keeps it.</summary>
+	[VerifyTest]
+	public void AReadKeepsTheEdges()
+	{
+		var (document, problems) = FigureReaderTests.Parse("""
+			figure
+			kind water = other: where it goes
+			nest
+			  water tank + tub -> `bed 7`: a **hose**
+			  Yard: Y.
+			    tank + tub: T.
+			    "fail safe": F.
+			nest
+			  Plot: P.
+			    `bed 7`: B.
+			  "fail safe" <-> Plot
+			  fail Yard -> Plot: no path: a wall
+			""");
+
+		problems.Should().Equal(["8:1: warning NoSharedBlock: No block sits in both chains, so they do not meet. Write the name of the block that they have in common in both, or write two figures."]);
+		var figure = NotNull(document);
+		static string Written(FigureChain edge) => $"{edge.Kind}|{string.Join(" + ", edge.Stops[0].Ends[0].Names)}|{edge.Stops[1].Both}|{string.Join(" + ", edge.Stops[1].Ends[0].Names)}|{edge.Text}|{edge.Line}";
+		figure.Nests[0].Edges.Select(Written).Should().Equal(["water|tank + tub|False|bed 7|a **hose**|4"]);
+		figure.Nests[1].Edges.Select(Written).Should().Equal(["|fail safe|True|Plot||11", "fail|Yard|False|Plot|no path: a wall|12"]);
+		RoundTripPropertyTests.AssertRoundTrips(figure);
+	}
+
+	/// <summary>A line whose block was refused is no second problem.</summary>
+	[VerifyTest]
+	public void AnEdgeToARefusedBlockIsNoSecondProblem() =>
+		FigureReaderTests.Parse("figure\nnest\n  a [wrok]: A.\n  join table: J.\n  b: B.\n  a -> b\n  b -> \"join table\"\nnest\n  c: C.\n    b\n").Problems.Where(problem => problem.Contains(" error ", StringComparison.Ordinal)).Should().HaveCount(2);
+
 	[VerifyTest]
 	public void TheStartOfTheCasesHasNoProblem() => FigureReaderTests.Parse(Start).Problems.Should().BeEmpty();
 
@@ -298,8 +510,22 @@ public class FigureNestTests
 	[Row("    bell [own]\nblocks:\n  bell [old]: Loud.", "15:3: error DuplicateLine: Line 13 gives 'bell' its role and its marks already. Write them in one place.|15:3: error DuplicateLine: Line 8 gives 'bell' its sentence already. Write them in one place.")]
 	[Row("    a [wrok]: A.", "13:8: error UnknownRole: 'wrok' is neither a role nor a mark of this figure. Define it with no indent: 'role wrok = <tone>: <what it says>' or 'mark wrok: <what it says>'.")]
 	[Row("    note: A note.", "13:5: error InvalidIndent: A line under a block of a chain is a block inside it. Write a note under the block's name in 'blocks:'.")]
-	[Row("    key -> bell", "13:5: error MisplacedEdge: Blocks inside blocks have no edges. What sits in a block stands under it with more indent.")]
-	[Row("key -> bell", "13:1: error UnknownKey: Blocks inside blocks have no edges. What sits in a block stands under it with more indent.")]
+	[Row("    bell -> Board", "13:5: error MisplacedEdge: An edge stands under its 'nest' with the indent of the outermost blocks, and this one has more: 'from -> to: what happens'.")]
+	[Row("bell -> Board", "13:1: error UnknownKey: An edge has an indent, and stands under a 'nest' with the indent of its outermost blocks.")]
+	[Row("  bell -> key, Board: rings", "13:3: error InvalidLine: An edge of a 'nest' joins two blocks, 'from -> to: what happens'. Write each on a line of its own, and with no 'join' and no 'any'.")]
+	[Row("  bell -> key -> Board", "13:3: error InvalidLine: An edge of a 'nest' joins two blocks, 'from -> to: what happens'. Write each on a line of its own, and with no 'join' and no 'any'.")]
+	[Row("  fail join -> key: rings\n    bell: twice", "13:8: error InvalidLine: An edge of a 'nest' joins two blocks, 'from -> to: what happens'. Write each on a line of its own, and with no 'join' and no 'any'.")]
+	[Row("  any -> key", "13:3: error InvalidLine: An edge of a 'nest' joins two blocks, 'from -> to: what happens'. Write each on a line of its own, and with no 'join' and no 'any'.")]
+	[Row("  bell -> ", "13:3: error InvalidLine: An edge names a block at each side of its arrow. Write 'from -> to: what happens'.")]
+	[Row("  bell -> (key)", "13:11: error UnknownPoint: The edge 'bell -> (key)' names no point '(key)'. A point stands on a hop of the path: '> what happens > (key)'.")]
+	[Row("  bell -> kye", "13:11: error UnknownBlock: The edge 'bell -> kye' names no block 'kye'. Did you mean 'key'?")]
+	[Row("  bell -> zebra", "13:11: error UnknownBlock: The edge 'bell -> zebra' names no block 'zebra'. Write a line for it under a 'nest': 'zebra: <what it is>'.")]
+	[Row("  blue bell -> key", "13:3: error UnknownKind: 'blue' is not a kind of this figure. The kinds are flow, fail and act. Write one of them, or define it with no indent: 'kind blue = <tone>: <what it says>'.")]
+	[Row("  bell -> bell: rings", "13:3: error InvalidLine: The edge starts and ends at 'bell', and an edge of a 'nest' joins two blocks. Say what the block does to itself in its sentence.")]
+	[Row("  Owner -> bell: hears", "13:3: error EdgeToHolder: 'Owner' holds 'bell', and its frame says so already. Leave the edge out, or write one from 'bell' to a block outside 'Owner'.")]
+	[Row("  fail bell <-> Porter", "13:8: error EdgeToHolder: 'Porter' holds 'bell', and its frame says so already. Leave the edge out, or write one from 'bell' to a block outside 'Porter'.")]
+	[Row("      tag: Blue.\n  tag -> House", "14:3: error EdgeToHolder: 'House' holds 'tag', and its frame says so already. Leave the edge out, or write one from 'tag' to a block outside 'House'.")]
+	[Row("  bell -> Board\n    note: Loud.", "14:5: error InvalidIndent: The line has more indent than an edge that is not a 'join' above it, which takes no lines. Give both the same indent.")]
 	[Row("    a + a: A.", "13:5: error DuplicateName: The block has the name 'a' twice.")]
 	[Row("    a + bell: A.", "13:5: error DuplicateName: 'a + bell' joins names that are not one block, which 'bell' of line 8 is. Write the names of a block the same way wherever it stands.")]
 	[Row("    a [outlives, outlives]: A.", "13:18: error TwoRoles: 'outlives' stands twice in the brackets.")]
@@ -310,7 +536,7 @@ public class FigureNestTests
 	[Row("blocks:\n  kye: Text.", "14:3: error UnknownBlock: 'blocks:' says more about the blocks of the figure, and none has the name 'kye'. Did you mean 'key'?")]
 	[Row("blocks:\n  zebra: Text.", "14:3: error UnknownBlock: 'blocks:' says more about the blocks of the figure, and none has the name 'zebra'. Write where the block stands first, and here what its line has no room for.")]
 	[Row("blocks:\n  bell\n  bell", "15:3: error DuplicateName: 'bell' stands on line 14 of 'blocks:' already. Write both as one.")]
-	[Row("blocks:\n  bell -> key", "14:3: error MisplacedEdge: 'blocks:' says more about one block on each line, and has no arrow: 'name [role, mark]: what it is'.")]
+	[Row("blocks:\n  bell -> key", "14:3: error MisplacedEdge: 'blocks:' says more about one block on each line, and has no arrow: 'name [role, mark]: what it is'. An edge stands under a 'nest'.")]
 	[Row("blocks:\n  note: Text.", "14:3: error InvalidIndent: A note about a block has more indent than the block's name, and stands on a line under it.")]
 	[Row("blocks: More\n  bell", "13:9: error InvalidLine: 'blocks:' has no text. Write the name of each block on an indented line under it.")]
 	[Row("table:\n  Cut: twice", "13:1: error TwoArrangements: 'table:' stands under a 'path:' or under tracks, and the 'nest' of line 4 makes this a figure of blocks inside blocks. Write what a row says under the name of its block in 'blocks:'.")]
@@ -325,6 +551,7 @@ public class FigureNestTests
 
 	[VerifyTest]
 	[Row("nest", "2:1: error NoArrangement: 'nest' has no block. Write each on an indented line, 'name [role, mark]: what it is', and what sits in it on lines with more indent under it.")]
+	[Row("nest\n  a -> b", "2:1: error NoArrangement: 'nest' has no block. Write each on an indented line, 'name [role, mark]: what it is', and what sits in it on lines with more indent under it.|3:3: error UnknownBlock: The edge 'a -> b' names no block 'a'. Write a line for it under a 'nest': 'a: <what it is>'.|3:8: error UnknownBlock: The edge 'a -> b' names no block 'b'. Write a line for it under a 'nest': 'b: <what it is>'.")]
 	[Row("nest:heading\n  a: A.", "2:1: error InvalidLine: Write 'nest <heading>', with a space after the word.")]
 	[Row("nest\n  a: A.", "2:1: warning OneChain: The figure has one chain, which is a tree. Write a 'treeView-beta' or a 'mindmap' for it, or a second 'nest' for the other things that one of its blocks sits in.")]
 	[Row("nest\n  a: A.\nnest\n  b: B.", "4:1: warning NoSharedBlock: No block sits in both chains, so they do not meet. Write the name of the block that they have in common in both, or write two figures.")]
@@ -395,18 +622,19 @@ public class FigureNestTests
 		}
 
 		new FigureNestPicture(Mermaid.Default.RenderSvg(Start), "#ffffff").Legend.Should().NotContain("outlives");
+		new FigureNestPicture(Mermaid.Default.RenderSvg(Start + "  fail bell -> Board: rings\n"), "#ffffff").Legend.Should().Contain("Fail: something went wrong", "an edge's kind is in the legend");
 		new FigureNestPicture(Mermaid.Default.RenderSvg(LookCases.FigureNest.Replace(", outlives]", "]", StringComparison.Ordinal).Replace(" [outlives]", "", StringComparison.Ordinal)), "#ffffff").Shapes.Where(shape => shape.IsDashed).Should().BeEmpty();
 	}
 
 	/// <summary>
 	/// The contrast of what is drawn, in every look: a text on the fill it lies on, and an outline and a sign on what is at
-	/// each side of them.
+	/// each side of them. The line of an edge is held to every fill it runs over, and its text to the one it lies on.
 	/// </summary>
 	[VerifyTest]
 	public void TextOutlinesAndSignsKeepTheirContrastInEveryLook()
 	{
 		var problems = new List<string>();
-		var sources = Cases().Append(("every part", LookCases.FigureNest)).Concat(Enum.GetValues<DiagramTone>().Select(tone => ($"deep {tone}", Deep(tone)))).ToList();
+		var sources = Cases().Append(("every part", LookCases.FigureNest)).Append(("edged", Edged)).Concat(Enum.GetValues<DiagramTone>().Select(tone => ($"deep {tone}", Deep(tone)))).ToList();
 		foreach (var (look, options) in DiagramTonesTests.Looks)
 		{
 			var background = Colors(options).Background;
@@ -414,6 +642,7 @@ public class FigureNestTests
 			{
 				var picture = new FigureNestPicture(DiagramTonesTests.Host.RenderSvg(source, options), background);
 				picture.Signs.Should().NotBeEmpty($"{name} in {look}");
+				(picture.Lines > 0).Should().Be(source.Contains(" -> ", StringComparison.Ordinal), $"the lines of {name} in {look} are measured");
 				problems.AddRange(picture.LowContrasts().Select(problem => $"{name} in {look}: {problem}").Distinct());
 			}
 		}
@@ -671,7 +900,8 @@ public class FigureNestTests
 	private static string Deep(DiagramTone tone) =>
 		$"figure\nrole own = {FigureSyntax.WordOf(tone)}\nrole other = {(tone == DiagramTone.Fail ? "ask" : "fail")}\nmark m: a mark\nnest\n"
 		+ string.Concat(Enumerable.Range(0, FigureColors.FrameLevels + 2).Select(i => $"{new string(' ', (i + 1) * 2)}b{i} [own, m]: B.\n"))
-		+ $"{new string(' ', (FigureColors.FrameLevels + 3) * 2)}x [other]: X.\nnest\n  c: C.\n    b{FigureColors.FrameLevels + 1}\n";
+		+ $"{new string(' ', (FigureColors.FrameLevels + 3) * 2)}x [other]: X.\nnest\n  c: C.\n    b{FigureColors.FrameLevels + 1}\n  y: Y.\n"
+		+ "  x -> y: out of all of them\n  y -> b0: to the outermost\n  act x -> y: again\n  b0 -> y: from the outermost\n";
 
 	private static FigureColors Colors(RenderOptions options)
 	{
@@ -686,6 +916,6 @@ public class FigureNestTests
 		return (document, Place(document));
 	}
 
-	private static FigurePlaces Place(FigureDocument document) =>
-		FigureNestPlacer.Place(document, new DiagramRenderContext(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, IconRegistry.Default, [], ResourceLimits.Unlimited));
+	private static FigurePlaces Place(FigureDocument document, List<MermaidDiagnostic>? reports = null) =>
+		FigureNestRouter.Route(document, new DiagramRenderContext(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, IconRegistry.Default, [], ResourceLimits.Unlimited, diagnostics: reports));
 }

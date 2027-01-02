@@ -267,6 +267,7 @@ both of them name stands in the middle.
 | What is it, and what is true of it? | Its line under `blocks:`, with the sentence after its colon and rows under it |
 | What may this thing do with each block, and where are the exceptions? | A role for each: what may be read, what may be changed, and the exceptions, each inside the block it is an exception to |
 | What stays when the block around it is gone? | `outlives` in its brackets, `Report [write, outlives]: Kept for a year.` Its outline is dashed, and the legend says so |
+| What does a block do with one that it does not sit in? | An edge under either `nest`, with the indent of its outermost blocks: `Bow -> Instrument room: is kept there`. It has one arrow and may have a kind |
 | What else is there, to compare with? | One or two more blocks in a holder. Name the rest in `leftout:` |
 
 ```figure
@@ -397,9 +398,10 @@ with 1 on an error. Fix the warnings too. Each one is something a reader misses:
   that the lines of a map's steps are not drawn. It is the one that stays when the map is what you want.
 
 `stm render life.figure -o life.svg` draws the figure. `NoRoomForText` is a warning of the drawing: the text of an edge
-found no place and is left out. Make the text shorter, or take out an edge that says what another one says. `TooWide` is
-one too: a figure of questions is wider than a screen. Shorten the words it names, or join outcomes that a reader need not
-tell apart.
+found no place and is left out. Make the text shorter, or take out an edge that says what another one says.
+`NoRoomForEdge` is one for an edge of a `nest` whose line has no way around the other blocks. Take out an edge at the
+block that has the most. `TooWide` is one too: a figure of questions is wider than a screen. Shorten the words it names,
+or join outcomes that a reader need not tell apart.
 
 ## Mistakes to avoid
 
@@ -426,5 +428,7 @@ tell apart.
 - **A lane for each thing that waits.** A lane is a place, such as the line or the oven, and a span in it says who is
   there.
 - **A row of a block under its line in a `nest` or a `map:`.** It would be a block inside it. Write it under `blocks:`.
+- **An edge from a block to one that holds it**, such as `Cello -> Concert hall`. The frame says it. An edge goes to a
+  block outside, and one that says "is in" is a line under its holder.
 - **The same sentence in both chains.** Write it once, under `blocks:`.
 - **A subject with no usual way, bent into a path.** Go back to the table, and write the Mermaid type.

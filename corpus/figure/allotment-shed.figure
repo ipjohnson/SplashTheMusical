@@ -1,0 +1,28 @@
+figure What the tools of an allotment belong to, and where they stand
+subtitle: One club with 30 plots, and a shed that it rents.
+
+role club = active: the club looks after it
+role place = good: a place with a key
+kind water = other: how the water gets there
+
+nest Who looks after it
+  Garden club [club]: 30 members, each with a plot.
+    Tool group [club]: Two people who repair things.
+      Repair book: What is broken, and since when.
+      Mower
+    Seed swap: Every first Sunday in March.
+nest Where it stands
+  Allotment: Between the railway and the brook.
+    Shed [place]: Locked at night.
+      Mower
+      Petrol can: Ten litres.
+    Rain tank: 1,000 litres.
+    Beds: Four rows of ten.
+  Repair book -> Shed: a copy hangs at the door
+  Seed swap -> Beds: seedlings in May
+  water Rain tank -> Beds: a hose, by hand
+
+blocks:
+  Mower [club]: Cuts the paths between the plots.
+    Used: by one member at a time
+    Serviced: each winter

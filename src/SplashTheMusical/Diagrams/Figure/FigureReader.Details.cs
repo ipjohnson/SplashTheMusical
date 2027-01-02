@@ -44,7 +44,7 @@ internal ref partial struct FigureReader
 
 		if (IsEdge(index))
 		{
-			Error(FigureProblems.MisplacedEdge, $"'{FigureSyntax.Details}:' says more about one block on each line, and has no arrow: '{NestedForm}'.", line);
+			Error(FigureProblems.MisplacedEdge, $"'{FigureSyntax.Details}:' says more about one block on each line, and has no arrow: '{NestedForm}'.{(_arrangement == FigureArrangement.Nest ? $" An edge stands under a '{FigureSyntax.Nest}'." : "")}", line);
 			return;
 		}
 

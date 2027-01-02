@@ -447,6 +447,12 @@ internal sealed class FigureNest
 	/// <summary>The blocks that sit in no other one of the chain.</summary>
 	public List<FigureNested> Blocks { get; init; } = [];
 
+	/// <summary>
+	/// The edges under the chain's line. Each has two stops of one <see cref="FigureEndKind.Block"/>, which name two blocks
+	/// of any chain, and neither holds the other.
+	/// </summary>
+	public List<FigureChain> Edges { get; init; } = [];
+
 	public int Line { get; init; }
 
 	public int Column { get; init; }

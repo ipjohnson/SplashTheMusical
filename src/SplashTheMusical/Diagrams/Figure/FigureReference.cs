@@ -81,7 +81,7 @@ internal static class FigureReference
 		  Desk -> Shelves: Staff fetch it.
 		""";
 
-	/// <summary>The forms of a block under <c>nest</c>.</summary>
+	/// <summary>The forms of a block and of an edge under <c>nest</c>.</summary>
 	internal static readonly (string Form, string Says)[] NestForms = BuildNestForms();
 
 	/// <summary>The form of a line under <c>blocks:</c>.</summary>
@@ -92,7 +92,7 @@ internal static class FigureReference
 		figure Whose bicycle it is, and where it stands
 		role owner = ask: whose it is
 		nest Whose is it?
-		  Family [owner]: Four people on the second floor.
+		  Family [owner]: Four people.
 		    Car: Parks in the street.
 		    Bicycle
 		nest Where does it stand?
@@ -101,7 +101,7 @@ internal static class FigureReference
 		      Bicycle
 		blocks:
 		  Bicycle: Red, with a basket.
-		    Lock: a chain with four digits
+		    Lock: a chain
 		""";
 
 	/// <summary>The worked example of tracks, a whole source that has no problem.</summary>
@@ -257,8 +257,9 @@ internal static class FigureReference
 
 	private static (string Form, string Says)[] BuildNestForms() =>
 	[
-		("holder [role, mark]: What it is.\n  inner [outlives]: What it is.", "A block around another one, to any depth\nStays without its holder. The word may be left out"),
+		("holder [role, mark]: What it is.\n  inner [outlives]: What it is.", "A block around another one, to any depth\nStays without its holder"),
 		("name", "The block in both chains. Its words stand once, best under 'blocks:'"),
+		("fail a -> b: text", "An edge, at the outer blocks' indent"),
 	];
 
 	private static (string Form, string Says)[] BuildDetailForms() =>
@@ -366,8 +367,8 @@ internal static class FigureReference
 		Forms(page, NestForms);
 		Forms(page, DetailForms);
 		MockupReference.Lines(page, "  ", """
-			The first nest closes in from the left and the second from the right. What is in both stands between them. A
-			figure has no third. A block stands once in a chain, never inside itself, and has no edge.
+			The first nest closes in from the left, the second from the right, around what is in both. There is no third.
+			A block stands once in a chain, never in itself. No edge joins it to a holder.
 			""");
 		page.Append('\n');
 		MockupReference.Lines(page, "  ", NestExample);

@@ -557,6 +557,9 @@ internal static class FigureProblems
 	/// <summary>A block inside one that sits in two chains, which the other chain puts elsewhere.</summary>
 	public const string TwoHolders = "TwoHolders";
 
+	/// <summary>An edge between a block and one that holds it, which the frame says already.</summary>
+	public const string EdgeToHolder = "EdgeToHolder";
+
 	/// <summary>A figure with more than two chains.</summary>
 	public const string TooManyChains = "TooManyChains";
 
@@ -595,7 +598,7 @@ internal static class FigureProblems
 	/// <summary>A line with an indent that no line above it takes, or a tab in an indent.</summary>
 	public const string InvalidIndent = "InvalidIndent";
 
-	/// <summary>An edge outside <c>left:</c> and <c>right:</c>.</summary>
+	/// <summary>An edge outside <c>left:</c> and <c>right:</c>, or one under a block of a chain.</summary>
 	public const string MisplacedEdge = "MisplacedEdge";
 
 	/// <summary>A line whose parts do not have the form of its kind of line.</summary>
@@ -607,6 +610,9 @@ internal static class FigureProblems
 
 	/// <summary>An edge whose text covers a block, a line or another text wherever it stands, which a render gives.</summary>
 	public const string NoRoomForText = "NoRoomForText";
+
+	/// <summary>An edge of a nesting whose line would cross a block, a text or another frame whichever way it ran, which a render gives.</summary>
+	public const string NoRoomForEdge = "NoRoomForEdge";
 
 	/// <summary>A figure whose columns need more than <see cref="FigureQuestionsPlacer.MostWidth"/>, which a render gives.</summary>
 	public const string TooWide = "TooWide";

@@ -6,6 +6,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 internal ref partial struct FigureReader
 {
 	private const string NestedForm = "name [role, mark]: what it is";
+	private const string NestEdgeForm = "from -> to: what happens";
 
 	/// <summary>The chains that a figure has at most, one at each side of the seam.</summary>
 	private const int MostChains = 2;
@@ -42,12 +43,18 @@ internal ref partial struct FigureReader
 
 		var nest = new FigureNest { Heading = TextIn(start, line.End), Line = line.Line, Column = ColumnOf(line, line.Start) };
 		_document.Nests.Add(nest);
-		if (EndOf(index) == index + 1)
+		var hasBlock = false;
+		for (var child = index + 1; child < EndOf(index); child = EndOf(child))
+		{
+			hasBlock |= !IsEdge(child);
+		}
+
+		if (!hasBlock)
 		{
 			Error(FigureProblems.NoArrangement, $"'{FigureSyntax.Nest}' has no block. Write each on an indented line, '{NestedForm}', and what sits in it on lines with more indent under it.", line);
 		}
 
-		ReadNested(index, nest.Blocks, [], [], isRefused: false);
+		ReadNested(index, nest, nest.Blocks, [], [], isRefused: false);
 	}
 
 	/// <summary>Adds an error for a definition with the name <c>outlives</c>, which the brackets of every chain's blocks take already.</summary>
@@ -65,11 +72,11 @@ internal ref partial struct FigureReader
 		}
 	}
 
-	/// <summary>Reads the blocks under a line, each with the blocks in it.</summary>
+	/// <summary>Reads the blocks under a line, each with the blocks in it. An edge beside the outermost ones waits until every block is read.</summary>
 	/// <param name="holders">The blocks that the lines sit in, from the outermost.</param>
 	/// <param name="lines">The line of each block of the chain.</param>
 	/// <param name="isRefused">Whether a line above these was refused. Their names are read, so that a later line may use them, and nothing else is checked.</param>
-	private void ReadNested(int index, List<FigureNested> target, List<FigureBlock> holders, Dictionary<FigureBlock, int> lines, bool isRefused)
+	private void ReadNested(int index, FigureNest nest, List<FigureNested> target, List<FigureBlock> holders, Dictionary<FigureBlock, int> lines, bool isRefused)
 	{
 		var end = EndOf(index);
 		for (var child = index + 1; child < end; child = EndOf(child))
@@ -77,6 +84,12 @@ internal ref partial struct FigureReader
 			var line = _lines[child];
 			_context.Checkpoint.Check(line.Line);
 			Count(line);
+			if (holders.Count == 0 && !IsNote(child) && IsEdge(child))
+			{
+				_nestEdges.Add((nest, child));
+				continue;
+			}
+
 			if (holders.Count >= _context.Limits.MaxRecursionDepth)
 			{
 				throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxRecursionDepth), holders.Count + 1, _context.Limits.MaxRecursionDepth, line.Line, ColumnOf(line, line.Start));
@@ -91,9 +104,84 @@ internal ref partial struct FigureReader
 			}
 
 			holders.Add(nested.Block);
-			ReadNested(child, nested.Held, holders, lines, isRefused || !isTaken);
+			ReadNested(child, nest, nested.Held, holders, lines, isRefused || !isTaken);
 			holders.RemoveAt(holders.Count - 1);
 		}
+	}
+
+	private void ReadNestEdges()
+	{
+		if (_nestEdges.Count == 0)
+		{
+			return;
+		}
+
+		var holders = FigureChains.Holders(_document.Nests);
+		foreach (var (nest, index) in _nestEdges)
+		{
+			_context.Checkpoint.Check(_lines[index].Line);
+			if (ReadNestEdge(index, holders) is { } edge)
+			{
+				nest.Edges.Add(edge);
+			}
+		}
+	}
+
+	/// <summary>Reads <c>kind from -> to: text</c> or <c>kind from &lt;-> to: text</c>, whose ends are two blocks of the chains that do not hold each other.</summary>
+	private FigureChain? ReadNestEdge(int index, Dictionary<FigureBlock, List<FigureBlock>> holders)
+	{
+		var line = _lines[index];
+		var headEnd = HeadEnd(line);
+		var start = line.Start;
+		var word = FigureSyntax.FirstWord(_source[start..headEnd]);
+		var rest = Skip(start + word.Length, headEnd);
+		if (FigureSyntax.IsKind(word, _document.Kinds) && !StartsWithArrow(_source[rest..headEnd]))
+		{
+			start = rest;
+		}
+
+		var head = Trim(_source[start..headEnd]).ToString();
+		var arrow = FigureSyntax.ArrowIn(head, 0, out var length);
+		if (FigureSyntax.ArrowIn(head, arrow + length, out _) >= 0
+			|| FigureSyntax.IndexOutsideQuotes(head, 0, ",") >= 0
+			|| head.StartsWith(FigureSyntax.Join + " ->", StringComparison.Ordinal)
+			|| head.StartsWith(FigureSyntax.Any + " ->", StringComparison.Ordinal))
+		{
+			Error(
+				FigureProblems.InvalidLine,
+				$"An edge of a '{FigureSyntax.Nest}' joins two blocks, '{NestEdgeForm}'. Write each on a line of its own, and with no '{FigureSyntax.Join}' and no '{FigureSyntax.Any}'.",
+				line,
+				start,
+				headEnd - start);
+			return null;
+		}
+
+		if (ReadEdge(index) is not FigureChain { Stops: [{ Ends: [var from] }, { Ends: [var to] }] } edge)
+		{
+			return null;
+		}
+
+		var (first, second) = (_blocks[from.Names[0]], _blocks[to.Names[0]]);
+		if (ReferenceEquals(first, second))
+		{
+			Error(FigureProblems.InvalidLine, $"The edge starts and ends at '{first.Display}', and an edge of a '{FigureSyntax.Nest}' joins two blocks. Say what the block does to itself in its sentence.", line, start, headEnd - start);
+			return null;
+		}
+
+		var isHolder = FigureChains.Around(holders, second).Contains(first);
+		if (isHolder || FigureChains.Around(holders, first).Contains(second))
+		{
+			var (holder, held) = isHolder ? (first, second) : (second, first);
+			Error(
+				FigureProblems.EdgeToHolder,
+				$"'{holder.Display}' holds '{held.Display}', and its frame says so already. Leave the edge out, or write one from '{held.Display}' to a block outside '{holder.Display}'.",
+				line,
+				start,
+				headEnd - start);
+			return null;
+		}
+
+		return edge;
 	}
 
 	/// <summary>Whether the block may stand on the line, or adds an error when it sits in itself or stands in the chain already.</summary>
@@ -148,7 +236,7 @@ internal ref partial struct FigureReader
 
 		if (IsEdge(index))
 		{
-			Error(FigureProblems.MisplacedEdge, "Blocks inside blocks have no edges. What sits in a block stands under it with more indent.", line);
+			Error(FigureProblems.MisplacedEdge, $"An edge stands under its '{FigureSyntax.Nest}' with the indent of the outermost blocks, and this one has more: '{NestEdgeForm}'.", line);
 			return null;
 		}
 
