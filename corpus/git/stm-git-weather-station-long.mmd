@@ -1,0 +1,82 @@
+%% @subtitle Five months of work on the station's software, and eleven weeks in which the ice kept everyone off the roof.
+%% @source The log of the repository, 5 April 2027
+%% @leftout Commits that changed only the texts
+%% @about What runs on the roof
+gitGraph
+    title The software of a weather station
+    %% @date 2026-11-02
+    commit id: "Read the thermometer" tag: "v0.1"
+    %% @date 2026-11-04
+    commit id: "Write to the card"
+    %% @about Wind speed, for the sailing club
+    branch wind
+    %% @date 2026-11-05
+    commit id: "Count the turns"
+    %% @date 2026-11-09
+    commit id: "Turns to knots"
+    checkout main
+    %% @date 2026-11-10
+    commit id: "Sleep at night"
+    checkout wind
+    %% @date 2026-11-13
+    commit id: "Smooth the gusts"
+    checkout main
+    %% @date 2026-11-16
+    merge wind id: "Wind is in" tag: "v0.2"
+    %% @about A page that anyone can open
+    %% @note The club asked for it in October.
+    branch page
+    %% @date 2026-11-18
+    commit id: "Draw the last day"
+    %% @date 2026-11-23
+    commit id: "Draw the last week"
+    checkout main
+    %% @about The readings jumped at noon
+    branch fix-noon
+    %% @date 2026-11-24
+    %% @note The sun reached the case at noon and warmed it by six degrees.
+    commit id: "Shade the sensor" type: HIGHLIGHT
+    checkout main
+    %% @date 2026-11-25
+    merge fix-noon id: "Noon is right" tag: "v0.2.1"
+    checkout page
+    %% @date 2026-11-27
+    cherry-pick id: "Shade the sensor"
+    %% @date 2026-12-01
+    commit id: "Add the wind rose"
+    checkout main
+    %% @date 2026-12-03
+    %% @note Nobody can reach the roof before the ice is gone.
+    commit id: "Keep a month of data" tag: "v0.3"
+    %% @date 2027-02-22
+    commit id: "New battery"
+    checkout page
+    %% @date 2027-02-24
+    commit id: "Works on a phone"
+    checkout main
+    %% @date 2027-02-26
+    merge page id: "Page is in" tag: "v1.0"
+    %% @about Rain in a cup that empties itself
+    branch rain
+    %% @date 2027-03-01
+    commit id: "Count the drops"
+    %% @date 2027-03-02
+    commit id: "Empty the cup"
+    %% @date 2027-03-02
+    commit id: "Ignore the spray"
+    checkout main
+    %% @date 2027-03-05
+    commit id: "Two readings a minute"
+    %% @about Two readings a minute filled the card
+    branch fix-card
+    %% @date 2027-03-06
+    commit id: "Drop the oldest"
+    checkout main
+    %% @date 2027-03-08
+    merge fix-card id: "Card is fine" tag: "v1.0.1"
+    checkout rain
+    %% @date 2027-03-29
+    commit id: "New cup"
+    checkout main
+    %% @date 2027-04-01
+    merge rain id: "Rain is in" tag: "v1.1"

@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bd8b59a65d60ae1b
+box	branch	baking-above-two-thousand-metres	107.344	30	0	250
+box	branch	main	0	30	0	250
+box	branch-label	baking-above-two-thousand-metres	-28.5	0	269.687	21.32
+box	branch-label	main	-27.344	0	52.687	21
+box	commit	0	-10	30	20	20
+box	commit	1	97.344	80	20	20
+box	commit	2	-10	130	20	20
+box	commit	3	97.344	180	20	20
+box	commit	4	-10	230	20	20
+box	commit-label	1	65.138	93.536	32.306	32.306
+box	commit-label	3	63.956	193.536	33.488	33.488
+box	tag	0 / first draft	6.697	36.697	48.017	48.017
+box	tag	3 / needs photos	114.014	186.67	63.03	63.03
+box	tag	3 / tested	99.872	200.812	63.03	63.03
+box	tag	4 / second draft	6.697	236.697	59.43	59.43
+canvas	-304.51	-49	553.697	487.199
+font	Liberation Sans	470

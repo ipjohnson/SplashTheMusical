@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bd8b59a65d60ae1b
+accept	yes
+branch	baking-above-two-thousand-metres
+branch	main
+commit	0	main	normal	first draft		Soups and stews
+commit	1	baking-above-two-thousand-metres	normal			Bread
+commit	2	main	normal			An index by ingredient, by season and by the time that a recipe takes from start to table
+commit	3	baking-above-two-thousand-metres	normal	tested,needs photos		Cakes
+commit	4	main	merge	second draft	baking-above-two-thousand-metres	Baking is in
+drawn	yes
+label	An index by ingredient, by season and by the time that a recipe takes from start to table
+label	Baking is in
+label	Bread
+label	Cakes
+label	Soups and stews
+label	baking-above-two-thousand-metres
+label	first draft
+label	main
+label	needs photos
+label	second draft
+label	tested
+type	gitGraph
