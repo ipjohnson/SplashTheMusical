@@ -42,7 +42,7 @@ internal static class FigureLegend
 		var marks = new HashSet<string>(StringComparer.Ordinal);
 		var mapped = new List<FigureBlock>();
 		AddParts(document.Map?.Parts ?? [], mapped);
-		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, document.Outcomes?.Blocks, StationsOf(document), SpansOf(document), mapped })
+		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, document.Outcomes?.Blocks, StationsOf(document), SpansOf(document), mapped, FigureChains.Blocks(document.Nests) })
 		{
 			foreach (var block in blocks ?? [])
 			{

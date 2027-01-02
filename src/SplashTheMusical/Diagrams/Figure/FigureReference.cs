@@ -81,6 +81,29 @@ internal static class FigureReference
 		  Desk -> Shelves: Staff fetch it.
 		""";
 
+	/// <summary>The forms of a block under <c>nest</c>.</summary>
+	internal static readonly (string Form, string Says)[] NestForms = BuildNestForms();
+
+	/// <summary>The form of a line under <c>blocks:</c>.</summary>
+	internal static readonly (string Form, string Says)[] DetailForms = BuildDetailForms();
+
+	/// <summary>The worked example of blocks inside blocks, a whole source that has no problem.</summary>
+	internal const string NestExample = """
+		figure Whose bicycle it is, and where it stands
+		role owner = ask: whose it is
+		nest Whose is it?
+		  Family [owner]: Four people on the second floor.
+		    Car: Parks in the street.
+		    Bicycle
+		nest Where does it stand?
+		  House: Ten flats.
+		    Cellar: Dry in winter.
+		      Bicycle
+		blocks:
+		  Bicycle: Red, with a basket.
+		    Lock: a chain with four digits
+		""";
+
 	/// <summary>The worked example of tracks, a whole source that has no problem.</summary>
 	internal const string TracksExample = """
 		figure Two ways to return a tool
@@ -232,6 +255,17 @@ internal static class FigureReference
 		("part -> part: What happens.", "A step, in the order they happen. It names parts and no group"),
 	];
 
+	private static (string Form, string Says)[] BuildNestForms() =>
+	[
+		("holder [role, mark]: What it is.\n  inner: What it is.", "A block around another one, to any depth"),
+		("name", "The block in both chains. Its words stand once, best under 'blocks:'"),
+	];
+
+	private static (string Form, string Says)[] BuildDetailForms() =>
+	[
+		("name [role, mark]: What it is.\n  Heading: text\n  note: text", "What the block's line in a chain leaves out: brackets, sentence, rows, notes"),
+	];
+
 	private static string Build()
 	{
 		var page = new StringBuilder();
@@ -240,12 +274,12 @@ internal static class FigureReference
 
 			Write a figure to explain how something goes from a start to an end when one way is the usual one and other things
 			happen off it, as in a life cycle: that is a path. Write one too for which case leads where: those are questions
-			over their outcomes. Write one to compare processes stage by stage: those are tracks. And write one for how things on
-			one clock hold each other up: those are lanes. STM does not draw their strip, panels:, count and callout yet, so leave
-			those out. Otherwise write a Mermaid type: stateDiagram-v2 for what goes round between its states and never ends,
-			such as a lock, sequenceDiagram for messages, erDiagram for tables, gantt for dates, and flowchart for a system's
-			parts. A map: shows a system's parts too. STM draws its groups and its parts so far, and not yet the routes through
-			them.
+			over their outcomes. Write one to compare processes stage by stage: those are tracks. Write one for how things on one
+			clock hold each other up: those are lanes. STM does not draw their strip, panels:, count and callout yet, so leave
+			those out. And write one for what sits inside what when one thing sits in two others at once: that is a nest.
+			Otherwise write a Mermaid type: stateDiagram-v2 for what goes round between its states and never ends, such as a
+			lock, sequenceDiagram for messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts.
+			A map: shows a system's parts too. STM draws its groups and its parts so far, and not yet the routes through them.
 
 			Write what things mean, with no colour, size or position. STM places and draws them.
 			'stm figure --check life.figure' prints each problem and what to write.
@@ -261,8 +295,8 @@ internal static class FigureReference
 			Everything else is indented under a part, two spaces a level, with no tab. What follows a line's first ': '
 			is text and needs no quotes. In it `code` is monospaced and **words** are bold. Headings may be left out. Define
 			only what you use. %% starts a comment line. '%% @look midnight' picks a look.
-			A figure has one of path:, outcomes: with questions:, stages: with track, time with lane, and map: with route.
-			row:, left: and right: go with path:, and strip, panels:, count and callout with lane.
+			A figure has one of path:, outcomes: with questions:, stages: with track, time with lane, map: with route, and nest.
+			row:, left: and right: go with path:, strip, panels:, count and callout with lane, and blocks: with nest.
 			A table: goes with a path or with tracks. It has a cell for each track. Under a path every row has as many cells as
 			the first, which may name them.
 			""");
@@ -326,6 +360,16 @@ internal static class FigureReference
 			""");
 		page.Append('\n');
 		MockupReference.Lines(page, "  ", MapExample);
+
+		MockupReference.Heading(page, "NEST  under each 'nest', and then under 'blocks:'");
+		Forms(page, NestForms);
+		Forms(page, DetailForms);
+		MockupReference.Lines(page, "  ", """
+			The first nest closes in from the left and the second from the right. What is in both stands between them. A
+			figure has no third. A block stands once in a chain, never inside itself, and has no edge.
+			""");
+		page.Append('\n');
+		MockupReference.Lines(page, "  ", NestExample);
 
 		MockupReference.Heading(page, "TONES  for role and kind");
 		foreach (var (word, says) in FigureSyntax.ToneTable)

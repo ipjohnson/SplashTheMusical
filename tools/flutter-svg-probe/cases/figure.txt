@@ -11,6 +11,8 @@ figure/pull-request
 figure/release-ways
 figure/repair-desk
 figure/six-breads
+figure/street-market
+figure/tenant-project
 figure/two-reviews
 figure/weather-warning
 figure/web-shop

@@ -35,7 +35,7 @@ public class FigureReferenceTests
 	{
 		var printed = Rows("LINES WITH NO INDENT").Select(row => row.Split(' ')[0]).ToHashSet();
 		var taken = printed.Concat(Habits).Where(word => word == "figure" || !Problems(Scaffold + word + " x\n").Any(problem =>
-			problem.Contains(" UnknownKey: ", StringComparison.Ordinal) || problem.Contains(" NotBuilt: ", StringComparison.Ordinal))).ToHashSet();
+			problem.Contains(" UnknownKey: ", StringComparison.Ordinal))).ToHashSet();
 
 		VerifyEquivalent(printed, taken);
 	}
@@ -51,7 +51,7 @@ public class FigureReferenceTests
 				continue;
 			}
 
-			string Line(string name) => word.EndsWith(':') ? $"{word} {(word == "direction:" ? "right" : name)}\n" : word == "mark" ? $"mark {name}: m\n" : $"{word} {name} = ask\n";
+			string Line(string name) => word.EndsWith(':') ? $"{word} {(word == "direction:" ? "right" : name)}\n" : word == "nest" ? $"nest {name}\n" : word == "mark" ? $"mark {name}: m\n" : $"{word} {name} = ask\n";
 			var problems = Problems("figure T\n" + Line("x") + Line("y"));
 
 			problems.Any(problem => problem.Contains(" DuplicateLine: ", StringComparison.Ordinal)).Should().Be(!says.Contains("May repeat", StringComparison.Ordinal), word);
@@ -152,6 +152,17 @@ public class FigureReferenceTests
 		foreach (var (form, _) in FigureReference.RouteForms)
 		{
 			Check(form, "figure T\nmap:\n  part one: 1.\n  part two: 2.\nroute R\n" + Indented(form).Replace("part -> part", "part one -> part two", StringComparison.Ordinal));
+		}
+
+		const string Chain = "figure T\nrole role = plain\nmark mark: m\nnest\n";
+		foreach (var (form, _) in FigureReference.NestForms)
+		{
+			Check(form, Chain + Indented(form) + (form == "name" ? "" : "  name\n") + "nest\n  other [role, mark]: O.\n    name\nblocks:\n  name: N.\n");
+		}
+
+		foreach (var (form, _) in FigureReference.DetailForms)
+		{
+			Check(form, Chain + "  name\nnest\n  other: O.\n    name\nblocks:\n" + Indented(form));
 		}
 
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
@@ -271,14 +282,29 @@ public class FigureReferenceTests
 		Single(figure.Routes).Steps.Should().HaveCount(2);
 	}
 
+	[VerifyTest]
+	public void TheExampleOfBlocksInsideBlocksHasNoProblemAndUsesEveryPart()
+	{
+		var (document, problems) = FigureReaderTests.Parse(FigureReference.NestExample);
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		FigureReference.Text.Should().Contain("\n\n" + string.Concat(FigureReference.NestExample.ReplaceLineEndings("\n").Split('\n').Select(line => $"  {line}\n")));
+		var figure = NotNull(document);
+		figure.Nests.Should().HaveCount(2);
+		var shared = Single(FigureChains.Shared(figure.Nests));
+		shared.Sentence.Should().NotBeNull();
+		shared.Rows.Should().HaveCount(1);
+		figure.Nests[1].Blocks[0].Held[0].Held.Should().HaveCount(1);
+	}
+
 	/// <summary>
-	/// A host puts the page in every session, so it stays under about 3,400 tokens. The bound is in characters, and the
+	/// A host puts the page in every session, so it stays under about 3,700 tokens. The bound is in characters, and the
 	/// page has about four of them to a token.
 	/// </summary>
 	[VerifyTest]
 	public void ThePageIsShortAndNoWiderThanAPage()
 	{
-		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(13_500);
+		FigureReference.Text.Length.Should().BeLessThanOrEqualTo(14_700);
 		FigureReference.Text.Split('\n').Where(line => line.Length > 118).Should().BeEmpty();
 	}
 
