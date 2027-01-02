@@ -1,5 +1,6 @@
 using System.Globalization;
 using SplashTheMusical.Animations;
+using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Treemap;
@@ -8,7 +9,7 @@ namespace SplashTheMusical.Diagrams.Treemap;
 /// What an animation names on a treemap: each tile, a node without children, by its name or <c>tile:&lt;n&gt;</c>, and
 /// each section, a node with children, by its name or <c>section:&lt;n&gt;</c>, each numbered in source order. A
 /// section is a group of what it holds. The highlight <c>biggest</c> picks the tiles of the largest value, and
-/// <c>lowest</c> those of the smallest.
+/// <c>lowest</c> those of the smallest. With <c>%% @view bars</c> a tile and a section are each a bar with its texts.
 /// </summary>
 internal static class TreemapAnimation
 {
@@ -115,6 +116,11 @@ internal static class TreemapAnimation
 	/// <summary>Where a tile or a shown section is drawn, in the root's coordinates.</summary>
 	public static AttentionPlace? Place(TreemapLayout layout, AnimationElement element)
 	{
+		if (layout.Bars is { } bars)
+		{
+			return bars.ById.TryGetValue(element.Id, out var bar) ? new AttentionPlace(bar.Row, bar.Box, beside: bar.Numbers.IsEmpty ? null : bar.Numbers) : null;
+		}
+
 		if (Box(layout, element) is not { } box)
 		{
 			return null;
@@ -124,9 +130,37 @@ internal static class TreemapAnimation
 		return new AttentionPlace(bounds, bounds);
 	}
 
-	/// <summary>A tile's or a section's fill and stroke, as the colour scales give them.</summary>
+	/// <summary>The room that the badges and the counts at the ends of the bars take.</summary>
+	public static ShapeBounds StatesBox(TreemapBarsDrawing drawing, AnimationStates states, Func<string, double> pillWidth)
+	{
+		ArgumentNullException.ThrowIfNull(drawing);
+		ArgumentNullException.ThrowIfNull(states);
+		var box = ShapeBounds.None;
+		List<ShapeBounds>? texts = null;
+		foreach (var (id, bar) in drawing.ById)
+		{
+			var overlays = states.Of(id);
+			if (overlays.Count > 0)
+			{
+				texts ??= drawing.TextBoxes();
+				var at = bar.Marked;
+				box = box.Union(new StatePills(overlays, (at.MinX + at.MaxX) / 2, (at.MinY + at.MaxY) / 2, at.Width, at.Height, texts, StateStack.Beside, pillWidth).Bounds);
+			}
+		}
+
+		return box;
+	}
+
+	/// <summary>A tile's or a section's fill and stroke, as the colour scales or the series of the bars give them.</summary>
 	public static AnimationTarget Target(TreemapLayout layout, AnimationElement element)
 	{
+		if (layout.Bars is { } bars)
+		{
+			return !bars.ById.TryGetValue(element.Id, out var bar) ? default
+				: bar.Paint.Texture == BarTexture.Solid ? new(bar.Paint.Color, null, null)
+				: new(bar.Paint.Pale, bar.Paint.Color, null);
+		}
+
 		var ids = layout.AnimationIds;
 		foreach (var leaf in layout.Leaves)
 		{

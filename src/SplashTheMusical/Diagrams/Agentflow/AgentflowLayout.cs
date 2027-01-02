@@ -106,11 +106,11 @@ internal static class AgentflowLayoutStep
 
 		FlowchartTitle? title = null;
 		var titleBox = ShapeBounds.None;
-		if (!string.IsNullOrEmpty(document.Title))
+		if (context.OwnTitle(document.Title) is { Length: > 0 } titleText)
 		{
 			var y = -(agentflow.TitleTopMargin ?? 0);
-			title = new FlowchartTitle(document.Title, bounds.MinX + (bounds.Width / 2), y, "agentflowTitleText");
-			var metrics = context.TextMeasurer.Measure(document.Title, new FontSpec(measure.Font.Family, TitleFontSize));
+			title = new FlowchartTitle(titleText, bounds.MinX + (bounds.Width / 2), y, "agentflowTitleText");
+			var metrics = context.TextMeasurer.Measure(titleText, new FontSpec(measure.Font.Family, TitleFontSize));
 			titleBox = new ShapeBounds(title.X - (metrics.Width / 2), y - metrics.Ascent, title.X + (metrics.Width / 2), y + metrics.Descent);
 			bounds = bounds.Union(titleBox);
 		}

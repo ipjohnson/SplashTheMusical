@@ -128,10 +128,11 @@ internal sealed class QuadrantDot(double x, double y, double radius, string? fil
 /// </summary>
 internal static class QuadrantLayoutStep
 {
-	public static QuadrantLayout Run(QuadrantDocument document, MermaidConfig config)
+	public static QuadrantLayout Run(QuadrantDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		ArgumentNullException.ThrowIfNull(config);
+		ArgumentNullException.ThrowIfNull(context);
+		var config = context.Config;
 		var db = QuadrantDb.From(document);
 		var c = config.QuadrantChart;
 		var theme = new Theme(config);
@@ -153,7 +154,7 @@ internal static class QuadrantLayoutStep
 		var internalWidth = c.QuadrantInternalBorderStrokeWidth ?? 1;
 		var externalWidth = c.QuadrantExternalBorderStrokeWidth ?? 2;
 
-		var title = Shown(db.Title);
+		var title = Shown(context.OwnTitle(db.Title) ?? "");
 		var xLeft = Shown(db.XAxisLeft);
 		var xRight = Shown(db.XAxisRight);
 		var yBottom = Shown(db.YAxisBottom);

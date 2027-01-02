@@ -160,7 +160,7 @@ internal sealed class ZenUmlLayoutStep
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return new ZenUmlLayoutStep(document, context.TextMeasurer, context.Checkpoint).Layout(context.Config);
+		return new ZenUmlLayoutStep(document, context.TextMeasurer, context.Checkpoint).Layout(context.Config, context.TitleInFrame);
 	}
 
 	private Scope Root => new(null, _starter, false);
@@ -169,7 +169,7 @@ internal sealed class ZenUmlLayoutStep
 
 	private string? OriginOf(Scope scope) => Origin(scope, _starter);
 
-	private ZenUmlLayout Layout(MermaidConfig config)
+	private ZenUmlLayout Layout(MermaidConfig config, bool titleInFrame)
 	{
 		CollectMessages(_document.Statements, Root, _messages);
 		SolvePositions();
@@ -289,15 +289,18 @@ internal sealed class ZenUmlLayoutStep
 
 		var contentX = 1 + FramePadding + frameBorder.Left;
 		var viewWidth = diagramWidth + contentX + FramePadding + frameBorder.Right + 1;
-		var viewHeight = diagramHeight + (FramePadding * 2) + FrameHeaderHeight - 1;
-		var contentY = FrameHeaderHeight + ContentPaddingTop;
-		var title = _data.Title;
+
+		// The header holds the title alone, so a frame that has the title leaves no header.
+		var headerHeight = titleInFrame ? 0 : FrameHeaderHeight;
+		var viewHeight = diagramHeight + (FramePadding * 2) + headerHeight - 1;
+		var contentY = headerHeight + ContentPaddingTop;
 		var useMaxWidth = config.Sequence.UseMaxWidth ?? true;
 		var layout = new ZenUmlLayout(viewWidth, useMaxWidth ? null : viewHeight, new SvgViewBox(0, 0, viewWidth, viewHeight), _elementRules)
 		{
 			ContentX = contentX,
 			ContentY = contentY,
-			Title = title,
+			Title = titleInFrame ? null : _data.Title,
+			HasHeader = !titleInFrame,
 			Participants = participants,
 			Lifelines = lifelines,
 			Messages = built.Messages,

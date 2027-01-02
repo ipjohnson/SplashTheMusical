@@ -908,7 +908,7 @@ internal static class GitLayoutStep
 		/// <summary><c>insertTitle</c>: the title centred on the box of the drawing, at <c>-titleTopMargin</c>.</summary>
 		private GitTitle? Title(GitBox? bounds)
 		{
-			var title = _document.DiagramTitle ?? _document.Title;
+			var title = _context.OwnTitle(_document.DiagramTitle ?? _document.Title);
 			if (string.IsNullOrEmpty(title))
 			{
 				return null;

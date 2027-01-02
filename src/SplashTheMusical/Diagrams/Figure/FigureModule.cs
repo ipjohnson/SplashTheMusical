@@ -36,6 +36,8 @@ internal sealed class FigureModule : DiagramModule<FigureDocument, FigureLayout>
 		new FigureWriter(document, output).Write();
 	}
 
+	internal override bool DrawsFrame(DiagramRenderContext context) => true;
+
 	public override FigureLayout Layout(FigureDocument document, DiagramRenderContext context) => FigureLayoutStep.Run(document, context);
 
 	public override void Render(FigureDocument document, FigureLayout layout, SvgWriter svg, DiagramRenderContext context)

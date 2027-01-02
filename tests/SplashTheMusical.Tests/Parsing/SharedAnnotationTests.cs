@@ -13,8 +13,8 @@ public class SharedAnnotationTests
 {
 	private const string FlowchartWords = "Its words are @view, @title, @subtitle, @source, @leftout, @look and @note.";
 
-	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and the figure read their own, and the others are STM's own types, which take none.
-	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "journey", "gitGraph", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
+	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph, the treemap and the figure read their own, and the others are STM's own types, which take none.
+	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "journey", "gitGraph", "treemap", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
 
 	[VerifyTest]
 	public void EveryCoreModuleHasSharedWordsOrIsNamedHere() =>
@@ -98,16 +98,16 @@ public class SharedAnnotationTests
 	[Row("flowchart TD\n%% @note Hi\nA --> B\n", "2:4: warning: A flowchart does not keep '@note' above a statement yet, so a write leaves it out.")]
 	[Row("flowchart TD\nA --> B\n%% @note Hi\n\n%% plain\n", "3:4: warning: '@note' has no statement under it.")]
 	[Row("flowchart TD\nA --> B\n%% @title\n", "3:4: warning: '@title' takes a text, and none is given.")]
-	[Row("%% @look @title T\nflowchart TD\nA --> B\n", "1:4: warning: '@look' takes the name of a look, and none is given.")]
-	[Row("%% @title One\nflowchart TD\nA --> B\n%% @title Two\n", "1:4: warning: '@title' is given again on line 4, and the last one counts.")]
+	[Row("%% @look @title T\nflowchart TD\nA --> B\n", "1:4: warning: '@look' takes the name of a look, and none is given.", "%% @title T\n")]
+	[Row("%% @title One\nflowchart TD\nA --> B\n%% @title Two\n", "1:4: warning: '@title' is given again on line 4, and the last one counts.", "%% @title Two\n")]
 	[Row("%% @title a %%{ }\nflowchart TD\nA --> B\n", "1:11: warning: '@title' holds '%%{', which starts a directive, so a write leaves it out.")]
-	public void AProblemIsAWarningAndTheDiagramDraws(string source, string warning)
+	public void AProblemIsAWarningAndTheDiagramDraws(string source, string warning, string drawn = "")
 	{
 		var (_, warnings) = Parse(source);
 
 		warnings.Should().Equal([warning]);
 		var plain = string.Join('\n', source.Split('\n').Where(line => !line.StartsWith("%%", StringComparison.Ordinal)));
-		Mermaid.Default.RenderSvg(source).Should().Be(Mermaid.Default.RenderSvg(plain));
+		Mermaid.Default.RenderSvg(source).Should().Be(Mermaid.Default.RenderSvg(drawn + plain));
 	}
 
 	/// <summary>The types with words of their own in <c>docs/enhanced-diagrams.md</c>, and those words.</summary>
