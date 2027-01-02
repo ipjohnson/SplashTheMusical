@@ -82,6 +82,10 @@ internal ref partial struct FigureReader
 	private readonly List<int> _tracks = [];
 	private int _table;
 
+	// The cells and the line of the table's first row, which every other row of a path's table is held to, or 0.
+	private int _firstCells;
+	private int _firstRow;
+
 	private FigureReader(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		_source = source;
@@ -532,6 +536,17 @@ internal ref partial struct FigureReader
 	/// <summary>Adds an error for the first line that belongs to another arrangement than the figure's.</summary>
 	private void RefuseSecondArrangement(FigureLine line, ReadOnlySpan<char> word)
 	{
+		if (word.SequenceEqual("table") && _arrangement == FigureArrangement.Questions && !_hasTwoArrangements)
+		{
+			Error(
+				FigureProblems.TwoArrangements,
+				$"'table:' stands under a 'path:' or under tracks, and the '{Word(_arrangementLine).ToString()}' of line {_arrangementLine.Line} makes this a figure of questions, whose table is the rows of its outcomes. Write 'Heading: text' under each outcome.",
+				line,
+				line.Start,
+				word.Length);
+			return;
+		}
+
 		var arrangement = FigureSyntax.ArrangementOf(word);
 		if (arrangement == FigureArrangement.None || arrangement == _arrangement || _hasTwoArrangements)
 		{
@@ -542,7 +557,7 @@ internal ref partial struct FigureReader
 		var first = Word(_arrangementLine).ToString();
 		Error(
 			FigureProblems.TwoArrangements,
-			$"'{word.ToString()}' and the '{first}' of line {_arrangementLine.Line} belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', or 'stages:' with 'track' and 'table:'. Write two figures.",
+			$"'{word.ToString()}' and the '{first}' of line {_arrangementLine.Line} belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', or 'stages:' with 'track'. A 'table:' goes with the first and the last. Write two figures.",
 			line,
 			line.Start,
 			word.Length);

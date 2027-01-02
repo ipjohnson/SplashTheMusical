@@ -89,6 +89,9 @@ internal sealed partial class FigurePlacer
 	private readonly Side _right;
 	private readonly List<FigureCard> _row = [];
 
+	/// <summary>The width that the table under the picture needs, or 0 without one.</summary>
+	private readonly double _tableWidth;
+
 	/// <summary>The start of each block of the path along it, and then the path's end.</summary>
 	private readonly double[] _starts;
 
@@ -121,7 +124,15 @@ internal sealed partial class FigurePlacer
 		PlaceSide(_left);
 		PlaceSide(_right);
 		MeasureRow();
+		if (document.Table is { } table)
+		{
+			Table = new FigureTablePlacer(table, _texts, _checkpoint);
+			_tableWidth = Table.LeastWidth();
+		}
 	}
+
+	/// <summary>What places the table under the picture once its lines are drawn, or <c>null</c> without a table.</summary>
+	public FigureTablePlacer? Table { get; }
 
 	/// <summary>The lines that are to join the places.</summary>
 	public FigureNets Nets => _nets;

@@ -1,5 +1,6 @@
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
+using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -11,6 +12,11 @@ namespace SplashTheMusical.Diagrams.Git;
 /// from each parent to its child, named by their ends; and its branches as groups of their commits, named by their
 /// names.
 /// </summary>
+/// <remarks>
+/// In the enhanced layout a branch has a follower for its name in the later rows, and for its line when it has no commit. A
+/// commit has one for the break before it, and the first one for the line from the name of its branch. No scale and no
+/// paint of the element reaches them.
+/// </remarks>
 internal static class GitAnimation
 {
 	private static ScopeWords Words => new("commit", "arrow", "commit, branch or arrow");
@@ -51,7 +57,43 @@ internal static class GitAnimation
 			children.Add(branch, ids);
 		}
 
-		return AnimationScope.Landing("git graph", elements, children, Words, notesBelow: (document.Direction ?? GitDirection.LR) == GitDirection.LR);
+		// Only a graph with dates has breaks, and only a commit without a parent comes after the name of its branch.
+		var hasDates = HasDates(document);
+		var roots = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var commit in data.Commits)
+		{
+			if (commit.Parents.Count == 0)
+			{
+				roots.Add(commit.DrawnId);
+			}
+		}
+
+		var followers = new List<ScopeFollower>();
+		foreach (var element in elements)
+		{
+			if (element.Element.Kind == AnimationElementKind.Group || (element.Element.Kind == AnimationElementKind.Node && (hasDates || roots.Contains(element.Element.Id))))
+			{
+				followers.Add(new ScopeFollower(new AnimationElement(AnimationFollowers.TextsId(element.Element.Id), AnimationElementKind.Node), element));
+			}
+		}
+
+		return AnimationScope.Landing("git graph", elements, children, Words, notesBelow: (document.Direction ?? GitDirection.LR) == GitDirection.LR, followers);
+	}
+
+	private static bool HasDates(GitDocument document)
+	{
+		foreach (var statement in document.Statements)
+		{
+			foreach (var annotation in statement.Annotations)
+			{
+				if (annotation is { Word: "date", Ignored: false })
+				{
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>The id of the arrow from the commit <paramref name="parent"/> to <paramref name="child"/>, by their drawn ids.</summary>
@@ -114,6 +156,206 @@ internal static class GitAnimation
 			default:
 				return null;
 		}
+	}
+
+	/// <summary>
+	/// The paint and path of an element in the enhanced layout: the outer shape of a commit's sign, an arrow's line and the
+	/// box of a branch's name.
+	/// </summary>
+	public static AnimationTarget Target(GitLaneDrawing drawing, AnimationElement element)
+	{
+		ArgumentNullException.ThrowIfNull(drawing);
+		switch (element.Kind)
+		{
+			case AnimationElementKind.Edge when Line(drawing, element.Id) is { } line:
+				return new(null, line.Color, PathData(line), GitEnhancedRenderer.WidthOf(line));
+			case AnimationElementKind.Node when Dot(drawing, element.Id) is { } dot:
+				return dot.Sign switch
+				{
+					GitSign.Commit => new(dot.Color, drawing.Colors.Background, null),
+					GitSign.CherryPick => new(dot.Color, null, null),
+					_ => new(drawing.Colors.Background, dot.Color, null),
+				};
+			case AnimationElementKind.Group when Lane(drawing, element.Id) is { Parts: { Name: { } name } }:
+				return new(name.Paint.Fill, name.Paint.Line, null);
+			default:
+				return default;
+		}
+	}
+
+	/// <summary>
+	/// Where an element stands in the enhanced layout: a commit's sign with its texts, its tags and its notes, anchored at
+	/// the sign; an arrow's line, anchored at the middle of its length; and a branch's lane with its name, its sentence, its
+	/// notes and its commits, anchored at the name.
+	/// </summary>
+	public static AttentionPlace? Place(GitLaneDrawing drawing, AnimationElement element)
+	{
+		ArgumentNullException.ThrowIfNull(drawing);
+		switch (element.Kind)
+		{
+			case AnimationElementKind.Edge when Line(drawing, element.Id) is { } line:
+				var box = ShapeBounds.None;
+				foreach (var run in line.Runs)
+				{
+					foreach (var (x, y) in run)
+					{
+						box = box.Add(x, y);
+					}
+				}
+
+				return PathSampler.Read(PathData(line)) is { } sampler && sampler.PointAtLength(sampler.TotalLength / 2) is { } middle
+					? new AttentionPlace(box, new ShapeBounds(middle.X, middle.Y, middle.X, middle.Y))
+					: new AttentionPlace(box, box);
+			case AnimationElementKind.Node when Dot(drawing, element.Id) is { } dot:
+				var (sign, texts) = (SignBox(dot), dot.Parts.Bounds());
+				return new AttentionPlace(sign.Union(texts), sign, beside: texts.IsEmpty ? null : texts);
+			case AnimationElementKind.Group when Lane(drawing, element.Id) is { } lane:
+				var start = lane.Parts.Bounds();
+				var all = lane.Line.Union(start);
+				foreach (var name in lane.Later)
+				{
+					all = all.Union(name.Box);
+				}
+
+				foreach (var own in lane.Dots)
+				{
+					all = all.Union(SignBox(own)).Union(own.Parts.Bounds());
+				}
+
+				return new AttentionPlace(all, lane.Parts.Name?.Box ?? (start.IsEmpty ? lane.Line : start));
+			default:
+				return null;
+		}
+	}
+
+	/// <summary>The arrows of the enhanced layout by their ids. Of two with one id it is the first that is drawn.</summary>
+	public static Dictionary<string, GitPath> Arrows(GitLaneDrawing drawing)
+	{
+		ArgumentNullException.ThrowIfNull(drawing);
+		var arrows = new Dictionary<string, GitPath>(StringComparer.Ordinal);
+		foreach (var path in drawing.Paths)
+		{
+			if (!path.IsStart)
+			{
+				arrows.TryAdd(path.Owner, path);
+			}
+		}
+
+		return arrows;
+	}
+
+	/// <summary>The path of a line as <see cref="GitEnhancedRenderer"/> draws it, which a travel follows.</summary>
+	public static string PathData(GitPath path)
+	{
+		ArgumentNullException.ThrowIfNull(path);
+		return SvgText.Format(new GitPathData(path.Runs));
+	}
+
+	/// <summary>The box of the badges and the counts of every commit, as <see cref="StateDrawing.WriteOn"/> places them.</summary>
+	public static ShapeBounds StatesBox(GitLaneDrawing drawing, AnimationStates states, Func<string, double> pillWidth)
+	{
+		ArgumentNullException.ThrowIfNull(drawing);
+		ArgumentNullException.ThrowIfNull(states);
+		var box = ShapeBounds.None;
+		List<ShapeBounds>? taken = null;
+		foreach (var dot in drawing.Dots)
+		{
+			var overlays = states.Of(dot.Id);
+			if (overlays.Count > 0)
+			{
+				taken ??= Taken(drawing);
+				var size = 2 * ReachOf(dot.Sign);
+				box = box.Union(new StatePills(overlays, dot.X, dot.Y, size, size, taken, StackOf(drawing), pillWidth).Bounds);
+			}
+		}
+
+		return box;
+	}
+
+	/// <summary>The side of a commit that its badge and its count stand on.</summary>
+	public static StateStack StackOf(GitLaneDrawing drawing)
+	{
+		ArgumentNullException.ThrowIfNull(drawing);
+		return drawing.IsUpright ? StateStack.Beside : StateStack.Clear;
+	}
+
+	/// <summary>What a badge or a count keeps off: the texts, and beside the commits of an upright graph their signs.</summary>
+	public static List<ShapeBounds> Taken(GitLaneDrawing drawing)
+	{
+		ArgumentNullException.ThrowIfNull(drawing);
+		var boxes = drawing.TextBoxes();
+		if (drawing.IsUpright)
+		{
+			foreach (var dot in drawing.Dots)
+			{
+				boxes.Add(SignBox(dot));
+			}
+		}
+
+		return boxes;
+	}
+
+	/// <summary>How far a sign reaches from its middle, with its outline.</summary>
+	public static double ReachOf(GitSign sign) => sign switch
+	{
+		GitSign.Commit => 6.75,
+		GitSign.Merge => 7.5,
+		GitSign.CherryPick or GitSign.Reverse => 8.5,
+		_ => 9,
+	};
+
+	/// <summary>A box about the middle of a commit's sign that holds its texts, so a scale leaves the sign on its lane.</summary>
+	public static ShapeBounds ScaleBox(GitDot dot)
+	{
+		ArgumentNullException.ThrowIfNull(dot);
+		var box = SignBox(dot).Union(dot.Parts.Bounds());
+		var (x, y) = (Math.Max(dot.X - box.MinX, box.MaxX - dot.X), Math.Max(dot.Y - box.MinY, box.MaxY - dot.Y));
+		return new ShapeBounds(dot.X - x, dot.Y - y, dot.X + x, dot.Y + y);
+	}
+
+	private static ShapeBounds SignBox(GitDot dot)
+	{
+		var reach = ReachOf(dot.Sign);
+		return new ShapeBounds(dot.X - reach, dot.Y - reach, dot.X + reach, dot.Y + reach);
+	}
+
+	private static GitPath? Line(GitLaneDrawing drawing, string id)
+	{
+		foreach (var path in drawing.Paths)
+		{
+			if (!path.IsStart && path.Owner == id)
+			{
+				return path;
+			}
+		}
+
+		return null;
+	}
+
+	private static GitDot? Dot(GitLaneDrawing drawing, string id)
+	{
+		foreach (var dot in drawing.Dots)
+		{
+			if (dot.Id == id)
+			{
+				return dot;
+			}
+		}
+
+		return null;
+	}
+
+	private static GitLane? Lane(GitLaneDrawing drawing, string id)
+	{
+		foreach (var lane in drawing.Lanes)
+		{
+			if (lane.Id == id)
+			{
+				return lane;
+			}
+		}
+
+		return null;
 	}
 
 	/// <summary>The box of a commit's bullet, which its rings and badges are drawn around.</summary>

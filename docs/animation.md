@@ -597,7 +597,8 @@ The roles are drawn as follows:
   colour at the top right corner of a ring 4 units outside the node's box.
 - On an edge or a message, the role draws its line again in the role's colour, dashed as the line is.
 - A badge is a pill above the node, a meter a row of slots under it, and a count a pill under the meter or the node. In the enhanced layout of a
-  user journey all three stand at one side of a task's face, away from its quote. A
+  user journey all three stand at one side of a task's face, away from its quote. In that of a git graph a badge with a text in its way stands
+  under its commit's texts, and in an upright one the badge and the count stand after them. A
   badge or a count with `as` is the role's colour with its text, and without it the theme's background with its text in
   a border of the line colour.
 - A count rolls through at most 10 values between two numbers, each from an equal share of the span, with the decimals
@@ -1011,6 +1012,16 @@ An animated diagram draws each commit's bullet, label and tags together in `g.co
 `g.label` that a paint does not reach, so a commit fades and scales as one, where a still one draws every bullet before
 every label. An animated arrow's path carries `data-edge`. A branch's line is an effect of its layer, so a painter of
 the attribute output redraws the label's background, as the stylesheet's paint rules do.
+
+In the [enhanced layout](enhanced-diagrams.md#the-git-graphs-layout) a commit is its sign with its label, its date, its tags
+and its notes, and a branch is its name with its sentence and its notes. `GitEnhancedRenderer` draws what a paint does not
+reach in a `g.label` there too. What a commit or a branch has elsewhere is its follower, `<id>~texts`: the break before a
+commit, the line from a branch's name to its first commit, and a branch's names in later rows. A follower takes the `opacity`
+tracks and no `translate`, because `GitModule.FollowerNudge` is 0 by 0.
+
+An arrow that goes on in another row has a path with a part in each. `TravelsOverRows` of the module says so, and
+`AnimationMessages` then gives a draw and a trail an overlay for each part, `<id>~draw-0` and `<id>~draw-1`. They play one
+after the other, each for the share of its length, and the dot jumps from the end of the one to the start of the next.
 
 ### Highlights
 
@@ -2165,7 +2176,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `architecture/auto`, `build`, `walk`, `steps` and `highlights`, and `c4/context-steps`. `AnimationGitTests`
   holds git graphs: commits that land with the arrows into them, `build`, `play` of a range by number, id or message,
   `from`, a commit that shows already, the problems, a note below or right of the graph, both outputs and a still
-  graph's markup, and the browser check draws `git/auto`, `build`, `tour` and `steps`. `AnimatedSvgTests`
+  graph's markup, and the browser check draws `git/auto`, `build`, `tour` and `steps`.
+  `GitEnhancedAnimationTests` holds their enhanced layout, whose `enhanced/git-` cases the browser check draws in the look
+  `stm`. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,

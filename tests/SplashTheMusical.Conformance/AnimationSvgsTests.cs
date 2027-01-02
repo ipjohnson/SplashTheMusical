@@ -688,6 +688,11 @@ public class AnimationSvgsTests
 		.. new[] { "auto", "build", "walk", "tour", "point" }.Select(preset => ($"enhanced/journey-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedJourney}")),
 		("enhanced/journey-steps", $"---\nanimation:\n  steps:\n    - mark: {{ Fill in the form: fail }}\n      badge: {{ at: Take a book home, text: two days late, as: warn }}\n    - callout: {{ at: Fill in the form, text: the slow part of the visit }}\n      note: {{ span: task:1..task:3, text: 11 minutes }}\n    - group: {{ nodes: [Get the card, Take a book home], label: At the desk, as: info }}\n    - callout: {{ at: Look up the hours, text: open late on Thursday }}\n    - focus: {{ at: Fill in the form, close: true }}\n    - focus: all\n---\n{EnhancedJourney}"),
 		("enhanced/journey-rows-paint", $"---\nanimation:\n  duration: 2s\n  tracks:\n    - target: section:1\n      fill:\n        - {{ at: 0s, value: inherit }}\n        - {{ at: 1s, value: \"#ffd166\" }}\n    - target: task:5\n      fill:\n        - {{ at: 0s, value: inherit }}\n        - {{ at: 2s, value: \"#118ab2\" }}\n---\n{EnhancedJourneyInRows}"),
+		.. new[] { "auto", "build", "walk", "flow", "tour" }.Select(preset => ($"enhanced/git-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedGit}")),
+		("enhanced/git-steps", $"---\nanimation:\n  steps:\n    - play: commit:1..commit:3\n      mark: {{ Accept long names: warn }}\n    - play: Fix is in..Search is in\n      badge: {{ at: Release 1, text: checked, as: ok }}\n      count: {{ at: Fix is in, from: 1, to: 30, unit: users }}\n    - travel: {{ route: Accept long names -> Fix is in, token: fix }}\n      callout: {{ at: Fix is in, text: out in a day }}\n    - focus: {{ at: fix-login, close: true }}\n      note: {{ span: Accept long names..Fix is in, text: one day }}\n    - focus: all\n      group: {{ nodes: [Release 1, Search index], label: The first week, as: info }}\n---\n{EnhancedGit}"),
+		("enhanced/git-tracks", $"---\nanimation:\n  duration: 2s\n  tracks:\n    - target: Release 1\n      fill: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#ffd166\" }}]\n    - target: Fix is in\n      stroke: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#b35900\" }}]\n    - target: Release 1 -> Search index\n      stroke: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#b35900\" }}]\n    - target: Accept long names\n      scale: [{{ at: 0s, value: 1 }}, {{ at: 2s, value: 1.2 }}]\n    - target: search\n      fill: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#e0f2e9\" }}]\n    - target: search\n      opacity: [{{ at: 0s, value: 0.4 }}, {{ at: 2s, value: 1 }}]\n---\n{EnhancedGit}"),
+		.. new[] { "auto", "build" }.Select(preset => ($"enhanced/git-rows-{preset}", $"---\nconfig:\n  gitGraph:\n    useWidth: 420\nanimation: {preset}\n---\n{EnhancedGitInRows}")),
+		("enhanced/git-upright", $"---\nanimation:\n  steps:\n    - play: commit:1..commit:3\n      badge: {{ at: Release 1, text: checked, as: ok }}\n    - play: Fix is in..Search is in\n      count: {{ at: Accept long names, from: 1, to: 30, unit: users }}\n      mark: {{ Fix is in: ok }}\n---\n{EnhancedGit.Replace("gitGraph", "gitGraph TB:", StringComparison.Ordinal)}"),
 		.. new[] { "build", "tour" }.Select(preset => ($"enhanced/journey-rows-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedJourneyInRows}")),
 		("enhanced/sequence-steps", $"---\nanimation:\n  steps:\n    - travel: Browser -> API\n      mark: {{ msg:2: ok, D: warn }}\n    - travel: {{ route: API -> API, token: token }}\n      badge: {{ at: D, text: busy, as: warn }}\n    - focus: {{ at: msg:3, close: true }}\n      callout: {{ at: msg:3, text: the slow part }}\n    - play: msg:3..msg:5\n      note: {{ span: msg:3..msg:4, text: 38 ms }}\n    - because: {{ route: D -> API, text: the index is missing }}\n      group: {{ nodes: [API, D], label: Backend, as: info }}\n---\n{EnhancedSequence}"),
 		.. new[] { "auto", "build", "walk", "flow", "tour" }.Select(preset => ($"enhanced/er-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedEr}")),
@@ -711,6 +716,50 @@ public class AnimationSvgsTests
 		  section Launch
 		  Freeze :vert, freeze, 2024-01-12, 0d
 		  Ship :crit, milestone, ship, after ui, 0d
+		""";
+
+	private const string EnhancedGit = """
+		%% @about What customers run
+		gitGraph
+		  %% @date 2027-02-01
+		  commit id: "Release 1" tag: "v1.0"
+		  %% @about New search
+		  branch search
+		  %% @date 2027-02-03
+		  commit id: "Search index"
+		  checkout main
+		  branch fix-login
+		  %% @date 2027-02-09
+		  %% @note Reported by nine customers in one morning.
+		  commit id: "Accept long names"
+		  checkout main
+		  %% @date 2027-02-10
+		  merge fix-login id: "Fix is in" tag: "v1.0.1"
+		  checkout search
+		  %% @date 2027-02-11
+		  cherry-pick id: "Accept long names"
+		  checkout main
+		  %% @date 2027-12-01
+		  merge search id: "Search is in" type: HIGHLIGHT
+		""";
+
+	// The lanes of main and search go on in the second row.
+	private const string EnhancedGitInRows = """
+		gitGraph
+		  commit id: "Release 1"
+		  branch search
+		  commit id: "Search index"
+		  checkout main
+		  commit id: "Texts"
+		  branch fix-login
+		  commit id: "Accept long names"
+		  checkout main
+		  merge fix-login id: "Fix is in" tag: "v1.0.1"
+		  checkout search
+		  commit id: "Search page"
+		  checkout main
+		  commit id: "More"
+		  merge search id: "Search is in" tag: "v1.1"
 		""";
 
 	private const string EnhancedJourney = """

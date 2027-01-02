@@ -26,7 +26,7 @@ public sealed class GitPicture
 			throw new InvalidOperationException($"The sanitizer changed the git graph: {string.Join(", ", result.Violations)}");
 		}
 
-		var root = XDocument.Parse(svg).Root!;
+		var root = Root = XDocument.Parse(svg).Root!;
 		_background = background is null ? null : SchemeColor.FromKhroma(background);
 		var view = ((string)root.Attribute("viewBox")!).Split(' ');
 		(Width, Height) = (Parse(view[2]), Parse(view[3]));
@@ -37,7 +37,7 @@ public sealed class GitPicture
 				case "stm-git-commit":
 					Commits.Add(new Commit(element));
 					break;
-				case "stm-git-branch":
+				case "stm-git-branch" when element.Elements().Any(e => e.Name.LocalName == "rect"):
 					Names.Add(new Chip(element));
 					break;
 				case "stm-git-tag":
@@ -62,7 +62,7 @@ public sealed class GitPicture
 					BreakTexts.Add(new Text(element));
 					break;
 				case "stm-git-lane" or "stm-git-fork" or "stm-git-merge" or "stm-git-pick":
-					Lines.Add(new Line(element));
+					Lines.AddRange(((string)element.Attribute("d")!).Split('M', StringSplitOptions.RemoveEmptyEntries).Select(run => new Line(element, run)));
 					break;
 				case "stm-mark" when element.Parent is { } parent && Class(parent) != "stm-frame":
 					Marks.Add(new Chip(element));
@@ -80,6 +80,8 @@ public sealed class GitPicture
 			}
 		}
 	}
+
+	public XElement Root { get; }
 
 	public double Width { get; }
 
@@ -109,6 +111,7 @@ public sealed class GitPicture
 	/// <summary>The time that each break leaves out.</summary>
 	public List<Text> BreakTexts { get; } = [];
 
+	/// <summary>The lines, with one for each row that a line is in.</summary>
 	public List<Line> Lines { get; } = [];
 
 	/// <summary>The numbers that stand for a label or a note.</summary>
@@ -271,7 +274,7 @@ public sealed class GitPicture
 
 		// A text of a commit stands under its sign, or in an upright graph at the right of it.
 		bool IsAt(Box box, Commit commit) => isUpright
-			? Math.Abs(box.Left - commit.X - 14) < Slack && Math.Abs(box.Top - commit.Y) < 200
+			? Math.Abs(box.Left - commit.X - 18) < Slack && Math.Abs(box.Top - commit.Y) < 200
 			: box.Top > commit.Box.Bottom && box.Left < commit.X && box.Right > commit.X;
 
 		void CheckNotes(List<FrameNote> notes, string what, Func<Box, bool> isAt)
@@ -443,7 +446,8 @@ public sealed class GitPicture
 		internal Commit(XElement element)
 		{
 			Id = (string)element.Attribute("data-id")!;
-			var shapes = element.Elements().Where(e => e.Name.LocalName is "circle" or "rect").ToList();
+			var drawn = element.Elements().Concat(element.Elements().Where(e => Class(e) == "stm-git-detail label").Elements()).ToList();
+			var shapes = drawn.Where(e => e.Name.LocalName is "circle" or "rect").ToList();
 			if (shapes[0].Name.LocalName == "rect")
 			{
 				Box = BoxOf(Id, shapes[0]);
@@ -455,7 +459,7 @@ public sealed class GitPicture
 				Box = new Box(Id, x - radius, y - radius, x + radius, y + radius);
 			}
 
-			var paths = element.Elements().Count(e => e.Name.LocalName == "path");
+			var paths = drawn.Count(e => e.Name.LocalName == "path");
 			Sign = (shapes[0].Name.LocalName, shapes.Count, paths) switch
 			{
 				("rect", _, _) => shapes[1].Name.LocalName == "rect" ? "highlight" : "highlighted merge",
@@ -485,7 +489,7 @@ public sealed class GitPicture
 		internal Chip(XElement element)
 		{
 			Id = (string?)element.Attribute("data-id");
-			Text = new Text(element.Elements().Single(e => e.Name.LocalName == "text" && e.Value.Length > 0));
+			Text = new Text(element.Elements().First(e => e.Name.LocalName == "text" && e.Value.Length > 0));
 			var rect = element.Elements().First(e => e.Name.LocalName == "rect");
 			Box = BoxOf($"{Class(element)} {Text.Words}", rect);
 			Fill = (string)rect.Attribute("fill")!;
@@ -546,13 +550,13 @@ public sealed class GitPicture
 	{
 		private readonly List<(double X, double Y)> _points = [];
 
-		internal Line(XElement element)
+		internal Line(XElement element, string run)
 		{
 			Kind = Class(element)["stm-git-".Length..];
 			Id = (string?)element.Attribute("data-id");
 			Color = (string)element.Attribute("stroke")!;
 			var half = Number(element, "stroke-width") / 2;
-			var numbers = ((string)element.Attribute("d")!).Split(['M', 'L', 'Q', ',', ' '], StringSplitOptions.RemoveEmptyEntries).Select(Parse).ToList();
+			var numbers = run.Split(['L', 'Q', ',', ' '], StringSplitOptions.RemoveEmptyEntries).Select(Parse).ToList();
 			for (var i = 0; i < numbers.Count; i += 2)
 			{
 				_points.Add((numbers[i], numbers[i + 1]));
@@ -620,20 +624,4 @@ public sealed class GitPicture
 
 		public override string ToString() => Box.ToString();
 	}
-}
-
-/// <summary>A look that draws git graphs in the enhanced layout, in the colours of another look.</summary>
-public sealed class EnhancedGitLook(string name = "enhanced-git", IDiagramLook? colors = null) : IDiagramLook
-{
-	public static EnhancedGitLook Instance { get; } = new();
-
-	public string Name => name;
-
-	public MermaidValue? ConfigDefaults => colors?.ConfigDefaults;
-
-	public Themes.IThemeProvider? Themes => colors?.Themes;
-
-	public IReadOnlyList<LookClass> Classes => colors?.Classes ?? [];
-
-	public LookOptions Options { get; } = (colors?.Options ?? LookOptions.Default) with { EnhancedTypes = ["gitGraph"] };
 }

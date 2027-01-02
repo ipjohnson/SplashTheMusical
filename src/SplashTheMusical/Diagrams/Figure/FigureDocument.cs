@@ -79,7 +79,7 @@ internal sealed class FigureDocument : MermaidDocument
 	/// <summary>The processes that are compared, in the order of the source.</summary>
 	public List<FigureTrack> Tracks { get; init; } = [];
 
-	/// <summary>What compares the tracks in words, or <c>null</c>.</summary>
+	/// <summary>What compares the tracks in words, or the table under a path, or <c>null</c>.</summary>
 	public FigureTable? Table { get; set; }
 
 	/// <summary>The rows of <c>notes:</c>.</summary>
@@ -351,7 +351,7 @@ internal sealed class FigureStation(string stage, FigureBlock block)
 	public FigureBlock? Beside { get; set; }
 }
 
-/// <summary>The rows that compare the tracks in words.</summary>
+/// <summary>The rows under a figure of tracks, which compare them in words, or under one with a path.</summary>
 internal sealed class FigureTable
 {
 	public string? Heading { get; set; }
@@ -360,7 +360,7 @@ internal sealed class FigureTable
 }
 
 /// <summary>A row of a <see cref="FigureTable"/>.</summary>
-/// <param name="cells">A text for each track, in the order of the tracks.</param>
+/// <param name="cells">A text for each track, in the order of the tracks. Under a path, every row has as many as the first.</param>
 internal sealed class FigureTableRow(string heading, List<string> cells, int line = 0, int column = 0)
 {
 	public string Heading { get; } = heading;

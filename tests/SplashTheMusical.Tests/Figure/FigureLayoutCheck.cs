@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Figure;
 /// <summary>
 /// What is wrong with a figure's finished layout, for every arrangement: a text over another text, a line through a block
 /// or a text, two lines that run along each other or meet with no gap, and a part off the canvas. Each problem names both
-/// parts. The rules between the rows of tracks are held to the texts and the blocks alone, because every line crosses them.
+/// parts. The rules between the rows of tracks and of a table are held to the texts and the blocks alone, because every line crosses them.
 /// </summary>
 internal static class FigureLayoutCheck
 {
@@ -23,7 +23,7 @@ internal static class FigureLayoutCheck
 		var (blocks, pictureTexts, lines) = layout.Questions is { } questions
 			? (Blocks(questions), Texts(questions), Lines(questions))
 			: (Blocks(layout.Places), Texts(layout.Places), Lines(layout.Places));
-		var problems = Problems(blocks, pictureTexts, lines, layout.Places.Tracks?.Rules ?? [], layout.Places.Width, layout.Places.Height);
+		var problems = Problems(blocks, pictureTexts, lines, layout.Places.Rules, layout.Places.Width, layout.Places.Height);
 		FigureBox OnCanvas(FigureBox box) => new(box.X + layout.Left, box.Y + layout.Top, box.Width, box.Height);
 		var parts = blocks.Select(block => (block.Name, Box: OnCanvas(block.Box)))
 			.Concat(pictureTexts.Select(text => (text.Name, Box: OnCanvas(text.Box))))
@@ -74,7 +74,7 @@ internal static class FigureLayoutCheck
 		return problems;
 	}
 
-	public static List<string> Problems(FigurePlaces places) => Problems(Blocks(places), Texts(places), Lines(places), places.Tracks?.Rules ?? [], places.Width, places.Height);
+	public static List<string> Problems(FigurePlaces places) => Problems(Blocks(places), Texts(places), Lines(places), places.Rules, places.Width, places.Height);
 
 	public static List<string> Problems(FigureQuestionsPlaces places) => Problems(Blocks(places), Texts(places), Lines(places), [], places.Width, places.Height);
 

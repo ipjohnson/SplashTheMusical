@@ -144,12 +144,13 @@ internal sealed class AnimationMessages
 		travel.Token is not null || travel.Becomes is not null || travel.Ends != AnimationTravelEnd.Arrives || travel.Stream is not null || travel.Link is not null;
 
 	/// <summary>Whether the animation has a travel <see cref="Lowers"/> lowers.</summary>
-	public static bool HasMessages(DiagramAnimation animation)
+	/// <param name="overRows">Whether a link may go on in another row, as <see cref="Diagrams.DiagramModuleBase.TravelsOverRows"/> says.</param>
+	public static bool HasMessages(DiagramAnimation animation, bool overRows = false)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		foreach (var track in animation.Tracks)
 		{
-			if ((track.Travel is { } travel && Lowers(travel)) || track.Property is AnimationProperty.Sweep or AnimationProperty.Move or AnimationProperty.Value)
+			if ((track.Travel is { } travel && (Lowers(travel) || (overRows && travel.Highlight is not null))) || track.Property is AnimationProperty.Sweep or AnimationProperty.Move or AnimationProperty.Value)
 			{
 				return true;
 			}
@@ -164,12 +165,17 @@ internal sealed class AnimationMessages
 	/// on <paramref name="bars"/>. A sweep without a chart to run along, a move without a board and a value without bars to
 	/// grow are dropped.
 	/// </summary>
+	/// <param name="overRows">
+	/// Whether a link may go on in another row. A dash starts again at each row of a path, so a highlight has an overlay for
+	/// each, and no travel with one is left to the players.
+	/// </param>
 	public static AnimationMessages Lower(
 		DiagramAnimation animation,
 		Func<AnimationElement, AnimationTarget> targets,
 		SweepGeometry? sweep = null,
 		BoardGeometry? board = null,
-		IReadOnlyDictionary<string, BarGeometry>? bars = null)
+		IReadOnlyDictionary<string, BarGeometry>? bars = null,
+		bool overRows = false)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		ArgumentNullException.ThrowIfNull(targets);
@@ -178,8 +184,10 @@ internal sealed class AnimationMessages
 		var counters = new Dictionary<string, int>(StringComparer.Ordinal);
 		var moves = new List<AnimationTrack>();
 		var merges = new List<(AnimationElement Element, List<(TimeSpan At, double Factor)> Factor)>();
+		var hasLinkTracks = false;
 		foreach (var track in animation.Tracks)
 		{
+			hasLinkTracks |= track.DrawsLink;
 			if (track.Property == AnimationProperty.Move)
 			{
 				moves.Add(track);
@@ -213,7 +221,7 @@ internal sealed class AnimationMessages
 				continue;
 			}
 
-			if (track.Travel is not { } travel || !Lowers(travel))
+			if (track.Travel is not { } travel || !(Lowers(travel) || (overRows && travel.Highlight is not null)))
 			{
 				tracks.Add(track);
 				continue;
@@ -227,7 +235,7 @@ internal sealed class AnimationMessages
 					continue;
 				}
 
-				new Travel(track, travel, element, target, path, sampler, animation.Duration, tracks, overlays, Name).Lower();
+				new Travel(track, travel, element, target, path, sampler, animation.Duration, tracks, overlays, hasLinkTracks, Name).Lower();
 			}
 		}
 
@@ -241,6 +249,29 @@ internal sealed class AnimationMessages
 			counters[key] = number + 1;
 			return key + "-" + number.ToString(CultureInfo.InvariantCulture);
 		}
+	}
+
+	/// <summary>
+	/// The opacity of a link that <paramref name="travel"/> draws or erases: the link and its arrowhead show as the drawing
+	/// arrives, and leave as the erasing begins. <see cref="AnimationStates.Lower"/> adds the tracks where a focus multiplies
+	/// them, and <see cref="Lower"/> otherwise.
+	/// </summary>
+	public static AnimationTrack LinkTrack(string target, AnimationElement link, AnimationTravel travel)
+	{
+		ArgumentNullException.ThrowIfNull(travel);
+		var end = travel.Begin + travel.Duration;
+		var isDraw = travel.Link == AnimationLinkChange.Draw;
+		var (from, to) = isDraw ? (end - Step > travel.Begin ? end - Step : travel.Begin, end) : (travel.Begin, travel.Begin + Step);
+		return new AnimationTrack
+		{
+			Target = target,
+			Elements = [link],
+			Property = AnimationProperty.Opacity,
+			Keyframes = [new(from, new AnimationNumber(isDraw ? 0 : 1), AnimationEase.Linear), new(to, new AnimationNumber(isDraw ? 1 : 0), AnimationEase.Linear)],
+			Begin = from,
+			End = to,
+			DrawsLink = true,
+		};
 	}
 
 	internal static bool Holds(IReadOnlyList<AnimationElement> elements, AnimationElement element)
@@ -267,6 +298,7 @@ internal sealed class AnimationMessages
 		TimeSpan duration,
 		List<AnimationTrack> tracks,
 		List<MessageOverlay> overlays,
+		bool hasLinkTracks,
 		Func<AnimationElement, string, string> name)
 	{
 		private readonly bool _reverse = Holds(track.Reversed, link);
@@ -274,10 +306,9 @@ internal sealed class AnimationMessages
 		private readonly TimeSpan _begin = travel.Begin;
 		private readonly TimeSpan _end = travel.Begin + travel.Duration;
 
-		// A pattern longer than the path, so a dash or a gap of it covers the whole path.
-		private double Cover => Math.Ceiling(_length) + 1;
-
-		private string Directed => _reverse ? PathData.Reverse(path) ?? path : path;
+		// The rows of a path that goes on in another one, in the direction of the travel, each with the length before it. One
+		// for every other path.
+		private readonly List<(string Path, double Before, double Length)> _rows = RowsOf(path, sampler.TotalLength, Holds(track.Reversed, link));
 
 		/// <summary>The share of the path a dot or token reaches.</summary>
 		private double Reach => travel.Ends switch
@@ -286,6 +317,36 @@ internal sealed class AnimationMessages
 			AnimationTravelEnd.Stall => 0.7,
 			_ => 1,
 		};
+
+		private static List<(string Path, double Before, double Length)> RowsOf(string path, double length, bool reverse)
+		{
+			var starts = new List<int>();
+			for (var i = 0; i < path.Length; i++)
+			{
+				if (path[i] == 'M')
+				{
+					starts.Add(i);
+				}
+			}
+
+			if (starts.Count < 2)
+			{
+				return [(reverse ? PathData.Reverse(path) ?? path : path, 0, length)];
+			}
+
+			var rows = new List<(string Path, double Before, double Length)>(starts.Count);
+			var before = 0.0;
+			for (var i = 0; i < starts.Count; i++)
+			{
+				var at = reverse ? starts.Count - 1 - i : i;
+				var row = path[starts[at]..(at + 1 < starts.Count ? starts[at + 1] : path.Length)];
+				var own = PathSampler.Read(row)?.TotalLength ?? 0;
+				rows.Add((reverse ? PathData.Reverse(row) ?? row : row, before, own));
+				before += own;
+			}
+
+			return rows;
+		}
 
 		public void Lower()
 		{
@@ -312,52 +373,72 @@ internal sealed class AnimationMessages
 
 		private void LowerLink(AnimationLinkChange change)
 		{
-			var overlay = Add(new MessageOverlay(name(link, "draw"), link, MessageOverlayKind.Draw)
+			foreach (var (row, before, length) in _rows)
 			{
-				Path = Directed,
-				Width = target.StrokeWidth > 0 ? target.StrokeWidth : 1,
-				Stroke = target.Stroke,
-			});
-			var cover = Cover;
-			Keys(overlay, AnimationProperty.Opacity, Shown(_begin, _end));
-			var (from, to) = change == AnimationLinkChange.Draw ? (cover, 0.0) : (0.0, cover);
-			Keys(overlay, AnimationProperty.Dash, [new(_begin, Dash(cover, from), AnimationEase.Linear), new(_end, Dash(cover, to), travel.Ease)]);
+				var overlay = Add(new MessageOverlay(name(link, "draw"), link, MessageOverlayKind.Draw)
+				{
+					Path = row,
+					Width = target.StrokeWidth > 0 ? target.StrokeWidth : 1,
+					Stroke = target.Stroke,
+				});
+				var cover = Cover(length);
+				Keys(overlay, AnimationProperty.Opacity, Shown(_begin, _end));
+				var (from, to) = change == AnimationLinkChange.Draw ? (cover, 0.0) : (0.0, cover);
+				Keys(
+					overlay,
+					AnimationProperty.Dash,
+					_rows.Count == 1
+						? [new(_begin, Dash(cover, from), AnimationEase.Linear), new(_end, Dash(cover, to), travel.Ease)]
+						: Dashes(Motion(), before, length, change == AnimationLinkChange.Erase));
+			}
 
-			// The link and its arrowhead show as the drawing arrives, and leave as the erasing begins.
-			var linkKeys = change == AnimationLinkChange.Draw
-				? new List<AnimationKeyframe> { new(Later(_end - Step, _begin), Number(0), AnimationEase.Linear), new(_end, Number(1), AnimationEase.Linear) }
-				: [new(_begin, Number(1), AnimationEase.Linear), new(_begin + Step, Number(0), AnimationEase.Linear)];
-			tracks.Add(Track(track.Target, link, AnimationProperty.Opacity, linkKeys));
+			if (!hasLinkTracks)
+			{
+				tracks.Add(LinkTrack(track.Target, link, travel));
+			}
 		}
 
 		private void LowerTrail(AnimationHighlight highlight)
 		{
 			var carried = travel.Token ?? travel.Becomes;
-			var overlay = Add(new MessageOverlay(name(link, "trail"), link, MessageOverlayKind.Trail)
-			{
-				Path = Directed,
-				Width = highlight.Width,
-				Opacity = highlight.Opacity,
-				Stroke = target.Stroke,
-				Token = new AnimationToken("", carried is null ? null : carried.Role),
-			});
-			var cover = Cover;
-			Keys(overlay, AnimationProperty.Opacity, Shown(_begin, highlight.Until));
 			var motion = Motion();
-			var dashes = new List<AnimationKeyframe>(motion.Count);
-			foreach (var (at, along) in motion)
+			foreach (var (row, before, length) in _rows)
 			{
-				dashes.Add(new AnimationKeyframe(at, Dash(cover, cover - along), AnimationEase.Linear));
+				var overlay = Add(new MessageOverlay(name(link, "trail"), link, MessageOverlayKind.Trail)
+				{
+					Path = row,
+					Width = highlight.Width,
+					Opacity = highlight.Opacity,
+					Stroke = target.Stroke,
+					Token = new AnimationToken("", carried is null ? null : carried.Role),
+				});
+				Keys(overlay, AnimationProperty.Opacity, Shown(_begin, highlight.Until));
+				Keys(overlay, AnimationProperty.Dash, Dashes(motion, before, length, erases: false));
+			}
+		}
+
+		/// <summary>The keys that draw a row up to the dot, or take it back from the end of the path.</summary>
+		private List<AnimationKeyframe> Dashes(List<(TimeSpan At, double Along)> motion, double before, double length, bool erases)
+		{
+			var cover = Cover(length);
+			var keys = new List<AnimationKeyframe>(motion.Count);
+			foreach (var (at, run) in motion)
+			{
+				var along = (erases ? _length - run : run) - before;
+				keys.Add(new AnimationKeyframe(at, Dash(cover, cover - (_rows.Count == 1 ? along : Math.Clamp(along, 0, length))), AnimationEase.Linear));
 			}
 
-			Keys(overlay, AnimationProperty.Dash, dashes);
+			return keys;
 		}
+
+		// A pattern longer than the path, so a dash or a gap of it covers the whole path.
+		private static double Cover(double length) => Math.Ceiling(length) + 1;
 
 		private void LowerStream(AnimationStreamRate rate)
 		{
 			var overlay = Add(new MessageOverlay(name(link, "stream"), link, MessageOverlayKind.Stream)
 			{
-				Path = Directed,
+				Path = string.Concat(_rows.ConvertAll(static row => row.Path)),
 				Width = StreamToken,
 				Stroke = target.Stroke,
 			});
@@ -445,7 +526,28 @@ internal sealed class AnimationMessages
 				motion.Add((at, Math.Min(LayeredDocument.Ease(travel.Ease, x), reach) * _length));
 			}
 
+			for (var row = 1; row < _rows.Count; row++)
+			{
+				AddRowStart(motion, _rows[row].Before);
+			}
+
 			return motion;
+		}
+
+		/// <summary>Adds the end of a row and, a step later, the start of the next one, so a token does not run from one to the other.</summary>
+		private static void AddRowStart(List<(TimeSpan At, double Along)> motion, double along)
+		{
+			const double Beside = 0.001;
+			for (var i = 1; i < motion.Count; i++)
+			{
+				var (from, to) = (motion[i - 1], motion[i]);
+				if (from.Along < along && to.Along > along)
+				{
+					var at = from.At + Scale(to.At - from.At, (along - from.Along) / (to.Along - from.Along));
+					motion.InsertRange(i, [(at, along - Beside), (at + Step, along + Beside)]);
+					return;
+				}
+			}
 		}
 
 		// The share of the travel's time at which its eased progress reaches the share of the path.

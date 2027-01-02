@@ -152,6 +152,88 @@ internal static class AppProbe
 			  commit
 
 			""",
+			// Git graph with each comment, to scale and with an animation.
+			"""
+			---
+			animation:
+			  steps:
+			    - play: commit:1..commit:3
+			      badge: { at: Release 1, text: checked by two, as: ok }
+			    - play: Fix is in..Search is in
+			      count: { at: Fix is in, from: 1, to: 30, unit: users }
+			      callout: { at: Fix is in, text: out in a day }
+			    - travel: Accept long names -> Fix is in
+			      note: { span: Accept long names..Fix is in, text: one day }
+			---
+			%% @subtitle The fix left from the released version.
+			%% @about What customers run
+			gitGraph
+			  %% @date 2027-02-01
+			  commit id: "Release 1" tag: "v1.0"
+			  %% @about New search
+			  branch search
+			  %% @date 2027-02-03
+			  commit id: "Search index"
+			  checkout main
+			  branch fix-login
+			  %% @date 2027-02-09
+			  %% @note Reported by nine customers in one morning.
+			  commit id: "Accept long names"
+			  checkout main
+			  %% @date 2027-02-10
+			  merge fix-login id: "Fix is in" tag: "v1.0.1"
+			  checkout search
+			  %% @date 2027-02-11
+			  cherry-pick id: "Accept long names"
+			  checkout main
+			  %% @date 2027-12-01
+			  merge search id: "Search is in" type: HIGHLIGHT
+
+			""",
+			// Git graph in rows, whose lines are drawn row after row.
+			"""
+			---
+			config:
+			  gitGraph:
+			    useWidth: 420
+			animation: auto
+			---
+			gitGraph
+			  commit id: "Release 1"
+			  branch search
+			  commit id: "Search index"
+			  checkout main
+			  commit id: "Texts"
+			  branch fix-login
+			  commit id: "Accept long names"
+			  checkout main
+			  merge fix-login id: "Fix is in" tag: "v1.0.1"
+			  checkout search
+			  commit id: "Search page"
+			  checkout main
+			  commit id: "More"
+			  merge search id: "Search is in" tag: "v1.1"
+
+			""",
+			// Git graph from top to bottom, with a mark, a badge and a count beside their commits.
+			"""
+			---
+			animation:
+			  steps:
+			    - play: one..four
+			      mark: { two: warn }
+			      badge: { at: two, text: late, as: warn }
+			    - count: { at: four, from: 1, to: 30 }
+			---
+			gitGraph TB:
+			  commit id: "one"
+			  branch side
+			  commit id: "two" type: REVERSE
+			  checkout main
+			  commit id: "three" tag: "v1"
+			  merge side id: "four"
+
+			""",
 			// Mindmap.
 			"""
 			mindmap

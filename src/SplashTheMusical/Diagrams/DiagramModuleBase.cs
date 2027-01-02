@@ -2,6 +2,7 @@ using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams;
 
@@ -114,6 +115,19 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 
 	/// <summary>Where <paramref name="layout"/> draws a gantt chart's times and tasks' bars, which a <c>sweep</c> runs along, or <c>null</c>.</summary>
 	internal virtual SweepGeometry? Sweep(DiagramLayout layout, DiagramRenderContext context) => null;
+
+	/// <summary>
+	/// The box of the badges and the counts that the renderer draws clear of the texts, which the root grows to, or
+	/// <see cref="ShapeBounds.None"/> when they are within <see cref="StateDrawing.Margin"/> of the diagram.
+	/// </summary>
+	/// <param name="pillWidth">The width of the pill of a text.</param>
+	internal virtual ShapeBounds StatesBox(DiagramLayout layout, AnimationStates states, Func<string, double> pillWidth) => ShapeBounds.None;
+
+	/// <summary>
+	/// Whether <paramref name="layout"/> draws a link that stops at the end of a row and goes on in the next one. The
+	/// highlight of a travel is then drawn by overlays, one for each row.
+	/// </summary>
+	internal virtual bool TravelsOverRows(DiagramLayout layout) => false;
 
 	/// <summary>Where <paramref name="layout"/> draws a board's columns and cards, which a <c>move</c> moves, or <c>null</c>.</summary>
 	internal virtual BoardGeometry? Board(DiagramLayout layout, DiagramRenderContext context) => null;
