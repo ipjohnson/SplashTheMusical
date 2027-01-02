@@ -5,8 +5,9 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
-/// Draws a <see cref="FigureLayout"/>: a path, tracks or a map from what stands behind the blocks to the texts of the edges, or
-/// questions with <see cref="FigureQuestionsRenderer"/>, and then the frame.
+/// Draws a <see cref="FigureLayout"/>: a path, tracks or a map from what stands behind the blocks to the texts of the edges,
+/// questions with <see cref="FigureQuestionsRenderer"/>, or blocks inside blocks with <see cref="FigureNestRenderer"/>,
+/// and then the frame.
 /// </summary>
 internal static class FigureRenderer
 {
@@ -57,7 +58,7 @@ internal static class FigureRenderer
 					_pen.Group(group);
 				}
 			}
-			else if (layout.Questions is null)
+			else if (layout.Questions is null && _places.Nest is null)
 			{
 				_pen.Box(layout.Band, 12, _colors.Band, null, 0, "stm-figure-band");
 			}
@@ -75,6 +76,10 @@ internal static class FigureRenderer
 			if (layout.Questions is { } questions)
 			{
 				FigureQuestionsRenderer.Write(layout, questions, _pen, svg, fontFamily, measurer, checkpoint);
+			}
+			else if (_places.Nest is { } nest)
+			{
+				FigureNestRenderer.Write(layout, nest, _pen, svg, checkpoint);
 			}
 			else
 			{

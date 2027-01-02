@@ -6,8 +6,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// Writes a figure's body, the inverse of <see cref="FigureReader"/>, in one order: the frame's first lines, the
 /// definitions, the row, the path, the sides with their blocks before their edges, the outcomes, the questions, the trace,
 /// the stages, the tracks with their edges last, the table, the clock, the strip, the panels, the lanes with their spans
-/// before their moments, the counts, the callouts, the map, its routes, the notes, the sources and
-/// what was left out.
+/// before their moments, the counts, the callouts, the map, its routes, the chains of blocks inside blocks, what
+/// <c>blocks:</c> says of them, the notes, the sources and what was left out.
 /// </summary>
 internal sealed class FigureWriter(FigureDocument document, StringBuilder output)
 {
@@ -60,6 +60,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		Tracks();
 		Lanes();
 		Map();
+		Nests();
 		if (document.Notes.Count > 0)
 		{
 			Part("notes", null);
@@ -354,6 +355,56 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		: name.Contains('"') ? throw new ArgumentException($"The name {name} of a figure needs double quotes and holds one.", nameof(name))
 		: "\"" + name + "\"";
 
+	/// <summary>Writes the chains, where a block that stands in both is its name alone, and then the rest of each block.</summary>
+	private void Nests()
+	{
+		var shared = FigureChains.Shared(document.Nests);
+		foreach (var nest in document.Nests)
+		{
+			_ = output.Append('\n');
+			Line("", FigureSyntax.Nest + (nest.Heading is null ? "" : " " + Text(nest.Heading)));
+			Nested(nest.Blocks, Indent, shared);
+		}
+
+		Details(FigureChains.Blocks(document.Nests), shared);
+	}
+
+	private void Nested(List<FigureNested> blocks, string indent, HashSet<FigureBlock> named)
+	{
+		foreach (var nested in blocks)
+		{
+			var block = nested.Block;
+			Line(indent, Names(block) + (named.Contains(block) ? "" : Tags(block) + After(block.Sentence)));
+			Nested(nested.Held, indent + Indent, named);
+		}
+	}
+
+	/// <summary>Writes <c>blocks:</c> with the blocks that have something to say there, or nothing.</summary>
+	/// <param name="named">The blocks whose own line is their name alone, so their role, marks and sentence stand here too.</param>
+	private void Details(List<FigureBlock> blocks, HashSet<FigureBlock> named)
+	{
+		var isFirst = true;
+		foreach (var block in blocks)
+		{
+			var head = named.Contains(block) ? Tags(block) + After(block.Sentence) : "";
+			if (head.Length == 0 && block.Rows.Count + block.Notes.Count == 0)
+			{
+				continue;
+			}
+
+			if (isFirst)
+			{
+				Part(FigureSyntax.Details, null);
+				isFirst = false;
+			}
+
+			Line(Indent, Names(block) + head);
+			Rows(RowIndent, block, inPath: false);
+		}
+	}
+
+	private string Names(FigureBlock block) => string.Join(" + ", block.Names.ConvertAll(BlockName));
+
 	private void Station(string head, FigureBlock block)
 	{
 		Line(Indent, head + Tags(block) + After(block.Sentence));
@@ -448,7 +499,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 
 	private void Block(FigureBlock block, bool inPath)
 	{
-		Line(Indent, string.Join(" + ", block.Names.ConvertAll(BlockName)) + Tags(block) + After(block.Sentence));
+		Line(Indent, Names(block) + Tags(block) + After(block.Sentence));
 		Rows(RowIndent, block, inPath);
 	}
 

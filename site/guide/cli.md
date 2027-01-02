@@ -170,7 +170,7 @@ PlanCard, library app
 
 | Mode | What it prints |
 |---|---|
-| `--reference` | The language on one page: when to write a figure and when a Mermaid type, its lines, the forms of a block, a hop, an edge, a question, a line of a track, a line of a lane, a part of a map and a step of a route, the tones and five worked examples. A host puts the whole page in an agent's instructions |
+| `--reference` | The language on one page: when to write a figure and when a Mermaid type, its lines, the forms of a block, a hop, an edge, a question, a line of a track, a line of a lane, a part of a map, a step of a route and a block of a nest, the tones and six worked examples. A host puts the whole page in an agent's instructions |
 | `--check` | Each problem of the file as a compiler prints it, `<file>:<line>:<column>: <severity> <code>: <message>`. It exits with 1 on an error. `--json` prints the problems as a JSON array of their `code`, `severity`, `message`, `line` and `column` instead |
 | `--from-flowchart` | The figure that a Mermaid flowchart converts to, for you to finish. Its longest chain from a start to an end is the path. On standard error it prints what it does not keep, such as a colour or a subgraph, and then the problems `--check` gives the figure, such as each block with no sentence |
 

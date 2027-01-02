@@ -6,14 +6,14 @@ ipjohnson/SplashTheMusical#1122 tracks it.
 
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it),
 [questions over outcomes](#questions-over-outcomes), [tracks](#tracks-on-shared-stages),
-[lanes on one clock](#lanes-on-one-clock) or [a map](#a-map-with-a-route), in `src/SplashTheMusical/Diagrams/Figure`.
-It [lays all but the lanes out](#the-layout) and [draws them](#what-a-render-draws) in every look and in both SVG
-outputs. Lanes are not drawn yet: a render refuses them, and `stm figure --check` gives the warning `NotBuilt`. The
-routes of a map are read and checked and place its groups, and are not drawn yet. `FigureBuilder` there builds a figure
-with a path in code. `stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
-`src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The
-skill `splashthemusical-figure` says when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds
-the figures that tests read. The other arrangements are not built.
+[lanes on one clock](#lanes-on-one-clock), [a map](#a-map-with-a-route) or [blocks inside blocks](#nesting), in
+`src/SplashTheMusical/Diagrams/Figure`. It [lays all but the lanes out](#the-layout) and
+[draws them](#what-a-render-draws) in every look and in both SVG outputs. Lanes are not drawn yet: a render refuses
+them, and `stm figure --check` gives the warning `NotBuilt`. The routes of a map are read and checked and place its
+groups, and are not drawn yet. `FigureBuilder` there builds a figure with a path in code. `stm figure --reference`
+prints the language and `stm figure --check` the problems of a file, in `src/SplashTheMusical.Commands`.
+`stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The skill `splashthemusical-figure` says
+when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds the figures that tests read.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
@@ -429,12 +429,12 @@ A figure has one arrangement, which its first line of the kind decides.
 | [Tracks on shared stages](#tracks-on-shared-stages) | `stages:` and `track`, with `table:` | How do these processes differ, stage by stage? | A rule, which is [built](#the-layout) |
 | [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, not tried yet. It is [read and not drawn](#lanes-on-one-clock) |
 | [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | [A rule](#a-map-with-a-route), which is [built](#groups-and-parts). Its routes are not drawn yet |
-| [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | [A rule](#nesting), which a spike drew four figures by |
+| [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | A rule, which is [built](#chains-and-their-seam) |
 
-The path, the questions and the tracks are built, and the lanes are read. Until another arrangement is built, the
-parser knows its lines and says that it is not built yet. A source with the lines of two arrangements is an error, and
+The path, the questions, the tracks, the map and the nesting are built, and the lanes are read. A map's routes are not
+drawn yet, and a `blocks:` in a map is the error `NotBuilt`. A source with the lines of two arrangements is an error, and
 so is a source with none, which is told to write a `flowchart` when none of them fits. `direction:` and `point:` say
-nothing of questions, tracks or lanes, and get the warning `UnusedWords` there.
+nothing of another arrangement than a path, and get the warning `UnusedWords` there.
 
 ### A path with blocks beside it
 
@@ -951,22 +951,29 @@ blocks:
     Each project gets: 2 machines at least
 ```
 
-- **A block under a block sits inside it.** What follows `nest` is the heading of its chain.
+- **A block under a block sits inside it.** What follows `nest` is the heading of its chain. It may be left out, and a
+  colon after the word is read too.
+- **A chain has no edge**, and a name stands in it once. A block that would hold itself is an error that names the blocks
+  between it and itself, `House > Board > key > House`. So is one that would do so through both chains.
 - **A name that stands in two chains is one block.** It is drawn once, where the chains meet.
 - **`blocks:`** holds what a line in a chain has no room for: the rows of a block, and the role and the sentence of a
-  block in two chains. It names only blocks that a chain has, and it adds none. A [map](#a-map-with-a-route) takes it
-  too. A role or a sentence given in two places is an error.
+  block in two chains. It names only blocks that a chain has, and it adds none. A [map](#a-map-with-a-route) is to
+  take it too, and refuses it until that is built. A role or a sentence given in two places is an error.
+- **A block in two chains may hold others.** They are in both chains with it, so a line under either place puts them
+  there. A block inside it that the other chain puts elsewhere is an error.
 
 **The placement rule.** The two chains close in from the left and from the right, and they meet at what sits in both:
 
 1. **The first chain is the left half and the second the right one.** The halves have one width, and they meet in an
    upright seam. Each chain's heading stands over its half.
-2. **A block that holds others is a frame that is open at the seam**, with no border there. Each frame stands 16 inside
-   the one that holds it, so each level is nearer to the middle. Its tone is its role's.
-3. **A block in both chains stands on the seam**, half in each, with the strongest outline of the figure.
+2. **A block that holds one of both chains is a frame that is open at the seam**, with no border there. Each frame
+   stands 16 inside the one that holds it, so each level is nearer to the middle. Its tone is its role's.
+3. **A block in both chains stands on the seam**, half in each, with the strongest outline of the figure. What it holds
+   is inside it, and its border is closed.
 4. **A frame has its words at its top**: the name, the sentence and the rows. What it holds stands under them.
 5. **A block of one chain alone is a card in its half.** It ends before the seam. It stands above or under the block on
-   the seam, as in the source.
+   the seam, as in the source. So does a block that holds cards alone, as a frame with a border all around it. Cards
+   that follow each other stand side by side where two of them have room, and under one another where not.
 6. **Both halves are filled from the top down at once.** At a block of both, the half that is there first waits for the
    other. The two outer frames end together.
 7. **Several blocks of both chains stand under one another**, in the order of the first chain, and the second chain
@@ -980,14 +987,20 @@ blocks:
 
 This is the reference, which was placed by hand. [figure/nest-tenant.svg](figure/nest-tenant.svg) is its SVG. It is
 flatter than the rule's drawing, because its author saw that the cards fit beside the project. The rule needs no such
-look:
+look, and STM draws the source so, in the look `calm`. [In the look `midnight`](figure/tenant-project-midnight.svg) it is
+dark.
 
-![The same source placed by the rule, with the cards of each half above the project](figure/nest-tenant-rule.png)
+![STM's drawing of what a tenant holds and what it may use: the frames tenant and workspace at the left and region and machine pool at the right are open at the seam, where the project stands under the cards of each half](figure/tenant-project-calm.svg)
 
-**What was tried**, on the reference's source and on three more: [a parcel](figure/nest-parcel.figure), [a
-museum](figure/nest-museum.figure) with two pieces in both chains, and [a tour](figure/nest-tour.figure) whose two
-instruments share a holder in one chain and not in the other. Each cell has the overlaps, the crossings of borders or
-lines, the bends and the size:
+**A larger one** is [corpus/figure/street-market.figure](../corpus/figure/street-market.figure). Its three blocks of both
+chains stand in different frames, and one of them holds two others:
+
+![STM's drawing of who runs a street market and where it stands: a bread stall and a soup kitchen on the seam between the food group and the north side, a pottery stall between the craft group and the south side, and a visiting circus with a closed border](figure/street-market-calm.svg)
+
+**What was tried**, on [the reference's source](../corpus/figure/tenant-project.figure) and on three more: [a
+parcel](figure/nest-parcel.figure), [a museum](figure/nest-museum.figure) with two pieces in both chains, and [a
+tour](figure/nest-tour.figure) whose two instruments share a holder in one chain and not in the other. Each cell has the
+overlaps, the crossings of borders or lines, the bends and the size:
 
 | Way | Tenant | Parcel | Museum | Tour |
 |---|---|---|---|---|
@@ -1018,12 +1031,14 @@ tour](figure/nest-tour-ways.png) and the museum:
 - **One chain alone.** It is a tree, and a `treeView-beta` or a `mindmap` shows it. A warning says so, and it is drawn
   as closed frames, one inside the other.
 - **Two chains that no order untangles.** When one chain has A with B and C with D, and the other has A with C and B with
-  D, every order cuts a frame. It is an error that names the blocks.
+  D, every order cuts a frame. It is an error that names a block and what it holds.
+
+`FigureNestOrder` finds the first order that cuts no frame, or says that there is none. It keeps all the orders that are
+left as a tree and takes those away that a frame of the second chain refuses, so it never goes through them one by one.
 
 **Not known yet:**
 
-- How often the first chain's order cuts a frame. It cut none in the spike's sources, so the search for another order is
-  not tried.
+- How often the first chain's order cuts a frame. It cut none in the spike's sources.
 - How deep a chain can go. Each level adds its words to the height, about 50 for a name and a sentence. The deepest here
   has four levels.
 - Whether cards should stand beside the block on the seam when they fit there, as in the reference.
@@ -1072,6 +1087,9 @@ suggested.
   - a line of a track that names no stage, one it has already or one that comes before the stage above it, and a track
     with no stage
   - a line of `blocks:` that names no block or repeats its role or its sentence
+  - a block of a chain that would hold itself (`HoldsItself`), a third chain (`TooManyChains`), a block in two places of
+    a chain, one in a shared block that the other chain puts elsewhere (`TwoHolders`), and two chains that no order
+    untangles (`TangledChains`)
   - an answer that names no outcome or several, a question with no answer, an answer that stands twice in its question,
     and a `trace` that names no answer or one that several questions have
   - a text that is no time or has another form than the figure's `time` line, and ticks that are too close
@@ -1084,19 +1102,20 @@ suggested.
     `folder` in a map
   - a callout that names no lane, or a span that its lane does not have or has twice
   - a row of `table:` with more or fewer cells than there are tracks, or than the first row has under a path, and a
-    `table:` in a figure of questions, of lanes or in a map
+    `table:` in a figure of questions, of lanes or of blocks inside blocks, or in a map
   - a source with no arrangement or with two, `questions:` without `outcomes:` or the other way round, `stages:`
     without a `track` or the other way round, `time` without a `lane` or the other way round, and `map:` without a
     `route` or the other way round
 - **Warnings** come with the picture: `NoSentence` for a block, a track, a `trace`, a moment, what two panels leave
   out or a step of a route, `LongText` for a sentence of more than three lines, `LongLabel`, `Unreached` for a side
   block no edge touches, a point no edge leaves, a stage no track has or an outcome no answer leads to, `OneTrack` for
-  tracks with nothing to compare, `NotShown` for a span, a moment or a callout outside every panel, and `UnusedWords`
-  for a role, a kind, a mark or words of `point:` that the figure does not use, and for a `direction:` without a path.
-  Three lines are 120 characters, the width of a side block in the picture above. `Unreached` and `UnusedWords` wait
-  until the source has no error. Three are warnings of the layout: `NoRoomForText` for an edge whose text covers
-  something wherever it stands, `TooWide` for [questions that are wider than a screen](#questions-and-outcomes), and
-  `NotBuilt` for a map, whose routes are not drawn yet.
+  tracks with nothing to compare, `NotShown` for a span, a moment or a callout outside every panel, `OneChain` for one
+  chain, `NoSharedBlock` for two that do not meet, and `UnusedWords` for a role, a kind, a mark or words of `point:`
+  that the figure does not use, and for a `direction:` without a path. Three lines are 120 characters, the width of a
+  side block in the picture above. `Unreached` and `UnusedWords` wait until the source has no error. Three are warnings
+  of the layout: `NoRoomForText` for an edge whose text covers something wherever it stands, `TooWide` for
+  [questions that are wider than a screen](#questions-and-outcomes), and `NotBuilt` for a map, whose routes are not
+  drawn yet.
 - **The codes** are in `FigureProblems`, in `src/SplashTheMusical/Diagrams/Figure/FigureSyntax.cs`.
 - **Limits** are `ResourceLimits`', as for every type.
 
@@ -1111,10 +1130,10 @@ from STM, in the three forms a mockup has:
 
 - **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by
   a test. It says first when to write a figure and when which Mermaid type, and gives the lines, the forms of a block,
-  a hop, an edge, a `join`, a question, a line of a track and of a lane, a part of a map and a step, the tones, and a
-  worked example of each arrangement. It names only what the parser takes, so it has no nesting. It says that lanes and
-  the routes of a map are not drawn yet. A host puts it in every session, so a test keeps it to 13,500 characters,
-  which are about 3,400 tokens. It was 6,000 for the path alone.
+  a hop, an edge, a `join`, a question, a line of a track and of a lane, a part of a map, a step and a block of a nest,
+  the tones, and a worked example of each arrangement. It names only what the parser takes. It says that lanes and the
+  routes of a map are not drawn yet. A host puts it in every session, so a test keeps it to 14,700 characters, which
+  are about 3,700 tokens. It was 6,000 for the path alone.
 - **Problems that say what to write**, `stm figure --check [input] [--json]`, in the form above. It exits with 1
   on an error and with 0 on warnings alone. A source whose first line is no keyword gets `NoKeyword`.
 - **A skill**, `src/SplashTheMusical/skills/splashthemusical-figure/SKILL.md`, beside the animation's. It says how to
@@ -1331,8 +1350,20 @@ held to it, and so will be the cases of the other arrangements.
 
 The routes are not drawn yet, and a render and a check say so with the warning `NotBuilt`.
 
-The other arrangements have no layout yet. [Lanes](#lanes-on-one-clock) are read, and their places follow from their
-clock. [Nesting](#nesting) is not read. It has a placement rule that a spike tried, which its section gives.
+### Chains and their seam
+
+`FigureNestPlacer` gives every place as the `FigureNestPlaces` of the `FigurePlaces`, by the rule of
+[Nesting](#nesting):
+
+- A half is 400 wide. It is wider when a chain is so deep that its innermost block would get less than 208, or than the
+  longest word of its texts, up to 304.
+- A block on the seam is 260 wide, and wider for a long word or for what it holds. All of them have one width.
+- There are 16 between a frame and what it holds, between two blocks, and between the seam and a card.
+- The words of a frame at the right start 8 after the seam.
+- One chain is as wide as its cards need to stand side by side, from 400 to 800.
+- The last frames of the two halves end together when each is the last thing in its half.
+
+[Lanes](#lanes-on-one-clock) have no layout yet. They are read, and their places follow from their clock.
 
 Each layout is written in InauguralSwim's subset from its first commit, with `swim check` on its folder, as the layout
 project's engines are.
@@ -1363,8 +1394,15 @@ of its own to go back to. The look gives the colours and the font:
 
 **A map has frames behind its cards.** A group's frame is between the background and the text in colour, and a group in
 another one is darker than the one around it, so the two stay apart. In a dark look it has the colour of the
-background, because the cards in it are lighter than that. Only a role gives a frame another colour. A store is drawn as a cylinder and a folder with a tab, both inside the box of their part, and each
-of the two that a map uses has an entry in the legend.
+background, because the cards in it are lighter than that. Only a role gives a frame another colour. A store is drawn
+as a cylinder and a folder with a tab, both inside the box of their part, and each of the two that a map uses has an
+entry in the legend.
+
+**Blocks inside blocks have the same cards, marks and texts.** `FigureNestRenderer` draws the rest:
+
+- **A frame has the fill of its tone, mixed with the background.** The deeper it is, the less background is in it. So a
+  frame stands out from one of the same tone around it. Its outline is 1.5 wide, and it has the sign of its tone.
+- **A block of both chains has an outline of 2.5** in its tone, or in the colour of the lines when it has no role.
 
 **Questions have the same cards, marks and texts.** `FigureQuestionsRenderer` draws the rest:
 
@@ -1503,9 +1541,9 @@ built.
    | A block of several rows | `support case` |
 
 3. **A map and a nesting**, with a reference placed by hand for each: [a web shop](#a-map-with-a-route) and
-   [a tenant](#nesting). The corpus has the web shop, a concert ticket and
-   [a map of a real size](../corpus/figure/weather-warning.figure), with four groups and fifteen parts. `docs/figure` has the
-   source of the tenant and of the five others that the rules were tried on.
+   [a tenant](#nesting). The corpus has both, a concert ticket,
+   [a map of a real size](../corpus/figure/weather-warning.figure) with four groups and fifteen parts, and a street market
+   with three blocks in both chains. `docs/figure` has the source of the five others that the rules were tried on.
 4. **The examples of [The arrangements](#the-arrangements).** Each is small. The step that builds an arrangement adds a
    target of a real size with a neutral subject.
 
