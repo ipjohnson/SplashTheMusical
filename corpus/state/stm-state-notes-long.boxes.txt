@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f31cf7f41eaec8a6
+box	edge	Shelf --> Loan	148	99	274.5	0
+box	edge-label	Shelf --> Loan	188	67	200	63
+box	group	Loan	315.586	12	408.828	172
+box	node	Out	452	123	136	37
+box	node	Shelf	12	38.5	136	121
+canvas	4	4	728.414	188
+font	Liberation Sans	466

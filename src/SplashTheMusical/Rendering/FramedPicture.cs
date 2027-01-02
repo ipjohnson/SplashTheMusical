@@ -76,7 +76,7 @@ internal sealed class FramedPicture
 	public static IReadOnlyList<PartNote> NotesOf(MermaidDocument document, IDiagramModule module, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		return context.Look.EnhancedTypes.Count > 0 && module is DiagramModuleBase own && !own.DrawsFrame(document, context) ? own.PartNotes(document) : [];
+		return context.Look.EnhancedTypes.Count > 0 && module is DiagramModuleBase own && !own.DrawsFrame(document, context) ? own.PartNotes(document, context) : [];
 	}
 
 	/// <summary>

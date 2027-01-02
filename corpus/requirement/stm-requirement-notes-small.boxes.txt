@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8ff8631e40d1dfb9
+box	element	valve	41.172	12	104.063	103
+box	relation	valve --> water	93.203	115	0	101
+box	relation-label	valve --> water	51.203	155	83.281	21
+box	requirement	water	12	216	162.406	124
+canvas	4	4	178.406	344
+font	Liberation Sans	174

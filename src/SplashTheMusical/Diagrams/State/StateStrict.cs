@@ -2,7 +2,8 @@ namespace SplashTheMusical.Diagrams.State;
 
 /// <summary>
 /// A state diagram without the styling <see cref="StrictStyling"/> drops: <c>classDef</c> and <c>style</c>
-/// statements, and the classes of <c>:::</c> and <c>class</c> outside the allowed ones.
+/// statements, and the classes of <c>:::</c> and <c>class</c> outside the allowed ones. A note above a statement that is
+/// dropped stays with the state the statement is about.
 /// </summary>
 internal static class StateStrict
 {
@@ -24,11 +25,16 @@ internal static class StateStrict
 					break;
 				case StateStyle style:
 					styler.Drop("style on " + style.Ids);
+					KeepAnnotations(style, kept);
 					break;
 				case StateClassAssignment assignment:
 					if (styler.Class(assignment.ClassName, assignment.Ids) is not null)
 					{
 						kept.Add(assignment);
+					}
+					else
+					{
+						KeepAnnotations(assignment, kept);
 					}
 
 					break;
@@ -40,7 +46,7 @@ internal static class StateStrict
 					}
 					else
 					{
-						var styledDeclaration = new StateDeclaration(state) { Description = declaration.Description };
+						var styledDeclaration = new StateDeclaration(state) { Description = declaration.Description, Annotations = declaration.Annotations };
 						kept.Add(styledDeclaration);
 					}
 
@@ -54,7 +60,7 @@ internal static class StateStrict
 					}
 					else
 					{
-						var styledTransition = new StateTransition(from, to) { Label = transition.Label };
+						var styledTransition = new StateTransition(from, to) { Label = transition.Label, Annotations = transition.Annotations };
 						kept.Add(styledTransition);
 					}
 
@@ -67,7 +73,7 @@ internal static class StateStrict
 					}
 					else
 					{
-						var styledClick = new StateClick(clicked, click.Url) { Tooltip = click.Tooltip };
+						var styledClick = new StateClick(clicked, click.Url) { Tooltip = click.Tooltip, Annotations = click.Annotations };
 						kept.Add(styledClick);
 					}
 
@@ -75,12 +81,21 @@ internal static class StateStrict
 				case StateBlock { Statements: not null } block:
 					var blockStatements = new List<StateStatement>(block.Statements.Count);
 					Statements(block.Statements, blockStatements, styler);
-					kept.Add(new StateBlock(block.Id) { Kind = block.Kind, Description = block.Description, Statements = blockStatements });
+					kept.Add(new StateBlock(block.Id) { Kind = block.Kind, Description = block.Description, Statements = blockStatements, Annotations = block.Annotations });
 					break;
 				default:
 					kept.Add(statement);
 					break;
 			}
+		}
+	}
+
+	// A `state id` without a description or braces draws nothing and adds no state.
+	private static void KeepAnnotations(StateStatement statement, List<StateStatement> kept)
+	{
+		if (statement.Annotations.Count > 0 && StateNotes.StateOf(statement) is { } id)
+		{
+			kept.Add(new StateBlock(id) { Annotations = statement.Annotations });
 		}
 	}
 

@@ -1,0 +1,44 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0e9d5616d1ca4308
+accept	yes
+config	look	"neo"
+config	requirement.theme	"dark"
+config	theme	"dark"
+drawn	yes
+element	heater	part
+element	logbook	book
+element	valve	part	page 12
+label	1
+label	1.1
+label	1.2
+label	book
+label	contains
+label	contains
+label	derives
+label	every bed grows through the summer
+label	growth
+label	heater
+label	logbook
+label	page 12
+label	part
+label	part
+label	satisfies
+label	satisfies
+label	the beds stay wet
+label	the house stays over ten degrees
+label	valve
+label	verifies
+label	warmth
+label	water
+preamble-config	theme	"dark"
+relation	growth	warmth	contains
+relation	growth	water	contains
+relation	heater	warmth	satisfies
+relation	logbook	growth	verifies
+relation	logbook	logbook	derives
+relation	valve	water	satisfies
+requirement	growth	requirement	1	every bed grows through the summer	high	demonstration
+requirement	warmth	performance-requirement	1.2	the house stays over ten degrees	medium	analysis
+requirement	water	functional-requirement	1.1	the beds stay wet	high	test
+type	requirement

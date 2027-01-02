@@ -9993,3 +9993,233 @@ bk-fixed	root	LEFTUP	125.046875
 case	requirement/parser-requirementdiagram-001
 layout	1
 task	0	Recursive Graph Layout
+case	requirement/stm-requirement-notes-dark
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Self-Loop pre-processing
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	logbook	0 >> 1 (label)0
+sorted-ports	root	growth	0 >> 1 (label)0	1 >> 1 (label)2	2 << 0 (label)0
+sorted-ports	root	valve	0 >> 1 (label)1
+sorted-ports	root	heater	0 >> 1 (label)3
+sorted-ports	root	water	0 << 0 (label)2	1 << 0 (label)0
+sorted-ports	root	warmth	0 << 0 (label)3	1 << 0 (label)1
+sorted	root	0	logbook
+sorted	root	1	(label)0
+sorted	root	2	growth valve heater
+sorted	root	3	(label)0 (label)1 (label)2 (label)3
+sorted	root	4	water warmth
+task	3	Minimize Crossings BARYCENTER
+task	3	Self-Loop ordering
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Self-Loop routing
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	707.4296875
+bk-size	root	RIGHTUP	670.6770833333333
+bk-size	root	LEFTDOWN	707.4296875
+bk-size	root	LEFTUP	670.6770833333333
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	logbook
+bk-order	root	1	(label)0
+bk-order	root	2	heater growth valve
+bk-order	root	3	(label)0 (label)1 (label)2 (label)3
+bk-order	root	4	warmth water
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Self-Loop post-processing
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	707.4296875
+bk-fixed	root	RIGHTUP	670.6770833333333
+bk-fixed	root	LEFTDOWN	707.4296875
+bk-fixed	root	LEFTUP	670.6770833333333
+case	requirement/stm-requirement-notes-large
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Self-Loop pre-processing
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	logbook	0 >> 1 (label)0
+sorted-ports	root	growth	0 >> 1 (label)0	1 >> 1 (label)2	2 << 0 (label)0
+sorted-ports	root	valve	0 >> 1 (label)1
+sorted-ports	root	heater	0 >> 1 (label)3
+sorted-ports	root	water	0 << 0 (label)2	1 << 0 (label)0
+sorted-ports	root	warmth	0 << 0 (label)3	1 << 0 (label)1
+sorted	root	0	logbook
+sorted	root	1	(label)0
+sorted	root	2	growth valve heater
+sorted	root	3	(label)0 (label)1 (label)2 (label)3
+sorted	root	4	water warmth
+task	3	Minimize Crossings BARYCENTER
+task	3	Self-Loop ordering
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Self-Loop routing
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	636.5052083333334
+bk-size	root	RIGHTUP	604.3385416666667
+bk-size	root	LEFTDOWN	636.5052083333334
+bk-size	root	LEFTUP	604.3385416666667
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	logbook
+bk-order	root	1	(label)0
+bk-order	root	2	heater growth valve
+bk-order	root	3	(label)0 (label)1 (label)2 (label)3
+bk-order	root	4	warmth water
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Self-Loop post-processing
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	636.5052083333334
+bk-fixed	root	RIGHTUP	604.3385416666667
+bk-fixed	root	LEFTDOWN	636.5052083333334
+bk-fixed	root	LEFTUP	604.3385416666667
+case	requirement/stm-requirement-notes-long
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	the\svalve\sbehind\sthe\swall\swith\sthe\spainted\sbirds	0 >> 1 (label)0
+sorted-ports	root	the\sbeds\sof\sthe\slong\shouse\sstay\swet\sfrom\sthe\sfirst\swarm\sday\sto\sthe\slast	0 << 0 (label)0
+sorted	root	0	the\svalve\sbehind\sthe\swall\swith\sthe\spainted\sbirds
+sorted	root	1	(label)0
+sorted	root	2	the\sbeds\sof\sthe\slong\shouse\sstay\swet\sfrom\sthe\sfirst\swarm\sday\sto\sthe\slast
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_DOWN)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	166
+bk-size	root	RIGHTUP	166
+bk-size	root	LEFTDOWN	166
+bk-size	root	LEFTUP	166
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	the\svalve\sbehind\sthe\swall\swith\sthe\spainted\sbirds
+bk-order	root	1	(label)0
+bk-order	root	2	the\sbeds\sof\sthe\slong\shouse\sstay\swet\sfrom\sthe\sfirst\swarm\sday\sto\sthe\slast
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	166
+bk-fixed	root	RIGHTUP	166
+bk-fixed	root	LEFTDOWN	166
+bk-fixed	root	LEFTUP	166
+case	requirement/stm-requirement-notes-small
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	valve	0 >> 1 (label)0
+sorted-ports	root	water	0 << 0 (label)0
+sorted	root	0	valve
+sorted	root	1	(label)0
+sorted	root	2	water
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	162.40625
+bk-size	root	RIGHTUP	162.40625
+bk-size	root	LEFTDOWN	162.40625
+bk-size	root	LEFTUP	162.40625
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	valve
+bk-order	root	1	(label)0
+bk-order	root	2	water
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	162.40625
+bk-fixed	root	RIGHTUP	162.40625
+bk-fixed	root	LEFTDOWN	162.40625
+bk-fixed	root	LEFTUP	162.40625

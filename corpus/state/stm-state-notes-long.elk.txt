@@ -1,0 +1,57 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f31cf7f41eaec8a6
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	RIGHT
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	Shelf	root	136	121
+node	Loan	root
+option	node	Loan		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	Loan		nodeSize.minimum	(128, 0)
+option	node	Loan		spacing.baseValue	24
+option	node	Loan		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	Loan		elk.spacing.edgeEdge	20
+option	node	Loan		spacing.nodeNode	50
+option	node	Loan		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	Loan		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	Loan		elk.layered.mergeEdges	false
+option	node	Loan		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	Loan		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	Loan		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	Loan		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	Loan		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	Loan		elk.algorithm	elk.layered
+option	node	Loan		elk.direction	DOWN
+option	node	Loan		elk.hierarchyHandling	SEPARATE_CHILDREN
+label	node	Loan	0	Everything that can happen while a reader has the book at home	120	82
+node	Out	Loan	136	37
+edge	edge0	root	Shelf	Loan
+label	edge	edge0	0	a reader takes the book to the desk and shows a card that is not older than a year	200	63
+option	edge-label	edge0	0	edgeLabels.inline	true
+option	edge-label	edge0	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	624	198
+place	Shelf	root	12	38.5	136	121
+place	Loan	root	428	12	184	174
+place-label	node	Loan	0	32	5	120	82
+place	Out	Loan	24	111	136	37
+route	edge0	root	root
+section	edge0	edge0_s0	148,99	428,99		Shelf	Loan
+place-label	edge	edge0	0	188	67	200	63

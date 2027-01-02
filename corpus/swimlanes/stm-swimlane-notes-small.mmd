@@ -1,0 +1,11 @@
+swimlane-beta TB
+  %% @note Open from nine to five.
+  subgraph desk[Front desk]
+    %% @note One reader at a time.
+    take[Take the book]
+  end
+  subgraph room[Back room]
+    sort[Sort the books]
+  end
+  %% @note Every evening at six.
+  take --> sort

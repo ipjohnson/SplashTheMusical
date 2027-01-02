@@ -35,9 +35,6 @@ internal static class SharedAnnotations
 	internal static AnnotationWords? WordsOf(string diagramType) => diagramType switch
 	{
 		"info" => Of("An info diagram"),
-		"swimlane" => Of("A swimlane diagram"),
-		"stateDiagram" => Of("A state diagram"),
-		"requirement" => Of("A requirement diagram"),
 		"block" => Of("A block diagram"),
 		"c4" => Of("A C4 diagram"),
 		"zenuml" => Of("A ZenUML diagram"),

@@ -153,7 +153,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 			return LayoutWithDagre(document, context);
 		}
 
-		var matrix = FlowchartMatrixLayoutStep.Run(document, nodes, edges, context);
+		var matrix = FlowchartMatrixLayoutStep.Run(document, nodes, edges, PartNotes(document, context), context);
 		var (width, height) = (matrix.Frame.Width, matrix.Frame.Height);
 		return new FlowchartLayout(
 			width,
@@ -270,9 +270,13 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		if (context.OwnTitle(document.Title) is { Length: > 0 } titleText)
 		{
 			var y = -(Truthy(flowchart.TitleTopMargin) ? flowchart.TitleTopMargin!.Value : 0);
-			title = new FlowchartTitle(titleText, bounds.MinX + (bounds.Width / 2), y);
+			var x = bounds.MinX + (bounds.Width / 2);
 			var metrics = context.TextMeasurer.Measure(titleText, new Text.FontSpec(measure.Font.Family, TitleFontSize));
-			bounds = bounds.Union(new ShapeBounds(title.X - (metrics.Width / 2), y - metrics.Ascent, title.X + (metrics.Width / 2), y + metrics.Descent));
+			title = new FlowchartTitle(titleText, x, y)
+			{
+				Box = new ShapeBounds(x - (metrics.Width / 2), y - metrics.Ascent, x + (metrics.Width / 2), y + metrics.Descent),
+			};
+			bounds = bounds.Union(title.Box);
 		}
 
 		var padding = flowchart.DiagramPadding ?? 8;
@@ -334,6 +338,24 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		FlowchartRenderer.PlaceOf(((FlowchartLayout)layout).Root, element, 0, 0);
+
+	internal override IReadOnlyList<PartNote> PartNotes(MermaidDocument document, DiagramRenderContext context)
+	{
+		var flowchart = (FlowchartDocument)document;
+		return FlowchartAnnotations.AnyOfParts(flowchart) ? FlowchartNotes.Of(flowchart, FlowchartCollapse.Closed(flowchart, context.Config.Dread.Collapse, context.CollapsedGroups)) : [];
+	}
+
+	internal override MarkPlace? MarkPlace(DiagramLayout layout, DiagramRenderContext context, PartNote note)
+	{
+		ArgumentNullException.ThrowIfNull(note);
+		return FlowchartNotes.PlaceOf(((FlowchartLayout)layout).Root, note);
+	}
+
+	internal override MarkSurroundings MarkSurroundings(DiagramLayout layout, DiagramRenderContext context)
+	{
+		var drawn = (FlowchartLayout)layout;
+		return FlowchartMarks.Surroundings(drawn.Root, drawn.Title);
+	}
 
 	internal override EdgeAnimations? EdgeAnimations(DiagramLayout layout) => FlowchartEdgeAnimations.Of((FlowchartLayout)layout);
 

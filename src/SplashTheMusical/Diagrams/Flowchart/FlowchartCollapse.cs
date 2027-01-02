@@ -68,6 +68,70 @@ internal static class FlowchartCollapse
 		return closed;
 	}
 
+	/// <summary>
+	/// The nodes and the subgraphs that a collapsed subgraph hides, each with the outermost subgraph that does. An edge
+	/// between two of one such subgraph, or one and the subgraph, is hidden too.
+	/// </summary>
+	/// <param name="closed">What <see cref="Closed"/> gives.</param>
+	public static Dictionary<string, string> Hidden(FlowchartDocument document, HashSet<string>? closed)
+	{
+		var subgraphs = new Dictionary<string, FlowchartSubgraph>(StringComparer.Ordinal);
+		foreach (var subgraph in document.Subgraphs)
+		{
+			subgraphs[subgraph.Id] = subgraph;
+		}
+
+		return Hidden(document, subgraphs, Parents(document).Of, closed);
+	}
+
+	/// <param name="subgraphs">The subgraphs by id.</param>
+	/// <param name="parent">The subgraph that holds each subgraph directly, by id.</param>
+	public static Dictionary<string, string> Hidden(FlowchartDocument document, Dictionary<string, FlowchartSubgraph> subgraphs, Dictionary<string, string> parent, HashSet<string>? closed)
+	{
+		string? Outermost(string id)
+		{
+			string? result = null;
+			var seen = new HashSet<string>(StringComparer.Ordinal);
+			for (string? current = id; current is not null && seen.Add(current); current = parent.GetValueOrDefault(current))
+			{
+				if (IsClosed(current, subgraphs, closed))
+				{
+					result = current;
+				}
+			}
+
+			return result;
+		}
+
+		var hidden = new Dictionary<string, string>(StringComparer.Ordinal);
+		foreach (var subgraph in document.Subgraphs)
+		{
+			if (Outermost(subgraph.Id) is not { } ancestor)
+			{
+				continue;
+			}
+
+			if (subgraph.Id != ancestor)
+			{
+				hidden[subgraph.Id] = ancestor;
+			}
+
+			foreach (var child in subgraph.Nodes)
+			{
+				if (child != ancestor)
+				{
+					hidden[child] = ancestor;
+				}
+			}
+		}
+
+		return hidden;
+	}
+
+	/// <summary>Whether the subgraph <paramref name="id"/> is drawn collapsed.</summary>
+	public static bool IsClosed(string id, Dictionary<string, FlowchartSubgraph> subgraphs, HashSet<string>? closed) =>
+		closed is not null ? closed.Contains(id) : subgraphs.TryGetValue(id, out var subgraph) && Collapsed(subgraph);
+
 	/// <summary>The document's subgraphs as a host sees them, in the order of the source, each with whether a render draws it collapsed.</summary>
 	public static List<DiagramGroup> Groups(FlowchartDocument document, DreadCollapseConfig auto, IReadOnlyCollection<string>? host)
 	{

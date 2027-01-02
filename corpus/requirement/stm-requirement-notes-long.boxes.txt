@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f4630b0c1d65d1f
+box	element	the valve behind the wall with the painted birds	12	43.5	333.5	103
+box	relation	the valve behind the wall with the painted birds --> the beds of the long house stay wet from the first warm day to the last	345.5	95	163.281	0
+box	relation-label	the valve behind the wall with the painted birds --> the beds of the long house stay wet from the first warm day to the last	385.5	84	83.281	21
+box	requirement	the beds of the long house stay wet from the first warm day to the last	508.781	12	512.688	166
+canvas	4	4	1025.469	182
+font	Liberation Sans	564

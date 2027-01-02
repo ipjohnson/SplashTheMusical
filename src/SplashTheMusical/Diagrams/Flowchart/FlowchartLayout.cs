@@ -444,6 +444,9 @@ internal sealed class FlowchartTitle(string text, double x, double y, string @cl
 	public double Y { get; } = y;
 
 	public string Class { get; } = @class;
+
+	/// <summary>The box of the text, for the types whose numbered marks keep off it.</summary>
+	public ShapeBounds Box { get; init; }
 }
 
 /// <summary>One <c>g.root</c>: its clusters, edges and nodes, in its own space.</summary>

@@ -1,0 +1,32 @@
+---
+config:
+  theme: dark
+---
+%% @title How a book comes back, in the dark
+%% @subtitle Where a book goes between the desk and the shelf.
+%% @source The library's handbook
+flowchart TD
+  %% @note The machine reads the label.
+  drop([Book drop]) --> sorted{Is it damaged?}
+  %% @note Three people work here, and one of them is a volunteer.
+  subgraph back[Back room]
+    direction TB
+    %% @note One in forty: A torn page is the usual reason.
+    sorted -->|yes| repair[Repair desk]
+    %% @note Glue needs a day to dry.
+    %% @note Ask the binder before you cut a page.
+    repair
+    repair -->|not yet| repair
+    sorted -->|no| cart[(Book cart)]
+  end
+  %% @note Only readers come here.
+  subgraph hall[Reading hall]
+    shelf[Shelf]
+    desk[Front desk]
+  end
+  %% @note The first line of this statement has the number.
+  cart --> shelf --> desk
+  repair --> cart
+  desk -.->|a reader asks| cart
+  %% @note Left open at night.
+  style drop stroke-width:3px

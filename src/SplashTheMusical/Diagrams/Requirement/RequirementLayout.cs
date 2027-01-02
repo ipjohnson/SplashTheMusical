@@ -102,9 +102,13 @@ internal static class RequirementLayoutStep
 		if (context.OwnTitle(document.Title) is { Length: > 0 } titleText)
 		{
 			var y = -(state.TitleTopMargin ?? 25);
-			title = new FlowchartTitle(titleText, bounds.MinX + (bounds.Width / 2), y, "requirementDiagramTitleText");
+			var x = bounds.MinX + (bounds.Width / 2);
 			var metrics = context.TextMeasurer.Measure(titleText, new FontSpec(measure.Font.Family, measure.Font.Size));
-			bounds = bounds.Union(new ShapeBounds(title.X - (metrics.Width / 2), y - Math.Floor(metrics.Ascent + 0.5), title.X + (metrics.Width / 2), y + Math.Floor(metrics.Descent + 0.5)));
+			title = new FlowchartTitle(titleText, x, y, "requirementDiagramTitleText")
+			{
+				Box = new ShapeBounds(x - (metrics.Width / 2), y - Math.Floor(metrics.Ascent + 0.5), x + (metrics.Width / 2), y + Math.Floor(metrics.Descent + 0.5)),
+			};
+			bounds = bounds.Union(title.Box);
 		}
 
 		var width = bounds.Width + (ViewPadding * 2);

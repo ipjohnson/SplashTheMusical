@@ -8,7 +8,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <c>[*]</c> and <c>:::class</c> on transitions, composite states nested two levels with <c>--</c> between their
 /// regions, forks, joins and choices, and notes on one line and over several. Ids are word characters and text is words
 /// and single spaces, which every statement reads alike, so the generator finds writer bugs in the statements and not
-/// in the text rules.
+/// in the text rules. Every second diagram has notes above its statements.
 /// </summary>
 public static class StateGenerator
 {
@@ -81,7 +81,24 @@ public static class StateGenerator
 				AccessibilityTitle = accTitle,
 				AccessibilityDescription = accDescr,
 				Statements = statements,
-			}).Select(Valid);
+			}).Select(Valid).WithNotes((document, pick) => Annotate(document.Statements, 0, pick));
+
+	private static void Annotate(List<StateStatement> statements, int depth, Func<MermaidAnnotation[]> pick)
+	{
+		foreach (var statement in statements)
+		{
+			// A note above a setting reads back as one of the whole diagram.
+			if (!StateNotes.IsSetting(statement, depth))
+			{
+				statement.Annotations = pick();
+			}
+
+			if (statement is StateBlock { Statements: { } inner })
+			{
+				Annotate(inner, depth + 1, pick);
+			}
+		}
+	}
 
 	/// <summary>
 	/// The document with what StateDB or the lexer refuses taken out: each composite state gets an id of its own, as

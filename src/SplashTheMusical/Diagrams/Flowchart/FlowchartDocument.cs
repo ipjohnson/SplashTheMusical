@@ -208,6 +208,13 @@ public sealed class FlowchartNode
 
 	/// <summary>The <c>h</c> of an icon or image node, in pixels.</summary>
 	public double? AssetHeight { get; set; }
+
+	/// <summary>
+	/// The annotations above the statements about the node, such as <c>%% @note Opens at six</c>, in source order: a
+	/// statement that names the node alone or first in a group without an edge, and a <c>style</c>, <c>class</c> or
+	/// <c>click</c> that names it first. A write puts them above the node.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 public sealed class FlowchartEdge
@@ -269,6 +276,12 @@ public sealed class FlowchartEdge
 
 	/// <summary>The <c>step</c> of a <c>@{ }</c> block, a positive integer.</summary>
 	public int? Step { get; set; }
+
+	/// <summary>
+	/// The annotations above the statements about the edge, in source order: one whose first edge it is, a
+	/// <c>linkStyle</c> that numbers it first, and one that starts with its id. A write puts them above the edge.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 /// <summary>The statement that set an edge's curve.</summary>
@@ -317,6 +330,12 @@ public sealed class FlowchartSubgraph
 
 	/// <summary>The <c>@{ }</c> block of a <c>id@{ }</c> statement after the subgraph, such as <c>view: collapsed</c>.</summary>
 	public MermaidValue? Metadata { get; set; }
+
+	/// <summary>
+	/// The annotations above the statements about the subgraph, in source order: its <c>subgraph</c> line, a
+	/// <c>direction</c> in it, and one that starts with its id. A write puts them above the <c>subgraph</c> line.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 /// <summary>A member that <paramref name="DroppedFrom"/> lists and <paramref name="KeptBy"/>, an earlier subgraph, holds.</summary>

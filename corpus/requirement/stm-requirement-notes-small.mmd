@@ -1,0 +1,11 @@
+requirementDiagram
+  %% @note Measured at noon.
+  requirement water {
+    id: 1
+    text: the beds stay wet
+  }
+  element valve {
+    type: part
+  }
+  %% @note One valve for two beds.
+  valve - satisfies -> water

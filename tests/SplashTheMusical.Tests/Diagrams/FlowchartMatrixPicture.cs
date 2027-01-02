@@ -27,6 +27,7 @@ public sealed class FlowchartMatrixPicture
 		(Width, Height) = (Parse(view[2]), Parse(view[3]));
 		var matrix = root.Descendants().Single(e => Class(e) == "stm-matrix");
 		Texts = [.. root.Descendants().Where(e => IsText(e) && e.Ancestors().All(a => Class(a) != "stm-mark")).Select(e => new Text(e))];
+		Marks = [.. root.Descendants().Where(e => Class(e) == "stm-mark").Select(e => ((int)Parse(e.Value), new Box(e.Elements().First(r => r.Name.LocalName == "rect"))))];
 		Rows = [.. Texts.Where(t => t.Id is not null && !t.RunsUp && t.Kind is "stm-matrix-name" or "stm-matrix-title").Where(IsRow).OrderBy(t => t.MiddleY)];
 		Columns = [.. Texts.Where(t => t.Kind == "stm-matrix-column").OrderBy(t => t.MiddleX)];
 		Titles = [.. Texts.Where(t => t.Kind == "stm-matrix-title" && !Rows.Contains(t)).OrderBy(t => t.MiddleY)];
@@ -54,6 +55,9 @@ public sealed class FlowchartMatrixPicture
 
 	/// <summary>Every text but the numbers of the marks.</summary>
 	public List<Text> Texts { get; }
+
+	/// <summary>The numbers of the notes and the labels, each once in the matrix and once under it.</summary>
+	public List<(int Number, Box Box)> Marks { get; }
 
 	/// <summary>The lines of the frame's texts, in their order: the title, the legend, the notes and the rest.</summary>
 	public List<string> FrameLines => [.. Texts.Where(t => !t.Kind.StartsWith("stm-matrix", StringComparison.Ordinal)).SelectMany(t => t.Lines)];
@@ -96,6 +100,23 @@ public sealed class FlowchartMatrixPicture
 
 			problems.AddRange(Texts.Skip(i + 1).Where(text.Meets).Select(other => $"{text} is over {other}"));
 			problems.AddRange(Cells.Where(c => text.Meets(c)).Select(c => $"{text} is over the cell {c.From}>{c.To}"));
+		}
+
+		for (var i = 0; i < Marks.Count; i++)
+		{
+			var (number, box) = Marks[i];
+			if (box.Left < 0 || box.Top < 0 || box.Right > Width + 0.1 || box.Bottom > Height + 0.1)
+			{
+				problems.Add($"mark {number} is cut");
+			}
+
+			problems.AddRange(Texts.Where(box.Meets).Select(text => $"mark {number} is over {text}"));
+			problems.AddRange(Marks.Skip(i + 1).Where(m => m.Box.Meets(box)).Select(m => $"mark {number} is over mark {m.Number}"));
+		}
+
+		if (Marks.GroupBy(m => m.Number).Any(g => g.Count() != 2))
+		{
+			problems.Add($"the marks are {string.Join(' ', Marks.Select(m => m.Number))}, and each stands in the matrix and under it");
 		}
 
 		if (!Order.SequenceEqual(Columns.Select(c => c.Id)))

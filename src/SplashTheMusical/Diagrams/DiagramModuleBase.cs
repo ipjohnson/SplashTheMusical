@@ -37,9 +37,10 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	/// <summary>
 	/// The notes above the statements of <paramref name="document"/>, in source order, each with the element its statement
 	/// draws. <see cref="Rendering.PartMarks"/> draws a numbered mark at each, around the picture of a module that does not
-	/// draw the frame itself. A module whose parser keeps no such note gives none.
+	/// draw the frame itself. A module whose parser keeps no such note gives none, and a module leaves out the note of a
+	/// part that <paramref name="context"/> hides in a collapsed group.
 	/// </summary>
-	internal virtual IReadOnlyList<PartNote> PartNotes(MermaidDocument document) => [];
+	internal virtual IReadOnlyList<PartNote> PartNotes(MermaidDocument document, DiagramRenderContext context) => [];
 
 	/// <summary>
 	/// Where the mark of <paramref name="note"/> stands on <paramref name="layout"/>, or <c>null</c> when it draws nothing of

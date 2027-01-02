@@ -1,0 +1,36 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f4630b0c1d65d1f
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	RIGHT
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	the beds of the long house stay wet from the first warm day to the last	root	512.6875	166
+node	the valve behind the wall with the painted birds	root	333.5	103
+edge	the valve behind the wall with the painted birds-the beds of the long house stay wet from the first warm day to the last-0	root	the\svalve\sbehind\sthe\swall\swith\sthe\spainted\sbirds	the\sbeds\sof\sthe\slong\shouse\sstay\swet\sfrom\sthe\sfirst\swarm\sday\sto\sthe\slast
+label	edge	the valve behind the wall with the painted birds-the beds of the long house stay wet from the first warm day to the last-0	0	&lt;&lt;satisfies&gt;&gt;	83.28125	21
+option	edge-label	the valve behind the wall with the painted birds-the beds of the long house stay wet from the first warm day to the last-0	0	edgeLabels.inline	true
+option	edge-label	the valve behind the wall with the painted birds-the beds of the long house stay wet from the first warm day to the last-0	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	1033.46875	190
+place	the beds of the long house stay wet from the first warm day to the last	root	508.78125	12	512.6875	166
+place	the valve behind the wall with the painted birds	root	12	43.5	333.5	103
+route	the valve behind the wall with the painted birds-the beds of the long house stay wet from the first warm day to the last-0	root	root
+section	the valve behind the wall with the painted birds-the beds of the long house stay wet from the first warm day to the last-0	the valve behind the wall with the painted birds-the beds of the long house stay wet from the first warm day to the last-0_s0	345.5,95	508.78125,95		the\svalve\sbehind\sthe\swall\swith\sthe\spainted\sbirds	the\sbeds\sof\sthe\slong\shouse\sstay\swet\sfrom\sthe\sfirst\swarm\sday\sto\sthe\slast
+place-label	edge	the valve behind the wall with the painted birds-the beds of the long house stay wet from the first warm day to the last-0	0	385.5	84	83.28125	21

@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ea7adbde70e0f2f2
+box	edge	bring --> scan	-156.937	36	202.938	0
+box	edge-label	bring --> scan	-133.672	24	56.938	24
+box	group	desk	-53.469	-36	358.938	144
+box	group	reader	-412.406	-36	358.938	144
+box	node	bring	-308.937	12	152	48
+box	node	scan	50	0	152	72
+canvas	-420.406	-44	733.875	160
+font	Liberation Sans	164

@@ -1,0 +1,14 @@
+requirementDiagram
+  direction LR
+  %% @note Everyone who works in the greenhouse reads this rule in the first week, and the gardener asks about it again before the summer starts, because a dry bed is lost after two days.
+  requirement "the beds of the long house stay wet from the first warm day to the last" {
+    id: 1
+    text: the earth of every bed is wet to the depth of one hand at noon and at night
+    risk: high
+    verifymethod: test
+  }
+  element "the valve behind the wall with the painted birds" {
+    type: part
+  }
+  %% @note One valve for two beds.
+  "the valve behind the wall with the painted birds" - satisfies -> "the beds of the long house stay wet from the first warm day to the last"

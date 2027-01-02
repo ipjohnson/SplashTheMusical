@@ -96,6 +96,94 @@ internal static class AppProbe
 			  Running --> [*]
 
 			""",
+			// Flowchart with notes on its parts, one of them inside a collapsed subgraph.
+			"""
+			%% @title How a book comes back
+			flowchart TD
+			  %% @note The machine reads the label.
+			  drop([Book drop]) --> sorted{Damaged?}
+			  %% @note Three people work here.
+			  subgraph back[Back room]
+			    %% @note One in forty: A torn page is the usual reason.
+			    sorted -->|yes| repair[Repair desk]
+			    %% @note Glue needs a day to dry.
+			    repair --> repair
+			  end
+			  subgraph hall[Reading hall]
+			    %% @note Not drawn until the hall opens
+			    shelf --> desk
+			  end
+			  hall@{ view: collapsed }
+			  repair --> shelf
+			  %% @note Left open at night.
+			  style drop stroke-width:3px
+
+			""",
+			// The same words as a matrix.
+			"""
+			%% @view matrix
+			flowchart LR
+			  %% @note The group
+			  subgraph back[Back room]
+			    %% @note The node
+			    repair[Repair desk]
+			  end
+			  %% @note The edge
+			  drop -->|torn| repair
+
+			""",
+			// Swimlane with notes on its parts.
+			"""
+			swimlane-beta LR
+			  %% @note Open from nine to five.
+			  subgraph desk[Front desk]
+			    %% @note One reader at a time.
+			    take[Take the book]
+			  end
+			  subgraph room[Back room]
+			    sort[Sort the books]
+			  end
+			  %% @note Every evening at six.
+			  take --> sort
+
+			""",
+			// State with notes on its parts.
+			"""
+			stateDiagram-v2
+			  %% @note Bought, or given by a reader.
+			  [*] --> Shelf
+			  %% @note On one of two floors.
+			  Shelf : On the shelf
+			  %% @note Three weeks: A reader can ask for three more.
+			  state Loan {
+			    Out --> Late
+			    %% @note Runs beside the loan.
+			    --
+			    Free
+			  }
+			  %% @note Somebody dusts it in spring.
+			  Shelf --> Shelf : dusted
+			  Shelf --> Loan
+			  %% @note A box of its own
+			  note right of Shelf : Ask at the desk
+
+			""",
+			// Requirement with notes on its parts.
+			"""
+			requirementDiagram
+			  %% @note Measured at noon.
+			  requirement water {
+			    %% @note About the field
+			    id: 1
+			    text: the beds stay wet
+			  }
+			  element valve {
+			    type: part
+			  }
+			  %% @note One valve for two beds.
+			  valve - satisfies -> water
+
+			""",
 			// Gantt.
 			"""
 			gantt

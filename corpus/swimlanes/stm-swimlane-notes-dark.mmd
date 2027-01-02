@@ -1,0 +1,16 @@
+---
+config:
+  theme: dark
+---
+%% @title How a book comes back, in the dark
+swimlane-beta TB
+  subgraph reader[Reader]
+    %% @note Before noon, or the drop is full.
+    bring[Bring the book]
+  end
+  %% @note One of them is a volunteer, who takes every book that has a name in it and asks the reader about it.
+  subgraph desk[A front desk with a long name]
+    scan[Scan the label of the book]
+  end
+  %% @note The machine reads the label.
+  bring -->|by hand| scan

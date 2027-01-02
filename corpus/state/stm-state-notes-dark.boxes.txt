@@ -1,0 +1,39 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82ae20ee473a9358
+box	edge	Free --> Asked	131.5	345	0	66.5
+box	edge	Late --> Out	317.813	388.5	43.082	138.5
+box	edge	Loan --> check	281.672	615	164.089	99.717
+box	edge	Out --> Late	399.028	383	43.082	138.5
+box	edge	Repair --> Shelf	487.414	111.5	165.742	739.5
+box	edge	Repair --> [*]end@root	386.643	891	62.104	237.5
+box	edge	Shelf --> Loan	281.672	106	258.578	118.5
+box	edge	Shelf --> Shelf	481.25	83.333	20	5.333
+box	edge	[*]start@divider-id-1 --> Out	379.961	319	0	18.5
+box	edge	[*]start@root --> Shelf	569.25	26	0	34.5
+box	edge	check --> Repair	447.008	747	1.74	98.5
+box	edge	check --> Shelf	448.341	111.5	164.003	608.833
+box	edge-label	Free --> Asked	60	369	142.313	24
+box	edge-label	Late --> Out	274.313	443	86.297	24
+box	edge-label	Loan --> check	235.172	655	92.516	24
+box	edge-label	Out --> Late	380.609	443	122.734	24
+box	edge-label	Repair --> [*]end@root	374.143	1000.5	24.906	24
+box	edge-label	Shelf --> Loan	248.172	166	66.703	24
+box	edge-label	Shelf --> Shelf	429.203	74	48.047	24
+box	edge-label	check --> Repair	433.008	787	27.578	24
+box	edge-label	check --> Shelf	591.344	410.5	41.813	24
+box	group	Loan	15.5	230	480.461	385
+box	group	divider-id-1	287.961	281	184	310
+box	node	Asked	63.5	417	136	40
+box	node	Free	63.5	305	136	40
+box	node	Late	311.961	527	136	40
+box	node	Out	311.961	343	136	40
+box	node	Repair	400.081	851	136	40
+box	node	Shelf	501.25	66	136	40
+box	node	[*]end@root	379.643	1134	14.013	14
+box	node	[*]start@divider-id-1	372.961	305	14	14
+box	node	[*]start@root	562.25	12	14	14
+box	node	check	433.008	719	28	28
+box	note	Repair	474.518	992	150	78
+canvas	7.5	4	653.656	1152
+font	Liberation Sans	306

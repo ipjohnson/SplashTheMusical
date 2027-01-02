@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e2a29ca393071db9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Shelf	Loan	none	arrow	solid	borrowed
+node	Loan	Loan	rounded
+node	Shelf	On the shelf	rounded
+type	stateDiagram

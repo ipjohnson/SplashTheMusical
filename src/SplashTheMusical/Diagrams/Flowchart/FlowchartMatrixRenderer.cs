@@ -77,6 +77,11 @@ internal static class FlowchartMatrixRenderer
 			Text(svg, node.ColumnCount, fontFamily, measurer, null);
 		}
 
+		foreach (var mark in drawing.Marks)
+		{
+			NumberedMark.Write(svg, colors.Tones, mark.Number, mark.X, mark.Y, fontFamily, measurer);
+		}
+
 		foreach (var caption in drawing.Captions)
 		{
 			Text(svg, caption, fontFamily, measurer, null);

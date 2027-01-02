@@ -27,6 +27,9 @@ internal sealed class FlowchartMatrixLayoutStep
 	private const double NameGap = 10;
 	private const double CountGap = 8;
 
+	/// <summary>The room before the mark of a note about a name.</summary>
+	private const double MarkGap = 4;
+
 	/// <summary>The room between the lines of a name and the edges of its row or its column.</summary>
 	private const double NamePadding = 3;
 	private const double TitlePadding = 4;
@@ -42,6 +45,7 @@ internal sealed class FlowchartMatrixLayoutStep
 	private readonly List<Item> _items = [];
 	private readonly List<Cell> _cells = [];
 	private readonly Dictionary<(int From, int To), Cell> _cellOf = [];
+	private readonly Dictionary<string, Cell> _cellOfEdge = new(StringComparer.Ordinal);
 
 	private FlowchartMatrixLayoutStep(IReadOnlyList<FlowNode> nodes, IReadOnlyList<FlowEdge> edges, DiagramRenderContext context)
 	{
@@ -61,7 +65,8 @@ internal sealed class FlowchartMatrixLayoutStep
 	public static double LineHeight(FlowchartMatrixTextKind kind) => kind is FlowchartMatrixTextKind.Name or FlowchartMatrixTextKind.Title ? 16 : 15;
 
 	/// <summary>Places the matrix of the nodes and the edges <see cref="FlowchartData"/> gives of <paramref name="document"/>.</summary>
-	public static FlowchartMatrixDrawing Run(FlowchartDocument document, IReadOnlyList<FlowNode> nodes, IReadOnlyList<FlowEdge> edges, DiagramRenderContext context)
+	/// <param name="notes">The notes about the nodes, the edges and the subgraphs.</param>
+	public static FlowchartMatrixDrawing Run(FlowchartDocument document, IReadOnlyList<FlowNode> nodes, IReadOnlyList<FlowEdge> edges, IReadOnlyList<PartNote> notes, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
@@ -69,7 +74,7 @@ internal sealed class FlowchartMatrixLayoutStep
 		step.ReadItems();
 		step.ReadCells();
 		step.Order();
-		return step.Place(document);
+		return step.Place(document, notes);
 	}
 
 	/// <summary>A node or a linked subgraph before it has a place.</summary>
@@ -99,6 +104,8 @@ internal sealed class FlowchartMatrixLayoutStep
 
 		public List<string> ColumnLines { get; set; } = [];
 
+		public MarkRow Marks { get; } = new();
+
 		public double Left { get; set; }
 
 		public double Width { get; set; }
@@ -106,6 +113,18 @@ internal sealed class FlowchartMatrixLayoutStep
 		public double Top { get; set; }
 
 		public double Height { get; set; }
+	}
+
+	/// <summary>The notes about one name, whose marks stand in a row after it.</summary>
+	private sealed class MarkRow
+	{
+		public List<PartNote> Notes { get; } = [];
+
+		/// <summary>The number of the first.</summary>
+		public int First { get; set; }
+
+		/// <summary>The width of the marks with the room before each, or 0.</summary>
+		public double Width { get; set; }
 	}
 
 	/// <summary>The edges from one node to another.</summary>
@@ -120,6 +139,8 @@ internal sealed class FlowchartMatrixLayoutStep
 		public bool Points { get; set; }
 
 		public List<string> Labels { get; } = [];
+
+		public List<PartNote> Notes { get; } = [];
 	}
 
 	/// <summary>A band before it has a place: the subgraph, its depth, its rows, and its title unless its first row is its own.</summary>
@@ -134,6 +155,8 @@ internal sealed class FlowchartMatrixLayoutStep
 		public int Last { get; set; } = first;
 
 		public List<string>? Title { get; set; }
+
+		public MarkRow Marks { get; } = new();
 
 		public double Top { get; set; }
 
@@ -269,6 +292,7 @@ internal sealed class FlowchartMatrixLayoutStep
 			_cells.Add(cell);
 		}
 
+		_ = _cellOfEdge.TryAdd(id, cell);
 		cell.Points |= points;
 		if (label.Length > 0 && !cell.Labels.Contains(label))
 		{
@@ -306,27 +330,116 @@ internal sealed class FlowchartMatrixLayoutStep
 
 	private static bool ClosesCycle(Cell cell) => cell.From >= cell.To;
 
-	private FlowchartMatrixDrawing Place(FlowchartDocument document)
+	/// <summary>Gives each note to its name or its cell, and returns the notes about what the matrix does not have.</summary>
+	private List<FrameNote> ReadNotes(IReadOnlyList<PartNote> notes, List<Band> bands)
+	{
+		var unplaced = new List<FrameNote>();
+		if (notes.Count == 0)
+		{
+			return unplaced;
+		}
+
+		// A subgraph's own row has its name, and no band has its title then.
+		var names = new Dictionary<string, MarkRow>(StringComparer.Ordinal);
+		foreach (var item in _items)
+		{
+			names[item.Node.Id] = item.Marks;
+		}
+
+		foreach (var band in bands)
+		{
+			_ = names.TryAdd(band.Id, band.Marks);
+		}
+
+		foreach (var note in notes)
+		{
+			if (note.Element.Kind == AnimationElementKind.Edge)
+			{
+				if (_cellOfEdge.TryGetValue(note.Element.Id, out var cell))
+				{
+					cell.Notes.Add(note);
+					continue;
+				}
+			}
+			else if (names.TryGetValue(note.Element.Id, out var name))
+			{
+				name.Notes.Add(note);
+				continue;
+			}
+
+			unplaced.Add(note.ToFrameNote());
+		}
+
+		return unplaced;
+	}
+
+	/// <summary>
+	/// Numbers the texts under the picture from the top row to the last, in each row the titles over it, its name and then
+	/// its cells. A cell has one number for its labels and its notes.
+	/// </summary>
+	private List<FrameNote> NumberTexts(List<Band> bands, Dictionary<Cell, int> markOf)
 	{
 		var marks = new List<FrameNote>();
-		var markOf = new Dictionary<Cell, int>();
-		foreach (var cell in _cells)
+		var (nextBand, nextCell) = (0, 0);
+		for (var i = 0; i < _items.Count; i++)
 		{
-			if (cell.Labels.Count > 0)
+			for (; nextBand < bands.Count && bands[nextBand].First == i; nextBand++)
 			{
-				marks.Add(new FrameNote(string.Join("<br>", cell.Labels), $"{_items[cell.From].Name} → {_items[cell.To].Name}"));
+				AddAll(bands[nextBand].Marks);
+			}
+
+			AddAll(_items[i].Marks);
+			for (; nextCell < _cells.Count && _cells[nextCell].From == i; nextCell++)
+			{
+				var cell = _cells[nextCell];
+				if (cell.Labels.Count + cell.Notes.Count == 0)
+				{
+					continue;
+				}
+
+				var heading = $"{_items[cell.From].Name} → {_items[cell.To].Name}";
+				if (cell.Labels.Count == 0 && cell.Notes.Count == 1)
+				{
+					var note = FrameNote.Of(cell.Notes[0].Text);
+					marks.Add(note.Heading is null ? new FrameNote(note.Text, heading) : note);
+				}
+				else
+				{
+					marks.Add(new FrameNote(string.Join("<br>", [.. cell.Labels, .. cell.Notes.ConvertAll(static note => note.Text)]), heading));
+				}
+
 				markOf[cell] = marks.Count;
 			}
 		}
 
+		return marks;
+
+		void AddAll(MarkRow row)
+		{
+			row.First = marks.Count + 1;
+			foreach (var note in row.Notes)
+			{
+				marks.Add(note.ToFrameNote());
+				row.Width += MarkGap + MarkWidth(marks.Count);
+			}
+		}
+	}
+
+	private double MarkWidth(int number) => NumberedMark.Width(number, _family, _context.TextMeasurer);
+
+	private FlowchartMatrixDrawing Place(FlowchartDocument document, IReadOnlyList<PartNote> notes)
+	{
+		var markOf = new Dictionary<Cell, int>();
+		var bands = Bands();
+		var unplaced = ReadNotes(notes, bands);
+		var marks = NumberTexts(bands, markOf);
 		var side = _items.Count <= 15 ? 28.0 : _items.Count <= 30 ? 25 : 22;
-		if (marks.Count > 0)
+		if (markOf.Count > 0)
 		{
 			// The colour of the cell shows around its mark.
-			side = Math.Max(side, NumberedMark.Width(marks.Count, _family, _context.TextMeasurer) + (2 * CellInset) + 1);
+			side = Math.Max(side, MarkWidth(marks.Count) + (2 * CellInset) + 1);
 		}
 
-		var bands = Bands();
 		var deepest = 0;
 		foreach (var item in _items)
 		{
@@ -363,7 +476,7 @@ internal sealed class FlowchartMatrixLayoutStep
 
 		var tones = DiagramTones.Of(_context);
 		var colors = ColorsOf(tones);
-		var words = DiagramFrame.Of(document.DiagramAnnotations, document.Title, Legend(colors), marks, []);
+		var words = DiagramFrame.Of(document.DiagramAnnotations, document.Title, Legend(colors), marks, unplaced);
 		var frame = FrameLayout.Of(words, width, height, tones, _family, _context.TextMeasurer, _context.Checkpoint);
 		var margin = 0.0;
 		if (frame.PictureX == 0)
@@ -437,7 +550,7 @@ internal sealed class FlowchartMatrixLayoutStep
 			var left = LeftOf(item, indent);
 			item.RowLines = Lines(item.Name, Math.Max(LeastNameWidth, NameWidth - left), font);
 			item.ColumnLines = Lines(item.Name, ColumnNameWidth, font);
-			names = Math.Max(names, left + WrappedText.Widest(item.RowLines, font, _context.TextMeasurer));
+			names = Math.Max(names, left + WrappedText.Widest(item.RowLines, font, _context.TextMeasurer) + item.Marks.Width);
 			heads = Math.Max(heads, WrappedText.Widest(item.ColumnLines, font, _context.TextMeasurer));
 			var line = LineHeight(item.Kind);
 			item.Height = Math.Max(side, (item.RowLines.Count * line) + (2 * NamePadding));
@@ -456,7 +569,7 @@ internal sealed class FlowchartMatrixLayoutStep
 			var left = (band.Depth * indent) + (2 * GuideInset);
 			band.Title = Lines(title.Length > 0 ? title : band.Id, Math.Max(LeastNameWidth, NameWidth - left), titleFont);
 			band.Height = (band.Title.Count * LineHeight(FlowchartMatrixTextKind.Title)) + (2 * TitlePadding);
-			names = Math.Max(names, left + WrappedText.Widest(band.Title, titleFont, _context.TextMeasurer));
+			names = Math.Max(names, left + WrappedText.Widest(band.Title, titleFont, _context.TextMeasurer) + band.Marks.Width);
 		}
 
 		return (names, heads);
@@ -592,6 +705,7 @@ internal sealed class FlowchartMatrixLayoutStep
 					new ShapeBounds(textLeft, bar.MinY + TitlePadding, textLeft + WrappedText.Widest(lines, font, _context.TextMeasurer), bar.MaxY - TitlePadding),
 					color,
 					isBold: true);
+				AddMarks(drawing, band.Marks, title.Box);
 			}
 
 			drawing.Bands.Add(new FlowchartMatrixBand(
@@ -600,6 +714,18 @@ internal sealed class FlowchartMatrixLayoutStep
 				bar,
 				new ShapeBounds(x + first.Left, y + first.Top, x + last.Left + last.Width, y + last.Top + last.Height),
 				left + (GuideInset / 2)));
+		}
+	}
+
+	/// <summary>Adds the marks of a name after the box of its text.</summary>
+	private void AddMarks(FlowchartMatrixDrawing drawing, MarkRow marks, ShapeBounds text)
+	{
+		var left = text.MaxX;
+		for (var i = 0; i < marks.Notes.Count; i++)
+		{
+			var width = MarkWidth(marks.First + i);
+			drawing.Marks.Add(new FlowchartMatrixMark(marks.First + i, left + MarkGap + (width / 2), (text.MinY + text.MaxY) / 2));
+			left += MarkGap + width;
 		}
 	}
 
@@ -631,6 +757,7 @@ internal sealed class FlowchartMatrixLayoutStep
 				new ShapeBounds(left, middleY - half, left + WrappedText.Widest(item.RowLines, font, _context.TextMeasurer), middleY + half),
 				color,
 				isBold: item.IsBold);
+			AddMarks(drawing, item.Marks, row.Box);
 
 			half = item.ColumnLines.Count * line / 2;
 			var bottom = y + gridTop - NameGap;

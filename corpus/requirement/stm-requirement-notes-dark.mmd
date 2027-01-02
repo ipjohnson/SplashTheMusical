@@ -1,0 +1,50 @@
+---
+config:
+  theme: dark
+---
+%% @title The rules of a greenhouse, in the dark
+%% @subtitle What keeps the beds wet, and what shows that it does.
+%% @source The gardener's book
+requirementDiagram
+  %% @note The one rule that every other rule serves.
+  requirement growth {
+    id: 1
+    text: every bed grows through the summer
+    risk: high
+    verifymethod: demonstration
+  }
+  %% @note At noon: A sensor in each bed reads it.
+  functionalRequirement water {
+    id: 1.1
+    text: the beds stay wet
+    risk: high
+    verifymethod: test
+  }
+  performanceRequirement warmth {
+    id: 1.2
+    text: the house stays over ten degrees
+    risk: medium
+    verifymethod: analysis
+  }
+  %% @note Opens at night, when the water is cold.
+  %% @note One valve for two beds.
+  element valve {
+    type: part
+    docref: page 12
+  }
+  element heater {
+    type: part
+  }
+  %% @note Written by hand every week.
+  element logbook {
+    type: book
+  }
+  %% @note Half of the rule.
+  growth - contains -> water
+  growth - contains -> warmth
+  %% @note Tested twice: once empty and once full.
+  valve - satisfies -> water
+  heater - satisfies -> warmth
+  logbook - verifies -> growth
+  %% @note Each week builds on the last one.
+  logbook - derives -> logbook

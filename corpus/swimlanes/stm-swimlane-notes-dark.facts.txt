@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ea7adbde70e0f2f2
+accept	yes
+config	layout	"swimlane"
+config	look	"neo"
+config	swimlane.theme	"dark"
+config	theme	"dark"
+drawn	yes
+edge	bring	scan	none	arrow	solid	by hand
+group	desk	A front desk with a long name	scan
+group	reader	Reader	bring
+node	bring	Bring the book	rect
+node	scan	Scan the label of the book	rect
+preamble-config	theme	"dark"
+type	swimlane

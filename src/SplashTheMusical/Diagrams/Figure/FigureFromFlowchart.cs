@@ -682,9 +682,21 @@ internal sealed class FigureFromFlowchart
 		}
 	}
 
-	/// <summary>Writes the title of each subgraph into a note, with what it holds.</summary>
+	/// <summary>Writes each note above a statement with the name of its part, and the title of each subgraph with what it holds.</summary>
 	private void WriteNotes()
 	{
+		if (FlowchartAnnotations.AnyOfParts(_flowchart))
+		{
+			foreach (var note in FlowchartNotes.Of(_flowchart, closed: []))
+			{
+				var read = note.ToFrameNote();
+				if (Clean(read.Heading is null ? read.Text : $"{read.Heading}: {read.Text}") is { } line)
+				{
+					_figure.Notes.Add(NoteOf(line));
+				}
+			}
+		}
+
 		foreach (var group in _flowchart.Subgraphs)
 		{
 			if (group.Nodes.Count == 0 || TitleOf(group) is not { } title)

@@ -35,6 +35,24 @@ public sealed class RequirementModule : DiagramModule<RequirementDocument, Requi
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		Flowchart.FlowchartRenderer.PlaceOf(((RequirementLayout)layout).Root, element, 0, 0);
 
+	internal override IReadOnlyList<PartNote> PartNotes(MermaidDocument document, DiagramRenderContext context)
+	{
+		var diagram = (RequirementDocument)document;
+		return RequirementNotes.Any(diagram.Statements) ? RequirementNotes.Of(diagram) : [];
+	}
+
+	internal override MarkPlace? MarkPlace(DiagramLayout layout, DiagramRenderContext context, PartNote note)
+	{
+		ArgumentNullException.ThrowIfNull(note);
+		return Flowchart.FlowchartNotes.PlaceOf(((RequirementLayout)layout).Root, note);
+	}
+
+	internal override MarkSurroundings MarkSurroundings(DiagramLayout layout, DiagramRenderContext context)
+	{
+		var drawn = (RequirementLayout)layout;
+		return Flowchart.FlowchartMarks.Surroundings(drawn.Root, drawn.Title);
+	}
+
 	// The edge labels are HTML as FlowchartMeasure.EdgeHtmlLabels reads them.
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) =>
 		RequirementStyles.Rules(config, config.HtmlLabels ?? config.Flowchart.HtmlLabels ?? true);

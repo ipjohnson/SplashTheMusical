@@ -207,3 +207,7 @@ requirement/mermaider-requirement-sysml	n/a
 requirement/mermaider-requirement-two-systems	n/a
 requirement/parser-palettecssgeneration-001	n/a
 requirement/parser-requirementdiagram-001	pass
+requirement/stm-requirement-notes-dark	fail
+requirement/stm-requirement-notes-large	fail
+requirement/stm-requirement-notes-long	fail
+requirement/stm-requirement-notes-small	fail

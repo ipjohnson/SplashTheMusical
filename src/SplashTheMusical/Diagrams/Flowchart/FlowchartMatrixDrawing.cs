@@ -22,6 +22,9 @@ internal sealed class FlowchartMatrixDrawing(FrameLayout frame, FlowchartMatrixC
 	/// <summary>The cells with an edge, by rows.</summary>
 	public List<FlowchartMatrixCell> Cells { get; } = [];
 
+	/// <summary>The numbers after the names and the titles, whose texts are under the picture.</summary>
+	public List<FlowchartMatrixMark> Marks { get; } = [];
+
 	/// <summary>The words that say what the counts at the end of the rows and the columns are.</summary>
 	public List<FlowchartMatrixText> Captions { get; } = [];
 }
@@ -122,8 +125,18 @@ internal sealed class FlowchartMatrixCell(string id, int from, int to, ShapeBoun
 	/// <summary>Whether the cell is on the diagonal or on the side of it that only a cycle reaches.</summary>
 	public bool ClosesCycle { get; } = closesCycle;
 
-	/// <summary>The number whose text under the picture is the edge's label, or 0.</summary>
+	/// <summary>The number whose text under the picture is the edge's label and its notes, or 0.</summary>
 	public int Mark { get; } = mark;
+}
+
+/// <summary>The number of a note about a node or a subgraph, with the middle of its mark.</summary>
+internal sealed class FlowchartMatrixMark(int number, double x, double y)
+{
+	public int Number { get; } = number;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
 }
 
 internal enum FlowchartMatrixTextKind

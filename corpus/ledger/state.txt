@@ -408,6 +408,10 @@ parser-statediagram-v2-029	L3
 parser-statediagram-v2-030	L3
 parser-statenoteedge-001	L3
 parser-statenotenode-001	L3
+stm-state-notes-dark	L3
+stm-state-notes-large	L3
+stm-state-notes-long	L3
+stm-state-notes-small	L3
 by-design
 docs-stateDiagram-017	L2
 e2e-state-diagram-nightly-check-dark-theme	L2
@@ -504,3 +508,7 @@ parser-statediagram-colorindex-007	L1
 parser-statediagram-colorindex-007	L2
 parser-statediagram-v2-021	L2
 parser-statediagram-v2-022	L2
+stm-state-notes-dark	L1
+stm-state-notes-dark	L2
+stm-state-notes-large	L1
+stm-state-notes-large	L2

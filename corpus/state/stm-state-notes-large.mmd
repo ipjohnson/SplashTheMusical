@@ -1,0 +1,32 @@
+%% @title The life of a book
+%% @subtitle What a library does with one book.
+%% @source The library's handbook
+stateDiagram-v2
+  %% @note Bought, or given by a reader.
+  [*] --> Shelf
+  %% @note On one of two floors.
+  Shelf : On the shelf
+  %% @note Three weeks: A reader can ask for three more.
+  state Loan {
+    [*] --> Out
+    %% @note One in nine.
+    Out --> Late : after three weeks
+    Late --> Out : asked again
+    %% @note Runs beside the loan, for the next reader.
+    --
+    Free --> Asked : another reader asks
+  }
+  %% @note The card is read here.
+  %% @note Only readers with a card.
+  Shelf --> Loan : borrowed
+  %% @note The desk looks at every page.
+  state check <<choice>>
+  Loan --> check : brought back
+  check --> Shelf : whole
+  %% @note The binder decides.
+  check --> Repair : torn
+  Repair --> Shelf
+  %% @note Somebody dusts it in spring.
+  Shelf --> Shelf : dusted
+  Repair --> [*] : lost
+  note right of Repair : Mermaid's own note stays here

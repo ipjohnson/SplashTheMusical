@@ -3,8 +3,9 @@ using SplashTheMusical.Parsing;
 namespace SplashTheMusical.Diagrams.Flowchart;
 
 /// <summary>
-/// The annotations of a flowchart, which <c>docs/enhanced-diagrams.md</c> gives: the words of the whole diagram, and
-/// <c>@view</c>, whose one value <c>matrix</c> draws the flowchart as <see cref="FlowchartMatrixLayoutStep"/> does.
+/// The annotations of a flowchart and a swimlane diagram, which <c>docs/enhanced-diagrams.md</c> gives: the words of
+/// every type, with a <c>@note</c> above a node, an edge, a subgraph and every other statement. A flowchart has
+/// <c>@view</c> too, whose one value <c>matrix</c> draws it as <see cref="FlowchartMatrixLayoutStep"/> does.
 /// </summary>
 internal static class FlowchartAnnotations
 {
@@ -13,33 +14,56 @@ internal static class FlowchartAnnotations
 
 	private const string Matrix = "matrix";
 
+	/// <summary>The place of an annotation above a statement about a node, an edge or a subgraph.</summary>
+	public const int Statement = AnnotationWords.FirstStatement;
+
 	private static readonly AnnotationWords Words = BuildWords();
+
+	private static readonly AnnotationWords SwimlaneWords = BuildSwimlaneWords();
 
 	private static AnnotationWords BuildWords() => new(
 		"A flowchart",
 		["a statement"],
 		[new AnnotationWord("view", AnnotationValue.Some, Matrix, 1 << AnnotationWords.Diagram)]);
 
-	/// <summary>Reads the annotations of <paramref name="source"/> into <paramref name="document"/>, which the parser made of it.</summary>
-	public static void Read(ReadOnlySpan<char> source, DiagramParseContext context, FlowchartDocument document)
+	private static AnnotationWords BuildSwimlaneWords() => new("A swimlane diagram", ["a statement"], []);
+
+	/// <summary>The words of a document of <paramref name="diagramType"/>.</summary>
+	public static AnnotationWords WordsOf(string diagramType) => diagramType == FlowchartModule.Swimlane ? SwimlaneWords : Words;
+
+	/// <summary>Whether <paramref name="document"/> has a note above a statement, which most flowcharts have none of.</summary>
+	public static bool AnyOfParts(FlowchartDocument document)
 	{
-		if (!AnnotationReader.HoldsAnnotation(source))
+		foreach (var node in document.Nodes)
 		{
-			return;
+			if (node.Annotations.Count > 0)
+			{
+				return true;
+			}
 		}
 
-		var reader = new AnnotationReader(source, default, context, Words);
-		try
+		foreach (var edge in document.Edges)
 		{
-			reader.ReadPreamble();
-			reader.ReadUnkept();
-			reader.Finish(document);
-		}
-		finally
-		{
-			reader.Dispose();
+			if (edge.Annotations.Count > 0)
+			{
+				return true;
+			}
 		}
 
+		foreach (var subgraph in document.Subgraphs)
+		{
+			if (subgraph.Annotations.Count > 0)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>Adds a warning for a <c>@view</c> of <paramref name="document"/> that cannot be drawn.</summary>
+	public static void CheckView(DiagramParseContext context, FlowchartDocument document)
+	{
 		if (ViewOf(document) is not { } view)
 		{
 			return;

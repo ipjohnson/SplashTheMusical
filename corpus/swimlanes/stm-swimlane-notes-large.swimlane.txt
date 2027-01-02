@@ -1,0 +1,60 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a405a631d908bb8a
+layout	1
+option	direction	LR
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	room		group			8
+node	desk		group			8
+node	reader		group			8
+node	bring	reader		152	45	15
+node	fetch	reader		152	45	15
+node	scan	desk		152	45	15
+node	look	desk		171	171	15
+node	repair	room		152	45	15
+node	shelf	room		152	45	15
+node	edge-label-look-repair-L_look_repair_0	room	edge-label,dummy	21.796875	21
+node	edge-label-look-shelf-L_look_shelf_0	room	edge-label,dummy	15.578125	21
+edge	L_bring_scan_0	bring	scan
+edge	L_scan_look_0	scan	look
+edge	L_look_repair_0	look	repair		edge-label-look-repair-L_look_repair_0
+edge	L_look_shelf_0	look	shelf		edge-label-look-shelf-L_look_shelf_0
+edge	L_repair_shelf_0	repair	shelf
+edge	L_shelf_fetch_0	shelf	fetch
+edge	L_look_repair_0-to-label	look	edge-label-look-repair-L_look_repair_0	layout-only
+edge	L_look_repair_0-from-label	edge-label-look-repair-L_look_repair_0	repair	layout-only
+edge	L_look_shelf_0-to-label	look	edge-label-look-shelf-L_look_shelf_0	layout-only
+edge	L_look_shelf_0-from-label	edge-label-look-shelf-L_look_shelf_0	shelf	layout-only
+placed	room	421.4771938131313	525.248046875	1014.9543876262626	256.09765625
+placed	desk	421.4771938131313	248.224609375	1014.9543876262626	297.94921875
+placed	reader	421.4771938131313	20.375	1014.9543876262626	157.75
+placed	bring	36	0	152	45
+placed	fetch	842.9543876262626	0	152	45
+placed	scan	36	261.5	152	45
+placed	look	415.6881313131313	261.5	171	171
+placed	repair	415.6881313131313	594.796875	152	45
+placed	shelf	842.9543876262626	594.796875	152	45
+placed	edge-label-look-repair-L_look_repair_0	415.6881313131313	457.8984375	21.796875	21
+placed	edge-label-look-shelf-L_look_shelf_0	703.378077651515	594.796875	15.578125	21
+route	L_bring_scan_0	36,22.5 36,239
+route	L_scan_look_0	112,261.5 330.1881313131313,261.5
+route	L_look_repair_0	415.6881313131313,347 415.6881313131313,572.296875
+route	L_look_shelf_0	501.1881313131313,261.5 501.1881313131313,261.5 663.7196969696969,261.5 663.7196969696969,584.796875 766.9543876262626,584.796875 766.9543876262626,584.796875
+route	L_repair_shelf_0	491.6881313131313,598.796875 766.9543876262626,598.796875
+route	L_shelf_fetch_0	842.9543876262626,572.296875 842.9543876262626,22.5
+result
+place	room	421.4771938131313	525.248046875	1014.9543876262626	256.09765625
+place	desk	421.4771938131313	248.224609375	1014.9543876262626	297.94921875
+place	reader	421.4771938131313	20.375	1014.9543876262626	157.75
+place	bring	36	0	152	45
+place	fetch	842.9543876262626	0	152	45
+place	scan	36	261.5	152	45
+place	look	415.6881313131313	261.5	171	171
+place	repair	415.6881313131313	594.796875	152	45
+place	shelf	842.9543876262626	594.796875	152	45
+place	edge-label-look-repair-L_look_repair_0	415.6881313131313	459.6484375	21.796875	21
+place	edge-label-look-shelf-L_look_shelf_0	582.4539141414141	261.5	15.578125	21

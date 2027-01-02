@@ -7,7 +7,7 @@ namespace SplashTheMusical.Diagrams.State;
 /// Writes a <see cref="StateDocument"/> as <c>stateDiagram.jison</c> reads it: one statement per line, the statements
 /// of a composite state inside <c>{ }</c> and indented two spaces per level. A note whose text one line cannot hold is
 /// written over lines up to <c>end note</c>. A plain <c>state id</c> before a line that starts with a word and holds a
-/// <c>{</c> is refused, as no text reads as the two statements.
+/// <c>{</c> is refused, as no text reads as the two statements. The annotations of a statement stand above it.
 /// </summary>
 internal static class StateWriter
 {
@@ -25,6 +25,16 @@ internal static class StateWriter
 		string? plainState = null;
 		foreach (var statement in statements)
 		{
+			if (statement.Annotations.Count > 0)
+			{
+				if (StateNotes.IsSetting(statement, depth - 1))
+				{
+					throw new ArgumentException($"An annotation above a {statement.GetType().Name} reads back as one of the diagram. Add it to DiagramAnnotations.", nameof(statements));
+				}
+
+				AnnotationWriter.WriteAbove(output, statement.Annotations, StateNotes.Words, new string(' ', depth * 2));
+			}
+
 			var lineStart = output.Length;
 			Indent(output, depth);
 			switch (statement)

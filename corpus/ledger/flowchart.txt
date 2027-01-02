@@ -1124,6 +1124,11 @@ parser-subgraph-042	L3
 parser-swimlanesdiagram-002	L3
 stm-edge-animation-classdef	L3
 stm-edge-step-numbers	L3
+stm-flowchart-notes-collapsed	L3
+stm-flowchart-notes-dark	L3
+stm-flowchart-notes-large	L3
+stm-flowchart-notes-long	L3
+stm-flowchart-notes-small	L3
 out-of-scope
 # The elk.rectpacking algorithm, which STM lays out with dagre.
 e2e-flowchart-nightly-check-elk-container-algorithms-elk-rectpacking-layout-with-edges	L3

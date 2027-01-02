@@ -1,4 +1,6 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.State;
 
@@ -35,6 +37,10 @@ internal sealed class StateData
 	private int _dividers;
 	private int _generated;
 	private int _nextColorIndex;
+
+	// The statements with an annotation above them, each with the id of its node, or the index of its edge. Null for a
+	// diagram that has none.
+	private List<(StateStatement Statement, string? Node, int Edge)>? _remarks;
 
 	private StateData(string? look) => _look = look;
 
@@ -73,6 +79,63 @@ internal sealed class StateData
 		data.Fetch(null, root, true);
 		data.Labels();
 		return data;
+	}
+
+	/// <summary>The notes above the statements, in source order, each with the node or the edge its statement draws.</summary>
+	public List<PartNote> PartNotes()
+	{
+		var notes = new List<PartNote>();
+		foreach (var (statement, id, index) in _remarks ?? [])
+		{
+			if (id is null)
+			{
+				var edge = Edges[index];
+				var ends = $"{NameOf(edge.Start)} and {NameOf(edge.End)}";
+				FlowchartNotes.Add(
+					notes,
+					statement.Annotations,
+					new AnimationElement(edge.Id, AnimationElementKind.Edge),
+					string.IsNullOrWhiteSpace(edge.Label) ? ends : $"{ends}: {Plain(edge.Label)}",
+					edge.Start == edge.End ? index : PartNote.Whole);
+				continue;
+			}
+
+			var isGroup = _nodeIndex.TryGetValue(id, out var at) && Nodes[at].IsGroup;
+			FlowchartNotes.Add(
+				notes,
+				statement.Annotations,
+				new AnimationElement(id, isGroup ? AnimationElementKind.Group : AnimationElementKind.Node),
+				statement is StateNote or StateDivider ? null : NameOf(id));
+		}
+
+		return notes;
+	}
+
+	/// <summary>What the picture calls a state, on one line.</summary>
+	private string NameOf(string id)
+	{
+		if (!_nodeIndex.TryGetValue(id, out var index))
+		{
+			return id;
+		}
+
+		return Nodes[index] switch
+		{
+			{ Shape: "stateStart" } => "Start",
+			{ Shape: "stateEnd" } => "End",
+			var node => Plain(node.Label[0]) is { Length: > 0 } name ? name : id,
+		};
+	}
+
+	private static string Plain(string label) => FlowchartLabels.Text(FlowchartLabels.Sanitized(label), FlowchartLabelType.Markdown).Trim();
+
+	/// <summary>Keeps the statement of <paramref name="item"/> when it has an annotation above it.</summary>
+	private void Remark(Stmt item, string? node, int edge = -1)
+	{
+		if (item.Source is { Annotations.Count: > 0 } statement)
+		{
+			(_remarks ??= []).Add((statement, node, edge));
+		}
 	}
 
 	/// <summary>
@@ -251,7 +314,7 @@ internal sealed class StateData
 						Kind = StmtKind.State,
 						Id = StateLexer.Trim(note.Id).ToString(),
 						Type = null,
-						Note = note,
+						Source = note,
 					};
 					break;
 				case StateDirection direction:
@@ -260,6 +323,11 @@ internal sealed class StateData
 				default:
 					stmt = new Stmt { Kind = StmtKind.Other };
 					break;
+			}
+
+			if (statement.Annotations.Count > 0)
+			{
+				stmt.Source = statement;
 			}
 
 			result.Add(stmt);
@@ -349,12 +417,16 @@ internal sealed class StateData
 
 		var doc = new List<Stmt>();
 		var current = new List<Stmt>();
+
+		// What stands above a `--` is about the region that starts under it, and a region takes the id of the `--` at its end.
+		StateStatement? above = null;
 		foreach (var statement in node.Doc)
 		{
 			if (statement.Type == "divider")
 			{
 				var region = statement.Clone();
 				region.Doc = Clone(current);
+				(region.Source, above) = (above, region.Source);
 				doc.Add(region);
 				current = [];
 			}
@@ -367,7 +439,7 @@ internal sealed class StateData
 		if (doc.Count > 0 && current.Count > 0)
 		{
 			_generated++;
-			doc.Add(new Stmt { Kind = StmtKind.State, Id = $"id-stm-{_dividers + _generated}", Type = "divider", Doc = Clone(current) });
+			doc.Add(new Stmt { Kind = StmtKind.State, Id = $"id-stm-{_dividers + _generated}", Type = "divider", Doc = Clone(current), Source = above });
 			node.Doc = doc;
 		}
 
@@ -470,9 +542,10 @@ internal sealed class StateData
 				Padding = 8,
 			};
 
-			if (item.Note is { } note)
+			if (item.Source is StateNote note)
 			{
 				var noteId = itemId + NoteSuffix + "-" + count;
+				Remark(item, noteId);
 				var groupId = itemId + ParentSuffix;
 				_graphItemCount++;
 				var position = note.Position == StateNotePosition.LeftOf ? "left of" : "right of";
@@ -507,6 +580,7 @@ internal sealed class StateData
 			}
 			else
 			{
+				Remark(item, itemId);
 				Insert(data);
 			}
 		}
@@ -525,7 +599,16 @@ internal sealed class StateData
 					Fetch(item, child.State2!, !altFlag);
 					var arrow = _look == "neo" ? "arrow_barb_neo" : "arrow_barb";
 					Edges.Add(new StateDataEdge("edge" + _graphItemCount, child.State1!.Id, child.State2!.Id, arrow) { Label = child.Description ?? "" });
+					Remark(child, null, Edges.Count - 1);
 					_graphItemCount++;
+				}
+				else if (child.Kind == StmtKind.Direction)
+				{
+					Remark(child, itemId);
+				}
+				else if (child.Source is { Annotations.Count: > 0 } && StateNotes.StateOf(child.Source) is { } about)
+				{
+					Remark(child, about == StateRef.StartOrEnd ? itemId + "_start" : StateLexer.Trim(about).ToString());
 				}
 			}
 		}
@@ -643,7 +726,9 @@ internal sealed class StateData
 		public string? Description;
 		public string[]? Descriptions;
 		public List<Stmt>? Doc;
-		public StateNote? Note;
+
+		/// <summary>The statement, for a note and for one with an annotation above it.</summary>
+		public StateStatement? Source;
 		public bool? Start;
 		public Stmt? State1;
 		public Stmt? State2;
@@ -657,7 +742,7 @@ internal sealed class StateData
 			Description = Description,
 			Descriptions = Descriptions,
 			Doc = Doc is null ? null : StateData.Clone(Doc),
-			Note = Note,
+			Source = Source,
 			Start = Start,
 			State1 = State1?.Clone(),
 			State2 = State2?.Clone(),

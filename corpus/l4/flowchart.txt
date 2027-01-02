@@ -1338,4 +1338,9 @@ flowchart/parser-swimlanesdiagram-002	fail
 flowchart/stm-edge-animation-classdef	fail
 flowchart/stm-edge-step-dagre	pass
 flowchart/stm-edge-step-numbers	fail
+flowchart/stm-flowchart-notes-collapsed	fail
+flowchart/stm-flowchart-notes-dark	fail
+flowchart/stm-flowchart-notes-large	fail
+flowchart/stm-flowchart-notes-long	fail
+flowchart/stm-flowchart-notes-small	fail
 flowchart/stm-swimlane-layout-self-loop	n/a

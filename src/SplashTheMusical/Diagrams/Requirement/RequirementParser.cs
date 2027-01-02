@@ -46,18 +46,20 @@ internal ref struct RequirementParser
 	private string? _expected;
 	private int _errorAt;
 
+	private AnnotationReader _annotations;
 	private PooledStringTable _ids;
 	private PooledList<RequirementStatement> _statements;
 	private PooledList<string> _list;
 	private PooledChars _scratch;
 
-	private RequirementParser(ReadOnlySpan<char> text, ReadOnlySpan<RequirementToken> tokens, DiagramParseContext context, RequirementDocument document)
+	private RequirementParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<RequirementToken> tokens, DiagramParseContext context, RequirementDocument document)
 	{
 		_text = text;
 		_tokens = tokens;
 		_document = document;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, RequirementNotes.Words);
 	}
 
 	public static RequirementDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -70,7 +72,7 @@ internal ref struct RequirementParser
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			RequirementLexer.Lex(text.AsSpan(), ref tokens);
 			var document = new RequirementDocument();
-			var parser = new RequirementParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			var parser = new RequirementParser(source, text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				if (!parser.ParseStart())
@@ -87,6 +89,7 @@ internal ref struct RequirementParser
 				}
 
 				document.Statements.AddRange(parser._statements.AsSpan());
+				parser._annotations.Finish(document);
 			}
 			finally
 			{
@@ -104,6 +107,7 @@ internal ref struct RequirementParser
 
 	private void Dispose()
 	{
+		_annotations.Dispose();
 		_ids.Dispose();
 		_statements.Dispose();
 		_list.Dispose();
@@ -141,6 +145,7 @@ internal ref struct RequirementParser
 			return Fail("'RD'");
 		}
 
+		_annotations.ReadPreamble();
 		_ = Take();
 		if (Peek != Kind.Newline)
 		{
@@ -163,14 +168,37 @@ internal ref struct RequirementParser
 		return Peek == Kind.End || Fail("'$end'");
 	}
 
+	/// <summary>Parses one statement, and keeps the annotations above it with it.</summary>
 	private bool ParseStatement()
+	{
+		if (Peek == Kind.Newline)
+		{
+			_ = Take();
+			return true;
+		}
+
+		var isSetting = Peek is Kind.ClassDef or Kind.Direction or Kind.AccTitle or Kind.AccDescr or Kind.AccDescrMultilineValue;
+		var above = _annotations.Above(Current.Start, isSetting ? AnnotationWords.Setting : RequirementNotes.Statement);
+		if (!ParseUnannotated())
+		{
+			return false;
+		}
+
+		if (above.Count > 0)
+		{
+			// A requirement and an element have those of the lines inside their braces already.
+			var statement = _statements[_statements.Count - 1];
+			statement.Annotations = statement.Annotations.Count == 0 ? above : [.. above, .. statement.Annotations];
+		}
+
+		return true;
+	}
+
+	private bool ParseUnannotated()
 	{
 		var token = Current;
 		switch (token.Kind)
 		{
-			case Kind.Newline:
-				_ = Take();
-				return true;
 			case Kind.RequirementType:
 				return ParseRequirement();
 			case Kind.Element:
@@ -244,12 +272,19 @@ internal ref struct RequirementParser
 		string? text = null;
 		RequirementRisk? risk = null;
 		RequirementVerifyMethod? verifyMethod = null;
+		IReadOnlyList<MermaidAnnotation> annotations = [];
 		while (true)
 		{
 			var field = Take();
+			if (field.Kind is not (Kind.Newline or Kind.StructStop) && _annotations.Above(field.Start, RequirementNotes.Statement) is { Count: > 0 } above)
+			{
+				annotations = annotations.Count == 0 ? above : [.. annotations, .. above];
+			}
+
 			switch (field.Kind)
 			{
 				case Kind.StructStop:
+					_annotations.End(field.Start);
 					_statements.Add(new RequirementDefinition(name, kind)
 					{
 						Id = id,
@@ -257,6 +292,7 @@ internal ref struct RequirementParser
 						Risk = risk,
 						VerifyMethod = verifyMethod,
 						Classes = classes,
+						Annotations = annotations,
 					});
 					return true;
 				case Kind.Newline:
@@ -328,13 +364,26 @@ internal ref struct RequirementParser
 
 		string? type = null;
 		string? docRef = null;
+		IReadOnlyList<MermaidAnnotation> annotations = [];
 		while (true)
 		{
 			var field = Take();
+			if (field.Kind is not (Kind.Newline or Kind.StructStop) && _annotations.Above(field.Start, RequirementNotes.Statement) is { Count: > 0 } above)
+			{
+				annotations = annotations.Count == 0 ? above : [.. annotations, .. above];
+			}
+
 			switch (field.Kind)
 			{
 				case Kind.StructStop:
-					_statements.Add(new RequirementElement(name) { Type = type, DocRef = docRef, Classes = classes });
+					_annotations.End(field.Start);
+					_statements.Add(new RequirementElement(name)
+					{
+						Type = type,
+						DocRef = docRef,
+						Classes = classes,
+						Annotations = annotations,
+					});
 					return true;
 				case Kind.Newline:
 					continue;

@@ -1,0 +1,138 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f3e029b8a31e4ac
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	DOWN
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	hall	root
+option	node	hall		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	hall		nodeSize.minimum	(96.953125, 0)
+option	node	hall		spacing.baseValue	24
+option	node	hall		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	hall		elk.spacing.edgeEdge	20
+option	node	hall		spacing.nodeNode	50
+option	node	hall		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	hall		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	hall		elk.layered.mergeEdges	false
+option	node	hall		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	hall		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	hall		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	hall		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	hall		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	hall		elk.hierarchyHandling	INCLUDE_CHILDREN
+label	node	hall	0	Reading hall	88.953125	22
+node	shelf	hall	152	48
+option	node	shelf		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	desk	hall	152	48
+option	node	desk		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	back	root
+option	node	back		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	back		nodeSize.minimum	(84.46875, 0)
+option	node	back		spacing.baseValue	24
+option	node	back		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	back		elk.spacing.edgeEdge	20
+option	node	back		spacing.nodeNode	50
+option	node	back		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	back		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	back		elk.layered.mergeEdges	false
+option	node	back		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	back		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	back		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	back		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	back		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	back		elk.algorithm	elk.layered
+option	node	back		elk.direction	DOWN
+option	node	back		elk.hierarchyHandling	INCLUDE_CHILDREN
+label	node	back	0	Back room	76.46875	22
+node	sorted	back	174	174
+option	node	sorted		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	repair	back	152	48
+node	cart	back	144	88.14869689941406
+option	node	cart		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	drop	root	171.975341796875	48
+option	node	drop		elk.hierarchyHandling	INCLUDE_CHILDREN
+edge	L_drop_sorted_0	root	drop	sorted
+label	edge	L_drop_sorted_0	0		0	0
+option	edge-label	L_drop_sorted_0	0	edgeLabels.inline	true
+option	edge-label	L_drop_sorted_0	0	edgeLabels.placement	CENTER
+edge	L_sorted_repair_0	root	sorted	repair
+label	edge	L_sorted_repair_0	0	yes	24.90625	24
+option	edge-label	L_sorted_repair_0	0	edgeLabels.inline	true
+option	edge-label	L_sorted_repair_0	0	edgeLabels.placement	CENTER
+edge	L_repair_repair_0	root	repair	repair
+label	edge	L_repair_repair_0	0	not yet	48.03125	24
+option	edge-label	L_repair_repair_0	0	edgeLabels.inline	true
+option	edge-label	L_repair_repair_0	0	edgeLabels.placement	CENTER
+edge	L_sorted_cart_0	root	sorted	cart
+label	edge	L_sorted_cart_0	0	no	17.796875	24
+option	edge-label	L_sorted_cart_0	0	edgeLabels.inline	true
+option	edge-label	L_sorted_cart_0	0	edgeLabels.placement	CENTER
+edge	L_cart_shelf_0	root	cart	shelf
+label	edge	L_cart_shelf_0	0		0	0
+option	edge-label	L_cart_shelf_0	0	edgeLabels.inline	true
+option	edge-label	L_cart_shelf_0	0	edgeLabels.placement	CENTER
+edge	L_shelf_desk_0	root	shelf	desk
+label	edge	L_shelf_desk_0	0		0	0
+option	edge-label	L_shelf_desk_0	0	edgeLabels.inline	true
+option	edge-label	L_shelf_desk_0	0	edgeLabels.placement	CENTER
+edge	L_repair_cart_0	root	repair	cart
+label	edge	L_repair_cart_0	0		0	0
+option	edge-label	L_repair_cart_0	0	edgeLabels.inline	true
+option	edge-label	L_repair_cart_0	0	edgeLabels.placement	CENTER
+edge	L_desk_cart_0	root	cart	desk
+label	edge	L_desk_cart_0	0	a reader asks	96.9375	24
+option	edge-label	L_desk_cart_0	0	edgeLabels.inline	true
+option	edge-label	L_desk_cart_0	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	341.43125	1030.148696899414
+place	hall	root	74.43125	787.1486968994141	244.00000000000003	231
+place-label	node	hall	0	77.52343750000001	5	88.953125	22
+place	shelf	hall	24	51	152	48
+place	desk	hall	68.00000000000001	159	152	48
+place	back	root	12	110	317.43125	553.1486968994141
+place-label	node	back	0	120.48124999999999	5	76.46875	22
+place	sorted	back	119.43125	51	174	174
+place	repair	back	86.43125	333	152	48
+place	cart	back	134.43125	441	144	88.14869689941406
+place	drop	root	132.44357910156248	12	171.975341796875	48
+route	L_drop_sorted_0	root	root
+section	L_drop_sorted_0	L_drop_sorted_0_s0	218.43124999999998,60	218.43124999999998,161	218.43124999999998,100	drop	sorted
+place-label	edge	L_drop_sorted_0	0	0	0	0	0
+route	L_sorted_repair_0	root	back
+section	L_sorted_repair_0	L_sorted_repair_0_s0	181.03125,225	162.43124999999998,333	181.03125,255 162.43124999999998,255	sorted	repair
+place-label	edge	L_sorted_repair_0	0	149.93124999999998	285	24.90625	24
+route	L_repair_repair_0	root	back
+section	L_repair_repair_0	L_repair_repair_0_s0	86.43125,353	86.43125,361	74.43125,353 74.43125,361	repair	repair
+place-label	edge	L_repair_repair_0	0	24	345	48.03125	24
+route	L_sorted_cart_0	root	back
+section	L_sorted_cart_0	L_sorted_cart_0_s0	231.83124999999998,225	226.83125,441	231.83124999999998,255 250.43124999999998,255 250.43124999999998,411 226.83125,411	sorted	cart
+place-label	edge	L_sorted_cart_0	0	241.43124999999998	285	17.796875	24
+route	L_cart_shelf_0	root	root
+section	L_cart_shelf_0	L_cart_shelf_0_s0	198.03125,639.1486968994141	174.43125,838.1486968994141	198.03125,673.1486968994141 198.03125,693.1486968994141 183.68125,693.1486968994141 183.68125,725.1486968994141 183.68125,757.1486968994141 174.43125,757.1486968994141 174.43125,777.1486968994141	cart	shelf
+place-label	edge	L_cart_shelf_0	0	0	0	0	0
+route	L_shelf_desk_0	root	hall
+section	L_shelf_desk_0	L_shelf_desk_0_s0	99.99999999999999,99	122.26666666666668,159	99.99999999999999,129 122.26666666666668,129	shelf	desk
+place-label	edge	L_shelf_desk_0	0	0	0	0	0
+route	L_repair_cart_0	root	back
+section	L_repair_cart_0	L_repair_cart_0_s0	162.43124999999998,381	186.03125,441	162.43124999999998,411 186.03125,411	repair	cart
+place-label	edge	L_repair_cart_0	0	0	0	0	0
+route	L_desk_cart_0	root	root
+section	L_desk_cart_0	L_desk_cart_0_s0	238.83125,639.1486968994141	240.16458333333333,946.1486968994141	238.83125,673.1486968994141 238.83125,693.1486968994141 253.18125,693.1486968994141 253.18125,757.1486968994141 262.43125,757.1486968994141 262.43125,777.1486968994141 262.43125,916.1486968994141 240.16458333333333,916.1486968994141	cart	desk
+place-label	edge	L_desk_cart_0	0	204.68125	713.1486968994141	96.9375	24

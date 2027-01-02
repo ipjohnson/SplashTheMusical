@@ -20,7 +20,8 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// </list>
 /// <c>class</c> and <c>click</c> statements follow the nodes, the edges or the subgraphs, so a node, an edge and a
 /// subgraph that share an id each end with their own classes. A label that brackets cannot hold goes in the node's
-/// <c>@{ }</c> block as <c>label</c> and <c>labelType</c>.
+/// <c>@{ }</c> block as <c>label</c> and <c>labelType</c>. The annotations of a node, an edge and a subgraph stand above
+/// the statement that adds it.
 /// </summary>
 internal static class FlowchartWriter
 {
@@ -401,6 +402,14 @@ internal static class FlowchartWriter
 			WriteClassDefs();
 		}
 
+		private void WriteAnnotations(IReadOnlyList<MermaidAnnotation> annotations, int depth)
+		{
+			if (annotations.Count > 0)
+			{
+				AnnotationWriter.WriteAbove(output, annotations, FlowchartAnnotations.WordsOf(document.DiagramType), new string(' ', (depth + 1) * Indent.Length));
+			}
+		}
+
 		private StringBuilder Line(int depth) => output.Append(Indent).Append(' ', depth * Indent.Length);
 
 		/// <summary>
@@ -458,6 +467,7 @@ internal static class FlowchartWriter
 
 		private void WriteNode(FlowchartNode node)
 		{
+			WriteAnnotations(node.Annotations, 0);
 			var line = Line(0).Append(node.Id);
 			var hasAsset = node.Icon is not null || node.Image is not null;
 			var labelWritten = false;
@@ -588,6 +598,7 @@ internal static class FlowchartWriter
 
 		private void WriteEdge(FlowchartEdge edge)
 		{
+			WriteAnnotations(edge.Annotations, 0);
 			var line = Line(0).Append(edge.Start).Append(' ');
 			if (edge.IsUserDefinedId)
 			{
@@ -767,6 +778,11 @@ internal static class FlowchartWriter
 		private void WriteSubgraph(Block block, int depth, Dictionary<string, FlowchartSubgraph> continued)
 		{
 			var subgraph = block.Subgraph;
+			if (!block.Continuation)
+			{
+				WriteAnnotations(subgraph.Annotations, depth);
+			}
+
 			var line = Line(depth).Append("subgraph ");
 			if (subgraph.LabelType == FlowchartLabelType.Text && subgraph.Title == subgraph.Id && IsIdText(subgraph.Id))
 			{

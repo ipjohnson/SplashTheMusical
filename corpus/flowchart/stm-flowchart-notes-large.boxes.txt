@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 90e4bd5a4c559dd6
+box	edge	cart --> shelf	168.431	620.695	23.6	189.453
+box	edge	desk --> cart	232.831	625.149	23.6	294
+box	edge	drop --> sorted	212.431	57	0	94
+box	edge	repair --> cart	168.431	476	23.6	56
+box	edge	repair --> repair	80.431	450	12	7
+box	edge	shelf --> desk	168.431	859.149	22.267	56
+box	edge	sorted --> cart	232.831	301.1	23.6	230.9
+box	edge	sorted --> repair	168.431	301.1	19.1	125.9
+box	edge-label	desk --> cart	201.681	695.149	84.828	21
+box	edge-label	repair --> repair	36	443	42.031	21
+box	edge-label	sorted --> cart	248.431	386	15.578	21
+box	edge-label	sorted --> repair	157.431	386	21.797	21
+box	group	back	56.431	107	265.5	538.149
+box	group	hall	68.431	766.149	244	222
+box	node	cart	140.431	536	144	85.149
+box	node	desk	136.431	919.149	152	45
+box	node	drop	126.818	12	171.227	45
+box	node	repair	92.431	431	152	45
+box	node	shelf	92.431	814.149	152	45
+box	node	sorted	127.431	155	171	171
+canvas	28	4	301.931	992.149
+font	Liberation Sans	208
