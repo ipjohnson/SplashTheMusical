@@ -241,8 +241,8 @@ internal ref partial struct FigureReader
 	}
 
 	/// <summary>Reads the name or the names of one block, and marks it as reached.</summary>
-	/// <param name="head">The edge or the words of the answer, as a message shows them.</param>
-	/// <param name="question">The question of an answer, or <c>null</c> for an edge.</param>
+	/// <param name="head">The edge, the step or the words of the answer, as a message shows them.</param>
+	/// <param name="question">The question of an answer, or <c>null</c> for an edge or a step.</param>
 	private FigureEnd? ReadBlockEnd(FigureLine line, int start, int end, string head, string? question)
 	{
 		start = Skip(start, end);
@@ -268,7 +268,11 @@ internal ref partial struct FigureReader
 					return null;
 				}
 
-				if (question is null)
+				if (question is null && _arrangement == FigureArrangement.Map)
+				{
+					RefusePart(line, nameStart, length, name, head);
+				}
+				else if (question is null)
 				{
 					RefuseBlock(line, nameStart, length, name, head);
 				}
@@ -284,7 +288,8 @@ internal ref partial struct FigureReader
 			{
 				Error(
 					question is null ? FigureProblems.UnknownBlock : FigureProblems.UnknownOutcome,
-					question is null ? $"'{names[0]}' and '{name}' are two blocks. Join them with a comma: '{names[0]}, {name}'."
+					question is null && _arrangement == FigureArrangement.Map ? $"'{names[0]}' and '{name}' are two parts, and a step goes through one after the other: '{names[0]} -> {name}'."
+						: question is null ? $"'{names[0]}' and '{name}' are two blocks. Join them with a comma: '{names[0]}, {name}'."
 						: $"'{names[0]}' and '{name}' are two outcomes, and an answer leads to one.",
 					line,
 					nameStart,

@@ -20,14 +20,17 @@ case is a `.figure` file, and its subject is made up.
 | `six-breads` | 6 tracks, where the blocks are narrow, and one track goes on past the last stage it has |
 | `night-outage` | Lanes on one clock with dates: a day of an incident with a quiet part of 8 hours, a strip of the whole day, 2 panels with a break, moments that lead to other lanes, one of them of the source's own kind, and callouts at a time and at a span |
 | `poster-printers` | Lanes on one clock of minutes: 3 printers as the rows of one lane, orders that overlap in a lane with no rows, a count with a limit, a span that runs on, and a mark |
+| `web-shop` | The map example of docs/figure.md: 4 groups, two of them in a group, a store and 2 routes |
+| `concert-ticket` | A map of 5 groups with a `below` and 3 routes, where two groups use a third |
+| `weather-warning` | A large map: 4 groups and 15 parts with sentences of up to 4 lines, a heading, a role, a mark, a store, two folders and a note of a part |
 
 `FigureCorpusTests` in `tests/SplashTheMusical.Tests/Figure` reads every `.figure` file here. Each one parses without
 an error or a warning, and is written back as the same figure by the writer and by `stm format`, which prints its own
 text again the second time. A new file needs no change to a test. `FigureReaderTests` there holds the text of
-`pull-request` and of `parcel-ways` to the examples in docs/figure.md. `FigureRoutesTests` and `FigureRenderTests` lay
-each path out down and to the right, without the frame and with it. `FigureTracksTests` lays out the cases with
-tracks, and `FigureQuestionsTests` the cases with questions. All hold the layout to `FigureLayoutCheck`.
-`FigureTableTests` holds the table of `garden-plot` to its columns. `FigureRenderTests` and `FigureQuestionsTests`
-draw each case in every look and both SVG outputs, and `FigureSvgs` writes the attribute output that the flutter probe
-draws. Lanes are not drawn yet, so these leave out the cases that have them, and `FigureLanesTests` holds what the
-reader keeps of them.
+`pull-request`, of `parcel-ways` and of `web-shop` to the examples in docs/figure.md. `FigureRoutesTests` and
+`FigureRenderTests` lay each path out down and to the right, without the frame and with it. `FigureTracksTests` lays
+out the cases with tracks, `FigureQuestionsTests` the cases with questions and `FigureMapTests` the cases with a map.
+All hold the layout to `FigureLayoutCheck`. `FigureTableTests` holds the table of `garden-plot` to its columns.
+`FigureRenderTests` and `FigureQuestionsTests` draw each case in every look and both SVG outputs, and `FigureSvgs`
+writes the attribute output that the flutter probe draws. Lanes are not drawn yet, so these leave out the cases that
+have them, and `FigureLanesTests` holds what the reader keeps of them.

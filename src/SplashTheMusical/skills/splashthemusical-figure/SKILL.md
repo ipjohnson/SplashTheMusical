@@ -5,9 +5,9 @@ description: Pick the right picture to explain something, and write it as a Spla
 
 # Writing a figure
 
-A `figure` is a diagram type of SplashTheMusical (STM). It explains how something works, in one of three arrangements: a
+A `figure` is a diagram type of SplashTheMusical (STM). It explains how something works, in one of four arrangements: a
 path straight through with what happens off it at the sides, questions in order with the outcomes that their answers
-lead to, or tracks that stand beside each other on shared stages. Each has sentences in its blocks, a legend and notes.
+lead to, tracks that stand beside each other on shared stages, or a map of a system's parts in their groups. Each has sentences in its blocks, a legend and notes.
 The source says what things mean and holds no colour, size, position or route.
 
 ## When to write one, and when a Mermaid type
@@ -44,15 +44,17 @@ Three pairs are easy to mix up:
 - **A figure or a sequence.** One run with its messages and times is a `sequenceDiagram`. Every state that a request
   can be in is a figure.
 - **A figure or a flowchart.** Questions whose answers each lead to an outcome are a figure with `questions:`. A tree, where
-  an answer leads to another question and not to the next one, is a `flowchart`. So are the parts of a system: a path of
-  steps is not a map of parts.
+  an answer leads to another question and not to the next one, is a `flowchart`. So are the parts of a system with the way
+  of a request, until STM draws the routes of a [map](#a-systems-parts): a path of steps is not a map of parts.
 
 ## How to write one
 
 1. **Read the subject first**: the code, the document or what the user said. A figure holds more than a graph, and what
    it holds comes from there.
 2. **Pick the arrangement.** One usual way is a `path:`. Cases that lead to different outcomes are `questions:` with
-   `outcomes:`. A figure has one of the two.
+   `outcomes:`. [Processes side by side](#processes-side-by-side),
+   [things that share a clock](#things-that-share-a-clock) and [a system's parts](#a-systems-parts) have sections of
+   their own. A figure has one arrangement.
 3. **Write down what a reader would ask**, and answer each in the place that fits:
 
    | The reader asks | Where the answer goes |
@@ -195,6 +197,48 @@ callout no power in The oven: The one cause: Each later load is late by the same
 The times are checked: a span that ends before it starts, lies outside `time` or runs into the next one of its row is an
 error that gives both times. A name that ends in a number stands in quotes when it has no role, `"Job 7" 08:02 .. 08:10`.
 
+## A system's parts
+
+A figure with a `map:` shows which parts a system has, in the groups they belong to, and has no `path:`. **STM draws the
+groups and the parts, and does not draw the routes yet.** The check and the render say so with `NotBuilt`, which stays.
+So write a map when the reader asks what is where, and a `flowchart` when they have to see the way of a request.
+
+| The reader asks | Where the answer goes |
+|---|---|
+| Who owns what, or what runs where? | A group: a line under `map:` with its parts on lines with more indent. A group may stand in a group |
+| What does this part do? | The sentence of the part |
+| Is it a place where things are kept? | `[store]` after its name, or `[folder]` for files. Neither needs a line of its own |
+| Which way does a request take? | A `route` with a line for each step, `Web page -> Order desk: The page sends the basket.` |
+| Which two groups belong together? | `The hall below The visitor: 1,800 seats.`, when one should stand under the other. Most maps need none |
+
+```figure
+figure Where a parcel is handed in and kept
+subtitle: A village shop that takes parcels for a carrier.
+
+role staff = active: someone works here
+
+map:
+  The sender: At home.
+    Web form: Takes the address and prints a label.
+  The shop: Open until eight in the evening.
+    Counter [staff]: Weighs the parcel and scans its label.
+    Back room: Keeps the parcels dry until the van comes.
+      note: There is room for about 60.
+  The carrier: Another company.
+    Tracking list [store]: Every scan of every parcel, for a year.
+    Van [staff]: Comes once a day, at six.
+
+route A parcel: From the form to the van
+  Web form -> Counter: The sender brings the parcel with its label.
+  Counter -> Tracking list: The scan is saved.
+  Counter -> Back room: The parcel waits for the van.
+  Back room -> Van: The driver takes all of them.
+```
+
+**The routes place the groups**, so a map needs one: each group stands one column to the right of the group that a step
+first comes to it from. The parts of a group stand in the order of their lines. Write them in the order in which the
+route reaches them.
+
 ## An example of a path
 
 ```figure
@@ -291,7 +335,8 @@ with 1 on an error. Fix the warnings too. Each one is something a reader misses:
   point to use it.
 - `NotShown` names a span, a moment or a callout that lies in no panel. Write a panel that shows it, or leave it out.
 - `NotBuilt` names an arrangement that this version of STM does not have, or reads and does not draw, as lanes. Write a
-  Mermaid type, which is a `gantt` for lanes.
+  Mermaid type, which is a `gantt` for lanes. As a warning at a `route` it says that the routes of a map are not drawn.
+  It is the one that stays when the map is what you want.
 
 `stm render life.figure -o life.svg` draws the figure. `NoRoomForText` is a warning of the drawing: the text of an edge
 found no place and is left out. Make the text shorter, or take out an edge that says what another one says. `TooWide` is
@@ -317,6 +362,8 @@ tell apart.
 - **A row of a table with fewer cells than the others.** Write `none` where nothing holds.
 - **A stage that only says a process does not have it.** Leave the line out of the track, and its line passes the stage
   thin.
+- **A step to a group**, such as `Web page -> The shop`. It goes to the part that the step reaches.
+- **A part of a map with rows.** An indented line under it is a part in it. Write what else it needs as a `note:`.
 - **An edge to a track's next stage.** The track joins its own stages.
 - **A lane for each thing that waits.** A lane is a place, such as the line or the oven, and a span in it says who is
   there.
