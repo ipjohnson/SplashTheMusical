@@ -46,7 +46,7 @@ public sealed class ClassLayout : DiagramLayout
 	internal FlowchartTitle? Title => _title?.Title;
 
 	/// <summary>The box of the text of <see cref="Title"/>, or <c>null</c>.</summary>
-	internal ShapeBounds? TitleBox => _title?.Box;
+	internal ShapeBounds? TitleBox => _title is null ? null : _title.Box;
 
 	internal FlowchartStyle Style { get; }
 
