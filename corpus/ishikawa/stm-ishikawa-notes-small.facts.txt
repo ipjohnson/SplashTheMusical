@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5f08bee0685726b7
+accept	yes
+cause	Flour
+cause	Oven
+cause	Oven / Door leaks
+drawn	yes
+head	Loaves too flat
+label	Door leaks
+label	Flour
+label	Loaves too flat
+label	Oven
+type	ishikawa

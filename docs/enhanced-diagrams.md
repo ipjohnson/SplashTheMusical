@@ -10,7 +10,9 @@ draws a source's own statements, its comments and its animations, and which ever
 `%% @view bars` is drawn as [sorted bars](#the-treemaps-bars) in the same looks, and a flowchart with `%% @view matrix` as
 [a matrix](#the-flowcharts-matrix). Around the picture of
 [every other Mermaid type](#the-frame-of-the-other-types) stand the title, the subtitle, the notes and the sources of its
-comments. In a [class diagram](#class-diagram) a note can also be about one part of the picture, and
+comments. In a [class diagram](#class-diagram) and in
+[a kanban board, a mindmap, a tree view, an Ishikawa diagram, an event model and a ZenUML diagram](#kanban-mindmap-tree-view-ishikawa-event-model-and-zenuml)
+a note can also be about one part of the picture, and
 [a numbered mark](#the-marks-on-the-parts-of-a-picture) stands at that part. The section of each other type's layout says
 what it draws and whether a look turns it on, and
 [What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
@@ -227,13 +229,15 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. These are the
-gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and the class diagram. In
+gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph, the class diagram, the
+kanban board, the mindmap, the tree view, the Ishikawa diagram, the event model and the ZenUML diagram. In
 every other type such a note gets a warning, and a write leaves it out, as [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and the
-class diagram read the annotations above their statements. For every other Mermaid type
+The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph, the
+class diagram, the kanban board, the mindmap, the tree view, the Ishikawa diagram, the event model and the ZenUML diagram
+read the annotations above their statements. For every other Mermaid type
 `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram. The parsers of the treemap and
 the flowchart read the same words, and they check the value of `@view` too:
 
@@ -616,6 +620,56 @@ classDiagram
 
 [The marks on the parts of a picture](#the-marks-on-the-parts-of-a-picture) says where each number stands.
 
+### Kanban, mindmap, tree view, Ishikawa, event model and ZenUML
+
+These six types have no word of their own. Each takes the words of every type, and a `@note` above a statement.
+
+```mermaid
+%% @title What goes into a loaf
+mindmap
+  %% @note A loaf needs a day from the start.
+  root((Loaf))
+    Flour
+      %% @note Milled on Tuesdays.
+      Wheat
+    Water
+```
+
+| Type | The note stands above | It is about | Its heading, when it gives none |
+|---|---|---|---|
+| Kanban | A column or a card | The column or the card | Its title |
+| Kanban, mindmap | A `::icon()` or a `:::` line | The node before it, which the line decorates | The node's text |
+| Mindmap | A node | The node | Its text |
+| Tree view | A row, indented or after box-drawing characters | The row | The name of the file or the folder |
+| Ishikawa | The effect or a cause | The head, the cause's box or the cause's text | Its text |
+| Event model | A `tf` or an `rf` | The frame | The entity's name |
+| Event model | An `entity` or a `data` | The first frame with the entity, or the first that names the data | The frame's entity |
+| Event model | A `note` or a `gwt` | The frame it is on | The frame's entity |
+| ZenUML | A participant or a `group` | Its box | The label or the name |
+| ZenUML | A message, a `new` or a `return` | The message | Its label, or both participants |
+| ZenUML | An `if`, a `while`, a `try` or another block, a divider, a `ref` | The block or the divider | The kind and the condition, or the text |
+| Tree view, ZenUML | A `title`, and a tree view's `accTitle` or `accDescr` | The whole diagram. A write puts it above the keyword line | None |
+
+- **A comment changes no nesting.** A kanban board, a mindmap, a tree view and an Ishikawa diagram nest by indentation.
+  A `%%` line between two of their lines leaves every level as it is, whatever its own indentation is. mermaid.js strips
+  the line before the type's parser runs, and STM does too. A write gives a note the indentation of its statement.
+- **A note inside a statement is the statement's.** A card's `@{ }` block, a text in quotes and a ZenUML call may go on for
+  more lines. A note on a line of its own between them is about that statement, and a write puts it above the statement.
+- **In a box-drawn tree view a note starts its own line.** `%% @note Kept cold` between two rows is a comment. In
+  `│   %% @note Kept cold` the line starts with a branch, so it is a row, in mermaid.js and in STM.
+- **A line of an event model's data block is data.** mermaid.js keeps a line between `{` and `}` that starts with `%%` and
+  draws it, so STM reads no note there.
+- **An event model draws frames alone.** An `entity` or a `data` that no frame has, and a `note` or a `gwt` on a frame that is
+  not there, draw nothing. Their notes stand under the picture without a number.
+- **A note above the line that ends a ZenUML block** has no statement under it, and gets a warning. Such a line starts with `}`,
+  `else`, `catch` or `finally`.
+- **ZenUML's own `//` comment stays what it is.** It is drawn above its message in every host. mermaid.js strips a line that
+  starts with `%%` before ZenUML reads the source, so it neither draws the line nor refuses it. A `%% @note` may so stand
+  anywhere in the body between two lines. One above a statement with a `//` comment stands above the comment after a write.
+
+`NestedAnnotationTests` puts comments with random indentations between the lines of each type. The cases
+`corpus/<type>/stm-<type>-notes-*.mmd` hold mermaid.js to the same.
+
 ### Flowchart
 
 A flowchart takes the words of [every type](#the-words-of-every-type), and one of them asks for another picture of it:
@@ -738,12 +792,15 @@ the words `@title`, `@subtitle`, `@note`, `@source` and `@leftout` for the whole
 
 A note above a statement in a type without an enhanced layout is a numbered mark at the part the statement draws, with its
 text under the picture. A note with no heading of its own has the part's name as its heading. `PartMarks` in
-`src/SplashTheMusical/Rendering` numbers, places and draws the marks of every such type. The class diagram is the first
-whose parser keeps the notes.
+`src/SplashTheMusical/Rendering` numbers, places and draws the marks of every such type whose parser keeps the notes.
 
 - **A mark stands at the top right corner of its part**, half over the edge. A mark of a class's member stands at the right
   edge of the class, at the member's row. A mark of a relation stands beside its label, or on the middle of its line when it
   has none.
+- **The mark of a round part stands on its outline**, because the corner of its box is empty. These are a mindmap's circle,
+  cloud and bang, and the head of an Ishikawa diagram.
+- **A part that is a text has its mark beside it.** These are a tree view's row, whose mark stands after the name, a cause
+  below an Ishikawa diagram's causes, and a ZenUML message and divider.
 - **Two marks at one part stand side by side**, in the order of the source.
 - **A mark moves along the edge of its part** when it would cover a text, another mark, another part or an arrowhead. When
   every place covers something, it stands where it covers the least, and a text counts a thousand times as much as a shape.
@@ -759,8 +816,8 @@ whose parser keeps the notes.
 A module says what its notes are about, where a mark can stand and what it keeps off, as
 [adding-a-diagram-type.md](adding-a-diagram-type.md) describes.
 
-`PartMarkTests` in the conformance project draws every case of the class corpus with notes above its statements and its
-members, in both outputs. It fails when a mark covers a text or another mark, is cut, or has no text with its number.
+`PartMarkTests` in the conformance project draws every corpus case of each type with these marks with notes above its statements
+and its members, in both outputs. It fails when a mark covers a text or another mark, is cut, or has no text with its number.
 
 `FramedDiagramTests` in the conformance project draws cases of each corpus folder with these words, in every look and both
 outputs. It also holds that no text of a picture is cut with `@title` that is whole without it.
@@ -1512,7 +1569,7 @@ them.
 | 8 | The words shared with a figure | One meaning and one drawing for each, in [one table](#the-words-shared-with-a-figure) | This document's |
 | 9 | Colours | A closed set of tones that the looks draw | The plan's |
 | 10 | Where a `@note` above a statement is taken | Only in a type whose parser reads annotations | The owner's, Dec 31, 2026, chosen on a card. The card's words were "Limit it: a statement's @note is for the types that read annotations" |
-| 11 | The frame of a type without an enhanced layout | It stands around mermaid.js's own drawing, and `@title` takes the place of the type's title. A `@note` above a statement is [a numbered mark at its part](#the-marks-on-the-parts-of-a-picture) in a class diagram, and comes to each other type with the step that reads it there | The plan's, which answers what was open question 2 |
+| 11 | The frame of a type without an enhanced layout | It stands around mermaid.js's own drawing, and `@title` takes the place of the type's title. A `@note` above a statement is [a numbered mark at its part](#the-marks-on-the-parts-of-a-picture) in a class diagram and in [six more types](#kanban-mindmap-tree-view-ishikawa-event-model-and-zenuml), and comes to each other type with the step that reads it there | The plan's, which answers what was open question 2 |
 
 ## Open questions
 

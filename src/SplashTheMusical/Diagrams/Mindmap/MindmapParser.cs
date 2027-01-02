@@ -26,6 +26,9 @@ namespace SplashTheMusical.Diagrams.Mindmap;
 /// </summary>
 internal ref struct MindmapParser
 {
+	/// <summary>The words of every type, with a <c>@note</c> above a node.</summary>
+	public static AnnotationWords Words { get; } = new("A mindmap", ["a node"], []);
+
 	private readonly ReadOnlySpan<char> _text;
 	private readonly ReadOnlySpan<MindmapToken> _tokens;
 	private ResourceGuard _guard;
@@ -40,14 +43,20 @@ internal ref struct MindmapParser
 	// The node indexes from the root to the last node: the only nodes addNode's getParent can return.
 	private PooledInts _path;
 	private PooledChars _scratch;
-	private int _baseLevel;
 
-	private MindmapParser(ReadOnlySpan<char> text, ReadOnlySpan<MindmapToken> tokens, DiagramParseContext context)
+	// The annotations above the node that is read.
+	private IReadOnlyList<MermaidAnnotation> _above;
+	private int _baseLevel;
+	private AnnotationReader _annotations;
+
+	private MindmapParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<MindmapToken> tokens, DiagramParseContext context)
 	{
 		_text = text;
 		_tokens = tokens;
+		_above = [];
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, Words);
 	}
 
 	private struct Pending
@@ -60,6 +69,7 @@ internal ref struct MindmapParser
 		public int Children;
 		public string? Icon;
 		public string? Class;
+		public IReadOnlyList<MermaidAnnotation>? Annotations;
 	}
 
 	public static MindmapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -71,7 +81,7 @@ internal ref struct MindmapParser
 		{
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			MindmapLexer.Lex(text.AsSpan(), ref tokens);
-			var parser = new MindmapParser(text.AsSpan(), tokens.AsSpan(), context);
+			var parser = new MindmapParser(source, text.AsSpan(), tokens.AsSpan(), context);
 			try
 			{
 				if (!parser.ParseStart())
@@ -80,7 +90,9 @@ internal ref struct MindmapParser
 					return null;
 				}
 
-				return new MindmapDocument { Root = parser.Tree() };
+				var document = new MindmapDocument { Root = parser.Tree() };
+				parser._annotations.Finish(document);
+				return document;
 			}
 			finally
 			{
@@ -99,6 +111,7 @@ internal ref struct MindmapParser
 		_nodes.Dispose();
 		_path.Dispose();
 		_scratch.Dispose();
+		_annotations.Dispose();
 	}
 
 	private readonly MindmapToken Current => _tokens[Math.Min(_at, _tokens.Length - 1)];
@@ -127,6 +140,7 @@ internal ref struct MindmapParser
 			return Fail("'SPACELINE', 'MINDMAP'");
 		}
 
+		_annotations.ReadPreamble();
 		_ = Take();
 		if (Peek == Kind.Newline)
 		{
@@ -188,6 +202,7 @@ internal ref struct MindmapParser
 	private bool ParseNode(int level)
 	{
 		var statement = _at;
+		_above = _annotations.Above(Current.Start, AnnotationWords.FirstStatement);
 		string? id = null;
 		if (Peek == Kind.NodeId)
 		{
@@ -251,7 +266,9 @@ internal ref struct MindmapParser
 			_nodes[parent].Children++;
 		}
 
-		_nodes.Add(new Pending { Id = id, Label = label, Shape = shape, Level = level, Parent = parent });
+		// A text in quotes may go on for more lines.
+		var annotations = _annotations.Through(_above, Current.Start - 1, AnnotationWords.FirstStatement);
+		_nodes.Add(new Pending { Id = id, Label = label, Shape = shape, Level = level, Parent = parent, Annotations = annotations.Count > 0 ? annotations : null });
 		_path.Add(_nodes.Count - 1);
 		_guard.Elements(_nodes.Count, _cursor);
 		_guard.Depth(_path.Count, _cursor);
@@ -262,6 +279,7 @@ internal ref struct MindmapParser
 	private bool Decorate()
 	{
 		var statement = _at;
+		var above = _annotations.Above(Current.Start, AnnotationWords.FirstStatement);
 		var token = Take();
 		if (_nodes.Count == 0)
 		{
@@ -280,6 +298,11 @@ internal ref struct MindmapParser
 		else
 		{
 			node.Class = Plain(token.Text(_text));
+		}
+
+		if (above.Count > 0)
+		{
+			node.Annotations = AnnotationReader.Join(node.Annotations ?? [], above);
 		}
 
 		return true;
@@ -305,6 +328,11 @@ internal ref struct MindmapParser
 					Icon = pending.Icon,
 					Class = pending.Class,
 				};
+				if (pending.Annotations is { } annotations)
+				{
+					node.Annotations = annotations;
+				}
+
 				if (pending.Children > 0)
 				{
 					node.Children.Capacity = pending.Children;

@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3575358652f9bc72
+accept	yes
+drawn	yes
+label	A bang with more words than a bang has room for
+label	A name of a branch that is so long that it goes on for more than one line of its node
+label	A round node with a name that is as long as a sentence
+label	Everything the bakery has to know about a loaf before it is baked
+label	TheNameOfAFileThatHasNoSpaceInItAndIsWiderThanANode.md
+node	Everything the bakery has to know about a loaf before it is baked	circle
+node	Everything the bakery has to know about a loaf before it is baked / A name of a branch that is so long that it goes on for more than one line of its node	default
+node	Everything the bakery has to know about a loaf before it is baked / A name of a branch that is so long that it goes on for more than one line of its node / A round node with a name that is as long as a sentence	circle
+node	Everything the bakery has to know about a loaf before it is baked / TheNameOfAFileThatHasNoSpaceInItAndIsWiderThanANode.md	default
+node	Everything the bakery has to know about a loaf before it is baked / TheNameOfAFileThatHasNoSpaceInItAndIsWiderThanANode.md / A bang with more words than a bang has room for	bang
+type	mindmap

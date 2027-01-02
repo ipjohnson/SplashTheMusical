@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 69200df88195c057
+accept	yes
+card	todo	Clean the oven	Clean the oven
+card	todo	flour	Order flour
+column	todo	To do
+drawn	yes
+label	Clean the oven
+label	Order flour
+label	To do
+type	kanban

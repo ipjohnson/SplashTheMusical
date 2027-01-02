@@ -2149,6 +2149,7 @@ public sealed class EventModelingBuilder
 public sealed class EventModelingData
   public EventModelingData()
   public EventModelingDataType? DataType { get; set; }
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public required string Block { get; set; }
   public required string Name { get; set; }
 public enum EventModelingDataType : int
@@ -2163,11 +2164,16 @@ public enum EventModelingDataType : int
 public sealed class EventModelingDocument : MermaidDocument
   public EventModelingDocument()
   public List<EventModelingData> Data { get; init; }
+  public List<EventModelingEntityAnnotations>? EntityAnnotations { get; set; }
   public List<EventModelingFrame> Frames { get; init; }
   public List<EventModelingGwt> Gwts { get; init; }
   public List<EventModelingNote> Notes { get; init; }
   public List<string> Entities { get; init; }
   public override string DiagramType { get; }
+public sealed class EventModelingEntityAnnotations
+  public EventModelingEntityAnnotations(int index, IReadOnlyList<MermaidAnnotation> annotations)
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; }
+  public int Index { get; }
 public enum EventModelingEntityType : int
   Cmd = 3
   Command = 4
@@ -2182,6 +2188,7 @@ public sealed class EventModelingFrame
   public EventModelingDataType? DataType { get; set; }
   public EventModelingFrame()
   public EventModelingFrameKind Kind { get; set; }
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public List<string> SourceFrames { get; init; }
   public required EventModelingEntityType EntityType { get; set; }
   public required string EntityIdentifier { get; set; }
@@ -2193,6 +2200,7 @@ public enum EventModelingFrameKind : int
   TimeFrame = 0
 public sealed class EventModelingGwt
   public EventModelingGwt()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public List<EventModelingGwtStatement> Given { get; init; }
   public List<EventModelingGwtStatement> Then { get; init; }
   public List<EventModelingGwtStatement> When { get; init; }
@@ -2215,6 +2223,7 @@ public sealed class EventModelingModule : DiagramModule<EventModelingDocument, E
 public sealed class EventModelingNote
   public EventModelingDataType? DataType { get; set; }
   public EventModelingNote()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public required string Block { get; set; }
   public required string Frame { get; set; }
 
@@ -2519,6 +2528,7 @@ public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLay
   public override void Render(IshikawaDocument document, IshikawaLayout layout, SvgWriter svg, DiagramRenderContext context)
   public override void Write(IshikawaDocument document, StringBuilder output)
 public sealed class IshikawaNode
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public IshikawaNode(string text)
   public List<IshikawaNode> Children { get; init; }
   public string Text { get; set; }
@@ -2586,6 +2596,7 @@ public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>
   public override void Render(KanbanDocument document, KanbanLayout layout, SvgWriter svg, DiagramRenderContext context)
   public override void Write(KanbanDocument document, StringBuilder output)
 public sealed class KanbanNode
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public KanbanMetadata? Metadata { get; set; }
   public KanbanNode(int indent, string? id, string? description = null)
   public KanbanNodeShape Shape { get; init; }
@@ -2625,6 +2636,7 @@ public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout
   public override void Render(MindmapDocument document, MindmapLayout layout, SvgWriter svg, DiagramRenderContext context)
   public override void Write(MindmapDocument document, StringBuilder output)
 public sealed class MindmapNode
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public List<MindmapNode> Children { get; init; }
   public MindmapNode(string label, MindmapShape shape = 0, string? id = null)
   public MindmapShape Shape { get; }
@@ -3292,6 +3304,7 @@ public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLay
   public override void Render(TreeViewDocument document, TreeViewLayout layout, SvgWriter svg, DiagramRenderContext context)
   public override void Write(TreeViewDocument document, StringBuilder output)
 public sealed class TreeViewNode
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public List<TreeViewNode> Children { get; init; }
   public TreeViewNode(string name, TreeViewNodeType nodeType = 0)
   public TreeViewNodeType NodeType { get; set; }
@@ -3717,6 +3730,7 @@ public sealed class ZenUmlCreation : ZenUmlStatement
   public string? Parameters { get; init; }
 public abstract class ZenUmlDeclaration
   protected ZenUmlDeclaration()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
 public sealed class ZenUmlDivider : ZenUmlStatement
   public ZenUmlDivider(string text)
   public string Text { get; }
@@ -3785,10 +3799,12 @@ public sealed class ZenUmlReturnMessage : ZenUmlStatement
   public string? To { get; init; }
   public string? ToEmoji { get; init; }
 public sealed class ZenUmlStarter
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public ZenUmlStarter()
   public string? Name { get; init; }
 public abstract class ZenUmlStatement
   protected ZenUmlStatement()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public string? Comment { get; init; }
 public sealed class ZenUmlTry : ZenUmlStatement
   public List<ZenUmlBranch> Catches { get; init; }

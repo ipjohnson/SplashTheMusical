@@ -48,6 +48,10 @@ eventmodeling/stm-eventmodeling-inline-forms	pass
 eventmodeling/stm-eventmodeling-keyword-name	n/a
 eventmodeling/stm-eventmodeling-line-break-word-data	n/a
 eventmodeling/stm-eventmodeling-notes-and-gwt	pass
+eventmodeling/stm-eventmodeling-notes-bakery	pass
+eventmodeling/stm-eventmodeling-notes-dark	pass
+eventmodeling/stm-eventmodeling-notes-long	pass
+eventmodeling/stm-eventmodeling-notes-small	pass
 eventmodeling/stm-eventmodeling-one-line	pass
 eventmodeling/stm-eventmodeling-qualified-names	pass
 eventmodeling/stm-eventmodeling-repeated-namespace	pass

@@ -27,6 +27,9 @@ namespace SplashTheMusical.Diagrams.Ishikawa;
 /// </summary>
 internal ref struct IshikawaParser
 {
+	/// <summary>The words of every type, with a <c>@note</c> above the effect or a cause.</summary>
+	public static AnnotationWords Words { get; } = new("An Ishikawa diagram", ["the effect or a cause"], []);
+
 	private readonly ReadOnlySpan<char> _text;
 	private readonly ReadOnlySpan<IshikawaToken> _tokens;
 	private ResourceGuard _guard;
@@ -42,13 +45,15 @@ internal ref struct IshikawaParser
 	private PooledChars _scratch;
 	private int? _baseLevel;
 	private int _nodeCount;
+	private AnnotationReader _annotations;
 
-	private IshikawaParser(ReadOnlySpan<char> text, ReadOnlySpan<IshikawaToken> tokens, DiagramParseContext context)
+	private IshikawaParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<IshikawaToken> tokens, DiagramParseContext context)
 	{
 		_text = text;
 		_tokens = tokens;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, Words);
 	}
 
 	private readonly struct OpenNode(IshikawaNode node, int level)
@@ -67,7 +72,7 @@ internal ref struct IshikawaParser
 		{
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			IshikawaLexer.Lex(text.AsSpan(), ref tokens);
-			var parser = new IshikawaParser(text.AsSpan(), tokens.AsSpan(), context);
+			var parser = new IshikawaParser(source, text.AsSpan(), tokens.AsSpan(), context);
 			try
 			{
 				if (!parser.ParseStart())
@@ -76,7 +81,9 @@ internal ref struct IshikawaParser
 					return null;
 				}
 
-				return new IshikawaDocument { Root = parser._root };
+				var document = new IshikawaDocument { Root = parser._root };
+				parser._annotations.Finish(document);
+				return document;
 			}
 			finally
 			{
@@ -94,6 +101,7 @@ internal ref struct IshikawaParser
 	{
 		_open.Dispose();
 		_scratch.Dispose();
+		_annotations.Dispose();
 	}
 
 	private readonly Kind Peek => _tokens[_at].Kind;
@@ -122,6 +130,7 @@ internal ref struct IshikawaParser
 			return Fail(afterSpaceLines ? "'SPACELINE', 'NL', 'ISHIKAWA'" : "'SPACELINE', 'ISHIKAWA'");
 		}
 
+		_annotations.ReadPreamble();
 		_ = Take();
 		var first = "'SPACELINE', 'NL', 'SPACELIST', 'TEXT'";
 		if (Peek == Kind.Newline)
@@ -192,6 +201,11 @@ internal ref struct IshikawaParser
 	private void AddNode(int rawLevel, IshikawaToken token)
 	{
 		var node = new IshikawaNode(Plain(Trim(token.Text(_text))));
+		if (_annotations.Above(token.Start, AnnotationWords.FirstStatement) is { Count: > 0 } above)
+		{
+			node.Annotations = above;
+		}
+
 		if (_root is null)
 		{
 			_root = node;

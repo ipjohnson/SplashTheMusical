@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 478c3627a2d3ae8b
+box	message	Oven --> Oven	760.821	193.394	38.679	36.856
+box	message	Oven --> Shop	196.821	137.272	573.679	18.978
+box	message	Shop --> Oven	189.821	105.272	580.679	18.978
+box	participant	Oven	731.5	63	78	38
+box	participant	Shop	20.924	63	357.152	38
+canvas	0	0	831.5	293
+font	Liberation Sans	384

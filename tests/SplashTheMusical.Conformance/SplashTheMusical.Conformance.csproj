@@ -45,8 +45,9 @@
     <Compile Include="../SplashTheMusical.Tests/Diagrams/SankeyPicture.cs" Link="Diagrams/SankeyPicture.cs" />
     <!-- The check of a treemap as bars, which TreemapBarsTests runs over the corpus. -->
     <Compile Include="../SplashTheMusical.Tests/Diagrams/TreemapBarsPicture.cs" Link="Diagrams/TreemapBarsPicture.cs" />
-    <!-- The numbered marks on the parts of a picture, which PartMarkTests checks over the class corpus. -->
+    <!-- The numbered marks on the parts of a picture, and the statements of the types that have them, which PartMarkTests checks over their corpora. -->
     <Compile Include="../SplashTheMusical.Tests/Diagrams/MarkedPicture.cs" Link="Diagrams/MarkedPicture.cs" />
+    <Compile Include="../SplashTheMusical.Tests/Diagrams/NestedNoteParts.cs" Link="Diagrams/NestedNoteParts.cs" />
     <!-- The check of a flowchart as a matrix, which FlowchartMatrixTests runs over the corpus. -->
     <Compile Include="../SplashTheMusical.Tests/Diagrams/FlowchartMatrixPicture.cs" Link="Diagrams/FlowchartMatrixPicture.cs" />
   </ItemGroup>

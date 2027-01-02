@@ -121,6 +121,10 @@ mindmap/stm-mindmap-levels	report
 mindmap/stm-mindmap-markdown-unclosed	n/a
 mindmap/stm-mindmap-no-line-break	n/a
 mindmap/stm-mindmap-node-left-of-root	n/a
+mindmap/stm-mindmap-notes-bakery	report
+mindmap/stm-mindmap-notes-dark	report
+mindmap/stm-mindmap-notes-long	report
+mindmap/stm-mindmap-notes-small	report
 mindmap/stm-mindmap-same-line	report
 mindmap/stm-mindmap-single-brace	n/a
 mindmap/stm-mindmap-text	report

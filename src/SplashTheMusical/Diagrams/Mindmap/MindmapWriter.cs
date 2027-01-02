@@ -1,6 +1,7 @@
 using System.Text;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;
+using SplashTheMusical.Writing;
 
 namespace SplashTheMusical.Diagrams.Mindmap;
 
@@ -11,7 +12,8 @@ namespace SplashTheMusical.Diagrams.Mindmap;
 /// Otherwise it is its id, left out when it is the label, and its label between the shape's brackets: <c>(-</c> and
 /// <c>(-</c> for the default shape, <c>(</c> and <c>)</c>, <c>[</c> and <c>]</c>, <c>((</c> and <c>))</c>, <c>)</c>
 /// and <c>(</c>, <c>))</c> and <c>((</c>, and <c>{{</c> and <c>}}</c>. A label there is bare when it lexes as one
-/// <c>NODE_DESCR</c>, and between double quotes otherwise.
+/// <c>NODE_DESCR</c>, and between double quotes otherwise. The annotations of a node stand above it, with its
+/// indentation.
 /// </summary>
 /// <remarks>
 /// A document is refused when no text reads back as it: a label with a <c>"</c> that cannot be bare, or that starts
@@ -30,7 +32,24 @@ internal static class MindmapWriter
 			throw new ArgumentException("A mindmap has no accTitle or accDescr.", nameof(document));
 		}
 
-		var start = output.Length;
+		var body = new StringBuilder();
+		var annotated = Write(document, body, annotations: false);
+		var written = body.ToString();
+		CheckPrepared(written);
+		if (annotated)
+		{
+			_ = Write(document, output, annotations: true);
+		}
+		else
+		{
+			output.Append(written);
+		}
+	}
+
+	/// <summary>Writes the body with the annotations or without them, and returns whether it has any.</summary>
+	private static bool Write(MindmapDocument document, StringBuilder output, bool annotations)
+	{
+		var annotated = false;
 		output.Append("mindmap\n");
 		if (document.Root is { } root)
 		{
@@ -39,21 +58,22 @@ internal static class MindmapWriter
 				throw new ArgumentException($"The root's level is {root.Level}, and a root's level is 0.", nameof(document));
 			}
 
-			WriteTree(root, output);
+			annotated = WriteTree(root, output, annotations);
 		}
 
-		CheckPrepared(output.ToString(start, output.Length - start));
+		return annotated;
 	}
 
 	/// <summary>
 	/// Each node after its parent, in order. A child's level is more than its parent's and no more than an earlier
 	/// sibling's, because the db makes a node the child of the last node before it with a smaller level.
 	/// </summary>
-	private static void WriteTree(MindmapNode root, StringBuilder output)
+	private static bool WriteTree(MindmapNode root, StringBuilder output, bool annotations)
 	{
+		var annotated = root.Annotations.Count > 0;
 		var seen = new HashSet<MindmapNode>(ReferenceEqualityComparer.Instance);
 		var stack = new Stack<(MindmapNode Node, int Level, int Child, int Previous)>();
-		WriteNode(root, 0, output, seen);
+		WriteNode(root, 0, output, annotations, seen);
 		stack.Push((root, 0, 0, int.MaxValue));
 		while (stack.TryPop(out var frame))
 		{
@@ -76,12 +96,15 @@ internal static class MindmapWriter
 			}
 
 			stack.Push((node, level, child + 1, nextLevel));
-			WriteNode(next, nextLevel, output, seen);
+			annotated |= next.Annotations.Count > 0;
+			WriteNode(next, nextLevel, output, annotations, seen);
 			stack.Push((next, nextLevel, 0, int.MaxValue));
 		}
+
+		return annotated;
 	}
 
-	private static void WriteNode(MindmapNode node, int level, StringBuilder output, HashSet<MindmapNode> seen)
+	private static void WriteNode(MindmapNode node, int level, StringBuilder output, bool annotations, HashSet<MindmapNode> seen)
 	{
 		if (!seen.Add(node))
 		{
@@ -89,6 +112,11 @@ internal static class MindmapWriter
 		}
 
 		var indent = level + 2;
+		if (annotations)
+		{
+			AnnotationWriter.WriteAbove(output, node.Annotations, MindmapParser.Words, new string(' ', indent));
+		}
+
 		output.Append(' ', indent);
 		WriteShape(node, output);
 		output.Append('\n');

@@ -24,5 +24,8 @@ public sealed class IshikawaNode(string text)
 {
 	public string Text { get; set; } = text;
 
+	/// <summary>The annotations above the line, such as <c>%% @note Made once a day</c>, in source order. A write puts them above it again.</summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+
 	public List<IshikawaNode> Children { get; init; } = [];
 }

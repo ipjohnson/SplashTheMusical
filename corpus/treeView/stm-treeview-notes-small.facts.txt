@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 63167255314ac43b
+accept	yes
+drawn	yes
+label	recipes
+label	rye.md
+label	wheat.md
+node	recipes	dir
+node	recipes / rye.md	file
+node	recipes / wheat.md	file
+type	treeView

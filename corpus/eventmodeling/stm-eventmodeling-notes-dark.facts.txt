@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 03e66ef752fd632c
+accept	yes
+config	theme	"dark"
+drawn	yes
+frame	0	01	ui	OrderForm	0
+frame	1	02	cmd	PlaceOrder	100
+frame	2	03	evt	Shop.OrderPlaced	201	{ loaf: rye }
+frame	3	04	rmo	OpenOrders	100
+frame	4	05	pcr	Printer	0
+frame	5	06	cmd	BakeLoaf	100
+frame	6	07	evt	Oven.LoafBaked	202
+label	BakeLoaf
+label	Command/Read Model
+label	OpenOrders
+label	OrderForm
+label	PlaceOrder
+label	Printer
+label	Stream: Oven
+label	Stream: Shop
+label	UI/Automation
+lane	0	UI/Automation
+lane	100	Command/Read Model
+lane	201	Stream: Shop
+lane	202	Stream: Oven
+preamble-config	theme	"dark"
+relation	01	02
+relation	02	03
+relation	03	04
+relation	04	05
+relation	05	06
+relation	06	07
+type	eventmodeling

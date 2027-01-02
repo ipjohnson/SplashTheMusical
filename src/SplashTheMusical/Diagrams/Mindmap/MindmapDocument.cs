@@ -78,5 +78,11 @@ public sealed class MindmapNode
 	/// <summary>The text after <c>:::</c>, which mermaid.js adds to the node's classes, or <c>null</c>. The last one the source gives.</summary>
 	public string? Class { get; set; }
 
+	/// <summary>
+	/// The annotations above the node, such as <c>%% @note Made once a day</c>, and above its <c>::icon()</c> and
+	/// <c>:::</c> lines, in source order. A write puts them all above the node.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+
 	public List<MindmapNode> Children { get; init; } = [];
 }

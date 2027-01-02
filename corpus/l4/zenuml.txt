@@ -41,3 +41,7 @@ zenuml/mermaider-zenuml-icons	pass
 zenuml/mermaider-zenuml-self-call	pass
 zenuml/mermaider-zenuml-starter	pass
 zenuml/mermaider-zenuml-unused-input	pass
+zenuml/stm-zenuml-notes-bakery	pass
+zenuml/stm-zenuml-notes-dark	pass
+zenuml/stm-zenuml-notes-long	pass
+zenuml/stm-zenuml-notes-small	pass

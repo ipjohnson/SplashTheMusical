@@ -87,7 +87,7 @@ internal static class KanbanLayoutStep
 			var rect = (X: x - (width / 2), Y: -width * 3 / 2);
 			var height = Math.Max(y - top + (3 * Padding), 50) + (maxLabelHeight - TitleHeight);
 			var title = new KanbanLabel(label, x - (label.Width / 2) + label.X, (-width * 3 / 2) + titleTop + label.Y);
-			sections.Add(new KanbanSectionDrawing(section.Id, i + 1, rect.X, rect.Y, width, height, title));
+			sections.Add(new KanbanSectionDrawing(section.Id, i + 1, rect.X, rect.Y, width, height, title) { Index = section.Index });
 			bounds.Add(rect.X, rect.Y, width, height);
 			bounds.AddLabel(title, 0, 0);
 		}
@@ -166,6 +166,7 @@ internal static class KanbanLayoutStep
 		{
 			Column = column,
 			Stack = boxHeight,
+			Index = item.Index,
 		};
 		return (card, boxTop);
 	}

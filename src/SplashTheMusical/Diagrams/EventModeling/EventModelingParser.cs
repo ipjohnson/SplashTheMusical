@@ -35,6 +35,9 @@ namespace SplashTheMusical.Diagrams.EventModeling;
 /// </summary>
 internal ref struct EventModelingParser
 {
+	/// <summary>The words of every type, with a <c>@note</c> above a statement.</summary>
+	public static AnnotationWords Words { get; } = new("An event model", ["a statement"], []);
+
 	/// <summary>mermaid.js's default <c>maxTextSize</c>, past which <c>Diagram.fromText</c> parses the text without its comments.</summary>
 	private const int MaxTextSize = 50000;
 
@@ -59,14 +62,16 @@ internal ref struct EventModelingParser
 	private PooledChars _restored;
 	private PooledStringTable _ids;
 	private PooledStringTable _frames;
+	private AnnotationReader _annotations;
 
-	private EventModelingParser(ReadOnlySpan<char> text, ReadOnlySpan<EventModelingToken> tokens, DiagramParseContext context, EventModelingDocument document)
+	private EventModelingParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<EventModelingToken> tokens, DiagramParseContext context, EventModelingDocument document)
 	{
 		_text = text;
 		_tokens = tokens;
 		_document = document;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, Words);
 	}
 
 	public static EventModelingDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -79,7 +84,7 @@ internal ref struct EventModelingParser
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false, keepComments: body.Length <= MaxTextSize);
 			var lexerError = EventModelingLexer.Lex(text.AsSpan(), ref tokens);
 			var document = new EventModelingDocument();
-			var parser = new EventModelingParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			var parser = new EventModelingParser(source, text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				if (!parser.ParseModel() || lexerError is not null)
@@ -94,6 +99,7 @@ internal ref struct EventModelingParser
 					return null;
 				}
 
+				parser._annotations.Finish(document);
 				return document;
 			}
 			finally
@@ -114,6 +120,7 @@ internal ref struct EventModelingParser
 		_restored.Dispose();
 		_ids.Dispose();
 		_frames.Dispose();
+		_annotations.Dispose();
 	}
 
 	private readonly Kind Peek => _tokens[_at].Kind;
@@ -134,6 +141,7 @@ internal ref struct EventModelingParser
 			return Fail("Expecting keyword 'eventmodeling' but found");
 		}
 
+		_annotations.ReadPreamble();
 		_ = Take();
 		while (true)
 		{
@@ -157,8 +165,13 @@ internal ref struct EventModelingParser
 		}
 	}
 
+	/// <summary><paramref name="above"/>, and the annotations on lines inside the statement up to the last token that was taken.</summary>
+	private IReadOnlyList<MermaidAnnotation> Through(IReadOnlyList<MermaidAnnotation> above) =>
+		_annotations.Through(above, _tokens[_at - 1].Start, AnnotationWords.FirstStatement);
+
 	private bool ParseFrame()
 	{
+		var above = _annotations.Above(_tokens[_at].Start, AnnotationWords.FirstStatement);
 		var kind = Take().Kind == Kind.ResetFrame ? EventModelingFrameKind.ResetFrame : EventModelingFrameKind.TimeFrame;
 		if (Peek != Kind.FrameId)
 		{
@@ -233,6 +246,12 @@ internal ref struct EventModelingParser
 			}
 		}
 
+		above = Through(above);
+		if (above.Count > 0)
+		{
+			frame.Annotations = above;
+		}
+
 		_document.Frames.Add(frame);
 		_guard.Elements(++_elements, _cursor);
 		return true;
@@ -240,6 +259,7 @@ internal ref struct EventModelingParser
 
 	private bool ParseEntity()
 	{
+		var above = _annotations.Above(_tokens[_at].Start, AnnotationWords.FirstStatement);
 		_ = Take();
 		if (!ParseQualifiedName(out var name))
 		{
@@ -247,12 +267,19 @@ internal ref struct EventModelingParser
 		}
 
 		_document.Entities.Add(name);
+		above = Through(above);
+		if (above.Count > 0)
+		{
+			(_document.EntityAnnotations ??= []).Add(new EventModelingEntityAnnotations(_document.Entities.Count - 1, above));
+		}
+
 		_guard.Elements(++_elements, _cursor);
 		return true;
 	}
 
 	private bool ParseData()
 	{
+		var above = _annotations.Above(_tokens[_at].Start, AnnotationWords.FirstStatement);
 		_ = Take();
 		if (Peek != Kind.Id)
 		{
@@ -260,18 +287,19 @@ internal ref struct EventModelingParser
 		}
 
 		var name = Intern(Image(Take()));
-		if (!ParseDataBlock(out var dataType, out var block))
+		if (!ParseDataBlock(ref above, out var dataType, out var block))
 		{
 			return false;
 		}
 
-		_document.Data.Add(new EventModelingData { Name = name, DataType = dataType, Block = block });
+		_document.Data.Add(new EventModelingData { Name = name, DataType = dataType, Block = block, Annotations = above });
 		_guard.Elements(++_elements, _cursor);
 		return true;
 	}
 
 	private bool ParseNote()
 	{
+		var above = _annotations.Above(_tokens[_at].Start, AnnotationWords.FirstStatement);
 		_ = Take();
 		if (Peek != Kind.FrameId)
 		{
@@ -279,18 +307,19 @@ internal ref struct EventModelingParser
 		}
 
 		var frame = Intern(Image(Take()));
-		if (!ParseDataBlock(out var dataType, out var block))
+		if (!ParseDataBlock(ref above, out var dataType, out var block))
 		{
 			return false;
 		}
 
-		_document.Notes.Add(new EventModelingNote { Frame = frame, DataType = dataType, Block = block });
+		_document.Notes.Add(new EventModelingNote { Frame = frame, DataType = dataType, Block = block, Annotations = above });
 		_guard.Elements(++_elements, _cursor);
 		return true;
 	}
 
 	private bool ParseGwt()
 	{
+		var above = _annotations.Above(_tokens[_at].Start, AnnotationWords.FirstStatement);
 		_ = Take();
 		if (Peek != Kind.FrameId)
 		{
@@ -327,6 +356,12 @@ internal ref struct EventModelingParser
 		if (!ParseGwtStatements(gwt.Then))
 		{
 			return false;
+		}
+
+		above = Through(above);
+		if (above.Count > 0)
+		{
+			gwt.Annotations = above;
 		}
 
 		_document.Gwts.Add(gwt);
@@ -389,8 +424,11 @@ internal ref struct EventModelingParser
 		return true;
 	}
 
-	/// <summary><c>EmDataBlock</c>, with the line break after the block's <c>}</c> left out of the value.</summary>
-	private bool ParseDataBlock(out EventModelingDataType? dataType, out string block)
+	/// <summary>
+	/// <c>EmDataBlock</c>, with the line break after the block's <c>}</c> left out of the value. The comments before the
+	/// block are added to <paramref name="above"/>, and a line of the block that starts with <c>%%</c> is data.
+	/// </summary>
+	private bool ParseDataBlock(ref IReadOnlyList<MermaidAnnotation> above, out EventModelingDataType? dataType, out string block)
 	{
 		dataType = null;
 		block = "";
@@ -409,8 +447,12 @@ internal ref struct EventModelingParser
 			return Fail("Expecting token of type 'EM_DATA_BLOCK' but found");
 		}
 
-		var image = Image(Take());
-		block = Store(image[..(image.LastIndexOf('}') + 1)]);
+		var token = Take();
+		var image = Image(token);
+		var length = image.LastIndexOf('}') + 1;
+		block = Store(image[..length]);
+		above = Through(above);
+		_annotations.Pass(token.Start + length - 1);
 		return true;
 	}
 

@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 399f118ae1b3307d
+box	fragment	alt none left	231.313	224.5	239.188	251
+box	group	Shop	268.5	41.5	185	691
+box	message	Customer --> Till	186.813	125	117.188	19.25
+box	message	Orders --> Till	289.297	190	220.203	19.25
+box	message	Oven --> Till	279.297	318	125.703	19.25
+box	message	Till --> Customer	176.813	492	127.188	19.25
+box	message	Till --> Orders	298.313	157	210.188	19.25
+box	message	Till --> Orders #2	301.313	659	214.188	19.25
+box	message	Till --> Oven	288.297	285	115.703	19.25
+box	message	Till --> Till	288.297	396	79.281	33.25
+box	message	_STARTER_ --> Report	66.813	586	513.188	19.25
+box	participant	Customer	140.824	63	111.352	38
+box	participant	Orders	470.051	63	90.898	38
+box	participant	Oven	372	63	78	38
+box	participant	Report	581	583	78	38
+box	participant	Till	272	63	78	38
+box	participant	_STARTER_	37.5	63	78	38
+box	title	The order of a loaf	5	8.25	139.602	17
+canvas	0	0	691	733
+font	Liberation Sans	366

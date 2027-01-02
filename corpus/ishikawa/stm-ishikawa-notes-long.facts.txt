@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 732aaa4a6191652f
+accept	yes
+cause	Flour
+cause	Flour / A sack that has been open for longer than a month
+cause	The oven that the shop bought from the baker before this one
+cause	The oven that the shop bought from the baker before this one / Cold
+cause	The oven that the shop bought from the baker before this one / The door does not close since the day it was repaired
+drawn	yes
+head	Everything that makes a loaf flat on the day of the market
+label	A sack that has been open for longer than a month
+label	Cold
+label	Everything that makes a loaf flat on the day of the market
+label	Flour
+label	The door does not close since the day it was repaired
+label	The oven that the shop bought from the baker before this one
+type	ishikawa

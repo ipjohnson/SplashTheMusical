@@ -14,6 +14,9 @@ public sealed class EventModelingDocument : MermaidDocument
 	/// <summary>The names of the <c>entity</c> statements, in source order, each a qualified name such as <c>Cart.Item</c>.</summary>
 	public List<string> Entities { get; init; } = [];
 
+	/// <summary>The annotations above statements of <see cref="Entities"/>, in the order of the statements, or <c>null</c> when none has one.</summary>
+	public List<EventModelingEntityAnnotations>? EntityAnnotations { get; set; }
+
 	/// <summary>The <c>tf</c>, <c>timeframe</c>, <c>rf</c> and <c>resetframe</c> statements in source order, the order mermaid.js draws them in.</summary>
 	public List<EventModelingFrame> Frames { get; init; } = [];
 
@@ -25,6 +28,24 @@ public sealed class EventModelingDocument : MermaidDocument
 
 	/// <summary>The <c>gwt</c> statements in source order. mermaid.js draws no given-when-then block.</summary>
 	public List<EventModelingGwt> Gwts { get; init; } = [];
+}
+
+/// <summary>The annotations above one <c>entity</c> statement of an <see cref="EventModelingDocument"/>.</summary>
+public sealed class EventModelingEntityAnnotations
+{
+	/// <param name="index">The index of the statement in <see cref="EventModelingDocument.Entities"/>.</param>
+	/// <param name="annotations">The annotations, in source order.</param>
+	public EventModelingEntityAnnotations(int index, IReadOnlyList<MermaidAnnotation> annotations)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(index);
+		ArgumentNullException.ThrowIfNull(annotations);
+		Index = index;
+		Annotations = annotations;
+	}
+
+	public int Index { get; }
+
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; }
 }
 
 /// <summary>Which keyword starts a frame.</summary>
@@ -121,6 +142,9 @@ public sealed class EventModelingFrame
 	/// none.
 	/// </summary>
 	public string? DataInline { get; set; }
+
+	/// <summary>The annotations above the frame, such as <c>%% @note Made once a day</c>, in source order. A write puts them above it again.</summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 /// <summary>A data statement: <c>data</c>, its name and a data block.</summary>
@@ -134,6 +158,9 @@ public sealed class EventModelingData
 
 	/// <inheritdoc cref="EventModelingNote.Block"/>
 	public required string Block { get; set; }
+
+	/// <summary>The annotations above the statement, such as <c>%% @note Made once a day</c>, in source order. A write puts them above it again.</summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 /// <summary>A note statement: <c>note</c>, the name of a frame and a data block.</summary>
@@ -151,6 +178,9 @@ public sealed class EventModelingNote
 	/// break the token takes after the <c>}</c> is not kept.
 	/// </summary>
 	public required string Block { get; set; }
+
+	/// <summary>The annotations above the statement, such as <c>%% @note Made once a day</c>, in source order. A write puts them above it again.</summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 /// <summary>A given-when-then statement: <c>gwt</c>, the name of a frame, and its <c>given</c>, <c>when</c> and <c>then</c> statements.</summary>
@@ -167,6 +197,12 @@ public sealed class EventModelingGwt
 
 	/// <summary>The statements after <c>then</c>, at least one.</summary>
 	public List<EventModelingGwtStatement> Then { get; init; } = [];
+
+	/// <summary>
+	/// The annotations above the statement, such as <c>%% @note Made once a day</c>, and above the lines inside it, in
+	/// source order. A write puts them all above the statement.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 /// <summary>One statement of a given-when-then block: an entity type and the name of an entity.</summary>

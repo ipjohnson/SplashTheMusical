@@ -53,7 +53,7 @@ public static class EventModelingGenerator
 
 	public static Gen<EventModelingDocument> Document { get; } =
 		Gen.Select(Gen.Int[0, 8], Gen.Int[0, 900], Word.List[0, 3])
-			.SelectMany(t => Body(Names(t.Item1, t.Item2), t.Item3));
+			.SelectMany(t => Body(Names(t.Item1, t.Item2), t.Item3)).WithNestedNotes();
 
 	/// <summary><paramref name="count"/> distinct frame names from <paramref name="start"/>, each with a leading zero or without.</summary>
 	private static Gen<string[]> Names(int count, int start) =>

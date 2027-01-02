@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d0f851e73863620b
+accept	yes
+cause	Dough
+cause	Dough / Too short a rest
+cause	Dough / Too warm
+cause	Flour
+cause	Flour / Damp sacks
+cause	Flour / Too little protein
+cause	Oven
+cause	Oven / Door leaks
+cause	Oven / Runs cold
+cause	Oven / Runs cold / Old seal
+cause	People
+cause	People / New baker
+cause	People / Too few hands
+drawn	yes
+head	Loaves too flat
+label	Damp sacks
+label	Door leaks
+label	Dough
+label	Flour
+label	Loaves too flat
+label	New baker
+label	Old seal
+label	Oven
+label	People
+label	Runs cold
+label	Too few hands
+label	Too little protein
+label	Too short a rest
+label	Too warm
+type	ishikawa

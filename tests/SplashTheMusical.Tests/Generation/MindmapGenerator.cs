@@ -50,7 +50,7 @@ public static class MindmapGenerator
 	public static Gen<MindmapDocument> Document { get; } =
 		Gen.Frequency(
 			(1, Gen.Const(0).Select(_ => new MindmapDocument())),
-			(14, Gen.Select(Node, Placed.List[0, 14], Tree)));
+			(14, Gen.Select(Node, Placed.List[0, 14], Tree))).WithNestedNotes();
 
 	/// <summary>
 	/// The db's tree of <paramref name="root"/> and the nodes after it. A node's level is the parent's and 2, then

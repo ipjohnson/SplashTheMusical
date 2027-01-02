@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7c4333f6339fab6a
+accept	yes
+card	doing	buns	Buns		BR-8	Low
+card	doing	rye	Rye loaf		BR-7	High
+card	done	Clean the oven	Clean the oven
+card	done	spelt	Spelt loaf
+card	todo	Clean the oven	Clean the oven
+card	todo	flour	Order flour
+card	todo	menu	Write the menu	Ada
+column	doing	In the oven
+column	done	Sold
+column	todo	To do
+config	theme	"dark"
+drawn	yes
+label	Ada
+label	BR-7
+label	BR-8
+label	Buns
+label	Clean the oven
+label	Clean the oven
+label	In the oven
+label	Order flour
+label	Rye loaf
+label	Sold
+label	Spelt loaf
+label	To do
+label	Write the menu
+preamble-config	theme	"dark"
+type	kanban

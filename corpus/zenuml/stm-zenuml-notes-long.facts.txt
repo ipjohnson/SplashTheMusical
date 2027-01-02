@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 478c3627a2d3ae8b
+accept	yes
+drawn	yes
+label	Oven
+label	The shop on the corner that sells bread and coffee
+label	a
+label	bakes every loaf that was ordered before noon and writes the time on the slip
+label	ready(everyLoafThatWasOrderedBeforeNoon,theTimeItWasDone)
+message	async	Oven	Oven	a
+message	async	Shop	Oven	bakes every loaf that was ordered before noon and writes the time on the slip
+message	sync	Oven	Shop	ready(everyLoafThatWasOrderedBeforeNoon,theTimeItWasDone)
+participant	0	Shop	The shop on the corner that sells bread and coffee
+participant	1	Oven	Oven
+type	zenuml

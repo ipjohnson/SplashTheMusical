@@ -70,10 +70,10 @@ public static class KanbanGenerator
 			});
 
 	public static Gen<KanbanDocument> Document { get; } =
-		from column in Gen.OneOf(0, 1, 2, 4)
-		from nodes in Gen.Frequency((1, Node(Gen.Const(column))), (2, Node(Gen.OneOf(column + 1, column + 2, column + 4)))).List[0, 7]
-		from lower in Gen.Frequency((5, Gen.Const(false)), (1, Gen.Const(column > 0)))
-		from last in Node(Gen.Int[0, Math.Max(column - 1, 0)])
-		from first in Node(Gen.Const(column))
-		select new KanbanDocument { Nodes = [first, .. nodes, .. lower ? new[] { last } : []] };
+		(from column in Gen.OneOf(0, 1, 2, 4)
+		 from nodes in Gen.Frequency((1, Node(Gen.Const(column))), (2, Node(Gen.OneOf(column + 1, column + 2, column + 4)))).List[0, 7]
+		 from lower in Gen.Frequency((5, Gen.Const(false)), (1, Gen.Const(column > 0)))
+		 from last in Node(Gen.Int[0, Math.Max(column - 1, 0)])
+		 from first in Node(Gen.Const(column))
+		 select new KanbanDocument { Nodes = [first, .. nodes, .. lower ? new[] { last } : []] }).WithNestedNotes();
 }

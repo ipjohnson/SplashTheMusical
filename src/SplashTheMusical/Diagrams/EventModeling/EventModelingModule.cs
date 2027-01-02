@@ -30,6 +30,11 @@ public sealed class EventModelingModule : DiagramModule<EventModelingDocument, E
 
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => EventModelingAnimation.Place((EventModelingLayout)layout, element);
 
+	internal override IReadOnlyList<PartNote> PartNotes(MermaidDocument document) => EventModelingMarks.Notes((EventModelingDocument)document);
+
+	internal override MarkSurroundings MarkSurroundings(DiagramLayout layout, DiagramRenderContext context) =>
+		EventModelingMarks.Surroundings((EventModelingLayout)layout, context.TextMeasurer);
+
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => EventModelingStyles.Rules(config);
 
 	public override string DiagramType => "eventmodeling";

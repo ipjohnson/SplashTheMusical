@@ -1,6 +1,7 @@
 using System.Text;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;
+using SplashTheMusical.Writing;
 
 namespace SplashTheMusical.Diagrams.Ishikawa;
 
@@ -8,7 +9,8 @@ namespace SplashTheMusical.Diagrams.Ishikawa;
 /// Writes an <see cref="IshikawaDocument"/> as <c>ishikawa.jison</c> reads it: <c>ishikawa-beta</c>, the root indented
 /// two spaces, and each cause on a line of its own after its parent, indented two spaces per level below the root. A
 /// document without a root is the keyword line alone: <c>Diagram.fromText</c> adds a line break, and the two line
-/// breaks lex as a <c>SPACELINE</c>, a statement without text.
+/// breaks lex as a <c>SPACELINE</c>, a statement without text. The annotations of a node stand above it, with its
+/// indentation.
 /// </summary>
 /// <remarks>
 /// A document is refused when no text reads back as it: accessibility text, which the grammar has no statement for, a
@@ -29,11 +31,32 @@ internal static class IshikawaWriter
 			throw new ArgumentException("An Ishikawa diagram has no accTitle or accDescr.", nameof(document));
 		}
 
-		var start = output.Length;
+		var body = new StringBuilder();
+		var annotated = Write(document, body, annotations: false);
+		var written = body.ToString();
+		if (document.Root is not null)
+		{
+			CheckPrepared(written);
+		}
+
+		if (annotated)
+		{
+			_ = Write(document, output, annotations: true);
+		}
+		else
+		{
+			output.Append(written);
+		}
+	}
+
+	/// <summary>Writes the body with the annotations or without them, and returns whether it has any.</summary>
+	private static bool Write(IshikawaDocument document, StringBuilder output, bool annotations)
+	{
+		var annotated = false;
 		output.Append("ishikawa-beta\n");
 		if (document.Root is not { } root)
 		{
-			return;
+			return annotated;
 		}
 
 		var seen = new HashSet<IshikawaNode>(ReferenceEqualityComparer.Instance);
@@ -53,6 +76,12 @@ internal static class IshikawaWriter
 			}
 
 			CheckText(node.Text);
+			annotated |= node.Annotations.Count > 0;
+			if (annotations)
+			{
+				AnnotationWriter.WriteAbove(output, node.Annotations, IshikawaParser.Words, new string(' ', Indent * Math.Max(depth, 1)));
+			}
+
 			output.Append(' ', Indent * Math.Max(depth, 1)).Append(node.Text).Append('\n');
 			for (var i = node.Children.Count - 1; i >= 0; i--)
 			{
@@ -60,7 +89,7 @@ internal static class IshikawaWriter
 			}
 		}
 
-		CheckPrepared(output.ToString(start, output.Length - start));
+		return annotated;
 	}
 
 	private static void CheckText(string? text)

@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3575358652f9bc72
+box	edge	Everything the bakery has to know about a loaf before it is baked / A name of a branch that is so long that it goes on for more than one line of its node	259.999	368.851	17.726	192.685
+box	edge	Everything the bakery has to know about a loaf before it is baked / A name of a branch that is so long that it goes on for more than one line of its node / A round node with a name that is as long as a sentence	259.682	146.245	13.615	192.707
+box	edge	Everything the bakery has to know about a loaf before it is baked / TheNameOfAFileThatHasNoSpaceInItAndIsWiderThanANode.md	269.293	591.449	8.951	156.721
+box	edge	Everything the bakery has to know about a loaf before it is baked / TheNameOfAFileThatHasNoSpaceInItAndIsWiderThanANode.md / A bang with more words than a bang has room for	261.966	778.12	5.594	95.435
+box	node	Everything the bakery has to know about a loaf before it is baked	162.817	460.191	232.565	232.565
+box	node	Everything the bakery has to know about a loaf before it is baked / A name of a branch that is so long that it goes on for more than one line of its node	138.625	300.915	240	106
+box	node	Everything the bakery has to know about a loaf before it is baked / A name of a branch that is so long that it goes on for more than one line of its node / A round node with a name that is as long as a sentence	158.072	15	232.565	232.565
+box	node	Everything the bakery has to know about a loaf before it is baked / TheNameOfAFileThatHasNoSpaceInItAndIsWiderThanANode.md	15	746.146	506.875	34
+box	node	Everything the bakery has to know about a loaf before it is baked / TheNameOfAFileThatHasNoSpaceInItAndIsWiderThanANode.md / A bang with more words than a bang has room for	111.089	835.729	312.5	110
+canvas	5	5	526.875	950.729
+font	Liberation Sans	610

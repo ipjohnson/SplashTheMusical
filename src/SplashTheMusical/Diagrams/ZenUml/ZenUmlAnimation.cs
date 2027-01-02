@@ -140,13 +140,11 @@ internal static class ZenUmlAnimation
 	/// </summary>
 	private static MessageLine? Line(ZenUmlLayout layout, string id)
 	{
-		var index = id.StartsWith("msg:", StringComparison.Ordinal) && int.TryParse(id.AsSpan(4), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n - 1 : -1;
-		if (index < 0 || index >= layout.Sent.Count)
+		if (NumberOf(layout, id) is not { } number)
 		{
 			return null;
 		}
 
-		var number = layout.Sent[index].Number;
 		if (layout.Messages.Find(m => m.Number == number) is { } message)
 		{
 			var d = ZenUmlRenderer.MessageDrawing(message);
@@ -181,6 +179,13 @@ internal static class ZenUmlAnimation
 
 		static MessageLine Straight(double x1, double x2, double y) =>
 			new($"M{N(x1)},{N(y)}L{N(x2)},{N(y)}", x1, y, x2, y);
+	}
+
+	/// <summary>The number that the geometry of the message <paramref name="id"/> names carries, or <c>null</c> when the layout has no such message.</summary>
+	public static string? NumberOf(ZenUmlLayout layout, string id)
+	{
+		var index = id.StartsWith("msg:", StringComparison.Ordinal) && int.TryParse(id.AsSpan(4), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n - 1 : -1;
+		return index >= 0 && index < layout.Sent.Count ? layout.Sent[index].Number : null;
 	}
 
 	/// <summary>A message's line: its path and its two ends.</summary>

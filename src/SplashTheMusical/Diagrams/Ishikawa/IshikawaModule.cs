@@ -29,6 +29,12 @@ public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLay
 
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => IshikawaAnimation.Place((IshikawaLayout)layout, element);
 
+	internal override IReadOnlyList<PartNote> PartNotes(MermaidDocument document) => IshikawaMarks.Notes((IshikawaDocument)document);
+
+	internal override MarkPlace? MarkPlace(DiagramLayout layout, DiagramRenderContext context, PartNote note) => IshikawaMarks.Place((IshikawaLayout)layout, note);
+
+	internal override MarkSurroundings MarkSurroundings(DiagramLayout layout, DiagramRenderContext context) => IshikawaMarks.Surroundings((IshikawaLayout)layout);
+
 	internal override IReadOnlyList<CssRule> StyleRules(MermaidConfig config) => IshikawaStyles.Rules(config);
 
 	public override string DiagramType => "ishikawa";

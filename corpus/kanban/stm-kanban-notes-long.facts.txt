@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 20a8fcdf947e6f5c
+accept	yes
+card	done	c	Done
+card	plan	a	Ask every mill in the region for a price of the flour and write each one down with its date	The person who is in the shop that day	BAKERY-2027-0001	Very High
+card	plan	b	TheNameOfAFileThatHasNoSpaceInItAndIsWiderThanItsCard.md
+column	done	Done
+column	plan	Everything the bakery has to plan before the market of the year opens
+drawn	yes
+label	Ask every mill in the region for a price of the flour and write each one down with its date
+label	BAKERY-2027-0001
+label	Done
+label	Done
+label	Everything the bakery has to plan before the market of the year opens
+label	The person who is in the shop that day
+label	TheNameOfAFileThatHasNoSpaceInItAndIsWiderThanItsCard.md
+type	kanban

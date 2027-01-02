@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 732aaa4a6191652f
+box	cause	Flour	-81.422	497.597	76.453	21.016
+box	cause	Flour / A sack that has been open for longer than a month	-170.053	380.874	108.455	67.4
+box	cause	The oven that the shop bought from the baker before this one	-303.868	-19.537	474.953	21.32
+box	cause	The oven that the shop bought from the baker before this one / Cold	-98.355	213.522	32.891	17
+box	cause	The oven that the shop bought from the baker before this one / The door does not close since the day it was repaired	-186.71	78.292	105.783	67.719
+box	head	Everything that makes a loaf flat on the day of the market	0	213.333	94.987	240
+canvas	-323.868	-39.537	514.953	578.15
+font	Liberation Sans	436

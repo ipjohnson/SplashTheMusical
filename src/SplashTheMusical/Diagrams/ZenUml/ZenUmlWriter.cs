@@ -1,11 +1,13 @@
 using System.Text;
+using SplashTheMusical.Writing;
 
 namespace SplashTheMusical.Diagrams.ZenUml;
 
 /// <summary>
 /// Writes a <see cref="ZenUmlDocument"/> as <c>sequenceParser.g4</c> reads it: the title, the participants and groups
 /// one per line, the starter, then one statement per line, indented two spaces a level, with each block's closing brace
-/// on its own line. A comment goes before its statement as <c>//</c> lines. A name is written bare when it is one
+/// on its own line. A comment goes before its statement as <c>//</c> lines, after the statement's annotations.
+/// The participants of a group stand on one line, and on a line each when one has an annotation above it. A name is written bare when it is one
 /// <c>ID</c> token and in quotes otherwise. Text kept as written, such as a signature or a condition, is written as it
 /// is.
 /// </summary>
@@ -45,6 +47,7 @@ internal static class ZenUmlWriter
 
 		foreach (var declaration in document.Declarations)
 		{
+			WriteAnnotations(declaration.Annotations, output, 1);
 			output.Append("  ");
 			if (declaration is ZenUmlGroup group)
 			{
@@ -60,6 +63,7 @@ internal static class ZenUmlWriter
 
 		if (document.Starter is { } starter)
 		{
+			WriteAnnotations(starter.Annotations, output, 1);
 			output.Append("  @Starter");
 			if (starter.Name is { } name)
 			{
@@ -74,6 +78,14 @@ internal static class ZenUmlWriter
 		WriteStatements(document.Statements, output, 1);
 	}
 
+	private static void WriteAnnotations(IReadOnlyList<MermaidAnnotation> annotations, StringBuilder output, int depth)
+	{
+		if (annotations.Count > 0)
+		{
+			AnnotationWriter.WriteAbove(output, annotations, ZenUmlParser.Words, new string(' ', depth * 2));
+		}
+	}
+
 	private static void WriteGroup(ZenUmlGroup group, StringBuilder output)
 	{
 		output.Append("group");
@@ -85,14 +97,21 @@ internal static class ZenUmlWriter
 
 		if (group.Participants is { } participants)
 		{
+			var lines = participants.Exists(static participant => participant.Annotations.Count > 0);
 			output.Append(" {");
 			foreach (var participant in participants)
 			{
-				output.Append(' ');
+				output.Append(lines ? "\n" : " ");
+				if (lines)
+				{
+					WriteAnnotations(participant.Annotations, output, 2);
+					output.Append("    ");
+				}
+
 				WriteParticipant(participant, output);
 			}
 
-			output.Append(" }");
+			output.Append(lines ? "\n  }" : " }");
 		}
 	}
 
@@ -160,6 +179,7 @@ internal static class ZenUmlWriter
 	{
 		foreach (var statement in statements)
 		{
+			WriteAnnotations(statement.Annotations, output, depth);
 			if (statement.Comment is { } comment)
 			{
 				foreach (var line in comment.Split('\n'))

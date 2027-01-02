@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3e8fc76e6a97b842
+box	node	README.md	20	302.422	95.08	17
+box	node	orders	20	193.75	49.782	17
+box	node	orders / 2027	35	220.765	35.579	17
+box	node	orders / 2027 / february.csv	50	275.254	203.829	17.319
+box	node	orders / 2027 / january.csv	49.61	247.933	80.08	17.319
+box	node	recipes	20	30.894	56.017	17.319
+box	node	recipes / old	35	112.398	23.985	17
+box	node	recipes / old / emmer.md	50	166.734	75.533	17
+box	node	recipes / old / spelt.md	50	139.566	60.439	17.319
+box	node	recipes / rye.md	35	58.215	296.134	17.319
+box	node	recipes / wheat.md	34.977	85.383	282.845	17
+canvas	-0.5	0	336.242	325.711
+font	Liberation Sans	290

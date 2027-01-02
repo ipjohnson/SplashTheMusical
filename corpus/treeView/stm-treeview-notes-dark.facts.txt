@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4cc588b4c17cd807
+accept	yes
+config	theme	"dark"
+drawn	yes
+label	Three days from the start
+label	emmer.md
+label	old
+label	recipes
+label	rye.md
+label	spelt.md
+label	wheat.md
+node	recipes	dir
+node	recipes / old	dir
+node	recipes / old / emmer.md	file
+node	recipes / old / spelt.md	file
+node	recipes / rye.md	file	Three days from the start
+node	recipes / wheat.md	file
+preamble-config	theme	"dark"
+type	treeView

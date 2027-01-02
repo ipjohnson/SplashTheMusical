@@ -56,6 +56,9 @@ namespace SplashTheMusical.Diagrams.ZenUml;
 /// </summary>
 internal ref struct ZenUmlParser
 {
+	/// <summary>The words of every type, with a <c>@note</c> above a participant, a group and a statement.</summary>
+	public static AnnotationWords Words { get; } = new("A ZenUML diagram", ["a statement"], []);
+
 	private readonly ReadOnlySpan<char> _text;
 	private readonly ReadOnlySpan<ZenUmlToken> _all;
 	private PooledInts _visible;
@@ -79,8 +82,17 @@ internal ref struct ZenUmlParser
 	private PooledList<ZenUmlBranch> _branches;
 	private PooledList<ZenUmlParticipant> _participants;
 	private PooledList<ZenUmlDeclaration> _declarations;
+	private AnnotationReader _annotations;
 
-	private ZenUmlParser(ReadOnlySpan<char> text, ReadOnlySpan<ZenUmlToken> all, DiagramParseContext context, ZenUmlDocument document)
+	// What the keyword and the space before it take of the prepared text, whose offsets the annotations are found by.
+	private readonly int _textStart;
+
+	// The annotations above a token that the recovery skips, which the next statement gets.
+	private IReadOnlyList<MermaidAnnotation> _skipped;
+
+	/// <param name="source">The whole source.</param>
+	/// <param name="prepared">What <see cref="FlowchartText.Prepare"/> made of it, which ends with <paramref name="text"/>.</param>
+	private ZenUmlParser(ReadOnlySpan<char> source, ReadOnlySpan<char> prepared, ReadOnlySpan<char> text, ReadOnlySpan<ZenUmlToken> all, DiagramParseContext context, ZenUmlDocument document)
 	{
 		_text = text;
 		_all = all;
@@ -90,6 +102,9 @@ internal ref struct ZenUmlParser
 		_visible = new PooledInts(all.Length);
 		_unclosed = new PooledInts(4);
 		_errorAt = -1;
+		_annotations = new AnnotationReader(source, prepared, context, Words);
+		_textStart = prepared.Length - text.Length;
+		_skipped = [];
 		for (var i = 0; i < all.Length; i++)
 		{
 			if (all[i].IsVisible)
@@ -120,9 +135,10 @@ internal ref struct ZenUmlParser
 			var zen = AfterKeyword(text.AsSpan());
 			ZenUmlLexer.Lex(zen, ref tokens);
 			var document = new ZenUmlDocument();
-			var parser = new ZenUmlParser(zen, tokens.AsSpan(), context, document);
+			var parser = new ZenUmlParser(source, text.AsSpan(), zen, tokens.AsSpan(), context, document);
 			try
 			{
+				parser._annotations.ReadPreamble();
 				parser.ParseProg();
 				if (parser._emptyName is { } empty)
 				{
@@ -131,6 +147,12 @@ internal ref struct ZenUmlParser
 					var (bodyLine, _) = TextPosition.Of(source, context.BodyStart);
 					context.AddError("Participant name is required", line + bodyLine - 1, column, DiagramParseContext.TokenLength(text.AsSpan(), at, empty.Length));
 					return null;
+				}
+
+				parser._annotations.Finish(document);
+				foreach (var annotation in parser._skipped)
+				{
+					AnnotationReader.RefuseWord(context, annotation, $"'@{annotation.Word}' has no statement under it.");
 				}
 			}
 			finally
@@ -169,7 +191,15 @@ internal ref struct ZenUmlParser
 		_branches.Dispose();
 		_participants.Dispose();
 		_declarations.Dispose();
+		_annotations.Dispose();
 	}
+
+	/// <summary>The annotations above the next token.</summary>
+	private IReadOnlyList<MermaidAnnotation> Above(int place) => _annotations.Above(_textStart + TokenAt(0).Start, place);
+
+	/// <summary><paramref name="above"/>, and the annotations on lines inside the statement up to the last token that was taken.</summary>
+	private IReadOnlyList<MermaidAnnotation> Through(IReadOnlyList<MermaidAnnotation> above) =>
+		_at > 0 ? _annotations.Through(above, _textStart + _all[_visible[_at - 1]].Start, AnnotationWords.FirstStatement) : above;
 
 	private readonly ZenUmlToken TokenAt(int offset) => _all[_visible[Math.Min(_at + offset, _visible.Count - 1)]];
 
@@ -180,6 +210,11 @@ internal ref struct ZenUmlParser
 	private ZenUmlToken Take()
 	{
 		var token = TokenAt(0);
+		if (token.Kind is Kind.CloseBrace or Kind.Else or Kind.Catch or Kind.Finally)
+		{
+			_annotations.End(_textStart + token.Start);
+		}
+
 		if (token.Kind != Kind.EndOfFile)
 		{
 			_at++;
@@ -207,6 +242,7 @@ internal ref struct ZenUmlParser
 
 		if (Peek == Kind.Title)
 		{
+			_ = Above(AnnotationWords.Setting);
 			Take();
 			_document.DiagramTitle = Peek == Kind.TitleContent ? Raw(ZenUmlText.Trim(Slice(Take()))) : "";
 			if (Peek == Kind.TitleEnd)
@@ -437,6 +473,7 @@ internal ref struct ZenUmlParser
 			}
 			else if (Peek == Kind.Starter)
 			{
+				var above = Above(AnnotationWords.FirstStatement);
 				Take();
 				string? name = null;
 				if (Peek == Kind.OpenParen)
@@ -453,7 +490,7 @@ internal ref struct ZenUmlParser
 					}
 				}
 
-				var starter = new ZenUmlStarter { Name = name };
+				var starter = new ZenUmlStarter { Name = name, Annotations = Through(above) };
 				_document.Starter = starter;
 				return;
 			}
@@ -470,6 +507,7 @@ internal ref struct ZenUmlParser
 
 	private ZenUmlGroup ParseGroup()
 	{
+		var above = Above(AnnotationWords.FirstStatement);
 		Take();
 		string? name = null;
 		if (IsName(Peek) && (PeekAt(1) == Kind.OpenBrace || FollowsParticipant(PeekAt(1))))
@@ -479,9 +517,10 @@ internal ref struct ZenUmlParser
 
 		if (Peek != Kind.OpenBrace)
 		{
-			return new ZenUmlGroup { Name = name };
+			return new ZenUmlGroup { Name = name, Annotations = Through(above) };
 		}
 
+		above = Through(above);
 		Take();
 		var mark = _participants.Count;
 		while (ParticipantLength(inGroup: true) is > 0 and var length)
@@ -495,7 +534,7 @@ internal ref struct ZenUmlParser
 		}
 
 		var participants = ListFrom(ref _participants, mark);
-		return new ZenUmlGroup { Name = name, Participants = participants };
+		return new ZenUmlGroup { Name = name, Participants = participants, Annotations = above };
 	}
 
 	/// <summary>
@@ -599,6 +638,7 @@ internal ref struct ZenUmlParser
 	/// <summary>The participant over the next <paramref name="length"/> tokens, which <see cref="ParticipantLength"/> gave.</summary>
 	private ZenUmlParticipant ParseParticipant(int length)
 	{
+		var above = Above(AnnotationWords.FirstStatement);
 		var end = _at + length;
 		string? type = null;
 		if (Peek == Kind.Annotation)
@@ -653,10 +693,32 @@ internal ref struct ZenUmlParser
 			}
 		}
 
-		return new ZenUmlParticipant(name) { Type = type, Stereotype = stereotype, Emoji = emoji, Width = width, Label = label, Color = color };
+		return new ZenUmlParticipant(name) { Type = type, Stereotype = stereotype, Emoji = emoji, Width = width, Label = label, Color = color, Annotations = Through(above) };
 	}
 
+	/// <summary>Parses one statement, and keeps the annotations above it and inside it with it.</summary>
 	private ZenUmlStatement? ParseStatement()
+	{
+		var above = AnnotationReader.Join(_skipped, Above(AnnotationWords.FirstStatement));
+		_skipped = [];
+		var statement = ParseStatementAlone();
+		above = Through(above);
+		if (above.Count == 0)
+		{
+			return statement;
+		}
+
+		if (statement is null)
+		{
+			_skipped = above;
+			return null;
+		}
+
+		statement.Annotations = above;
+		return statement;
+	}
+
+	private ZenUmlStatement? ParseStatementAlone()
 	{
 		var start = TokenAt(0);
 		_cursor.Advance(Math.Min(start.Start, _text.Length) - _cursor.Position);

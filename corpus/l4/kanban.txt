@@ -60,4 +60,8 @@ kanban/parser-kanban-024	pass
 kanban/parser-kanban-025	pass
 kanban/parser-kanban-026	pass
 kanban/parser-kanban-027	pass
+kanban/stm-kanban-notes-bakery	pass
+kanban/stm-kanban-notes-dark	pass
+kanban/stm-kanban-notes-long	fail
+kanban/stm-kanban-notes-small	pass
 kanban/stm-kanban-shared-column-id	pass

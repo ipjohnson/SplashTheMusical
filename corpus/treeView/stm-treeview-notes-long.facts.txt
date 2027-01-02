@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dde290aaf27a3926
+accept	yes
+drawn	yes
+label	A long description
+label	a-folder-with-a-name-that-is-as-long-as-the-page-it-was-read-from
+label	b.md
+label	the-name-of-a-file-that-has-no-space-in-it-and-is-wider-than-its-row.md
+node	a-folder-with-a-name-that-is-as-long-as-the-page-it-was-read-from	dir
+node	a-folder-with-a-name-that-is-as-long-as-the-page-it-was-read-from / b.md	file
+node	a-folder-with-a-name-that-is-as-long-as-the-page-it-was-read-from / the-name-of-a-file-that-has-no-space-in-it-and-is-wider-than-its-row.md	file	A long description
+type	treeView

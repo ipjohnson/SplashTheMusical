@@ -31,6 +31,9 @@ namespace SplashTheMusical.Diagrams.Kanban;
 /// </summary>
 internal ref struct KanbanParser
 {
+	/// <summary>The words of every type, with a <c>@note</c> above a node.</summary>
+	public static AnnotationWords Words { get; } = new("A kanban board", ["a card or a column"], []);
+
 	private readonly ReadOnlySpan<char> _text;
 	private readonly ReadOnlySpan<KanbanToken> _tokens;
 	private readonly DiagramParseContext _context;
@@ -44,14 +47,16 @@ internal ref struct KanbanParser
 	private PooledStringTable _strings;
 	private PooledList<KanbanNode> _nodes;
 	private PooledChars _scratch;
+	private AnnotationReader _annotations;
 
-	private KanbanParser(ReadOnlySpan<char> text, ReadOnlySpan<KanbanToken> tokens, DiagramParseContext context)
+	private KanbanParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<KanbanToken> tokens, DiagramParseContext context)
 	{
 		_text = text;
 		_tokens = tokens;
 		_context = context;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, Words);
 	}
 
 	public static KanbanDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -63,7 +68,7 @@ internal ref struct KanbanParser
 		{
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			KanbanLexer.Lex(text.AsSpan(), ref tokens);
-			var parser = new KanbanParser(text.AsSpan(), tokens.AsSpan(), context);
+			var parser = new KanbanParser(source, text.AsSpan(), tokens.AsSpan(), context);
 			try
 			{
 				if (!parser.ParseStart())
@@ -74,6 +79,7 @@ internal ref struct KanbanParser
 
 				var document = new KanbanDocument();
 				document.Nodes.AddRange(parser._nodes.AsSpan());
+				parser._annotations.Finish(document);
 				return document;
 			}
 			finally
@@ -93,6 +99,7 @@ internal ref struct KanbanParser
 		_strings.Dispose();
 		_nodes.Dispose();
 		_scratch.Dispose();
+		_annotations.Dispose();
 	}
 
 	private readonly KanbanToken Current => _tokens[Math.Min(_at, _tokens.Length - 1)];
@@ -113,6 +120,7 @@ internal ref struct KanbanParser
 			return Fail("'KANBAN'");
 		}
 
+		_annotations.ReadPreamble();
 		_ = Take();
 		if (Peek == Kind.Newline)
 		{
@@ -173,6 +181,7 @@ internal ref struct KanbanParser
 	/// <summary><c>decorateNode</c>, which sets the icon or the classes of the last node, and throws when there is none.</summary>
 	private bool Decorate()
 	{
+		var above = _annotations.Above(Current.Start, AnnotationWords.FirstStatement);
 		var token = Take();
 		var icon = token.Kind == Kind.Icon;
 		if (_nodes.Count == 0)
@@ -190,12 +199,18 @@ internal ref struct KanbanParser
 			_nodes[^1].CssClasses = text;
 		}
 
+		if (above.Count > 0)
+		{
+			_nodes[^1].Annotations = AnnotationReader.Join(_nodes[^1].Annotations, above);
+		}
+
 		return true;
 	}
 
 	private bool ParseNode(int level)
 	{
 		var first = Current;
+		var above = _annotations.Above(first.Start, AnnotationWords.FirstStatement);
 		string? id = null;
 		string? description = null;
 		var shape = KanbanNodeShape.Default;
@@ -242,7 +257,16 @@ internal ref struct KanbanParser
 			return FailDb(first, $"Items without section detected, found section (\"{KanbanData.AddedLabel(_nodes[^1])}\")");
 		}
 
-		_nodes.Add(new KanbanNode(level, id, description) { Shape = shape, Metadata = metadata });
+		var node = new KanbanNode(level, id, description) { Shape = shape, Metadata = metadata };
+
+		// A text in quotes and a block may go on for more lines.
+		above = _annotations.Through(above, Current.Start - 1, AnnotationWords.FirstStatement);
+		if (above.Count > 0)
+		{
+			node.Annotations = above;
+		}
+
+		_nodes.Add(node);
 		_guard.Elements(_nodes.Count, _cursor);
 		return true;
 	}

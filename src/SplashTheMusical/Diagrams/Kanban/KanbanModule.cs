@@ -32,6 +32,12 @@ public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>
 
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => KanbanAnimation.Place((KanbanLayout)layout, element);
 
+	internal override IReadOnlyList<PartNote> PartNotes(MermaidDocument document) => KanbanMarks.Notes((KanbanDocument)document);
+
+	internal override MarkPlace? MarkPlace(DiagramLayout layout, DiagramRenderContext context, PartNote note) => KanbanMarks.Place((KanbanLayout)layout, note);
+
+	internal override MarkSurroundings MarkSurroundings(DiagramLayout layout, DiagramRenderContext context) => KanbanMarks.Surroundings((KanbanLayout)layout);
+
 	internal override BoardGeometry Board(DiagramLayout layout, DiagramRenderContext context) => KanbanAnimation.Board((KanbanLayout)layout);
 
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => KanbanStyles.Rules(config);

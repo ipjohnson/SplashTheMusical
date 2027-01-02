@@ -66,6 +66,9 @@ internal sealed class KanbanSectionDrawing(string id, int number, double x, doub
 	public double Height { get; } = height;
 
 	public KanbanLabel Label { get; } = label;
+
+	/// <summary>The index of the column's node in the document.</summary>
+	public int Index { get; init; }
 }
 
 /// <summary>
@@ -111,6 +114,9 @@ internal sealed class KanbanCardDrawing(
 
 	/// <summary>The height of the box the column stacks the card by, which reaches past the rect where a label does.</summary>
 	public double Stack { get; init; }
+
+	/// <summary>The index of the card's node in the document. A column that shares its id with another draws the cards of both.</summary>
+	public int Index { get; init; }
 }
 
 /// <summary>The line down the card's left edge, with the <c>stroke</c> of its priority or none.</summary>
