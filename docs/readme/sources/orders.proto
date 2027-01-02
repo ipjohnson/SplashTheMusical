@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+// The orders of a shop.
+package shop.orders.v1;
+
+// Takes orders and follows them.
+service OrderService {
+  // Places an order.
+  rpc Place(PlaceRequest) returns (Order);
+  // Sends each change of an order.
+  rpc Watch(WatchRequest) returns (stream Order);
+  // Adds the lines of a long order.
+  rpc AddLines(stream Line) returns (Order);
+  // Takes an order back.
+  rpc Cancel(CancelRequest) returns (Order);
+}
+
+message PlaceRequest {
+  repeated Line lines = 1;
+  optional string note = 2;
+}
+
+message CancelRequest {
+  string id = 1;
+}
+
+message WatchRequest {
+  string id = 1;
+}
+
+message Order {
+  string id = 1;
+  repeated Line lines = 2;
+  string state = 3;
+}
+
+message Line {
+  string product = 1;
+  int32 quantity = 2;
+}

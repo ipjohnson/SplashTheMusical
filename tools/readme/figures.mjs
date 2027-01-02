@@ -23,19 +23,29 @@ const sources = 'docs/readme/sources/'
 const levels = `${root}${sources}levels.json`
 const figures = [
 	{ name: 'checkout', source: `${sources}checkout.mmd`, look: 'neon', repeat: true },
+	{ name: 'plan-mermaid', source: `${sources}plan.mmd`, look: 'mermaid' },
+	{ name: 'plan-stm', source: `${sources}plan.mmd`, look: 'stm' },
+	{ name: 'plan-comments', source: `${sources}plan-comments.mmd`, look: 'calm' },
+	{ name: 'type-sequence', source: `${diagrams}room-booking.mmd`, look: 'calm' },
+	{ name: 'type-xychart', source: `${diagrams}library-loans.mmd`, look: 'calm' },
+	{ name: 'type-journey', source: `${diagrams}library-visit.mmd`, look: 'calm' },
+	{ name: 'type-gitgraph', source: `${diagrams}shop-release.mmd`, look: 'calm' },
+	{ name: 'type-treemap', source: `${diagrams}disk-space.mmd`, look: 'calm' },
+	{ name: 'type-matrix', source: `${diagrams}project-references.mmd`, look: 'calm' },
+	{ name: 'mockup', source: `${sources}team.mockup`, look: 'calm' },
+	{ name: 'openapi', source: `${diagrams}plans-api.yaml`, look: 'calm', args: ['--focus', '/plans/{id}/steps > POST', '--config', levels] },
+	{ name: 'protobuf', source: `${sources}orders.proto`, look: 'calm', args: ['--focus', 'OrderService', '--config', levels] },
+	{ name: 'graphql', source: `${examples}graphql.mmd`, look: 'calm', args: ['--focus', 'Query > order > returns', '--config', levels] },
+	{ name: 'data', source: `${sources}package.toml`, look: 'calm', args: ['--config', levels] },
+	{ name: 'sql', source: `${sources}library.sql`, look: 'calm' },
 	{ name: 'look-calm', source: `${sources}looks.mmd`, look: 'calm' },
 	{ name: 'look-paper', source: `${sources}looks.mmd`, look: 'paper' },
 	{ name: 'look-studio', source: `${sources}looks.mmd`, look: 'studio' },
 	{ name: 'look-neon', source: `${sources}looks.mmd`, look: 'neon' },
-	{ name: 'mockup', source: `${sources}team.mockup`, look: 'calm' },
-	{ name: 'openapi', source: `${diagrams}plans-api.yaml`, look: 'calm', args: ['--focus', '/plans/{id}/steps > POST', '--config', levels] },
-	{ name: 'data', source: `${sources}package.toml`, look: 'calm', args: ['--config', levels] },
-	{ name: 'type-sequence', source: `${examples}sequence.mmd`, look: 'midnight' },
-	{ name: 'type-xychart', source: `${examples}build-xychart.mmd`, look: 'midnight', still: true },
+	// The README of 0.6.0 on nuget.org shows these three from main.
 	{ name: 'type-class', source: `${sources}class.mmd`, look: 'midnight' },
 	{ name: 'type-er', source: `${sources}er.mmd`, look: 'midnight' },
 	{ name: 'type-state', source: `${sources}state.mmd`, look: 'midnight' },
-	{ name: 'type-gitgraph', source: `${examples}walk-gitgraph.mmd`, look: 'midnight', still: true },
 	...['pull-request', 'online-order', 'book-donation', 'parcel-ways', 'late-ferry', 'web-shop', 'weather-warning', 'bike-repair', 'tenant-project', 'street-market', 'photo-sorter', 'allotment-shed'].flatMap(name =>
 		['calm', 'midnight'].map(look => ({ name: `${name}-${look}`, source: `corpus/figure/${name}.figure`, look, folder: 'docs/figure/' })),
 	),
@@ -67,7 +77,7 @@ for (const figure of figures) {
 	fs.writeFileSync(
 		`${figure.folder ? root + figure.folder : out}${figure.name}.svg`,
 		`<svg xmlns="http://www.w3.org/2000/svg" width="${fullWidth}" height="${fullHeight}" viewBox="0 0 ${fullWidth} ${fullHeight}">` +
-			`<rect width="${fullWidth}" height="${fullHeight}" rx="12" fill="${lookBackground(figure.look)}"/>${inner}</svg>\n`,
+			`<rect width="${fullWidth}" height="${fullHeight}" rx="12" fill="${lookBackground(figure.look) ?? '#ffffff'}"/>${inner}</svg>\n`,
 	)
 	console.log(`${figure.name}.svg ${fullWidth} x ${fullHeight}`)
 }
