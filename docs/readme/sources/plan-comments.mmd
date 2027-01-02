@@ -1,0 +1,21 @@
+%% @subtitle The card payments are 6 days over their plan, and the opening moves with them.
+%% @asof 2027-01-27
+gantt
+  title The shop opens online
+  dateFormat YYYY-MM-DD
+  axisFormat %b %d
+  todayMarker off
+  section Design
+  %% @owner Ada
+  Pages and texts :done, pages, 2027-01-04, 8d
+  section Build
+  %% @owner Raj
+  Orders :done, orders, 2027-01-11, 7d
+  %% @owner Mei @progress 45% @planned 10d
+  %% @note The bank changed its message format.
+  Card payments :active, crit, pay, after orders, 16d
+  %% @wait The bank tests our messages.
+  Approval :crit, bank, after pay, 5d
+  section Open
+  %% @planned 2027-02-02
+  Shop is open :milestone, open, after bank, 0d
