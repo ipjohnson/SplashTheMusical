@@ -414,7 +414,7 @@ A figure has one arrangement, which its first line of the kind decides.
 
 | Arrangement | Its lines | A reader asks | Its placement |
 |---|---|---|---|
-| [A path with blocks beside it](#a-path-with-blocks-beside-it) | `path:`, with `left:`, `right:` and `row:` | What is the usual way, and what happens off it? | A rule, which a spike drew two figures by |
+| [A path with blocks beside it](#a-path-with-blocks-beside-it) | `path:`, with `left:`, `right:`, `row:` and `table:` | What is the usual way, and what happens off it? | A rule, which a spike drew two figures by |
 | [Questions over outcomes](#questions-over-outcomes) | `questions:` and `outcomes:`, with `trace` | Which case leads where? | A rule, which a spike drew one figure by |
 | [Tracks on shared stages](#tracks-on-shared-stages) | `stages:` and `track`, with `table:` | How do these processes differ, stage by stage? | A rule, which is [built](#the-layout) |
 | [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, not tried yet |
@@ -473,6 +473,18 @@ left:
   on the right.
 - **`row:`** is a short second sequence above the path, for what leads up to it. Its blocks are joined in order. A
   `note:` line in it stands beside the row.
+- **`table:`** is for facts that no block holds, such as what each size costs. It stands under the picture and above the
+  notes, with a heading or none:
+
+```text
+table: The three sizes of plot
+  Size: **Small** | **Middle** | **Large**
+  A year costs: 40 euros | 90 euros | 170 euros, and 2 mornings of work
+```
+
+  A line is a row: what it compares, a colon, and its cells with ` | ` between them. The first row sets how many columns
+  there are, and may name them. A row with another count is an error that says both counts, and so is an empty cell.
+  [garden-plot](../corpus/figure/garden-plot.figure) has one.
 - **A path that visits a block twice is an error.** So is an edge that names no block.
 
 **Not known yet:**
@@ -820,7 +832,8 @@ suggested.
   - an answer that names no outcome or several, a question with no answer, an answer that stands twice in its question,
     and a `trace` that names no answer or one that several questions have
   - a callout that names no lane, or a span that its lane does not have or has twice
-  - a row of `table:` with the wrong number of cells
+  - a row of `table:` with more or fewer cells than there are tracks, or than the first row has under a path, and a
+    `table:` in a figure of questions
   - a source with no arrangement or with two, `questions:` without `outcomes:` or the other way round, and `stages:`
     without a `track` or the other way round
 - **Warnings** come with the picture: `NoSentence` for a block, a track or a `trace`, `LongText` for a sentence of more
@@ -978,6 +991,15 @@ gives every place as a `FigurePlaces`:
   straight line gets a lane. When that fails too the text is left out, and the render gives the warning `NoRoomForText`,
   which names the edge.
 
+**Where the table stands** is built too. `FigureTablePlacer` in the same folder places the rows of a path's table and of
+the tracks' one:
+
+- A thin rule stands over each row, and a cell goes on in a second line at the width of its column.
+- The headings of a path's table stand in a column of 88 to 200 at the left. The others have one width, which shares out
+  the width of the picture and is 400 at most.
+- No column gets narrower than the longest word of a cell, up to 304. When the table then needs more width than the
+  picture has, the figure is as wide as the table, and the path stands in the middle over it.
+
 **Where the frame stands** is built too. `FigureLayoutStep` puts the title, the subtitle and the legend above the
 picture and the sources and what was left out under it, as [the frame](enhanced-diagrams.md#the-frame) says:
 
@@ -985,7 +1007,7 @@ picture and the sources and what was left out under it, as [the frame](enhanced-
   line or a text of an edge there moves the panel under it. With `direction: right` the room is at the right of the side
   that ends first.
 - Notes that do not fit there stand under the picture in one to three columns, and so do the notes of a figure with no
-  side.
+  side. The notes of a figure with a table stand under the table.
 
 `FigureLayoutCheck` in `tests/SplashTheMusical.Tests/Figure` reads a finished `FigureLayout`. It fails on a text over
 another text, a line through a block or a text, two lines that run along each other or cross with no gap, a text or a
@@ -1180,8 +1202,9 @@ a reference as an entrant, its pick page could put a build's drawing beside one 
 
 - **Colours, sizes, coordinates and routes in the source**, as decision 4 has it. A figure that needs one is a
   hand-drawn SVG, or the rule that drew it badly is fixed.
-- **A second main path**, and two arrangements in one figure. `row:`, `strip`, `count` and `table:` are parts of their
-  arrangement and not a second one.
+- **A second main path**, and two arrangements in one figure. `row:`, `strip` and `count` are parts of their arrangement
+  and not a second one. `table:` is a part of two: a path and tracks. Questions have none, because the rows of their
+  outcomes are their table.
 - **Animation of its own.** The front matter's `animation:` block is every type's, and `walk` along `path:` is the
   preset that fits. Its targets are a later part.
 - **A figure in mermaid.js.** `mockup` has an npm package for `registerExternalDiagrams`, and a figure can follow it
@@ -1202,7 +1225,8 @@ Each arrangement has its own list above. These are about the whole type.
 4. **The marks.** How many signs can a reader tell apart in a block's corner before a figure needs fewer marks?
 5. **Names in quotes.** Which names need them depends on the line. `Waiting in line` needs none as a
    lane's name and needs them in a `callout`. Will an agent know, or does the check have to tell it?
-6. **The parts of other arrangements.** Would a `row:` above lanes or a `table:` under questions be used?
+6. **The parts of other arrangements.** A `table:` stands under a path and under tracks. Would one under lanes, or a
+   `row:` above them, be used?
 
 ## Sources
 

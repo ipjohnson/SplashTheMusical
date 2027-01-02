@@ -570,10 +570,13 @@ internal ref partial struct FigureReader
 		return true;
 	}
 
-	/// <summary>Reads the rows of <c>table:</c>, each with a cell for every <c>track</c> line.</summary>
+	/// <summary>
+	/// Reads the rows of <c>table:</c>, each with a cell for every <c>track</c> line or, in a figure without tracks, with as
+	/// many as the first row. The table of a figure with questions is refused as a whole.
+	/// </summary>
 	private void ReadTable()
 	{
-		if (_table == 0)
+		if (_table == 0 || _arrangement == FigureArrangement.Questions)
 		{
 			return;
 		}
@@ -584,7 +587,8 @@ internal ref partial struct FigureReader
 		var end = EndOf(_table);
 		if (end == _table + 1)
 		{
-			Error(FigureProblems.InvalidLine, "'table:' has no row. Write each on an indented line, 'Heading: cell | cell', with a cell for each track, or leave the line out.", line);
+			var cells = _arrangement == FigureArrangement.Tracks ? "a cell for each track" : "as many cells in each";
+			Error(FigureProblems.InvalidLine, $"'table:' has no row. Write each on an indented line, 'Heading: cell | cell', with {cells}, or leave the line out.", line);
 		}
 
 		for (var child = _table + 1; child < end; child = EndOf(child))
@@ -598,7 +602,7 @@ internal ref partial struct FigureReader
 		}
 	}
 
-	private readonly FigureTableRow? ReadTableRow(FigureLine line)
+	private FigureTableRow? ReadTableRow(FigureLine line)
 	{
 		var text = Text(line);
 		var colon = FigureSyntax.HeadingEnd(text);
@@ -616,6 +620,19 @@ internal ref partial struct FigureReader
 			Error(
 				FigureProblems.TableCells,
 				$"The row '{Shown(heading)}' has {cells.Count} {(cells.Count == 1 ? "cell" : "cells")}, and the figure has {_tracks.Count} {(_tracks.Count == 1 ? "track" : "tracks")}. Write one for each, with ' | ' between them{(names.Count == _tracks.Count ? $": {Shown(string.Join(" | ", names))}" : "")}.",
+				line);
+			return null;
+		}
+
+		if (_firstRow == 0)
+		{
+			(_firstCells, _firstRow) = (cells.Count, line.Line);
+		}
+		else if (_arrangement != FigureArrangement.Tracks && cells.Count != _firstCells)
+		{
+			Error(
+				FigureProblems.TableCells,
+				$"The row '{Shown(heading)}' has {cells.Count} {(cells.Count == 1 ? "cell" : "cells")}, and the first row, on line {_firstRow}, has {_firstCells}. Write as many in every row, with ' | ' between them.",
 				line);
 			return null;
 		}

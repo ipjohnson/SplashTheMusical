@@ -4,7 +4,7 @@ public static partial class LookCases
 {
 	/// <summary>
 	/// A figure with every part it can draw: a row, a path with a point, a block at each side, a role, a mark, the kinds
-	/// <c>fail</c> and <c>act</c>, a stub, code and bold words, notes, a source and what was left out.
+	/// <c>fail</c> and <c>act</c>, a stub, code and bold words, a table, notes, a source and what was left out.
 	/// </summary>
 	public const string Figure =
 		"figure How a key is replaced\nsubtitle: A house with one locksmith.\nrole work = active: someone works on it\nmark form: Needs a form\n"
@@ -13,6 +13,7 @@ public static partial class LookCases
 		+ "  cut [work]: The locksmith cuts `key 7` **twice**.\n  > it fits\n  handed over [end]: The tenant signs.\n"
 		+ "left: While it waits\n  asked: The owner answers.\n  (who pays) -> asked: the owner pays\n  act asked -> cut: agreed\n"
 		+ "right:\n  broken [form]: The blank broke.\n  dropped [end]: No key is made.\n  fail cut -> broken: it snaps\n  broken -> cut: a new blank\n  any -> dropped: the key turns up\n"
+		+ "table: What it costs\n  Lock: **Front door** | **Cellar**\n  A new key: 12 euros | 5 euros, or `none` when the old one is found\n"
 		+ "notes:\n  Spare keys: One stays at the desk.\nsource: The notice at the desk\nleftout: The front door\n";
 
 	/// <summary>

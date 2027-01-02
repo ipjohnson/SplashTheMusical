@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Figure;
 /// <summary>
 /// What is wrong with a figure's finished layout, for every arrangement: a text over another text, a line through a block
 /// or a text, two lines that run along each other or meet with no gap, and a part off the canvas. Each problem names both
-/// parts. The rules between the rows of tracks are held to the texts and the blocks alone, because every line crosses them.
+/// parts. The rules between the rows of tracks and of a table are held to the texts and the blocks alone, because every line crosses them.
 /// </summary>
 internal static class FigureLayoutCheck
 {
@@ -123,7 +123,7 @@ internal static class FigureLayoutCheck
 			}
 		}
 
-		foreach (var rule in places.Tracks?.Rules.SelectMany(rule => rule.Pieces()) ?? [])
+		foreach (var rule in places.Rules.SelectMany(rule => rule.Pieces()))
 		{
 			var box = new FigureBox(rule[0].X, rule[0].Y, rule[1].X - rule[0].X, 0);
 			OnCanvas("a rule", box);

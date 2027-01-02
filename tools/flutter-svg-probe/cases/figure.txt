@@ -1,3 +1,4 @@
+figure/garden-plot
 figure/letter-round
 figure/library-loan
 figure/online-order
