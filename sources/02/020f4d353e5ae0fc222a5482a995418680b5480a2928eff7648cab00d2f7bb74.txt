@@ -1,0 +1,24 @@
+%% @subtitle The login fault was fixed from the released version, not from the work in progress.
+%% @about What customers run
+gitGraph
+    %% @date 2027-02-01
+    commit id: "Release 1" tag: "v1.0"
+    %% @about New search, four weeks of work
+    branch search
+    %% @date 2027-02-03
+    commit id: "Search index"
+    checkout main
+    %% @about One fault that kept people out
+    branch fix-login
+    %% @date 2027-02-09
+    %% @note Reported by nine customers in one morning.
+    commit id: "Accept long names"
+    checkout main
+    %% @date 2027-02-10
+    merge fix-login id: "Fix is in" tag: "v1.0.1"
+    checkout search
+    %% @date 2027-02-19
+    commit id: "Search page"
+    checkout main
+    %% @date 2027-03-01
+    merge search id: "Search is in" tag: "v1.1"
