@@ -1,0 +1,43 @@
+figure Who runs a street market, and where it stands
+subtitle: The town lends the ground for a day. The traders bring all that stands on it.
+
+role town = active: what the town gives
+role trader = ask: what a trader brings
+mark wind: closed when the wind is strong
+
+nest Who runs it
+  Market society [trader]: 60 traders who share one permit.
+    Office: Takes bookings until Thursday.
+    Food group [trader]: Everyone who cooks or bakes.
+      Hygiene course: Once a year, for each cook.
+      Bread stall
+      Soup kitchen [trader, wind]: A tent with two stoves.
+        Gas bottles: Two, chained to a post.
+        Long table: Seats for 20.
+    Craft group: Everyone who makes things by hand.
+      Pottery stall
+  Visiting circus: Comes in May and brings its own permit.
+    Ticket booth: Opens at noon.
+    Practice ring: For children under 12.
+nest Where it stands
+  Market square [town]: Open to cars on every other day.
+    North side [town]: In the shade until noon.
+      Power box: 16 sockets.
+      Bread stall
+      Soup kitchen
+    South side [town]: In the sun all day.
+      Pottery stall
+      Water tap: Turned off in winter.
+  Car park [town]: Free on market days.
+
+blocks:
+  Bread stall [trader]: Three bakers take turns.
+    Needs: one socket
+    Leaves: at 2 pm
+  Soup kitchen:
+    Needs: three sockets and the tap
+  Pottery stall [trader]: One potter and a wheel.
+    note: The wheel turns by foot, so it needs no power.
+  Market square:
+    Lent from: 6 am to 4 pm
+    Costs: 200 for a day

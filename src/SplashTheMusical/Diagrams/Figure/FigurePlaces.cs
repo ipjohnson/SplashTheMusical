@@ -4,7 +4,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// Where the parts of a figure stand, and the lines of its edges. <see cref="FigurePlacer"/> finds the places of a main
-/// path, to which <see cref="FigureRouter"/> adds the lines, and <see cref="FigureTrackPlacer"/> finds both for tracks.
+/// path, to which <see cref="FigureRouter"/> adds the lines, <see cref="FigureTrackPlacer"/> finds both for tracks, and
+/// <see cref="FigureNestPlacer"/> the places of blocks inside blocks.
 /// Every place is from the picture's top left.
 /// </summary>
 internal sealed class FigurePlaces(FigureDirection direction)
@@ -32,8 +33,11 @@ internal sealed class FigurePlaces(FigureDirection direction)
 
 	public List<FigureStub> Stubs { get; } = [];
 
-	/// <summary>What only a figure of tracks has, or <c>null</c> for one with a path.</summary>
+	/// <summary>What only a figure of tracks has, or <c>null</c>.</summary>
 	public FigureTrackPlaces? Tracks { get; set; }
+
+	/// <summary>What only a figure of chains has, or <c>null</c>.</summary>
+	public FigureNestPlaces? Nest { get; set; }
 
 	/// <summary>The headings of the parts, the notes of the row, and the texts of the stages, the tracks and the table.</summary>
 	public List<FigureLabel> Labels { get; } = [];

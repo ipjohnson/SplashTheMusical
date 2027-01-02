@@ -6,6 +6,7 @@ namespace SplashTheMusical.Tests.Figure;
 /// What is wrong with a figure's finished layout, for every arrangement: a text over another text, a line through a block
 /// or a text, two lines that run along each other or meet with no gap, and a part off the canvas. Each problem names both
 /// parts. The rules between the rows of tracks and of a table are held to the texts and the blocks alone, because every line crosses them.
+/// Of a block around others its words are held, in a box that nothing it holds enters. <see cref="FigureNestTests"/> holds its border.
 /// </summary>
 internal static class FigureLayoutCheck
 {
@@ -192,6 +193,12 @@ internal static class FigureLayoutCheck
 		foreach (var block in places.Row.Concat(places.Path).Concat(places.Left).Concat(places.Right).Concat(places.Tracks?.Stations ?? []))
 		{
 			blocks.Add(($"the block '{block.Card.Block.Display}'", block.Box, false, block.Card.Radius));
+		}
+
+		if (places.Nest is { } nest)
+		{
+			nest.Cards.Concat(nest.Shared).ToList().ForEach(block => blocks.Add(($"the block '{block.Card.Block.Display}'", block.Box, false, block.Card.Radius)));
+			nest.Frames.ForEach(frame => blocks.Add(($"the words of '{frame.Block.Display}'", frame.Head.Box, false, 0)));
 		}
 
 		foreach (var hop in places.Hops)

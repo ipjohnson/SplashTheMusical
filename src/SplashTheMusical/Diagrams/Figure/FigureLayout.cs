@@ -8,10 +8,10 @@ namespace SplashTheMusical.Diagrams.Figure;
 internal sealed class FigureLayout(FigurePlaces places, FrameLayout frame, FigureBox band, double left, double top, double width, double height)
 	: DiagramLayout(width, height)
 {
-	/// <summary>The places of a path and of what stands beside it, or of tracks. A figure with questions has none of them.</summary>
+	/// <summary>The places of a path and of what stands beside it, of tracks or of blocks inside blocks. A figure with questions has none of them.</summary>
 	public FigurePlaces Places { get; } = places;
 
-	/// <summary>The places of questions over their outcomes, or <c>null</c> for a path and for tracks.</summary>
+	/// <summary>The places of questions over their outcomes, or <c>null</c> for another arrangement.</summary>
 	public FigureQuestionsPlaces? Questions { get; init; }
 
 	public FrameLayout Frame { get; } = frame;
@@ -46,6 +46,9 @@ internal sealed class FigureLayout(FigurePlaces places, FrameLayout frame, Figur
 /// </remarks>
 internal sealed class FigureColors
 {
+	/// <summary>The part of the text's colour in the fill of an inner frame without a role.</summary>
+	private const double PlainFrame = 0.08;
+
 	private readonly DiagramTones _tones;
 	private readonly TonePaint _plain;
 	private readonly SchemeColor[] _behind;
@@ -80,6 +83,21 @@ internal sealed class FigureColors
 
 	/// <summary>The line to an outcome of a tone, readable on the background and on a band.</summary>
 	public string LineOf(DiagramTone tone) => SchemeColor.Readable(SchemeColor.FromKhroma(this[tone].Outline), _behind, DiagramTones.LineContrast).Hex;
+
+	/// <summary>
+	/// The fill of a block that holds others, and its text. The more frames are around it, the nearer is the fill to that of
+	/// its tone, so that a frame stands out from one of the same tone around it.
+	/// </summary>
+	/// <param name="level">How many frames are around it.</param>
+	public (string Fill, string Text) FrameOf(DiagramTone tone, int level)
+	{
+		var (background, share) = (_behind[0], Math.Min(1, 0.5 + (0.25 * level)));
+		var text = SchemeColor.FromKhroma(this[tone].Text);
+		var fill = tone == DiagramTone.Plain
+			? SchemeColor.Mix(text, background, PlainFrame * share)
+			: SchemeColor.Mix(SchemeColor.FromKhroma(this[tone].Fill), background, share);
+		return (fill.Hex, SchemeColor.Readable(text, [fill], DiagramTones.TextContrast).Hex);
+	}
 
 	public static FigureColors Of(DiagramRenderContext context, DiagramTones tones)
 	{
@@ -129,6 +147,7 @@ internal static class FigureLayoutStep
 			? new FigurePlaces(FigureDirection.Down) { Width = questions.Width, Height = questions.Height }
 			: document.Stages is { } stages && document.Tracks.Count > 0
 				? FigureTrackPlacer.Place(document, stages, context)
+				: document.Nests.Count > 0 ? FigureNestPlacer.Place(document, context)
 				: FigureRouter.Route(document, context);
 		var tones = DiagramTones.Of(context);
 		var colors = FigureColors.Of(context, tones);

@@ -5,7 +5,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// <summary>
 /// A parsed figure, STM's own type that <c>docs/figure.md</c> designs: the frame's words, the roles, kinds and marks, and
 /// one arrangement, which is a main path with the row above it and the blocks at its sides, questions over their outcomes,
-/// or tracks on shared stages. Each text is as the source wrote it.
+/// tracks on shared stages, or chains of blocks inside blocks. Each text is as the source wrote it.
 /// </summary>
 /// <remarks>A <c>Line</c> and a <c>Column</c> are where the source wrote the part, from 1, and 0 for a part no parse made.</remarks>
 internal sealed class FigureDocument : MermaidDocument
@@ -58,7 +58,7 @@ internal sealed class FigureDocument : MermaidDocument
 
 	public FigureRow? Row { get; set; }
 
-	/// <summary>The main path, or <c>null</c> for a figure of questions or of tracks.</summary>
+	/// <summary>The main path, or <c>null</c> for a figure of another arrangement.</summary>
 	public FigurePath? Path { get; set; }
 
 	public FigureSide? Left { get; set; }
@@ -78,6 +78,12 @@ internal sealed class FigureDocument : MermaidDocument
 
 	/// <summary>The processes that are compared, in the order of the source.</summary>
 	public List<FigureTrack> Tracks { get; init; } = [];
+
+	/// <summary>
+	/// The chains of blocks inside blocks, in the order of the source. A parse gives two at most. A block that stands in
+	/// both is one <see cref="FigureBlock"/>.
+	/// </summary>
+	public List<FigureNest> Nests { get; init; } = [];
 
 	/// <summary>What compares the tracks in words, or the table under a path, or <c>null</c>.</summary>
 	public FigureTable? Table { get; set; }
@@ -349,6 +355,32 @@ internal sealed class FigureStation(string stage, FigureBlock block)
 
 	/// <summary>Where the track goes from here and comes back from, such as a wait, or <c>null</c>. One that is an end does not come back.</summary>
 	public FigureBlock? Beside { get; set; }
+}
+
+/// <summary>A chain, which says what sits inside what.</summary>
+internal sealed class FigureNest
+{
+	public string? Heading { get; set; }
+
+	/// <summary>The blocks that sit in no other one of the chain.</summary>
+	public List<FigureNested> Blocks { get; init; } = [];
+
+	public int Line { get; init; }
+
+	public int Column { get; init; }
+}
+
+/// <summary>A block where it stands in a chain. What <c>blocks:</c> says of it is in the block.</summary>
+internal sealed class FigureNested(FigureBlock block, int line = 0, int column = 0)
+{
+	public FigureBlock Block { get; } = block;
+
+	/// <summary>The blocks that sit in it.</summary>
+	public List<FigureNested> Held { get; init; } = [];
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
 }
 
 /// <summary>The rows under a figure of tracks, which compare them in words, or under one with a path.</summary>

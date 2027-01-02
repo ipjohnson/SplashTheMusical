@@ -1,13 +1,13 @@
 ---
 name: splashthemusical-figure
-description: Pick the right picture to explain something, and write it as a SplashTheMusical figure when it is a life cycle, a pipeline or a procedure with one usual way and other things that happen off it, a list of questions whose answers lead to outcomes, or a comparison of processes stage by stage. Use it when the user asks for a diagram or a picture that explains how something works, before you choose between a figure and a Mermaid type such as a gantt chart, a sequence, state or ER diagram or a flowchart, and when `stm figure --check` reports a problem.
+description: Pick the right picture to explain something, and write it as a SplashTheMusical figure when it is a life cycle, a pipeline or a procedure with one usual way and other things that happen off it, a list of questions whose answers lead to outcomes, a comparison of processes stage by stage, or things that sit inside two others at once. Use it when the user asks for a diagram or a picture that explains how something works, before you choose between a figure and a Mermaid type such as a gantt chart, a sequence, state or ER diagram or a flowchart, and when `stm figure --check` reports a problem.
 ---
 
 # Writing a figure
 
-A `figure` is a diagram type of SplashTheMusical (STM). It explains how something works, in one of three arrangements: a
+A `figure` is a diagram type of SplashTheMusical (STM). It explains how something works, in one of four arrangements: a
 path straight through with what happens off it at the sides, questions in order with the outcomes that their answers
-lead to, or tracks that stand beside each other on shared stages. Each has sentences in its blocks, a legend and notes.
+lead to, tracks that stand beside each other on shared stages, or blocks inside blocks, from two sides. Each has sentences in its blocks, a legend and notes.
 The source says what things mean and holds no colour, size, position or route.
 
 ## When to write one, and when a Mermaid type
@@ -25,7 +25,7 @@ Pick before you write. Find the question your reader asks:
 | How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `gantt` |
 | How do several processes differ, stage by stage? | Three ways a parcel is delivered | `figure` |
 | Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `flowchart` |
-| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `flowchart` |
+| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` |
 | What sits inside what, in one tree? | A folder. A topic with its parts | `treeView-beta` or `mindmap` |
 | What depends on what, with no usual way to point out? | The packages of a repository | `flowchart` |
 | How did a number change, and what caused it? | The response time of a year | `xychart-beta` |
@@ -52,7 +52,8 @@ Three pairs are easy to mix up:
 1. **Read the subject first**: the code, the document or what the user said. A figure holds more than a graph, and what
    it holds comes from there.
 2. **Pick the arrangement.** One usual way is a `path:`. Cases that lead to different outcomes are `questions:` with
-   `outcomes:`. A figure has one of the two.
+   `outcomes:`. [Processes side by side](#processes-side-by-side) and [one thing inside two](#one-thing-inside-two) have
+   sections of their own below. A figure has one of the four.
 3. **Write down what a reader would ask**, and answer each in the place that fits:
 
    | The reader asks | Where the answer goes |
@@ -139,6 +140,47 @@ table:
 ```
 
 Two to six tracks fit. With more, leave out the ones that differ least, and name them in `leftout:`.
+
+## One thing inside two
+
+When one thing sits in two others that have nothing to do with each other, such as whose it is and where it stands, the
+figure has two `nest` lines and no `path:`. The first chain closes in from the left and the second from the right. What
+both of them name stands in the middle.
+
+| The reader asks | Where the answer goes |
+|---|---|
+| What holds what? | A line under a line, with two more spaces. A chain may have any depth |
+| What is this chain about? | The heading after `nest` |
+| What is in both? | The same name in each chain |
+| What is it, and what is true of it? | Its line under `blocks:`, with the sentence after its colon and rows under it |
+| What else is there, to compare with? | One or two more blocks in a holder. Name the rest in `leftout:` |
+
+```figure
+figure Whose cello it is, and where it is tonight
+subtitle: An orchestra on tour, with one truck.
+
+role owner = ask: whose it is
+role place = active: where it is tonight
+
+nest Whose is it?
+  Foundation [owner]: Lends 12 instruments.
+    First cellist [owner]: Has it for five years.
+      Bow: The cellist's own.
+      Cello
+nest Where is it tonight?
+  Concert hall [place]: Locked from midnight.
+    Instrument room [place]: 20 degrees, day and night.
+      Harp: Too big for a case.
+      Cello
+
+blocks:
+  Cello: Built in 1740.
+    Insured: by the foundation
+    Travels: on a seat of its own
+```
+
+A line under a block is a block inside it and not a row. So rows and notes stand under `blocks:`. With one chain there is
+a tree, and a Mermaid type draws it. With three, write two figures.
 
 ## An example of a path
 
@@ -232,6 +274,8 @@ with 1 on an error. Fix the warnings too. Each one is something a reader misses:
 - `Unreached` names a side block that no edge reaches, a point that no edge leaves, an outcome that no answer leads to,
   or a stage that no track has.
 - `OneTrack` says that there is nothing to compare. One process is a `path:`.
+- `OneChain` says that the figure is a tree, and `NoSharedBlock` that two chains have nothing in common. Look for the
+  name that belongs in both, or write the type the message names.
 - `UnusedWords` names a line of the legend that the figure does not use. Leave the line out. Do not add a block or a
   point to use it.
 - `NotBuilt` names an arrangement that this version of STM does not have. Write a Mermaid type.
@@ -261,4 +305,6 @@ tell apart.
 - **A stage that only says a process does not have it.** Leave the line out of the track, and its line passes the stage
   thin.
 - **An edge to a track's next stage.** The track joins its own stages.
+- **A row of a block under its line in a `nest`.** It would be a block inside it. Write it under `blocks:`.
+- **The same sentence in both chains.** Write it once, under `blocks:`.
 - **A subject with no usual way, bent into a path.** Go back to the table, and write the Mermaid type.

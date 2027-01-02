@@ -7,7 +7,8 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary>
 /// Random figures with a main path: names that need quotes and names that do not, blocks with two names, roles and marks
 /// of the source and the ones STM knows, hops with an event, a point, both or neither, each form of an edge, and a table or none. Random
-/// figures with questions have the same blocks as their outcomes, and random ones with tracks have them at their stages.
+/// figures with questions have the same blocks as their outcomes, random ones with tracks have them at their stages, and random ones
+/// with chains have them inside each other.
 /// </summary>
 internal static class FigureGenerator
 {
@@ -151,6 +152,70 @@ internal static class FigureGenerator
 		if (traced < words.Count && words.Count(other => other == words[traced]) == 1)
 		{
 			document.Trace = new FigureTrace(words[traced], frame[4]);
+		}
+
+		return document;
+	}
+
+	/// <summary>Figures of one chain or two, with up to eight blocks in both.</summary>
+	public static Gen<FigureDocument> Nests { get; } =
+		from names in Gen.OneOf(Names).HashSet[4, 20]
+		from tags in Tags
+		from blocks in Block.Array[names.Count]
+		from shared in Gen.Int[0, 8]
+		from picks in Gen.Int[0, 99].Array[names.Count * 2]
+		from texts in Text.Array[4]
+		select BuildNests([.. names.Order(StringComparer.Ordinal)], tags, blocks, shared, picks, texts);
+
+	private static FigureDocument BuildNests(
+		string[] names,
+		(int Roles, FigureDefinition[] Tags) tags,
+		(bool End, bool Wait, int Role, int[] Marks, string? Sentence, FigureText[] Rows, string[] Notes, bool Code)[] blocks,
+		int shared,
+		int[] picks,
+		string?[] texts)
+	{
+		var made = names.Select((name, i) => Make(name, blocks[i], tags)).ToList();
+		var document = new FigureDocument { FigureTitle = texts[0], Subtitle = texts[1], Roles = [.. tags.Tags[..tags.Roles]], Marks = [.. tags.Tags[tags.Roles..]] };
+
+		// The last blocks are in both chains, each under one of a chain's own. An order that puts them in the order of their
+		// names keeps every block whole, because a block holds shared ones that follow each other.
+		shared = Math.Min(shared, names.Length - 2);
+		var own = names.Length - shared;
+		var half = own / 2;
+		for (var chain = 0; chain < (shared == 0 && picks[0] % 2 == 0 ? 1 : 2); chain++)
+		{
+			var nest = new FigureNest { Heading = texts[2 + chain] };
+			var inChain = new List<(FigureNested Nested, int Depth)>();
+			for (var i = chain == 0 ? 0 : half; i < (chain == 0 ? half : own); i++)
+			{
+				var nested = new FigureNested(made[i], 0, 0);
+				var pick = picks[i] % (inChain.Count + 1);
+				var (holder, depth) = pick == inChain.Count || inChain[pick].Depth > 3 ? (null, 0) : (inChain[pick].Nested.Held, inChain[pick].Depth);
+				(holder ?? nest.Blocks).Add(nested);
+				inChain.Add((nested, depth + 1));
+			}
+
+			// A step to a later block of a walk through the chain, and never back, so that what a block holds follows.
+			var walk = new List<FigureNested>();
+			void Walk(List<FigureNested> blocks)
+			{
+				foreach (var nested in blocks)
+				{
+					walk.Add(nested);
+					Walk(nested.Held);
+				}
+			}
+
+			Walk(nest.Blocks);
+			var at = 0;
+			for (var i = own; i < names.Length; i++)
+			{
+				at = Math.Min(walk.Count - 1, at + (picks[names.Length + i] % 3));
+				walk[at].Held.Add(new FigureNested(made[i], 0, 0));
+			}
+
+			document.Nests.Add(nest);
 		}
 
 		return document;

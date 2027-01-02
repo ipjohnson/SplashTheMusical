@@ -27,6 +27,11 @@ internal static class FigureSyntax
 
 	public const string Track = "track";
 
+	public const string Nest = "nest";
+
+	/// <summary>The part that says more about blocks which stand elsewhere, where a line under a block is a block inside it.</summary>
+	public const string Details = "blocks";
+
 	/// <summary>The word before the stage of a station that stands off the track's line.</summary>
 	public const string Beside = "beside";
 
@@ -87,6 +92,8 @@ internal static class FigureSyntax
 		("stages:", " <heading>", "What tracks pass, in order: 'name: words', or a group over its stages"),
 		("track", " <name>: <one sentence>", "One process: a line for each stage that it has. May repeat"),
 		("table:", " <heading>", "Rows under tracks or a path: 'Heading: cell | cell'"),
+			("nest", " <heading>", "A chain of blocks inside blocks. May repeat once"),
+			("blocks:", "", "More about the blocks of a nest: their rows, and what a block in two chains is"),
 		("notes:", "", "Notes on the whole figure, each 'Heading: text' or text alone"),
 	];
 
@@ -113,7 +120,7 @@ internal static class FigureSyntax
 	}
 
 	private static string[] BuildUnbuiltWords() =>
-		["time", "lane", "strip", "panels", "count", "callout", "map", "route", "nest", "blocks"];
+		["time", "lane", "strip", "panels", "count", "callout", "map", "route"];
 
 	private static (string Word, DiagramTone Tone, string Says)[] BuildKnownRoleTable() =>
 	[
@@ -150,12 +157,13 @@ internal static class FigureSyntax
 		return words;
 	}
 
-	/// <summary>The arrangement that a line with no indent belongs to by its first word. A <c>table:</c> stands under two of them, and so decides none.</summary>
+	/// <summary>The arrangement that a line with no indent belongs to by its first word. A <c>table:</c> and a <c>blocks:</c> stand in more than one of them, and so decide none.</summary>
 	public static FigureArrangement ArrangementOf(ReadOnlySpan<char> word) => word switch
 	{
 		"row" or "path" or "left" or "right" => FigureArrangement.Path,
 		"outcomes" or "questions" or "trace" => FigureArrangement.Questions,
 		"stages" or Track => FigureArrangement.Tracks,
+		Nest => FigureArrangement.Nest,
 		_ => FigureArrangement.None,
 	};
 
@@ -386,6 +394,9 @@ internal enum FigureArrangement
 
 	/// <summary>Several processes side by side, on the stages that they share.</summary>
 	Tracks,
+
+	/// <summary>Blocks inside blocks, in one chain or in two that meet.</summary>
+	Nest,
 }
 
 /// <summary>The codes of a figure's problems.</summary>
@@ -423,6 +434,24 @@ internal static class FigureProblems
 	/// <summary>A figure that compares one track with nothing.</summary>
 	public const string OneTrack = "OneTrack";
 
+	/// <summary>A block of a chain that sits in itself.</summary>
+	public const string HoldsItself = "HoldsItself";
+
+	/// <summary>A block inside one that sits in two chains, which the other chain puts elsewhere.</summary>
+	public const string TwoHolders = "TwoHolders";
+
+	/// <summary>A figure with more than two chains.</summary>
+	public const string TooManyChains = "TooManyChains";
+
+	/// <summary>Two chains whose shared blocks have no order that keeps every block around what it holds.</summary>
+	public const string TangledChains = "TangledChains";
+
+	/// <summary>A figure with one chain, which is a tree.</summary>
+	public const string OneChain = "OneChain";
+
+	/// <summary>Two chains with no block in both.</summary>
+	public const string NoSharedBlock = "NoSharedBlock";
+
 	/// <summary>A role or a kind of the author's with no tone.</summary>
 	public const string MissingTone = "MissingTone";
 	public const string MarkWithoutWords = "MarkWithoutWords";
@@ -430,7 +459,7 @@ internal static class FigureProblems
 	/// <summary>A name that stands for two blocks, points, stages, tracks, roles, kinds, marks or answers, or for a role and a mark.</summary>
 	public const string DuplicateName = "DuplicateName";
 
-	/// <summary>A line of which a figure has one, given twice.</summary>
+	/// <summary>A line of which a figure has one, or the role or the sentence of a block, given twice.</summary>
 	public const string DuplicateLine = "DuplicateLine";
 	public const string PathRepeats = "PathRepeats";
 

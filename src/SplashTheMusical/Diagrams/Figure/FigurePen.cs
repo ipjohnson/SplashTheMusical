@@ -86,19 +86,35 @@ internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontF
 	}
 
 	/// <param name="outline">The width of the outline, or <c>null</c> for that of a block on the path or beside it.</param>
-	public void Block(FigurePlacedBlock block, double? outline = null)
+	/// <param name="line">The colour of the outline, or <c>null</c> for that of the block's tone.</param>
+	public void Block(FigurePlacedBlock block, double? outline = null, string? line = null)
 	{
 		var card = block.Card;
 		var paint = _colors[card.Tone];
 		Start("stm-figure-block");
 		svg.WriteAttribute(SvgName.Transform, $"translate({Round(block.Box.X)}, {Round(block.Box.Y)})");
-		Box(new FigureBox(0, 0, block.Box.Width, block.Box.Height), card.Radius, paint.Fill, paint.Outline, outline ?? (card.Number > 0 ? 1.5 : 1), "stm-figure-card");
+		Box(new FigureBox(0, 0, block.Box.Width, block.Box.Height), card.Radius, paint.Fill, line ?? paint.Outline, outline ?? (card.Number > 0 ? 1.5 : 1), "stm-figure-card");
+		Inside(card, paint.Text);
+		svg.EndElement();
+	}
+
+	/// <summary>Writes what stands in a block without its card, for a block around others.</summary>
+	public void Words(FigurePlacedBlock block, string color)
+	{
+		Start("stm-figure-block");
+		svg.WriteAttribute(SvgName.Transform, $"translate({Round(block.Box.X)}, {Round(block.Box.Y)})");
+		Inside(block.Card, color);
+		svg.EndElement();
+	}
+
+	private void Inside(FigureCard card, string color)
+	{
 		if (card.Number > 0)
 		{
 			NumberedMark.Write(svg, _tones, card.Number, card.NumberBox.MiddleX, card.NumberBox.MiddleY, fontFamily, measurer);
 		}
 
-		ToneDrawing.WriteSign(svg, paint, Round(card.SignBox.MiddleX), Round(card.SignBox.MiddleY), card.SignBox.Width / 2);
+		ToneDrawing.WriteSign(svg, _colors[card.Tone], Round(card.SignBox.MiddleX), Round(card.SignBox.MiddleY), card.SignBox.Width / 2);
 		foreach (var mark in card.Marks)
 		{
 			Mark(mark);
@@ -106,10 +122,8 @@ internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontF
 
 		foreach (var label in card.Labels)
 		{
-			Label(label, paint.Text);
+			Label(label, color);
 		}
-
-		svg.EndElement();
 	}
 
 	public void Mark(FigurePlacedMark mark)

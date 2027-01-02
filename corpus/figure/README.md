@@ -18,12 +18,14 @@ case is a `.figure` file, and its subject is made up.
 | `release-ways` | 3 ways to release a program: what waits and what ends beside a stage, 2 lines back in one track, and a stage with rows |
 | `two-reviews` | 2 tracks, one of which passes two stages, with a wait beside a stage and 2 lines back |
 | `six-breads` | 6 tracks, where the blocks are narrow, and one track goes on past the last stage it has |
+| `tenant-project` | The nesting of docs/figure.md: two chains of two holders, a card in each, and one block in both with rows |
+| `street-market` | Two chains with 3 blocks in both, which sit in different holders. One of them holds 2 others. A holder that only one chain has, a mark, and a note |
 
 `FigureCorpusTests` in `tests/SplashTheMusical.Tests/Figure` reads every `.figure` file here. Each one parses without an
 error or a warning, and is written back as the same figure by the writer and by `stm format`, which prints its own text
-again the second time. A new file needs no change to a test. `FigureReaderTests` there holds the text of `pull-request`
-and of `parcel-ways` to the examples in docs/figure.md. `FigureRoutesTests` and `FigureRenderTests` lay each path out down
-and to the right, without the frame and with it. `FigureTracksTests` lays out the cases with tracks, and
-`FigureQuestionsTests` the cases with questions. All hold the layout to `FigureLayoutCheck`. `FigureTableTests` holds the
+again the second time. A new file needs no change to a test. `FigureReaderTests` there holds the text of `pull-request`,
+of `parcel-ways` and of `tenant-project` to the examples in docs/figure.md. `FigureRoutesTests` and `FigureRenderTests` lay each path out down
+and to the right, without the frame and with it. `FigureTracksTests` lays out the cases with tracks,
+`FigureNestTests` those with blocks inside blocks, and `FigureQuestionsTests` the cases with questions. All hold the layout to `FigureLayoutCheck`. `FigureTableTests` holds the
 table of `garden-plot` to its columns. `FigureRenderTests` and `FigureQuestionsTests` draw each case in every look and
 both SVG outputs, and `FigureSvgs` writes the attribute output that the flutter probe draws.
