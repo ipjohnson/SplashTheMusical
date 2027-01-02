@@ -138,14 +138,17 @@ public class AnimationGitTests
 	}
 
 	[VerifyTest]
-	public void GitStepsPlayInBothOutputs()
+	[Row("stm")]
+	[Row("mermaid")]
+	public void GitStepsPlayInBothOutputs(string look)
 	{
 		var source = Source(
 			"steps:\n  - play: commit:1..commit:3\n    mark: { ui: warn, api -> ui: warn }\n    badge: { at: api, text: v2 }\n  - play: fix..release\n    note: { span: ui..fix, text: 2 days }\n    callout: { at: release, text: shipped }\n    focus: [release]\n  - travel: fix -> release\n    highlight: feature",
 			Git);
 		var animation = Mermaid.Default.Parse(source).Animation!;
-		var svg = Mermaid.Default.RenderSvg(source);
-		var animated = Mermaid.Default.Render(source).Animation!;
+		var options = new RenderOptions { Look = look };
+		var svg = Mermaid.Default.RenderSvg(source, options);
+		var animated = Mermaid.Default.Render(source, options).Animation!;
 
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		var ids = animated.Layers.Select(l => l.Id).ToList();
@@ -165,7 +168,36 @@ public class AnimationGitTests
 	}
 
 	[VerifyTest]
-	public void ANoteGoesBelowALeftToRightGraphAndRightOfAVerticalOne()
+	[Row("stm")]
+	[Row("mermaid")]
+	public void AFocusInALaterStepShowsNoArrowBeforeItIsDrawn(string look)
+	{
+		const string Steps = "steps:\n  - play: commit:1..commit:3\n  - play: fix..release";
+		var options = new RenderOptions { Look = look };
+		var plain = Mermaid.Default.Render(Source(Steps, Git), options).Animation!;
+		var focused = Mermaid.Default.Render(Source(Steps + "\n  - focus: ui\n  - focus: all", Git), options).Animation!;
+		foreach (var at in new[] { 0, 0.3, 0.9, 1.1, 1.6 })
+		{
+			Opacities(focused, at).Should().Equal(Opacities(plain, at), $"at {at} s");
+		}
+
+		// The focus dims the arrow once it is drawn.
+		Opacities(focused, 2.9).Should().Contain("fix->release 0.25");
+
+		static List<string> Opacities(AnimatedSvg animated, double seconds)
+		{
+			var time = TimeSpan.FromSeconds(seconds);
+			var frame = animated.StateAt(time);
+			return [.. animated.Layers.Zip(frame.Layers).Where(l => l.First.Id.EndsWith("->release", StringComparison.Ordinal) || l.First.Id.EndsWith("->fix", StringComparison.Ordinal)).Select(l => $"{l.First.Id} {N(l.Second.Opacity)}")];
+		}
+
+		static string N(double value) => Math.Round(value, 3).ToString(CultureInfo.InvariantCulture);
+	}
+
+	[VerifyTest]
+	[Row("stm")]
+	[Row("mermaid")]
+	public void ANoteGoesBelowALeftToRightGraphAndRightOfAVerticalOne(string look)
 	{
 		var (wide, wideStill) = Grown(Source("steps:\n  - note: { span: commit:2..commit:3, text: two commits }", Git), Git);
 		wide.Height.Should().BeGreaterThan(wideStill.Height);
@@ -175,14 +207,16 @@ public class AnimationGitTests
 		tall.Width.Should().BeGreaterThan(tallStill.Width);
 		tall.Height.Should().Be(tallStill.Height);
 
-		static ((double Width, double Height), (double Width, double Height)) Grown(string source, string still) =>
-			(ViewBox(Mermaid.Default.RenderSvg(source)), ViewBox(Mermaid.Default.RenderSvg(still)));
+		((double Width, double Height), (double Width, double Height)) Grown(string source, string still) =>
+			(ViewBox(Mermaid.Default.RenderSvg(source, new RenderOptions { Look = look })), ViewBox(Mermaid.Default.RenderSvg(still, new RenderOptions { Look = look })));
 	}
 
 	[VerifyTest]
-	public void AStillGitGraphDrawsNoAnimationMarkup()
+	[Row("stm")]
+	[Row("mermaid")]
+	public void AStillGitGraphDrawsNoAnimationMarkup(string look)
 	{
-		var svg = Mermaid.Default.RenderSvg(Git);
+		var svg = Mermaid.Default.RenderSvg(Git, new RenderOptions { Look = look });
 
 		svg.Should().NotContain("stm-anim");
 		svg.Should().NotContain("data-edge");
