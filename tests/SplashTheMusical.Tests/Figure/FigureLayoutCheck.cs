@@ -485,6 +485,12 @@ internal static class FigureLayoutCheck
 			for (var i = 1; i < points.Count; i++)
 			{
 				var (from, to) = (points[i - 1], points[i]);
+				if (from.X == to.X && from.Y == to.Y)
+				{
+					// A gap that reaches the end of its line leaves a piece of no length, which draws nothing.
+					continue;
+				}
+
 				lines.Add((name, new FigureBox(Math.Min(from.X, to.X), Math.Min(from.Y, to.Y), Math.Abs(to.X - from.X), Math.Abs(to.Y - from.Y)), net, point));
 			}
 		}
