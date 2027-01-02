@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Xml.Linq;
 using CsCheck;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Figure;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Tests.Generation;
 using SplashTheMusical.Tests.Looks;
@@ -33,6 +35,12 @@ public class FigureNestTests
 		      key
 
 		""";
+
+	private const string NotHere = "warning UnusedWords: 'outlives' is not drawn here, because only a block of a 'nest' sits in another one. Leave it out, and say it in the sentence.";
+	private const string Elsewhere = "3:6: " + NotHere;
+
+	/// <summary>The least distance in CIELAB between two fills that a reader tells apart side by side. About 2.3 is just noticeable.</summary>
+	private const double LeastStep = 2.3;
 
 	/// <summary>Long names, sentences and headings, and words that do not break.</summary>
 	private const string Crowded = """
@@ -103,7 +111,7 @@ public class FigureNestTests
 			.Append(("not together", "figure\nnest\n  a: A.\n    b: B.\nnest\n  c: C.\n    d: D.\n")).Append(("shared alone", "figure\nnest\n  a: A.\nnest\n  a\n"));
 
 	[VerifyTest]
-	public void TheCorpusHasTwoCases() => Cases().Select(item => item.Name).Should().Contain("tenant-project").And.Contain("street-market");
+	public void TheCorpusHasThreeCases() => Cases().Select(item => item.Name).Should().Contain("tenant-project").And.Contain("street-market").And.Contain("photo-sorter");
 
 	[VerifyTest]
 	public void AReadKeepsWhatTheSourceSaid()
@@ -294,6 +302,11 @@ public class FigureNestTests
 	[Row("key -> bell", "13:1: error UnknownKey: Blocks inside blocks have no edges. What sits in a block stands under it with more indent.")]
 	[Row("    a + a: A.", "13:5: error DuplicateName: The block has the name 'a' twice.")]
 	[Row("    a + bell: A.", "13:5: error DuplicateName: 'a + bell' joins names that are not one block, which 'bell' of line 8 is. Write the names of a block the same way wherever it stands.")]
+	[Row("    a [outlives, outlives]: A.", "13:18: error TwoRoles: 'outlives' stands twice in the brackets.")]
+	[Row("    a [outlive]: A.", "13:8: error UnknownRole: 'outlive' is neither a role nor a mark of this figure. Did you mean 'outlives'?")]
+	[Row("role outlives = ask", "13:6: error DuplicateName: 'outlives' says in every 'nest' already that a block outlives the one that holds it. Give this role another name.")]
+	[Row("mark outlives: stays", "13:6: error DuplicateName: 'outlives' says in every 'nest' already that a block outlives the one that holds it. Give this mark another name.")]
+	[Row("    bell [outlives]\nblocks:\n  bell [old]", "15:3: error DuplicateLine: Line 13 gives 'bell' its role and its marks already. Write them in one place.")]
 	[Row("blocks:\n  kye: Text.", "14:3: error UnknownBlock: 'blocks:' says more about the blocks of the figure, and none has the name 'kye'. Did you mean 'key'?")]
 	[Row("blocks:\n  zebra: Text.", "14:3: error UnknownBlock: 'blocks:' says more about the blocks of the figure, and none has the name 'zebra'. Write where the block stands first, and here what its line has no room for.")]
 	[Row("blocks:\n  bell\n  bell", "15:3: error DuplicateName: 'bell' stands on line 14 of 'blocks:' already. Write both as one.")]
@@ -325,6 +338,158 @@ public class FigureNestTests
 
 		string.Join('|', problems).Should().Be(expected);
 		(document is null).Should().Be(expected.Contains(" error ", StringComparison.Ordinal));
+	}
+
+	/// <summary>A block that outlives its holder says so on a line of a chain or under <c>blocks:</c>, and a write keeps the word.</summary>
+	[VerifyTest]
+	[Row("    Chest [outlives]: Oak.", "", "Chest")]
+	[Row("    Chest [old, outlives]: Oak.\n      Lid: Flat.", "", "Chest")]
+	[Row("", "  key [outlives]:\n    Cut: twice", "key")]
+	public void ABlockMayOutliveTheOneThatHoldsIt(string line, string detail, string name)
+	{
+		var (document, problems) = FigureReaderTests.Parse(Start + line + "\nblocks:\n  Board:\n    Built: 1920\n" + detail + "\n");
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		var figure = NotNull(document);
+		FigureChains.Outliving(figure.Nests).Select(block => block.Display).Should().Equal([name]);
+		RoundTripPropertyTests.AssertRoundTrips(figure);
+	}
+
+	/// <summary>The word is not drawn on a block that nothing holds or in another arrangement, and a write keeps it there too.</summary>
+	[VerifyTest]
+	[Row("nest\n  a [outlives]: A.\n    c: C.\nnest\n  b: B.\n    c", "3:6: warning UnusedWords: 'outlives' is not drawn, because 'a' sits in no block that it could outlive. Leave it out, or write the block under the one that holds it.")]
+	[Row("path:\n  a [outlives]: A.\n  b: B.", Elsewhere)]
+	[Row("outcomes:\n  a [outlives]: A.\nquestions:\n  Is it?\n    Yes -> a", Elsewhere)]
+	[Row("stages:\n  a\n  b\ntrack T: t.\n  a\n  b\ntrack U: u.\n  a [outlives]: A.", "9:6: " + NotHere)]
+	[Row("time 0 .. 9 min\nlane L: l.\n  a [outlives] 1 .. 2: A.", "4:6: " + NotHere)]
+	[Row("map:\n  a [outlives]: A.\n  b: B.\nroute R: r.\n  a -> b: goes", Elsewhere)]
+	public void AWordThatIsNotDrawnIsAWarning(string lines, string expected)
+	{
+		var (document, problems) = FigureReaderTests.Parse($"figure\n{lines}\n");
+
+		string.Join('|', problems).Should().Be(expected);
+		RoundTripPropertyTests.AssertRoundTrips(NotNull(document));
+	}
+
+	/// <summary>A figure of another arrangement may have a role or a mark with the name.</summary>
+	[VerifyTest]
+	[Row("role outlives = ask")]
+	[Row("mark outlives: stays")]
+	public void AnotherArrangementMayDefineTheWord(string definition) =>
+		FigureReaderTests.Parse($"figure\n{definition}\npath:\n  a [outlives]: A.\n  b: B.\n").Problems.Should().BeEmpty();
+
+	/// <summary>Each block that outlives its holder is dashed, whatever it is drawn as, no other one is, and the legend says what it means.</summary>
+	[VerifyTest]
+	public void ABlockThatOutlivesItsHolderHasADashedOutlineInEveryLook()
+	{
+		foreach (var (look, options) in DiagramTonesTests.Looks)
+		{
+			foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+			{
+				var picture = new FigureNestPicture(DiagramTonesTests.Host.RenderSvg(LookCases.FigureNest, options with { Output = output }), "#ffffff");
+
+				picture.Shapes.Where(shape => shape.IsDashed).Select(shape => $"{shape.Class} {shape.Name}").Order(StringComparer.Ordinal).Should()
+					.Equal(["stm-figure-card Safe", "stm-figure-card key 7", "stm-figure-frame Drawer", "stm-figure-frame Porter", "stm-figure-shared Key ring"], $"{look} {output}");
+				picture.Legend.Should().Contain("Dashed outline: outlives the block that holds it", look);
+			}
+		}
+
+		new FigureNestPicture(Mermaid.Default.RenderSvg(Start), "#ffffff").Legend.Should().NotContain("outlives");
+		new FigureNestPicture(Mermaid.Default.RenderSvg(LookCases.FigureNest.Replace(", outlives]", "]", StringComparison.Ordinal).Replace(" [outlives]", "", StringComparison.Ordinal)), "#ffffff").Shapes.Where(shape => shape.IsDashed).Should().BeEmpty();
+	}
+
+	/// <summary>
+	/// The contrast of what is drawn, in every look: a text on the fill it lies on, and an outline and a sign on what is at
+	/// each side of them.
+	/// </summary>
+	[VerifyTest]
+	public void TextOutlinesAndSignsKeepTheirContrastInEveryLook()
+	{
+		var problems = new List<string>();
+		var sources = Cases().Append(("every part", LookCases.FigureNest)).Concat(Enum.GetValues<DiagramTone>().Select(tone => ($"deep {tone}", Deep(tone)))).ToList();
+		foreach (var (look, options) in DiagramTonesTests.Looks)
+		{
+			var background = Colors(options).Background;
+			foreach (var (name, source) in sources)
+			{
+				var picture = new FigureNestPicture(DiagramTonesTests.Host.RenderSvg(source, options), background);
+				picture.Signs.Should().NotBeEmpty($"{name} in {look}");
+				problems.AddRange(picture.LowContrasts().Select(problem => $"{name} in {look}: {problem}").Distinct());
+			}
+		}
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(40))}");
+	}
+
+	/// <summary>The measure finds a text, an outline and a sign that are too faint, and names each.</summary>
+	[VerifyTest]
+	public void TheMeasureFindsWhatIsTooFaint()
+	{
+		const string Svg = """
+			<svg xmlns="http://www.w3.org/2000/svg"><g class="stm-figure-blocks">
+			<rect class="stm-figure-frame" x="0" y="0" width="200" height="100" fill="#ffffff" stroke="#cccccc" stroke-width="2"/>
+			<g class="stm-figure-block" transform="translate(10, 10)"><g class="stm-tone-sign" transform="translate(150, 10)"><circle r="6" fill="#dddddd"/></g><text x="0" y="12" fill="#999999">House</text></g>
+			</g></svg>
+			""";
+
+		new FigureNestPicture(Svg, "#ffffff").LowContrasts().Select(problem => problem.Split(':')[0]).Distinct().Should().Equal(["text 'House'", "outline of 'House'", "sign of 'House'"]);
+	}
+
+	/// <summary>Each level of a tone differs from the one around it, and is further from the background, in every look.</summary>
+	[VerifyTest]
+	public void EachLevelOfAToneDiffersFromTheOneAroundIt()
+	{
+		var problems = new List<string>();
+		foreach (var (look, options) in DiagramTonesTests.Looks)
+		{
+			var colors = Colors(options);
+			foreach (var tone in Enum.GetValues<DiagramTone>())
+			{
+				var around = colors.Background;
+				for (var level = 0; level < FigureColors.FrameLevels + 4; level++)
+				{
+					var fill = colors.FrameFill(tone, level);
+					Check(fill, around, $"level {level} and what is around it");
+					if (level < FigureColors.FrameLevels && FigureNestPicture.Distance(fill, colors.Background) <= FigureNestPicture.Distance(around, colors.Background))
+					{
+						problems.Add($"{look} {tone}: level {level} is no further from the background than the level around it");
+					}
+
+					around = fill;
+				}
+
+				void Check(string a, string b, string what)
+				{
+					if (FigureNestPicture.Distance(a, b) < LeastStep)
+					{
+						problems.Add(string.Create(CultureInfo.InvariantCulture, $"{look} {tone}: {what} are {FigureNestPicture.Distance(a, b):0.00} apart"));
+					}
+				}
+			}
+		}
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(60))}");
+	}
+
+	/// <summary>A card in a frame of its own tone stands out from it, at every level and in every look.</summary>
+	[VerifyTest]
+	public void ACardStandsOutFromAFrameOfItsTone()
+	{
+		var problems = new List<string>();
+		foreach (var (look, options) in DiagramTonesTests.Looks)
+		{
+			var background = Colors(options).Background;
+			foreach (var tone in Enum.GetValues<DiagramTone>())
+			{
+				var source = $"figure\nrole own = {FigureSyntax.WordOf(tone)}\nnest\n" + string.Concat(Enumerable.Range(0, FigureColors.FrameLevels).Select(i => $"{new string(' ', (i + 1) * 2)}b{i} [own]: B.\n{new string(' ', (i + 2) * 2)}c{i} [own]: C.\n"));
+				var shapes = new FigureNestPicture(DiagramTonesTests.Host.RenderSvg(source, options), background).Shapes.Where(shape => shape.Class == "stm-figure-card").ToList();
+				shapes.Should().HaveCount(FigureColors.FrameLevels);
+				problems.AddRange(shapes.Where(shape => FigureNestPicture.Distance(shape.Fill, shape.Around[0]) < LeastStep)
+					.Select(shape => string.Create(CultureInfo.InvariantCulture, $"{look} {tone}: {shape.Name} is {FigureNestPicture.Distance(shape.Fill, shape.Around[0]):0.00} from its frame")));
+			}
+		}
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(60))}");
 	}
 
 	/// <summary>A refused block is one problem, and not one for each line that names it or sits in it.</summary>
@@ -501,6 +666,19 @@ public class FigureNestTests
 	/// <summary>Every order of the blocks, by the first block that differs.</summary>
 	private static IEnumerable<List<FigureBlock>> Orders(List<FigureBlock> blocks) =>
 		blocks.Count == 0 ? [[]] : blocks.SelectMany(first => Orders([.. blocks.Where(block => block != first)]).Select(rest => (List<FigureBlock>)[first, .. rest]));
+
+	/// <summary>Frames of one tone as deep as each level has a fill of its own and one more, with a card of the tone in the last.</summary>
+	private static string Deep(DiagramTone tone) =>
+		$"figure\nrole own = {FigureSyntax.WordOf(tone)}\nrole other = {(tone == DiagramTone.Fail ? "ask" : "fail")}\nmark m: a mark\nnest\n"
+		+ string.Concat(Enumerable.Range(0, FigureColors.FrameLevels + 2).Select(i => $"{new string(' ', (i + 1) * 2)}b{i} [own, m]: B.\n"))
+		+ $"{new string(' ', (FigureColors.FrameLevels + 3) * 2)}x [other]: X.\nnest\n  c: C.\n    b{FigureColors.FrameLevels + 1}\n";
+
+	private static FigureColors Colors(RenderOptions options)
+	{
+		var styles = DiagramTonesTests.Host.ResolveStyles("figure", options);
+		var context = new DiagramRenderContext(styles, "mermaid", TextMeasurer.Default, IconRegistry.Default, [], ResourceLimits.Unlimited, false, null, default);
+		return FigureColors.Of(context, DiagramTones.Of(context));
+	}
 
 	private static (FigureDocument Document, FigurePlaces Places) Place(string source)
 	{

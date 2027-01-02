@@ -228,6 +228,9 @@ internal sealed class FigureBlock
 	/// <summary>Whether it has the role <c>wait</c>, which may stand beside <see cref="Role"/>.</summary>
 	public bool Wait { get; set; }
 
+	/// <summary>Whether it has the word <c>outlives</c>. Only a block inside another one of a <c>nest</c> is drawn by it.</summary>
+	public bool Outlives { get; set; }
+
 	public List<string> Marks { get; init; } = [];
 
 	/// <summary>The shape that <c>store</c> or <c>folder</c> gives a part of a map.</summary>

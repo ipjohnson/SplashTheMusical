@@ -124,6 +124,9 @@ internal ref partial struct FigureReader
 	private readonly Dictionary<FigureBlock, int> _tagLines = [];
 	private readonly Dictionary<FigureBlock, int> _sentenceLines = [];
 
+	// Each 'outlives' in brackets, with the block as its line gives it.
+	private readonly List<(FigureBlock Said, FigureLine Line, int Offset)> _outlives = [];
+
 	// Whether a line of a chain was refused, so that the chains are not as the author meant them.
 	private bool _hasRefusedNested;
 
@@ -1250,6 +1253,17 @@ internal ref partial struct FigureReader
 			block.End |= isEnd;
 			block.Wait |= !isEnd;
 		}
+		else if (tag == FigureSyntax.Outlives && Definition(_document.Roles, tag) is null && Definition(_document.Marks, tag) is null)
+		{
+			if (block.Outlives)
+			{
+				Error(FigureProblems.TwoRoles, $"'{tag}' stands twice in the brackets.", line, offset, length);
+			}
+
+			block.Outlives = true;
+			_outlives.Add((block, line, offset));
+			return;
+		}
 		else if (_arrangement == FigureArrangement.Map && FigureSyntax.ShapeOf(tag) is not FigureShape.Card and var shape)
 		{
 			if (block.Shape != FigureShape.Card)
@@ -1285,6 +1299,10 @@ internal ref partial struct FigureReader
 				{
 					names.Add(word);
 				}
+			}
+			else if (_arrangement == FigureArrangement.Nest)
+			{
+				names.Add(FigureSyntax.Outlives);
 			}
 
 			var nearest = Nearest(tag, names);
@@ -1531,9 +1549,37 @@ internal ref partial struct FigureReader
 				"point:".Length);
 		}
 
+		WarnOfUnusedOutlives();
 		if (_document.Path is null && _direction > 0)
 		{
 			Warning(FigureProblems.UnusedWords, "Only a path has a direction, and this figure has none. Leave the line out.", _lines[_direction], _lines[_direction].Start, "direction:".Length);
+		}
+	}
+
+	/// <summary>Adds a warning for each <c>outlives</c> that the figure does not draw, because no block holds its block.</summary>
+	private readonly void WarnOfUnusedOutlives()
+	{
+		var outliving = FigureChains.Outliving(_document.Nests);
+		foreach (var (said, line, offset) in _outlives)
+		{
+			if (_arrangement != FigureArrangement.Nest)
+			{
+				Warning(
+					FigureProblems.UnusedWords,
+					$"'{FigureSyntax.Outlives}' is not drawn here, because only a block of a '{FigureSyntax.Nest}' sits in another one. Leave it out, and say it in the sentence.",
+					line,
+					offset,
+					FigureSyntax.Outlives.Length);
+			}
+			else if (_blocks.GetValueOrDefault(said.Names[0].Text) is { } block && !outliving.Contains(block))
+			{
+				Warning(
+					FigureProblems.UnusedWords,
+					$"'{FigureSyntax.Outlives}' is not drawn, because '{block.Display}' sits in no block that it could outlive. Leave it out, or write the block under the one that holds it.",
+					line,
+					offset,
+					FigureSyntax.Outlives.Length);
+			}
 		}
 	}
 

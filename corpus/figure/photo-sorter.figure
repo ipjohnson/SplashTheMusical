@@ -1,0 +1,26 @@
+figure What a photo sorter may reach
+subtitle: The program finds the pictures on one laptop and puts them in albums.
+
+role read = active: the program may open what is in here
+role write = good: it may open and change what is in here
+role closed = fail: an exception, which it may not open
+role fixed = muted: an exception, which it may open and not change
+
+nest Where it is on the laptop
+  Home folder [read]: All that one person keeps.
+    Letters [closed]: Private, and no picture is in them.
+    Pictures [read]: 12,000 files from nine years.
+      Passport scans [closed]: They stay out of every album.
+      Albums
+nest What belongs to the sorter
+  Sorter's own files [write]: Removed with the program.
+    Small copies [write]: Made again whenever they are missing.
+      Copies in use [fixed]: The screen shows them now.
+    Settings [fixed]: Only a person changes them.
+    Report [write, outlives]: Says which pictures were moved.
+    Albums
+
+blocks:
+  Albums [write, outlives]: One folder for each month.
+    Without the sorter: they stay
+leftout: The network, which the sorter never uses
