@@ -189,7 +189,8 @@ internal static class FigureLayoutCheck
 				problems.Add($"{name} is off the canvas");
 			}
 
-			problems.AddRange(places.Labels.Where(label => Overlap(label.Box, box)).Select(label => $"the text '{Text(label.Text)}' covers {name}"));
+			problems.AddRange(Texts(places).Where(text => Overlap(text.Box, box)).Select(text => $"{text.Name} covers {name}"));
+			problems.AddRange(map.Routes.SelectMany(route => route.Steps).Where(step => Overlap(step.Mark, box)).Select(step => $"the number {step.Step.Number} covers {name}"));
 			foreach (var (block, other) in all)
 			{
 				if (held.Contains(block))
@@ -336,6 +337,11 @@ internal static class FigureLayoutCheck
 			nest.Frames.ForEach(frame => blocks.Add(($"the words of '{frame.Block.Display}'", frame.Head.Box, false, 0)));
 		}
 
+		foreach (var step in (places.Map?.Routes ?? []).SelectMany(route => route.Steps))
+		{
+			blocks.Add(($"the number {step.Step.Number}", step.Mark, false, step.Mark.Height / 2));
+		}
+
 		foreach (var hop in places.Hops)
 		{
 			if (hop.Diamond is { } diamond)
@@ -456,6 +462,12 @@ internal static class FigureLayoutCheck
 
 		places.Stubs.ForEach(stub => stub.Sentences.ForEach(sentence => Add(sentence.Label)));
 		places.Routes.ForEach(route => route.Chips.ForEach(chip => Add(chip.Label, chip.Box)));
+		foreach (var route in places.Map?.Routes ?? [])
+		{
+			Add(route.Heading);
+			route.Steps.ForEach(step => Add(step.Label));
+		}
+
 		places.Lanes?.Bars.ForEach(bar => texts.AddRange(InBar(bar, isInside: false)));
 		return texts;
 	}
@@ -506,6 +518,12 @@ internal static class FigureLayoutCheck
 		{
 			net++;
 			Add("the line of a stub", [new(stub.X, stub.Y1), new(stub.X, stub.Y2)]);
+		}
+
+		foreach (var route in places.Map?.Routes ?? [])
+		{
+			net++;
+			Add($"the sample of '{route.Route.Name}'", route.Sample.Points);
 		}
 
 		foreach (var route in places.Routes)

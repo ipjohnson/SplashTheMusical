@@ -9,6 +9,7 @@ using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
 using SplashTheMusical.Tests.Generation;
 using SplashTheMusical.Tests.Looks;
+using SplashTheMusical.Tests.Rendering;
 
 namespace SplashTheMusical.Tests.Figure;
 
@@ -39,13 +40,17 @@ public class FigureMapTests
 		+ "    Part: " + Words(38) + "\n      note: " + Words(20) + "\n    Another part with a long name of its own [slow, night, paper, store]: " + Words(38) + "\n"
 		+ "  Groups: In three.\n    Two: In two.\n      One: In one.\n        Donaudampfschifffahrtsgesellschaftskapitänsmütze [folder]: A word with no break.\n"
 		+ "  Alone: It stands in no group.\n  Nowhere below Alone: No step comes here.\n"
-		+ "route R\n  Part -> Donaudampfschifffahrtsgesellschaftskapitänsmütze: Goes.\n  Donaudampfschifffahrtsgesellschaftskapitänsmütze -> Alone: Goes on.\n";
+		+ "route R\n  Part -> Donaudampfschifffahrtsgesellschaftskapitänsmütze: Goes.\n  Donaudampfschifffahrtsgesellschaftskapitänsmütze -> Alone: Goes on.\n"
+		+ "route A Donaudampfschifffahrtsgesellschaftskapitänsmützenfabrik: " + Words(30) + "\n  Part -> Alone: Rechtsschutzversicherungsgesellschaften" + new string('m', 60) + " " + Words(38) + "\n"
+		+ "blocks:\n  Part:\n    A heading of some length: " + Words(20) + "\n  Groups:\n    Verwaltungsvorschriftenprüfungskommission: " + Words(20) + "\n";
 
 	public static IEnumerable<(string Name, string Source)> Cases() =>
 		FigureCorpusTests.Cases().Select(name => (Name: name, Source: FigureCorpusTests.Source(name))).Where(item => item.Source.Contains("\nmap:", StringComparison.Ordinal));
 
 	public static IEnumerable<(string Name, string Source)> Figures() =>
 		Cases().Append(("crowded", Crowded)).Append(("every part of a map", LookCases.FigureMap)).Append(("the example of the reference", FigureReference.MapExample));
+
+	public static IEnumerable<string> LookNames() => [.. StmLook.All.Select(look => look.Name), "stm", "mermaid"];
 
 	/// <summary>The blocks of the groups and the parts of a map, a group before what it holds.</summary>
 	internal static List<FigureBlock> Blocks(FigureMap? map)
@@ -95,9 +100,13 @@ public class FigureMapTests
 	[Row("route: From here\n  Desk -> Bench: It goes.", "11:1: error InvalidLine: The route has no name. Write 'route <name>: <what it shows>'.")]
 	[Row("route R\n  Desk -> Bench: One.\nroute R\n  Bench -> Desk: Two.", "13:7: error DuplicateName: 'R' is the route of line 11 already. Give this route another name.")]
 	[Row("", "4:1: error NoArrangement: The figure has no 'route', and the way through a map is what places its groups. Write 'route <name>: <what it shows>' with an indented line under it for each step, 'part -> part: what happens'. Write an 'architecture-beta' or a 'flowchart' when nothing goes through the parts.")]
-	[Row("path:\n  a: A.", "11:1: error TwoArrangements: 'path' and the 'map' of line 4 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout', 'map:' with 'route', or 'nest' with 'blocks:'. A 'table:' goes with the first and the third. Write two figures.")]
-	[Row(Route + "table:\n  A: 1", "13:1: error TwoArrangements: 'table:' stands under a 'path:' or under tracks, and the 'map' of line 4 makes this a map, which has none. Write what it says as a 'note:' under a part or under 'notes:'.")]
-	[Row(Route + "blocks:\n  Desk: Of oak.", "13:1: error NotBuilt: 'blocks:' goes with 'nest', and says no more about the parts of a map yet. Write what a part does after its name, and the rest as a 'note:' on an indented line under it.")]
+	[Row("path:\n  a: A.", "11:1: error TwoArrangements: 'path' and the 'map' of line 4 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout', 'map:' with 'route' and 'blocks:', or 'nest' with 'blocks:'. A 'table:' goes with the first and the third. Write two figures.")]
+	[Row(Route + "table:\n  A: 1", "13:1: error TwoArrangements: 'table:' stands under a 'path:' or under tracks, and the 'map' of line 4 makes this a map, which has none. Write what a row says under the name of its part in 'blocks:'.")]
+	[Row(Route + "blocks:\n  Dsk:\n    Made of: oak", "14:3: error UnknownBlock: 'blocks:' says more about the blocks of the figure, and none has the name 'Dsk'. Did you mean 'Desk'?")]
+	[Row(Route + "blocks:\n  Desk: Of oak.", "14:3: error DuplicateLine: Line 6 gives 'Desk' its sentence already. Write them in one place.")]
+	[Row(Route + "blocks:\n  Bench [work]:\n    Made of: oak", "14:3: error DuplicateLine: Line 9 gives 'Bench' its role and its marks already. Write them in one place.")]
+	[Row(Route + "blocks:\n  The house [store]:\n    Built: 1920", "14:13: error InvalidLine: 'store' is the shape of a part, and 'The house' is a group, because parts stand under it. Leave 'store' out.")]
+	[Row(Route + "blocks:\n  Desk -> Bench: It goes.", "14:3: error MisplacedEdge: 'blocks:' says more about one block on each line, and has no arrow: 'name [role, mark]: what it is'.")]
 	[Row(Route + "role store = ask", "13:6: error DuplicateName: 'store' is a shape that every map has already. Give this role another name.")]
 	[Row(Route + "Desk -> Bench: It goes.", "13:1: error UnknownKey: A step has an indent, and stands under the 'route' that it belongs to.")]
 	public void EachProblemAfterTheMapSaysWhatToWrite(string lines, string problem) => Single(FigureReaderTests.Parse(Start + lines + "\n").Problems).Should().Be(problem);
@@ -276,16 +285,168 @@ public class FigureMapTests
 		}
 	}
 
-	/// <summary>STM does not draw the routes yet, and a render and a check say so at the first one.</summary>
+	/// <summary>A line in <c>blocks:</c> gives a part or a group its rows, and what the line in the map left out.</summary>
 	[VerifyTest]
-	public void ARenderSaysThatTheRoutesAreNotDrawn()
+	public void BlocksSayMoreAboutThePartsOfAMap()
+	{
+		const string Source = "figure\nrole work = active\nblocks:\n  Desk [store, work]: The porter sits here.\n    Open: until 6 pm\n    note: It is of oak.\n  The house:\n    Built: 1920\nmap:\n  The house: Three floors.\n    Desk\n      note: It is old.\n    Bench: In the yard.\nroute R\n  Desk -> Bench: Goes.\n";
+
+		var (document, problems) = FigureReaderTests.Parse(Source);
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		var blocks = NotNull(document).Map!.Blocks().ToDictionary(block => block.Display);
+		var desk = blocks["Desk"];
+		(desk.Shape, desk.Role, desk.Sentence).Should().Be((FigureShape.Store, "work", "The porter sits here."));
+		desk.Rows.Select(row => $"{row.Heading}: {row.Text}").Should().Equal(["Open: until 6 pm"]);
+		desk.Notes.Should().Equal(["It is old.", "It is of oak."]);
+		blocks["The house"].Rows.Should().HaveCount(1);
+		RoundTripPropertyTests.AssertRoundTrips(document!);
+
+		var map = Layout(document!).Places.Map!;
+		map.Parts.Single(part => part.Card.Block == desk).Card.Labels.Select(label => FigureLayoutCheck.Text(label.Text)).Should().Equal(
+			["Desk", "The porter sits here.", "Open: until 6 pm", "It is old.", "It is of oak."]);
+		Single(map.Groups).Block.Card.Labels.Select(label => FigureLayoutCheck.Text(label.Text)).Should().Equal(["The house", "Three floors.", "Built: 1920"]);
+		FigureLayoutCheck.Problems(Layout(document!)).Should().BeEmpty();
+	}
+
+	/// <summary>A refused map, or a part whose line was refused, is one problem and not one for each line of <c>blocks:</c>.</summary>
+	[VerifyTest]
+	[Row("figure\nroute R\n  a -> b: Goes.\nblocks:\n  a:\n    H: t\n")]
+	[Row("figure\nmap:\n  join table: J.\n  a: A.\n  b: B.\nroute R\n  a -> b: Goes.\nblocks:\n  \"join table\":\n    H: t\n")]
+	[Row("figure\nmap:\n  a [b: A.\n  c (d: C.\n  e: E.\n  f: F.\nroute R\n  e -> f: Goes.\nblocks:\n  zzzzzz:\n    H: t\n", 2)]
+	public void ARefusedPartIsNotRefusedAgainInBlocks(string source, int errors = 1) =>
+		FigureReaderTests.Parse(source).Problems.Where(problem => problem.Contains(" error ", StringComparison.Ordinal)).Should().HaveCount(errors);
+
+	/// <summary>The numbers run through the routes, and a step that an earlier route has keeps that one's number.</summary>
+	[VerifyTest]
+	[Row("a -> b: 1|b -> c: 2;c -> a: 3", "1 1|2 2;3 3", "two routes that share nothing")]
+	[Row("a -> b: 1|b -> c: 2;b -> c: other|c -> a: 3", "1 1|2 2;2 other|3 3", "a shared step with a sentence in each")]
+	[Row("a -> b: 1;a -> b", "1 1;1 1", "a shared step with no sentence has the other's")]
+	[Row("a -> b;a -> b: 1", "1 1;1 1", "the first too")]
+	[Row("a -> b: 1;b -> a: 2", "1 1;2 2", "the way back is another step")]
+	[Row("a -> b -> c: 1;a -> b: 2|b -> c: 3", "1 1;2 2|3 3", "so is a part of a longer one")]
+	[Row("a -> b: 1|a -> b: 2;a -> b: 3|a -> b: 4|a -> b: 5", "1 1|2 2;1 3|2 4|3 5", "twice in one route is two steps")]
+	[Row("a -> b: 1;x -> b: 2", "1 1;1 2", "either name of a part")]
+	[Row("a -> b|b -> x -> c;b -> c", "1 From a + x to b|2 From b through a + x to c;3 From b to c", "a step that says nothing has its parts")]
+	public void TheStepsAreNumberedThroughTheRoutes(string routes, string expected, string reason)
+	{
+		var source = "figure\nmap:\n  a + x: A.\n  b: B.\n  c: C.\n" + string.Concat(routes.Split(';').Select((route, i) => $"route R{i}\n" + string.Concat(route.Split('|').Select(step => $"  {step}\n"))));
+
+		var map = Layout(source).Places.Map!;
+
+		string.Join(';', map.Routes.Select(route => string.Join('|', route.Steps.Select(step => $"{step.Step.Number} {FigureLayoutCheck.Text(step.Label.Text)}")))).Should().Be(expected, reason);
+	}
+
+	[VerifyTest]
+	public void AStepThatAnotherRouteGivesASentenceHasNoWarning()
+	{
+		FigureReaderTests.Parse(Start + Route + "route B\n  Desk -> Bench\n").Problems.Should().BeEmpty();
+		FigureReaderTests.Parse(Start + "route B\n  Desk -> Bench\n" + Route).Problems.Should().BeEmpty();
+		FigureReaderTests.Parse(Start + Route + "route B\n  Bench -> Desk\n").Problems.Should().HaveCount(1);
+	}
+
+	/// <summary>The sample of the first route is the widest and unbroken, and no two of six routes have one stroke.</summary>
+	[VerifyTest]
+	public void EachRouteHasAStrokeOfItsOwn()
+	{
+		var strokes = Enumerable.Range(0, 6).Select(FigureRouteStroke.Of).ToList();
+
+		strokes[0].Dash.Should().BeNull();
+		strokes.Skip(1).Where(stroke => stroke.Width >= strokes[0].Width || stroke.Dash is null).Should().BeEmpty();
+		strokes.Select(stroke => stroke.Dash).Distinct().Should().HaveCount(6);
+		FigureRouteStroke.Of(40).Dash.Should().NotBeNull();
+		var samples = XDocument.Parse(Mermaid.Default.RenderSvg(FigureCorpusTests.Source("concert-ticket"))).Descendants().Where(e => (string?)e.Attribute("class") == "stm-figure-route-sample").ToList();
+		samples.Select(sample => $"{(string?)sample.Attribute("stroke-width")} {(string?)sample.Attribute("stroke-dasharray")}").Should().Equal(strokes.Take(3).Select(stroke => $"{stroke.Width} {stroke.Dash}"));
+	}
+
+	[VerifyTest]
+	public void TheColumnsStandSideBySideWhereTheMapHasRoomAndElseUnderOneAnother()
+	{
+		static string At(string source) => string.Join('|', Layout(source).Places.Map!.Routes.Select(route => $"{route.Sample.Points[0].X}").Zip(Layout(source).Places.Map!.Routes.Select(route => route.Heading.Y), (x, y) => $"{x} {y}"));
+		var wide = Layout(FigureCorpusTests.Source("concert-ticket")).Places.Map!.Routes;
+		wide.Select(route => route.Heading.Y).Distinct().Should().HaveCount(1);
+		wide.Select(route => route.Sample.Points[0].X).Distinct().Should().HaveCount(3);
+
+		const string Narrow = "figure\nmap:\n  a: A.\n  b below a: B.\nroute One\n  a -> b: Goes.\nroute Two\n  b -> a: Comes.\n";
+		var narrow = Layout(Narrow).Places.Map!.Routes;
+		narrow.Select(route => route.Sample.Points[0].X).Should().Equal([0.0, 0.0]);
+		narrow[1].Heading.Y.Should().BeGreaterThan(narrow[0].Steps[^1].Label.Box.Bottom);
+		At(Narrow).Should().Be(At(Narrow));
+	}
+
+	/// <summary>Notes, sources and what was left out stand under the last step.</summary>
+	[VerifyTest]
+	public void TheFramesTextsStandUnderTheSteps()
+	{
+		var layout = Layout(LookCases.FigureMap);
+		var bottom = layout.Top + layout.Places.Map!.Routes.SelectMany(route => route.Steps).Max(step => step.Label.Box.Bottom);
+		var under = layout.Frame.TextBoxes().Where(text => text.Y >= bottom).Select(text => text.Text).ToList();
+
+		under.Should().Equal(["Spare keys", "One stays at the desk.", "Source: The notice at the desk", "Left out: The front door"]);
+	}
+
+	/// <summary>Every step stands under the map by its number with its whole sentence, readable on the look's background, in every look and both outputs.</summary>
+	[VerifyTest]
+	[RowSource(nameof(LookNames))]
+	public void EachStepIsWrittenWholeAndReadable(string look)
+	{
+		foreach (var (name, source) in Figures())
+		{
+			var document = (FigureDocument)Mermaid.Default.Parse(source);
+			var expected = FigureMapSteps.Of(document).SelectMany(route => route).Select(step => $"{step.Number} {FigureTexts.Plain(step.Text)}".Replace(" ", "", StringComparison.Ordinal)).ToList();
+			var behind = SchemeColor.FromKhroma(Mermaid.Default.ResolveStyles("figure", new RenderOptions { Look = look }).Config.ThemeVariables!["background"]!.String!);
+			foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+			{
+				var steps = XDocument.Parse(SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { Look = look, Output = output }))).Descendants().Single(e => (string?)e.Attribute("class") == "stm-figure-steps");
+				// The attribute output starts a group with an empty text.
+				var texts = steps.Descendants().Where(e => e.Name.LocalName == "text" && e.Value.Length > 0).ToList();
+				var numbers = texts.Where(e => (string?)e.Parent!.Attribute("class") == "stm-mark").ToList();
+				var sentences = texts.Where(e => (string?)e.Attribute("class") == "stm-figure-step").ToList();
+
+				numbers.Zip(sentences, (number, sentence) => (number.Value + sentence.Value).Replace(" ", "", StringComparison.Ordinal)).Should().Equal(expected, $"{name} in {look}");
+				texts.Count(e => (string?)e.Attribute("class") == "stm-figure-route").Should().Be(document.Routes.Count);
+				foreach (var text in texts)
+				{
+					var on = numbers.Contains(text) ? SchemeColor.FromKhroma((string)text.Parent!.Elements().Single(e => e.Name.LocalName == "rect").Attribute("fill")!) : behind;
+					SchemeColor.Contrast(SchemeColor.FromKhroma((string)text.Attribute("fill")!), on).Should().BeGreaterThanOrEqualTo(4.5, $"'{text.Value}' of {name} in {look}");
+				}
+			}
+		}
+	}
+
+	[VerifyTest]
+	public void TheStepsOfARandomMapCoverNothingAndAreWhole() =>
+		FigureGenerator.Map.Sample(
+			document =>
+			{
+				var layout = Layout(document);
+				var problems = FigureLayoutCheck.Problems(layout);
+				problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+				static string Joined(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
+				var routes = layout.Places.Map!.Routes;
+				foreach (var (route, placed) in document.Routes.Zip(routes))
+				{
+					Joined(FigureLayoutCheck.Text(placed.Heading.Text)).Should().Be(Joined(route.Name + (route.Words is null ? "" : ":" + FigureTexts.Plain(route.Words))));
+					foreach (var (step, at) in route.Steps.Zip(placed.Steps).Where(pair => pair.First.Text is not null))
+					{
+						Joined(FigureLayoutCheck.Text(at.Label.Text)).Should().Be(Joined(FigureTexts.Plain(step.Text) ?? ""));
+					}
+				}
+
+				routes.Select(route => route.Steps.Count).Should().Equal(document.Routes.Select(route => route.Steps.Count));
+			},
+			iter: 1000);
+
+	/// <summary>STM does not draw the lines of the routes yet, and a render and a check say so at the first one.</summary>
+	[VerifyTest]
+	public void ARenderSaysThatTheLinesAreNotDrawn()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
 		Mermaid.Default.RenderSvg(Start + Route, new RenderOptions { Diagnostics = diagnostics });
 
 		var warning = Single(diagnostics);
 		(warning.Severity, warning.Code, warning.Line, warning.Column).Should().Be((DiagnosticSeverity.Warning, FigureProblems.NotBuilt, 11, 1));
-		warning.Message.Should().Be("STM places a map by its routes and draws its groups and its parts, and does not draw the routes yet. Write a 'flowchart' where a reader needs to see the way now.");
+		warning.Message.Should().Be("STM draws the parts of a map and writes the steps of its routes under them, and does not draw the lines of the steps yet. Write a 'flowchart' where a reader needs to see the way now.");
 	}
 
 	[VerifyTest]

@@ -114,9 +114,14 @@ internal ref partial struct FigureReader
 		if (bracket >= 0)
 		{
 			ReadTags(line, bracket, headEnd, block);
+			_tagLines.Add(block, line.Line);
 		}
 
-		var hasSentence = ReadSentence(line, headEnd, block);
+		if (ReadSentence(line, headEnd, block))
+		{
+			_sentenceLines.Add(block, line.Line);
+		}
+
 		for (var i = 0; hasNames && i < block.Names.Count; i++)
 		{
 			AddName(line, block, block.Names[i].Text, FigureBlockPart.Map);
@@ -141,6 +146,7 @@ internal ref partial struct FigureReader
 
 		if (!hasNames)
 		{
+			_hasRefusedNested = true;
 			return null;
 		}
 
@@ -153,29 +159,79 @@ internal ref partial struct FigureReader
 			_partNames.AddRange(block.Names.ConvertAll(static name => name.Text));
 		}
 
-		if (block.Shape != FigureShape.Card && (isGroup || block.End))
+		if (bracket >= 0)
 		{
-			var shape = FigureSyntax.WordOf(block.Shape);
-			Error(
-				isGroup ? FigureProblems.InvalidLine : FigureProblems.TwoRoles,
-				isGroup ? $"'{shape}' is the shape of a part, and '{block.Display}' is a group, because parts stand under it. Leave '{shape}' out, or give the lines under it the indent of this one."
-					: $"'{shape}' and 'end' each give a part its shape, and '{block.Display}' has both. Leave one of them out.",
-				line,
-				bracket,
-				Trim(_source[bracket..headEnd]).Length);
+			RefuseShape(line, bracket, headEnd, block);
 		}
 
-		if (!hasSentence && !block.End)
+		if (block.Sentence is null)
 		{
-			Warning(
-				FigureProblems.NoSentence,
-				isGroup ? $"The group '{block.Display}' has no sentence. Say in one sentence what its parts have in common." : $"The part '{block.Display}' has no sentence. Say in one sentence what it does.",
-				line,
-				line.Start,
-				headEnd - line.Start);
+			_unsaid.Add((block, line));
 		}
 
 		return part;
+	}
+
+	/// <summary>Adds an error when the brackets of a line give a shape to a group or to an end.</summary>
+	private readonly void RefuseShape(FigureLine line, int bracket, int headEnd, FigureBlock block)
+	{
+		var isGroup = _mapGroups.ContainsKey(block);
+		if (block.Shape == FigureShape.Card || !(isGroup || block.End))
+		{
+			return;
+		}
+
+		var shape = FigureSyntax.WordOf(block.Shape);
+		Error(
+			isGroup ? FigureProblems.InvalidLine : FigureProblems.TwoRoles,
+			!isGroup ? $"'{shape}' and 'end' each give a part its shape, and '{block.Display}' has both. Leave one of them out."
+				: $"'{shape}' is the shape of a part, and '{block.Display}' is a group, because parts stand under it. Leave '{shape}' out{(block.Line == line.Line ? ", or give the lines under it the indent of this one" : "")}.",
+			line,
+			bracket,
+			Trim(_source[bracket..headEnd]).Length);
+	}
+
+	/// <summary>Warns of each group and part that neither its own line nor <c>blocks:</c> says anything of, and of each step that no step of its number does.</summary>
+	private readonly void WarnOfUnsaid()
+	{
+		foreach (var (block, line) in _unsaid)
+		{
+			if (block.Sentence is null && !block.End)
+			{
+				Warning(
+					FigureProblems.NoSentence,
+					_mapGroups.ContainsKey(block) ? $"The group '{block.Display}' has no sentence. Say in one sentence what its parts have in common." : $"The part '{block.Display}' has no sentence. Say in one sentence what it does.",
+					line,
+					line.Start,
+					HeadEnd(line) - line.Start);
+			}
+		}
+
+		if (_unsaidSteps.Count == 0)
+		{
+			return;
+		}
+
+		var said = new HashSet<FigureMapStep>();
+		foreach (var route in FigureMapSteps.Of(_document))
+		{
+			foreach (var step in route)
+			{
+				if (step.Text is not null)
+				{
+					_ = said.Add(step.Step);
+				}
+			}
+		}
+
+		foreach (var (step, line) in _unsaidSteps)
+		{
+			if (!said.Contains(step))
+			{
+				var head = Trim(_source[line.Start..HeadEnd(line)]).ToString();
+				Warning(FigureProblems.NoSentence, $"The step '{Shown(head)}' has no sentence. Say after a colon what happens.", line, line.Start, head.Length);
+			}
+		}
 	}
 
 	/// <summary>Holds each <c>below</c> to a group of the map itself that does not stand below it.</summary>
@@ -342,13 +398,13 @@ internal ref partial struct FigureReader
 			start = arrow + length;
 		}
 
-		var text = TextIn(headEnd + 1, line.End);
-		if (text is null)
+		var step = new FigureMapStep(stops, TextIn(headEnd + 1, line.End), line.Line, ColumnOf(line, line.Start));
+		if (step.Text is null)
 		{
-			Warning(FigureProblems.NoSentence, $"The step '{Shown(head)}' has no sentence. Say after a colon what happens.", line, line.Start, head.Length);
+			_unsaidSteps.Add((step, line));
 		}
 
-		return isRefused ? null : new FigureMapStep(stops, text, line.Line, ColumnOf(line, line.Start));
+		return isRefused ? null : step;
 	}
 
 	/// <summary>Whether the step starts with a word that another line starts with, with an error.</summary>
