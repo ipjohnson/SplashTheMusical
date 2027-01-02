@@ -92,6 +92,7 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	/// <summary>
 	/// Whether the layered render of <paramref name="animation"/> draws more than the still attribute output, which then
 	/// takes a render of its own, as a mockup's layers draw each state the animation shows and the still only the last.
+	/// <paramref name="animation"/> has no track when only the source's own syntax animates an edge.
 	/// </summary>
 	internal virtual bool LayersDrawMore(MermaidDocument document, DiagramAnimation animation) => false;
 
@@ -131,6 +132,12 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	/// highlight of a travel is then drawn by overlays, one for each row.
 	/// </summary>
 	internal virtual bool TravelsOverRows(DiagramLayout layout) => false;
+
+	/// <summary>
+	/// Whether <paramref name="layout"/> draws each link as a cell of a matrix, whose path is the cell's outline. What runs
+	/// along a link, such as a travel's dot, then highlights the cell.
+	/// </summary>
+	internal virtual bool DrawsLinksAsCells(DiagramLayout layout) => false;
 
 	/// <summary>Where <paramref name="layout"/> draws a board's columns and cards, which a <c>move</c> moves, or <c>null</c>.</summary>
 	internal virtual BoardGeometry? Board(DiagramLayout layout, DiagramRenderContext context) => null;

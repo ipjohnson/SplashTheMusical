@@ -3,7 +3,8 @@ namespace SplashTheMusical.Animations;
 /// <summary>
 /// The tracks of the scope's <see cref="ScopeFollower"/>s, made from their leaders' tracks after the layout, so both
 /// players draw a follower as an element of its own: each <c>opacity</c> track of a leader, with the focus's dims merged
-/// into it, and each <c>translate</c> track as a move of at most <see cref="Nudge"/> towards the chart.
+/// into it, and each <c>translate</c> track as a move of at most <see cref="Nudge"/> towards the chart. A follower that
+/// <see cref="ScopeFollower.Mirrors"/> its leader gets each track of it as it is.
 /// </summary>
 internal static class AnimationFollowers
 {
@@ -35,8 +36,15 @@ internal static class AnimationFollowers
 		}
 
 		var byLeader = new Dictionary<AnimationElement, List<AnimationElement>>();
+		var mirrors = new Dictionary<AnimationElement, AnimationElement>();
 		foreach (var follower in followers)
 		{
+			if (follower.Mirrors)
+			{
+				mirrors[follower.Leader.Element] = follower.Element;
+				continue;
+			}
+
 			if (!byLeader.TryGetValue(follower.Leader.Element, out var own))
 			{
 				byLeader[follower.Leader.Element] = own = [];
@@ -50,6 +58,15 @@ internal static class AnimationFollowers
 		foreach (var track in animation.Tracks)
 		{
 			tracks.Add(track);
+			foreach (var element in track.Elements)
+			{
+				if (mirrors.TryGetValue(element, out var mirror))
+				{
+					tracks.Add(track with { Id = null, Target = mirror.Id, Elements = [mirror], Reversed = [] });
+					added = true;
+				}
+			}
+
 			if (track.Property is not (AnimationProperty.Opacity or AnimationProperty.Translate) || (track.Property == AnimationProperty.Translate && toward.X == 0 && toward.Y == 0))
 			{
 				continue;

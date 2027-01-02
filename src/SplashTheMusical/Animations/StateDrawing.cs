@@ -193,18 +193,7 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 						WritePill(svg, overlay, pills.BadgeX(PillWidth(overlay.Text)), pills.BadgeY);
 						break;
 					case StateOverlayKind.Ghost:
-						svg.StartElement(SvgName.Rect);
-						svg.WriteAttribute(SvgName.X, cx - (width / 2) - GhostGap);
-						svg.WriteAttribute(SvgName.Y, top - GhostGap);
-						svg.WriteAttribute(SvgName.Width, width + (2 * GhostGap));
-						svg.WriteAttribute(SvgName.Height, height + (2 * GhostGap));
-						svg.WriteAttribute("rx", 4);
-						svg.WriteAttribute("ry", 4);
-						svg.WriteAttribute(SvgName.Fill, "none");
-						svg.WriteAttribute(SvgName.Stroke, roles.Border);
-						svg.WriteAttribute("stroke-width", 1.5);
-						svg.WriteAttribute("stroke-dasharray", "5 3");
-						svg.EndElement();
+						WriteGhost(svg, cx - (width / 2), top, width, height);
 						break;
 					case StateOverlayKind.Replicas:
 						WritePill(svg, overlay, cx - (width / 2) - TagOverhang + (PillWidth(overlay.Text) / 2), bottom);
@@ -220,12 +209,74 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 	}
 
 	/// <summary>
+	/// Writes the ghost outlines and the rings of an element that is a name of a matrix, around <paramref name="box"/>.
+	/// <see cref="WriteRow"/> writes the rest. Its replicas are their tag alone, because the rows stand close.
+	/// </summary>
+	/// <param name="glyph">Whether a ring has its role's glyph, which the first of two names of an element has.</param>
+	public void WriteHead(SvgWriter svg, string ownerId, ShapeBounds box, bool glyph)
+	{
+		foreach (var kind in (StateOverlayKind[])[StateOverlayKind.Ghost, StateOverlayKind.Ring])
+		{
+			foreach (var overlay in states.Of(ownerId))
+			{
+				if (overlay.Kind != kind || !(all || overlay.ShownAtEnd))
+				{
+					continue;
+				}
+
+				Begin(svg, overlay);
+				if (kind == StateOverlayKind.Ghost)
+				{
+					WriteGhost(svg, box.MinX, box.MinY, box.Width, box.Height);
+				}
+				else
+				{
+					WriteRing(svg, overlay, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, box.Width, box.Height, glyph);
+				}
+
+				End(svg, overlay);
+			}
+		}
+	}
+
+	/// <summary>Writes the badges, the counts, the replica tags and the meters of the element with the id on one line, from <paramref name="left"/> on.</summary>
+	public void WriteRow(SvgWriter svg, string ownerId, double left, double middle)
+	{
+		var overlays = states.Of(ownerId);
+		var row = new StateRow(overlays, left, middle, PillWidth);
+		foreach (var kind in (StateOverlayKind[])[StateOverlayKind.Meter, StateOverlayKind.Slot, StateOverlayKind.Badge, StateOverlayKind.Count, StateOverlayKind.Replicas])
+		{
+			foreach (var overlay in overlays)
+			{
+				if (overlay.Kind != kind || !(all || overlay.ShownAtEnd))
+				{
+					continue;
+				}
+
+				Begin(svg, overlay);
+				if (kind is StateOverlayKind.Meter or StateOverlayKind.Slot)
+				{
+					WriteSlots(svg, overlay, row.Slots + (SlotsWidth(overlay.Slots, StateRow.MeterWidth) / 2), middle - (SlotHeight / 2), StateRow.MeterWidth);
+				}
+				else
+				{
+					var from = kind == StateOverlayKind.Badge ? row.Badge : kind == StateOverlayKind.Count ? row.Count : row.Replicas;
+					WritePill(svg, overlay, from + (PillWidth(overlay.Text) / 2), middle);
+				}
+
+				End(svg, overlay);
+			}
+		}
+	}
+
+	/// <summary>
 	/// Writes the ghost, role lines and cut of the edge or message with the id. A role line is its
 	/// <paramref name="path"/> again, in the writer's current coordinates, at <paramref name="strokeWidth"/> and with
 	/// <paramref name="dashes"/>, in the role's colour. A ghost is the path in the background's colour over every other
 	/// dash, and a cut a cross in a disc of the background at the middle of the path.
 	/// </summary>
-	public void WriteLink(SvgWriter svg, string ownerId, string path, double strokeWidth, string? dashes)
+	/// <param name="ghostPath">The path of a ghost, or <c>null</c> for <paramref name="path"/>. A cell's role runs around it and its ghost on its edge.</param>
+	public void WriteLink(SvgWriter svg, string ownerId, string path, double strokeWidth, string? dashes, string? ghostPath = null)
 	{
 		if (path.Length == 0 || strokeWidth <= 0)
 		{
@@ -257,7 +308,7 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 				var ghost = kind == StateOverlayKind.Ghost;
 				Begin(svg, overlay);
 				svg.StartElement(SvgName.Path);
-				svg.WriteAttribute(SvgName.D, path);
+				svg.WriteAttribute(SvgName.D, ghost ? ghostPath ?? path : path);
 				svg.WriteAttribute(SvgName.Fill, "none");
 				svg.WriteAttribute(SvgName.Stroke, ghost ? roles.Background : roles.Of(overlay.Role).Color);
 				svg.WriteAttribute("stroke-width", ghost ? strokeWidth + 1 : Math.Max(strokeWidth, 2));
@@ -350,7 +401,23 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 		svg.EndLayer();
 	}
 
-	private void WriteRing(SvgWriter svg, StateOverlay overlay, double cx, double cy, double width, double height)
+	private void WriteGhost(SvgWriter svg, double left, double top, double width, double height)
+	{
+		svg.StartElement(SvgName.Rect);
+		svg.WriteAttribute(SvgName.X, left - GhostGap);
+		svg.WriteAttribute(SvgName.Y, top - GhostGap);
+		svg.WriteAttribute(SvgName.Width, width + (2 * GhostGap));
+		svg.WriteAttribute(SvgName.Height, height + (2 * GhostGap));
+		svg.WriteAttribute("rx", 4);
+		svg.WriteAttribute("ry", 4);
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, roles.Border);
+		svg.WriteAttribute("stroke-width", 1.5);
+		svg.WriteAttribute("stroke-dasharray", "5 3");
+		svg.EndElement();
+	}
+
+	private void WriteRing(SvgWriter svg, StateOverlay overlay, double cx, double cy, double width, double height, bool glyph = true)
 	{
 		var paint = roles.Of(overlay.Role);
 		svg.StartElement(SvgName.Rect);
@@ -364,6 +431,10 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 		svg.WriteAttribute(SvgName.Stroke, paint.Color);
 		svg.WriteAttribute("stroke-width", 2);
 		svg.EndElement();
+		if (!glyph)
+		{
+			return;
+		}
 
 		svg.StartElement(SvgName.G);
 		svg.WriteAttribute(SvgName.Transform, $"translate({cx + (width / 2) + RingGap}, {cy - (height / 2) - RingGap})");
@@ -391,12 +462,17 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 		svg.EndElement();
 	}
 
+	private static double SlotWidth(int slots, double width) => Math.Clamp((width - 8 - ((slots - 1) * SlotGap)) / slots, 4, 12);
+
+	/// <summary>The width of the slots of a meter on an element of the width.</summary>
+	public static double SlotsWidth(int slots, double width) => (slots * SlotWidth(slots, width)) + ((slots - 1) * SlotGap);
+
 	// A meter's empty slots, or one filled slot, in a row centred under the box.
 	private void WriteSlots(SvgWriter svg, StateOverlay overlay, double cx, double y, double width)
 	{
 		var slots = overlay.Slots;
-		var slotWidth = Math.Clamp((width - 8 - ((slots - 1) * SlotGap)) / slots, 4, 12);
-		var left = cx - (((slots * slotWidth) + ((slots - 1) * SlotGap)) / 2);
+		var slotWidth = SlotWidth(slots, width);
+		var left = cx - (SlotsWidth(slots, width) / 2);
 		var (first, last) = overlay.Kind == StateOverlayKind.Slot ? (overlay.Slot, overlay.Slot) : (1, slots);
 		var paint = roles.Of(overlay.Role);
 		for (var slot = first; slot <= last; slot++)

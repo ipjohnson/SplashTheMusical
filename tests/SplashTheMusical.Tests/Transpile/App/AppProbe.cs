@@ -431,6 +431,23 @@ internal static class AppProbe
 			  class web hot
 
 			""",
+			// Flowchart as a matrix with an animation.
+			"""
+			---
+			animation:
+			  steps:
+			    - travel: web -> orders
+			      mark: { orders: ok }
+			    - badge: { at: orders, text: late, as: warn }
+			      fill: { at: orders, value: 6/8 }
+			    - flow: mail -> orders
+			---
+			%% @view matrix
+			flowchart LR
+			  web --> orders --> mail --> orders
+			  web -->|returns| orders
+
+			""",
 			// C4.
 			"""
 			C4Context

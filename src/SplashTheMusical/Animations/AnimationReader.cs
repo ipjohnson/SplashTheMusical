@@ -16,6 +16,12 @@ internal sealed partial class AnimationReader
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
+	/// <summary>The width of a travel's highlight that gives none.</summary>
+	internal const double HighlightWidth = 4;
+
+	/// <summary>The opacity of a travel's highlight that gives none.</summary>
+	internal const double HighlightOpacity = 0.6;
+
 	private static readonly string[] BlockKeys = BuildBlockKeys();
 	private static string[] BuildBlockKeys() => ["preset", "path", "only", "from", "reveal", "as", "then", "pointer", "pace", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
 	private static readonly string[] PropertyNames = BuildPropertyNames();
@@ -80,6 +86,12 @@ internal sealed partial class AnimationReader
 	/// <summary>The block's <c>tokens</c>, by name, which a step's <c>token</c> names.</summary>
 	private readonly Dictionary<string, AnimationToken> _tokens = new(StringComparer.Ordinal);
 	private bool _loop = true;
+
+	/// <summary>Whether the preset is the one <c>auto</c> picked.</summary>
+	private bool _isAuto;
+
+	/// <summary>How many of the tracks, from the first, <see cref="_isAuto"/> gave.</summary>
+	private int _unasked;
 	private TimeSpan? _duration;
 	private TimeSpan? _stepDuration;
 	private TimeSpan? _hold;
@@ -572,6 +584,7 @@ internal sealed partial class AnimationReader
 			ReadTrack(track.Node);
 		}
 
+		_unasked = _isAuto ? _tracks.Count : 0;
 		foreach (var list in own)
 		{
 			if (list is { } trackList)
@@ -2098,7 +2111,7 @@ internal sealed partial class AnimationReader
 	{
 		if (node.Value.Kind == MermaidValueKind.Boolean && node.Value.Boolean)
 		{
-			return new HighlightDraft(4, 0.6, null);
+			return new HighlightDraft(HighlightWidth, HighlightOpacity, null);
 		}
 
 		if (node.Value.Kind != MermaidValueKind.Mapping)
@@ -2107,8 +2120,8 @@ internal sealed partial class AnimationReader
 			return null;
 		}
 
-		var width = 4.0;
-		var opacity = 0.6;
+		var width = HighlightWidth;
+		var opacity = HighlightOpacity;
 		TimeRef? until = null;
 		foreach (var (key, child) in Entries(node))
 		{
@@ -2677,8 +2690,34 @@ internal sealed partial class AnimationReader
 		draft.End = draft.Keys[^1].Time;
 	}
 
+	/// <summary>
+	/// Warns of the first track that runs something along the links of a matrix, which are cells. What <c>auto</c> picked is
+	/// no choice of the block, so it gives no warning.
+	/// </summary>
+	private void WarnOfCells()
+	{
+		if (!_scope.LinksAreCells)
+		{
+			return;
+		}
+
+		for (var i = _unasked; i < _tracks.Count; i++)
+		{
+			var draft = _tracks[i];
+			if (draft.Plays && draft.Resolved && (draft.Property == AnimationProperty.Dash || draft.Travel is { Dot: not null } or { Token: not null } or { Becomes: not null } or { Stream: not null }))
+			{
+				Report(
+					AnimationProblemCode.OptionNotApplicable,
+					draft.Node,
+					"a matrix draws an edge as a cell, with no line for a dot, a token or dashes to run along, so each of them highlights the cell there");
+				return;
+			}
+		}
+	}
+
 	private DiagramAnimation Build(Node? root = null)
 	{
+		WarnOfCells();
 		var tracks = new List<AnimationTrack>();
 		var end = TimeSpan.Zero;
 		foreach (var draft in _tracks)

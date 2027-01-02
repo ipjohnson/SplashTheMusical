@@ -603,7 +603,8 @@ public sealed partial class Mermaid : IMermaid
 			capture.Model = animationOptions.Enabled ? Played(capture.Source, document, module, layout, limits, capture.Diagnostics) : null;
 		}
 
-		var played = capture is null ? chosen : capture.Model;
+		var cells = animated is not null && animated.DrawsLinksAsCells(layout);
+		var played = capture is not null ? capture.Model : cells ? Played(chosen, document, module, layout, limits, options?.Diagnostics) : chosen;
 		var model = animationOptions.Enabled && animated is not null ? played : null;
 		var plays = capture is null ? !svgOutput.PresentationAttributes && model is not null : capture.Model is not null && animated is not null;
 		var states = model is not null && AnimationStates.HasStates(model) ? AnimationStates.Lower(model, ScopeOf(module, document)) : null;
@@ -615,8 +616,8 @@ public sealed partial class Mermaid : IMermaid
 
 		AnimationTarget Target(AnimationElement element) => element.Kind == AnimationElementKind.Overlay ? default : animated!.Target(layout, context, element);
 		var overRows = plays && lowered is not null && animated is not null && animated.TravelsOverRows(layout);
-		var messages = plays && lowered is not null && AnimationMessages.HasMessages(lowered, overRows)
-			? AnimationMessages.Lower(lowered, Target, (module as DiagramModuleBase)?.Sweep(layout, context), (module as DiagramModuleBase)?.Board(layout, context), (module as DiagramModuleBase)?.Bars(layout), overRows)
+		var messages = plays && lowered is not null && AnimationMessages.HasMessages(lowered, overRows, cells)
+			? AnimationMessages.Lower(lowered, Target, (module as DiagramModuleBase)?.Sweep(layout, context), (module as DiagramModuleBase)?.Board(layout, context), (module as DiagramModuleBase)?.Bars(layout), overRows, cells)
 			: null;
 		lowered = messages?.Lowered ?? lowered;
 		if (plays && lowered is not null && animated is not null && animated.FollowerNudge(layout) is { } toward)

@@ -45,8 +45,14 @@ internal sealed record ScopeElement(
 /// An element no target names that plays its leader's tracks, as a pie's legend entry plays its slice's: it fades with
 /// the leader, and moves <see cref="AnimationFollowers.Nudge"/> towards the chart while the leader is moved out.
 /// </summary>
-internal sealed class ScopeFollower(AnimationElement element, ScopeElement leader)
+/// <param name="mirrors">
+/// Whether it is a second drawing of the leader, as the name over a matrix's column is of the name before its row, so it
+/// plays every track of it as the leader does.
+/// </param>
+internal sealed class ScopeFollower(AnimationElement element, ScopeElement leader, bool mirrors = false)
 {
+	public bool Mirrors { get; } = mirrors;
+
 	public AnimationElement Element { get; } = element;
 
 	public ScopeElement Leader { get; } = leader;
@@ -390,6 +396,9 @@ internal sealed class AnimationScope
 	/// <summary>Whether a number names each link, as a C4 dynamic diagram's relations, so <c>walk</c> draws them in turn.</summary>
 	public bool NumbersLinks => _numbered.Count > 0;
 
+	/// <summary>Whether the diagram's links are drawn as the cells of a matrix, which have no line for a dot or dashes to run along.</summary>
+	public bool LinksAreCells { get; private set; }
+
 	/// <summary>Whether the elements arrive one after another, as a timeline's periods and a journey's tasks, so <c>walk</c> shows each in turn.</summary>
 	public bool Arrives { get; private init; }
 
@@ -569,6 +578,12 @@ internal sealed class AnimationScope
 				edge.Start,
 				edge.End,
 				edge.Classes));
+		}
+
+		if (FlowchartAnnotations.AsksForMatrix(document) is not null)
+		{
+			scope.LinksAreCells = true;
+			scope.Followers = FlowchartMatrixAnimation.Followers(scope.Elements);
 		}
 
 		return scope;

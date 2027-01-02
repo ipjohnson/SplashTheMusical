@@ -50,8 +50,8 @@ public sealed partial class Mermaid
 		// own syntax add none.
 		var shared = (options?.Output ?? _options.Output).PresentationAttributes
 			&& !LookFor(document, options).Options.CompactOutput
-			&& (model is null || (!AnimationStates.HasStates(model) && !AnimationMessages.HasMessages(model)
-				&& !(ModuleFor(document) is DiagramModuleBase drawn && drawn.LayersDrawMore(document, model))));
+			&& (model is null || (!AnimationStates.HasStates(model) && !AnimationMessages.HasMessages(model)))
+			&& !(ModuleFor(document) is DiagramModuleBase drawn && drawn.LayersDrawMore(document, model ?? new DiagramAnimation()));
 		var svg = shared ? null : RenderSvg(document, options, limits, checkpoint);
 		var layerOptions = options;
 		if (!shared && options is { Diagnostics: not null })
