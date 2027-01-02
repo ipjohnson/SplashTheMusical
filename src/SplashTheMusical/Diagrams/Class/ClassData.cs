@@ -16,10 +16,9 @@ internal sealed class ClassData
 
 	private readonly Stack<string> _namespaceStack = new();
 	private readonly DiagramRenderContext? _context;
-	private readonly List<ClassRemark> _remarks = [];
 
-	// The member that the last call of AddMember added, or null when it added none.
-	private ClassMemberText? _member;
+	// Null until a statement or a member has an annotation, which most diagrams have none of.
+	private List<ClassRemark>? _remarks;
 
 	private ClassData(DiagramRenderContext? context) => _context = context;
 
@@ -145,7 +144,9 @@ internal sealed class ClassData
 			ClassRelation => new ClassRemark(new AnimationElement(ClassLayoutStep.RelationId(Relations[^1], Relations.Count), AnimationElementKind.Edge), statement.Annotations) { Relation = Relations[^1] },
 			ClassNote => new ClassRemark(new AnimationElement(Notes[^1].Id, AnimationElementKind.Node), statement.Annotations) { IsNote = true },
 			ClassDefinition definition => OnClass(definition.Name, statement.Annotations),
-			ClassMemberStatement member => OnClass(member.ClassName, statement.Annotations, member.Member is null ? null : _member),
+
+			// A statement with a member keeps its own when it adds the member.
+			ClassMemberStatement { Member: null } member => OnClass(member.ClassName, statement.Annotations),
 			ClassAnnotation annotation => OnClass(annotation.ClassName, statement.Annotations),
 			ClassInteraction interaction => OnClass(ClassNotes.First(interaction.ClassName), statement.Annotations),
 			ClassStyle style => OnClass(style.Id, statement.Annotations),
@@ -154,7 +155,7 @@ internal sealed class ClassData
 		};
 		if (remark is not null)
 		{
-			_remarks.Add(remark);
+			(_remarks ??= []).Add(remark);
 		}
 	}
 
@@ -168,6 +169,11 @@ internal sealed class ClassData
 	public List<PartNote> PartNotes()
 	{
 		var notes = new List<PartNote>();
+		if (_remarks is null)
+		{
+			return notes;
+		}
+
 		foreach (var remark in _remarks)
 		{
 			var node = remark.Element.Kind == AnimationElementKind.Node && Classes.TryGetValue(remark.Element.Id, out var found) ? found : null;
@@ -228,7 +234,17 @@ internal sealed class ClassData
 				// cleanupLabel sanitizes the text after the colon before addMember reads it.
 				var position = ClassMemberPosition.Of(memberStatement.MemberPosition, memberStatement.Member);
 				var cleaned = SanitizedMember(memberStatement.Member, SplitClassName(memberStatement.ClassName).Name, position);
-				return AddMember(memberStatement.ClassName, cleaned, null);
+				if (!AddMember(memberStatement.ClassName, cleaned, null, out var stated))
+				{
+					return false;
+				}
+
+				if (memberStatement.Annotations.Count > 0)
+				{
+					(_remarks ??= []).Add(OnClass(memberStatement.ClassName, memberStatement.Annotations, stated));
+				}
+
+				return true;
 			case ClassMemberStatement:
 				return true;
 			case ClassAnnotation annotation:
@@ -296,16 +312,21 @@ internal sealed class ClassData
 		{
 			for (var i = 0; i < members.Count; i++)
 			{
-				if (!AddMember(definition.Name, members[i], ClassMemberPosition.Of(definition.MemberPositions, i)))
+				if (!AddMember(definition.Name, members[i], ClassMemberPosition.Of(definition.MemberPositions, i), out var added))
 				{
 					return false;
 				}
 
-				foreach (var above in definition.MemberAnnotations ?? [])
+				if (definition.MemberAnnotations is not { } annotated)
+				{
+					continue;
+				}
+
+				foreach (var above in annotated)
 				{
 					if (above.Index == i)
 					{
-						_remarks.Add(OnClass(definition.Name, above.Annotations, _member));
+						(_remarks ??= []).Add(OnClass(definition.Name, above.Annotations, added));
 					}
 				}
 			}
@@ -319,11 +340,11 @@ internal sealed class ClassData
 		var id = AddNamespace(space.Name, space.Label);
 		if (space.Annotations.Count > 0)
 		{
-			_remarks.Add(new ClassRemark(new AnimationElement(id, AnimationElementKind.Group), space.Annotations));
+			(_remarks ??= []).Add(new ClassRemark(new AnimationElement(id, AnimationElementKind.Group), space.Annotations));
 		}
 
 		var classes = new List<string>();
-		var notes = new List<string>();
+		List<string>? notes = null;
 		foreach (var statement in space.Statements)
 		{
 			var noteCount = Notes.Count;
@@ -338,7 +359,7 @@ internal sealed class ClassData
 					classes.Add(definition.Name);
 					break;
 				case ClassNote when Notes.Count > noteCount:
-					notes.Add(Notes[^1].Id);
+					(notes ??= []).Add(Notes[^1].Id);
 					break;
 			}
 		}
@@ -351,11 +372,14 @@ internal sealed class ClassData
 			target.Classes.Add(node.Id);
 		}
 
-		foreach (var noteId in notes)
+		if (notes is not null)
 		{
-			var note = Notes.Find(n => n.Id == noteId)!;
-			note.Parent = id;
-			target.Notes.Add(noteId);
+			foreach (var noteId in notes)
+			{
+				var note = Notes.Find(n => n.Id == noteId)!;
+				note.Parent = id;
+				target.Notes.Add(noteId);
+			}
 		}
 
 		_ = _namespaceStack.Pop();
@@ -396,10 +420,11 @@ internal sealed class ClassData
 	/// The member's line and column in the source, for the warnings of <see cref="SanitizedMember"/>, or <c>null</c> for a
 	/// member that is sanitized already.
 	/// </param>
-	private bool AddMember(string className, string member, (int Line, int Column)? position)
+	/// <param name="added">The member or the method, or <c>null</c> when the text is an annotation or empty.</param>
+	private bool AddMember(string className, string member, (int Line, int Column)? position, out ClassMemberText? added)
 	{
 		AddClass(className);
-		_member = null;
+		added = null;
 		var node = Classes[SplitClassName(className).Name];
 		var text = ClassMemberText.Trim(member);
 		if (text.StartsWith("<<", StringComparison.Ordinal) && text.EndsWith(">>", StringComparison.Ordinal) && text.Length >= 4)
@@ -416,12 +441,12 @@ internal sealed class ClassData
 			}
 
 			node.Methods.Add(method);
-			_member = method;
+			added = method;
 		}
 		else if (text.Length > 0)
 		{
-			_member = ClassMemberText.Attribute(Sanitized(text));
-			node.Attributes.Add(_member);
+			added = ClassMemberText.Attribute(Sanitized(text));
+			node.Attributes.Add(added);
 		}
 
 		return true;

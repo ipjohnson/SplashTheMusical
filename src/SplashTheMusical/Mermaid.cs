@@ -611,7 +611,7 @@ public sealed partial class Mermaid : IMermaid
 		var states = model is not null && AnimationStates.HasStates(model) ? AnimationStates.Lower(model, ScopeOf(module, document)) : null;
 		var signs = notes.Count == 0 || states is null || animated is null
 			? null
-			: StateDrawing.Signs(states, element => animated.Place(layout, element), text => StateDrawing.PillWidth(text, _textMeasurer, FontFamily(config)));
+			: SignsOf(states, animated, layout, config);
 		var marks = notes.Count == 0 ? null : PartMarks.Of(notes, (DiagramModuleBase)module, layout, context, signs);
 		if (marks is not null)
 		{
@@ -727,6 +727,10 @@ public sealed partial class Mermaid : IMermaid
 
 		svg.GiveStacks(scratch);
 	}
+
+	/// <summary>The boxes of the signs of <paramref name="states"/>. It is a method of its own for the reason <see cref="StatesRoom"/> is.</summary>
+	private List<Rendering.Shapes.ShapeBounds> SignsOf(AnimationStates states, DiagramModuleBase animated, DiagramLayout layout, Config.MermaidConfig config) =>
+		StateDrawing.Signs(states, element => animated.Place(layout, element), text => StateDrawing.PillWidth(text, _textMeasurer, FontFamily(config)));
 
 	/// <summary>
 	/// How far the root grows past <paramref name="layout"/> for the badges, the counts and the rings of
