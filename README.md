@@ -36,7 +36,7 @@ This is one SVG file, and no script runs in it. It is
 
 **Comments say the rest.** A line such as `%% @owner Mei` adds a detail to the statement under it:
 
-```mermaid
+```text
   %% @owner Mei @progress 45% @planned 10d
   %% @note The bank changed its message format.
   Card payments :active, crit, pay, after orders, 16d
