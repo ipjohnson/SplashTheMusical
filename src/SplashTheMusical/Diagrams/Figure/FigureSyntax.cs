@@ -457,7 +457,7 @@ internal static class FigureProblems
 
 	/// <summary>
 	/// A line of an arrangement that <c>docs/figure.md</c> designs and STM does not have yet, or, as a warning of
-	/// <c>stm figure --check</c>, an arrangement that STM reads and does not draw yet.
+	/// <c>stm figure --check</c>, a part of a figure that STM reads and does not draw yet.
 	/// </summary>
 	public const string NotBuilt = "NotBuilt";
 	public const string UnknownRole = "UnknownRole";

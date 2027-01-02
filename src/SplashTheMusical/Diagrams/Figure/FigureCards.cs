@@ -170,16 +170,24 @@ internal sealed class FigureCards(FigureDocument document, FigureTexts texts, Di
 		return used;
 	}
 
-	private static double PillWidth(FigureLines pill) => Math.Ceiling(pill.Width) + (2 * PillPadding);
+	/// <summary>The width of a mark whose name is <paramref name="pill"/>.</summary>
+	public static double PillWidth(FigureLines pill) => Math.Ceiling(pill.Width) + (2 * PillPadding);
 
-	private static double PillHeight(FigureLines pill) => Math.Max(LeastPill, pill.Height + 2);
+	public static double PillHeight(FigureLines pill) => Math.Max(LeastPill, pill.Height + 2);
 
 	/// <summary>Adds a mark and returns its right.</summary>
 	private static double AddPill(FigureCard card, int index, FigureLines pill, double x, double y)
 	{
-		var box = new FigureBox(x, y, PillWidth(pill), PillHeight(pill));
-		card.Marks.Add(new FigurePlacedMark(card.Block.Marks[index], box, new FigureLabel(pill, x + PillPadding, box.MiddleY - (pill.Height / 2))));
-		return box.Right;
+		var mark = PillAt(card.Block.Marks[index], pill, x, y + (PillHeight(pill) / 2));
+		card.Marks.Add(mark);
+		return mark.Box.Right;
+	}
+
+	/// <summary>A mark by its left and its middle.</summary>
+	public static FigurePlacedMark PillAt(string name, FigureLines pill, double x, double middle)
+	{
+		var box = new FigureBox(x, middle - (PillHeight(pill) / 2), PillWidth(pill), PillHeight(pill));
+		return new FigurePlacedMark(name, box, new FigureLabel(pill, x + PillPadding, box.MiddleY - (pill.Height / 2)));
 	}
 
 	private double Add(FigureCard card, FigureTextKind kind, List<FigureRun> runs, double left, double right, double y, double gap, ref double used)

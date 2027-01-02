@@ -17,6 +17,12 @@ internal sealed class GanttClock
 	/// <summary>The room a label keeps to the line on its left.</summary>
 	public const double LabelInset = 4;
 
+	/// <summary>The height of the row of the ticks' labels, and of that of the heads.</summary>
+	public const double RowHeight = 20;
+
+	/// <summary>The height of the rows over which the clock is repeated under them.</summary>
+	public const double TallRows = 620;
+
 	/// <summary>The least distance between two lines of the grid.</summary>
 	private const double LeastGap = 5;
 
@@ -77,6 +83,9 @@ internal sealed class GanttClock
 	/// <summary>The larger units over the ticks. It is empty when the ticks or the source do not need or know one.</summary>
 	public List<GanttClockHead> Heads { get; } = [];
 
+	/// <summary>The height of the labels: the ticks under the heads.</summary>
+	public double Height => (Heads.Count > 0 ? 2 : 1) * RowHeight;
+
 	public double X(double time) => Left + (Width * ((time - Start) / (End - Start)));
 
 	/// <param name="start">The first time, which is before <paramref name="end"/>.</param>
@@ -108,6 +117,62 @@ internal sealed class GanttClock
 		// A format such as %Y over the days of a week says nothing, so the clock's own labels take its place.
 		var own = Build(start, end, left, width, dates, font, measurer, checkpoint, null, tickInterval, weekday);
 		return own.Labelled() > 1 ? own : clock;
+	}
+
+	/// <summary>
+	/// A clock whose ticks are one length apart and have the caller's labels, as an axis of plain numbers needs. It takes
+	/// the first length whose labels have room, or else the last one with the labels thinned out.
+	/// </summary>
+	/// <param name="origin">The time that the ticks are counted from, which need not be on the clock.</param>
+	/// <param name="lengths">The distances between two ticks in milliseconds, the finest first. One at least.</param>
+	/// <param name="unit">What the ticks count, which gives the heads over them.</param>
+	/// <param name="dates">What the heads may say, or <c>null</c> for no heads.</param>
+	public static GanttClock Every(
+		double start,
+		double end,
+		double left,
+		double width,
+		double origin,
+		List<double> lengths,
+		Func<double, string> label,
+		GanttUnit unit,
+		GanttDates? dates,
+		in FontSpec font,
+		ITextMeasurer measurer,
+		Checkpoint checkpoint)
+	{
+		ArgumentNullException.ThrowIfNull(lengths);
+		ArgumentNullException.ThrowIfNull(label);
+		ArgumentNullException.ThrowIfNull(measurer);
+		var clock = new GanttClock(start, end, left, width);
+		for (var i = 0; i < lengths.Count; i++)
+		{
+			checkpoint.Check();
+			var isLast = i == lengths.Count - 1;
+			if (!isLast && (end - start) / lengths[i] > width / LeastCell)
+			{
+				continue;
+			}
+
+			var labels = new List<(double Time, string Label)>();
+			for (var tick = Math.Ceiling((start - origin) / lengths[i]); origin + (tick * lengths[i]) <= end; tick++)
+			{
+				labels.Add((origin + (tick * lengths[i]), label(origin + (tick * lengths[i]))));
+			}
+
+			if (isLast || clock.Fits(labels, font, measurer))
+			{
+				clock.Thin(labels, unit, font, measurer, checkpoint);
+				break;
+			}
+		}
+
+		if (dates is not null)
+		{
+			clock.AddHeads(unit, null, dates, font, measurer);
+		}
+
+		return clock;
 	}
 
 	private static GanttClock Build(
@@ -440,6 +505,9 @@ internal sealed class GanttClockTick(double x, string? label, double labelX)
 
 	/// <summary>The left of the label.</summary>
 	public double LabelX { get; } = labelX;
+
+	/// <summary>Where the line starts in the row of the labels. One with no label has only a short end there.</summary>
+	public double Top => Label is null ? GanttClock.RowHeight - 3 : 3;
 }
 
 /// <summary>A larger unit over the ticks, such as a month, with a label or without one when it has no room.</summary>

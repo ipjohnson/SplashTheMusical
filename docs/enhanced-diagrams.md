@@ -57,7 +57,7 @@ Find the question your reader asks. One subject can raise several, and each ques
 | Which states and transitions exist, with no usual way to point out? | A door lock. A parser's states | `stateDiagram-v2` |
 | What does a database hold, and how do its tables relate? | The tables of a shop. A new schema under review | `erDiagram` with [comments](#er-diagram) |
 | When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` with [comments](#gantt-chart) |
-| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock), once it is drawn. Until then `gantt` |
+| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock) |
 | How do several processes differ, stage by stage? | Three ways a parcel is delivered. Two kinds of review | `figure` with [`track`](figure.md#tracks-on-shared-stages) |
 | Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `figure` with [`map:`](figure.md#a-map-with-a-route), once it is built. Until then `flowchart` |
 | What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` with [`nest`](figure.md#nesting), once it is built. Until then `flowchart` |
@@ -733,7 +733,8 @@ hold.
 
 - **The names stand in a column at the left.** A name longer than 220, or than a quarter of a wider page, wraps. One long
   word widens the column to 300 before it is broken.
-- **`GanttClock` is the axis**, and it knows nothing of tasks. Its ticks are the finest whose labels have room, and no finer
+- **`GanttClock` is the axis**, and it knows nothing of tasks. [A figure's lanes](figure.md#lanes-and-their-clock) have it
+  too, and `ClockBar` draws the bars, the hatch and the torn edge of both. Its ticks are the finest whose labels have room, and no finer
   than the chart's own times. Where those give fewer than four labels, the next finer ticks are drawn, with a label on every
   second, third or later one. The months stand over the days, the days over the hours and the years over the months. A
   part of a date that the `dateFormat` does not give is not written. The clock is repeated under the rows when they are

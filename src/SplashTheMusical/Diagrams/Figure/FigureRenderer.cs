@@ -5,8 +5,9 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
-/// Draws a <see cref="FigureLayout"/>: a path or tracks from the bands behind the blocks to the texts of the edges, or
-/// questions with <see cref="FigureQuestionsRenderer"/>, and then the frame.
+/// Draws a <see cref="FigureLayout"/>: a path, tracks or lanes from the bands behind the blocks to the texts of the edges,
+/// with <see cref="FigureLanesRenderer"/> for what only lanes have, or questions with <see cref="FigureQuestionsRenderer"/>,
+/// and then the frame.
 /// </summary>
 internal static class FigureRenderer
 {
@@ -49,6 +50,10 @@ internal static class FigureRenderer
 			{
 				Across(tracks);
 			}
+			else if (_places.Lanes is { } lanes)
+			{
+				FigureLanesRenderer.Bands(lanes, _colors, _pen, svg);
+			}
 			else if (layout.Questions is null)
 			{
 				_pen.Box(layout.Band, 12, _colors.Band, null, 0, "stm-figure-band");
@@ -77,10 +82,18 @@ internal static class FigureRenderer
 			layout.Frame.Write(svg);
 		}
 
-		/// <summary>Draws the lines, the blocks and the texts of a path or of tracks.</summary>
+		/// <summary>Draws the lines, the blocks and the texts of a path, of tracks or of lanes.</summary>
 		private void Blocks()
 		{
 			Lines();
+			if (_places.Lanes is { } lanes)
+			{
+				FigureLanesRenderer.Bars(lanes, _colors, _pen, svg, checkpoint);
+				Texts();
+				FigureLanesRenderer.Numbers(lanes, _tones, svg, fontFamily, measurer);
+				return;
+			}
+
 			_pen.Start("stm-figure-blocks");
 			foreach (var blocks in new[] { _places.Row, _places.Path, _places.Left, _places.Right, _places.Tracks?.Stations ?? [] })
 			{
@@ -180,7 +193,7 @@ internal static class FigureRenderer
 			_pen.Start("stm-figure-texts");
 			foreach (var label in _places.Labels)
 			{
-				_pen.Label(label, label.Text.Kind is FigureTextKind.Heading or FigureTextKind.Note ? _colors.Quiet : _colors.Text);
+				_pen.Label(label, label.Text.Kind is FigureTextKind.Heading or FigureTextKind.Note or FigureTextKind.Tick ? _colors.Quiet : _colors.Text);
 			}
 
 			foreach (var hop in _places.Hops)

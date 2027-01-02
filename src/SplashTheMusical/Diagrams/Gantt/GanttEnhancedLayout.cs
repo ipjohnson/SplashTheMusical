@@ -136,18 +136,6 @@ internal sealed class GanttColors
 	public required TonePaint Critical { get; init; }
 }
 
-/// <summary>A box by its edges.</summary>
-internal readonly struct ShapeBox(double left, double top, double right, double bottom)
-{
-	public double Left { get; } = left;
-
-	public double Top { get; } = top;
-
-	public double Right { get; } = right;
-
-	public double Bottom { get; } = bottom;
-}
-
 /// <summary>A straight line of the clock or between two rows.</summary>
 internal readonly struct GanttRule(double x1, double y1, double x2, double y2, bool strong)
 {

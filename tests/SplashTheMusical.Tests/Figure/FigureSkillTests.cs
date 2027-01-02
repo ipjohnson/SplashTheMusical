@@ -56,8 +56,7 @@ public class FigureSkillTests
 				builds.Should().Contain(type, question);
 			}
 
-			// Lanes are read and not drawn yet, so their row says what to write too.
-			(until >= 0).Should().Be(FigureSyntax.UnbuiltWords.Append(FigureSyntax.Lane).Any(word => design.Contains($"[`{word}", StringComparison.Ordinal)), question);
+			(until >= 0).Should().Be(FigureSyntax.UnbuiltWords.Any(word => design.Contains($"[`{word}", StringComparison.Ordinal)), question);
 		}
 	}
 

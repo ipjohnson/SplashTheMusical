@@ -7,7 +7,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// The module of the diagram type <c>figure</c>, STM's own type that <c>docs/figure.md</c> designs. It parses and writes
 /// a figure with a main path, with questions over their outcomes, with tracks on shared stages or with lanes on one clock.
 /// <see cref="FigureLayoutStep"/> lays it out with the frame around it, and <see cref="FigureRenderer"/> draws it, the
-/// same in every look. Lanes are not drawn yet.
+/// same in every look. It does not draw the strip, the panels, the counts and the callouts of lanes yet.
 /// </summary>
 internal sealed class FigureModule : DiagramModule<FigureDocument, FigureLayout>
 {
@@ -37,18 +37,30 @@ internal sealed class FigureModule : DiagramModule<FigureDocument, FigureLayout>
 
 	internal override bool DrawsFrame(DiagramRenderContext context) => true;
 
-	/// <exception cref="DiagramNotDrawnException">The figure has lanes.</exception>
+	/// <exception cref="DiagramNotDrawnException">The figure has a part that <see cref="FigureDocument.PartsNotDrawn"/> names.</exception>
 	public override FigureLayout Layout(FigureDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		return document.Clock is null
+		var parts = document.PartsNotDrawn();
+		return parts.Count == 0
 			? FigureLayoutStep.Run(document, context)
-			: throw new DiagramNotDrawnException(DiagramType, "a figure with 'lane'");
+			: throw new DiagramNotDrawnException(DiagramType, $"a figure with {Listed(parts)}");
 	}
 
 	public override void Render(FigureDocument document, FigureLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
 		FigureRenderer.Render(layout, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+	}
+
+	private static string Listed(List<(string Word, int Line, int Column)> parts)
+	{
+		var text = new StringBuilder();
+		for (var i = 0; i < parts.Count; i++)
+		{
+			_ = text.Append(i == 0 ? "'" : i == parts.Count - 1 ? " and '" : ", '").Append(parts[i].Word).Append('\'');
+		}
+
+		return text.ToString();
 	}
 }

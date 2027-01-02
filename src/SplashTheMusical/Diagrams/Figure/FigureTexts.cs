@@ -42,6 +42,15 @@ internal enum FigureTextKind
 
 	/// <summary>A cell of the table.</summary>
 	Cell,
+
+	/// <summary>The name of a span.</summary>
+	Span,
+
+	/// <summary>The label of a tick of the clock.</summary>
+	Tick,
+
+	/// <summary>A larger unit over the ticks, such as the day.</summary>
+	ClockHead,
 }
 
 /// <summary>A part of a text in one face.</summary>
@@ -151,7 +160,7 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 
 	/// <summary>The font of a kind of text, for the runs that are neither code nor bold.</summary>
 	public static FontSpec Font(FigureTextKind kind, string fontFamily) =>
-		new(fontFamily, Size(kind), kind is FigureTextKind.Name or FigureTextKind.Heading or FigureTextKind.Point or FigureTextKind.Question or FigureTextKind.Stage ? 700 : 400);
+		new(fontFamily, Size(kind), kind is FigureTextKind.Name or FigureTextKind.Heading or FigureTextKind.Point or FigureTextKind.Question or FigureTextKind.Stage or FigureTextKind.Span or FigureTextKind.ClockHead ? 700 : 400);
 
 	/// <summary>The font of a run in a text of <paramref name="font"/>.</summary>
 	public static FontSpec Face(in FontSpec font, FigureRun run) => new(run.Code ? CodeFamily : font.Family, font.Size, run.Bold ? 700 : font.Weight);
@@ -283,7 +292,7 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 	private static double Size(FigureTextKind kind) => kind switch
 	{
 		FigureTextKind.Name => 14,
-		FigureTextKind.Mark or FigureTextKind.Note => 11,
+		FigureTextKind.Mark or FigureTextKind.Note or FigureTextKind.Tick or FigureTextKind.ClockHead => 11,
 		_ => 12,
 	};
 

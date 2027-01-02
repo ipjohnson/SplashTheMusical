@@ -22,7 +22,7 @@ Pick before you write. Find the question your reader asks:
 | Which states and transitions exist, with no usual way to point out? | A door lock. A parser's states | `stateDiagram-v2` |
 | What does a database hold, and how do its tables relate? | The tables of a shop | `erDiagram` |
 | When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` |
-| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `gantt` |
+| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` |
 | How do several processes differ, stage by stage? | Three ways a parcel is delivered | `figure` |
 | Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `flowchart` |
 | What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `flowchart` |
@@ -143,8 +143,9 @@ Two to six tracks fit. With more, leave out the ones that differ least, and name
 ## Things that share a clock
 
 When the reader asks how things on one clock hold each other up, the figure has `time` and a `lane` for each place,
-and no `path:`. **STM checks such a figure and does not draw it yet.** Write a `gantt` when the picture is needed now,
-as the table says, and the figure when its host can wait for the drawing.
+and no `path:`. **STM draws the lanes, their spans and their moments. It checks `strip`, `panels:`, `count` and
+`callout` and does not draw them yet**, and it refuses to draw a figure that has one. Leave them out where the picture
+is needed now.
 
 | The reader asks | Where the answer goes |
 |---|---|
@@ -290,8 +291,8 @@ with 1 on an error. Fix the warnings too. Each one is something a reader misses:
 - `UnusedWords` names a line of the legend that the figure does not use. Leave the line out. Do not add a block or a
   point to use it.
 - `NotShown` names a span, a moment or a callout that lies in no panel. Write a panel that shows it, or leave it out.
-- `NotBuilt` names an arrangement that this version of STM does not have, or reads and does not draw, as lanes. Write a
-  Mermaid type, which is a `gantt` for lanes.
+- `NotBuilt` names an arrangement that this version of STM does not have, or a part of lanes that it checks and does
+  not draw yet. Write a Mermaid type for the first, and leave out the second.
 
 `stm render life.figure -o life.svg` draws the figure. `NoRoomForText` is a warning of the drawing: the text of an edge
 found no place and is left out. Make the text shorter, or take out an edge that says what another one says. `TooWide` is

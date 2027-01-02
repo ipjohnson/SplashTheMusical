@@ -41,10 +41,23 @@ public static partial class LookCases
 		+ "track A copy: The old key is there.\n  asked for\n  cut as copied [work]: In the shop.\n  handed over\n"
 		+ "table: In words\n  It takes: 3 days | `10 min`\nnotes:\n  Spare keys: One stays at the desk.\n";
 
+	/// <summary>
+	/// A figure of lanes with every part they can draw: named rows and none, spans that overlap, a wait, one that runs on, a
+	/// role, a mark, texts in a bar, beside one and under the picture, moments that lead up, down and nowhere, and notes.
+	/// </summary>
+	public const string FigureLanes =
+		"figure Who waits for a key\nsubtitle: A house with one locksmith.\nrole work = active: someone works on it\nmark form: Needs a form\ntime 08:00 .. 09:00, tick 10 min\n"
+		+ "lane The desk: One porter\n  asks for a key [wait] 08:05 .. 08:20: The tenant has **three** keys.\n  asks again [wait, form] 08:10 .. 08:48\n  signs 08:48 .. 08:50: In the book `keys`.\n"
+		+ "  at 08:20 -> The shop: a new key\n  note: It opens at eight.\n"
+		+ "lane The shop\n  Front\n    cuts the key [work] 08:20 .. 08:32: From the pattern.\n    cuts it again [work] 08:36 .. 08:46\n  Back: The store\n    looks for a blank [work, form] 08:32 .. 08:36: There is one left.\n    counts the blanks 08:50 ..\n"
+		+ "  fail at 08:32: it snaps\n  at 08:46 -> The desk: it fits\n"
+		+ "notes:\n  Spare keys: One stays at the desk.\nsource: The notice at the desk\nleftout: The front door\n";
+
 	static partial void AddFigure(List<(string Name, string Source)> cases)
 	{
 		cases.Add(("figure", Figure));
 		cases.Add(("figure-questions", FigureQuestions));
 		cases.Add(("figure-tracks", FigureTracks));
+		cases.Add(("figure-lanes", FigureLanes));
 	}
 }

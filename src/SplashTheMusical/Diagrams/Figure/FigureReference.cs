@@ -208,10 +208,11 @@ internal static class FigureReference
 
 			Write a figure to explain how something goes from a start to an end when one way is the usual one and other things
 			happen off it, as in a life cycle: that is a path. Write one too for which case leads where: those are questions
-			over their outcomes. And write one to compare processes stage by stage: those are tracks. Otherwise write a Mermaid
-			type: stateDiagram-v2 for what goes round between its states and never ends, such as a lock, sequenceDiagram for
-			messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts. Lanes on one clock show how
-			things hold each other up. STM checks them and does not draw them yet, so write a gantt where the picture is needed.
+			over their outcomes. Write one to compare processes stage by stage: those are tracks. And write one for how things on
+			one clock hold each other up: those are lanes. STM does not draw their strip, panels:, count and callout yet, so leave
+			those out. Otherwise write a Mermaid type: stateDiagram-v2 for what goes round between its states and never ends,
+			such as a lock, sequenceDiagram for messages, erDiagram for tables, gantt for dates, and flowchart for a system's
+			parts.
 
 			Write what things mean, with no colour, size, position or route. STM places and draws them.
 			'stm figure --check life.figure' prints each problem and what to write.

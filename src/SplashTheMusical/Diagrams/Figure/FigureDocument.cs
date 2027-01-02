@@ -101,6 +101,36 @@ internal sealed class FigureDocument : MermaidDocument
 
 	/// <summary>The rows of <c>notes:</c>.</summary>
 	public List<FigureText> Notes { get; init; } = [];
+
+	/// <summary>
+	/// The parts that STM reads and writes and does not draw yet, by the word that starts each, with the place of the first
+	/// one. No render leaves one out in silence.
+	/// </summary>
+	internal List<(string Word, int Line, int Column)> PartsNotDrawn()
+	{
+		var parts = new List<(string Word, int Line, int Column)>();
+		if (Strip is { } strip)
+		{
+			parts.Add((FigureSyntax.Strip, strip.Line, strip.Column));
+		}
+
+		if (Panels is { } panels)
+		{
+			parts.Add((FigureSyntax.Panels, panels.Line, panels.Column));
+		}
+
+		if (Counts.Count > 0)
+		{
+			parts.Add((FigureSyntax.Count, Counts[0].Line, Counts[0].Column));
+		}
+
+		if (Callouts.Count > 0)
+		{
+			parts.Add((FigureSyntax.Callout, Callouts[0].Line, Callouts[0].Column));
+		}
+
+		return parts;
+	}
 }
 
 /// <summary>The way a path runs.</summary>
@@ -431,6 +461,10 @@ internal sealed class FigurePanels
 
 	/// <summary>The panels in the order of their times, none of which runs into the next.</summary>
 	public List<FigurePanel> Panels { get; init; } = [];
+
+	public int Line { get; init; }
+
+	public int Column { get; init; }
 }
 
 /// <summary>A part of the clock with a scale of its own.</summary>

@@ -4,7 +4,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// Where the parts of a figure stand, and the lines of its edges. <see cref="FigurePlacer"/> finds the places of a main
-/// path, to which <see cref="FigureRouter"/> adds the lines, and <see cref="FigureTrackPlacer"/> finds both for tracks.
+/// path, to which <see cref="FigureRouter"/> adds the lines. <see cref="FigureTrackPlacer"/> finds both for tracks, and
+/// <see cref="FigureLanePlacer"/> for lanes.
 /// Every place is from the picture's top left.
 /// </summary>
 internal sealed class FigurePlaces(FigureDirection direction)
@@ -32,10 +33,13 @@ internal sealed class FigurePlaces(FigureDirection direction)
 
 	public List<FigureStub> Stubs { get; } = [];
 
-	/// <summary>What only a figure of tracks has, or <c>null</c> for one with a path.</summary>
+	/// <summary>What only a figure of tracks has, or <c>null</c> for one of another arrangement.</summary>
 	public FigureTrackPlaces? Tracks { get; set; }
 
-	/// <summary>The headings of the parts, the notes of the row, and the texts of the stages, the tracks and the table.</summary>
+	/// <summary>What only a figure of lanes has, or <c>null</c> for one of another arrangement.</summary>
+	public FigureLanePlaces? Lanes { get; set; }
+
+	/// <summary>The headings of the parts, the notes of the row, the texts of the stages, the tracks, the lanes and the table, and the labels of the clock.</summary>
 	public List<FigureLabel> Labels { get; } = [];
 
 	/// <summary>The level lines over each row of the table and between two stages of a band, with a gap at each text of an edge.</summary>

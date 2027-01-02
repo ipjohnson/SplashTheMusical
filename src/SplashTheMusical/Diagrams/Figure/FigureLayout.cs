@@ -8,10 +8,10 @@ namespace SplashTheMusical.Diagrams.Figure;
 internal sealed class FigureLayout(FigurePlaces places, FrameLayout frame, FigureBox band, double left, double top, double width, double height)
 	: DiagramLayout(width, height)
 {
-	/// <summary>The places of a path and of what stands beside it, or of tracks. A figure with questions has none of them.</summary>
+	/// <summary>The places of a path and of what stands beside it, of tracks or of lanes. A figure with questions has none of them.</summary>
 	public FigurePlaces Places { get; } = places;
 
-	/// <summary>The places of questions over their outcomes, or <c>null</c> for a path and for tracks.</summary>
+	/// <summary>The places of questions over their outcomes, or <c>null</c> for another arrangement.</summary>
 	public FigureQuestionsPlaces? Questions { get; init; }
 
 	public FrameLayout Frame { get; } = frame;
@@ -129,6 +129,7 @@ internal static class FigureLayoutStep
 			? new FigurePlaces(FigureDirection.Down) { Width = questions.Width, Height = questions.Height }
 			: document.Stages is { } stages && document.Tracks.Count > 0
 				? FigureTrackPlacer.Place(document, stages, context)
+				: document.Clock is { } clock ? FigureLanePlacer.Place(document, clock, context)
 				: FigureRouter.Route(document, context);
 		var tones = DiagramTones.Of(context);
 		var colors = FigureColors.Of(context, tones);
@@ -144,6 +145,7 @@ internal static class FigureLayoutStep
 				Title = document.ShownTitle,
 				Subtitle = document.Subtitle,
 				Legend = FigureLegend.Of(document, tones, colors, questions, places.Tracks is { } tracks && tracks.Lines.Exists(static line => line.Passes)),
+				Marks = places.Lanes?.Notes ?? [],
 				Notes = document.Notes.ConvertAll(static note => new FrameNote(note.Text, note.Heading)),
 				Sources = document.Sources,
 				LeftOut = document.LeftOut,

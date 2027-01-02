@@ -1,6 +1,7 @@
 figure/book-donation
 figure/flat-dough
 figure/garden-plot
+figure/late-ferry
 figure/letter-round
 figure/library-loan
 figure/online-order

@@ -102,7 +102,8 @@ internal sealed class FigureClock(FigureTimeForm form, FigureTimeUnit unit, doub
 	}
 
 	/// <summary>A time as a message shows it, with the unit of a number.</summary>
-	internal string Shown(double time) => Form == FigureTimeForm.Number ? FigureTimes.NumberText(time, Unit, always: true) : Written(time);
+	/// <param name="after">As <see cref="Written"/> has it.</param>
+	internal string Shown(double time, double? after = null) => Form == FigureTimeForm.Number ? FigureTimes.NumberText(time, Unit, always: true) : Written(time, after);
 
 	/// <summary>What the <c>time</c> line has after its word.</summary>
 	/// <exception cref="ArgumentException">The line would name another unit than <see cref="Unit"/>, which the numbers of the figure count in.</exception>

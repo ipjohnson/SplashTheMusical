@@ -160,6 +160,9 @@ internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontF
 		FigureTextKind.Answer => "stm-figure-answer",
 		FigureTextKind.Stage => "stm-figure-stage",
 		FigureTextKind.Cell => "stm-figure-cell",
+		FigureTextKind.Span => "stm-figure-span",
+		FigureTextKind.Tick => "stm-figure-tick",
+		FigureTextKind.ClockHead => "stm-figure-clock-head",
 		_ => "stm-figure-edge-text",
 	};
 
