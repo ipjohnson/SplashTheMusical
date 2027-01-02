@@ -39,16 +39,16 @@ internal static class FigureChains
 	{
 		foreach (var nest in nests)
 		{
-			Visit(nest.Blocks, visit);
+			VisitHeld(nest.Blocks, visit);
 		}
 	}
 
-	private static void Visit(List<FigureNested> blocks, Action<FigureNested> visit)
+	private static void VisitHeld(List<FigureNested> blocks, Action<FigureNested> visit)
 	{
 		foreach (var nested in blocks)
 		{
 			visit(nested);
-			Visit(nested.Held, visit);
+			VisitHeld(nested.Held, visit);
 		}
 	}
 }
@@ -241,7 +241,8 @@ internal sealed class FigureNestOrder
 		}
 		else
 		{
-			node.Children = [.. empty, new Node(-1, line) { IsFixed = true }];
+			var inOrder = new Node(-1, line) { IsFixed = true };
+			node.Children = [.. empty, inOrder];
 		}
 
 		return true;
