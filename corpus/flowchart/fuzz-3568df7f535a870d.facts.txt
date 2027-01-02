@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3568df7f535a870d
+accept	yes
+config	flowchart.stepNumbers	true
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	yes
+edge-step-badge	e2	2	9	2px	2	#ffffff	11	middle	central	none
+edge-step-dot	e2	2	4	2px	none	parked	1s;self.end+1s	1s	remove	on-edge	transform scale 1;1 1s self.begin remove
+edge-step-highlight	e2	2	2px	4	0.6	round	none	parked	on-edge	transform scale 1;1 1s self.begin remove
+media-rule	(prefers-reduced-motion: reduce)	.edge-step-dot, .edge-step-highlight	display: none;
+node	A	e33	rect
+node	B	B	rect
+node	C	C	rect
+preamble-config	flowchart.stepNumbers	true
+type	flowchart-v2

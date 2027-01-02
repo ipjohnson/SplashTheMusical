@@ -42,6 +42,12 @@ timeline/e2e-timeline-pr-check-4-should-render-a-simple-timeline-with-directives
 timeline/e2e-timeline-pr-check-6-should-render-a-simple-timeline-in-base-theme	pass
 timeline/e2e-timeline-pr-check-7-should-render-a-simple-timeline-in-default-theme	pass
 timeline/e2e-timeline-pr-check-8-should-render-a-simple-timeline-in-dark-theme	pass
+timeline/fuzz-117d32f23ac6721c	fail
+timeline/fuzz-35f89e399fa3fa3e	fail
+timeline/fuzz-3b246cee2611306e	pass
+timeline/fuzz-51ccf0c2772e252a	fail
+timeline/fuzz-75ddbaee0e212db4	fail
+timeline/fuzz-daca915bab09ed46	fail
 timeline/gh-andikatjacobdennis-learning-1	pass
 timeline/gh-dbillion-rust-master-class-complete-1	pass
 timeline/gh-dishine-digital-agency-ai-compliance-framework-1	fail

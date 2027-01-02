@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6c6d77fbcd8240fd
+accept	yes
+actor	MongoDB	MongoDB	participant
+actor	Router	Router	participant
+actor-rect	MongoDB	actor-bottom
+actor-rect	MongoDB	actor-top
+actor-rect	Router	actor-bottom
+actor-rect	Router	actor-top
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Router	MongoDB	solid	filled	State|
+type	sequence

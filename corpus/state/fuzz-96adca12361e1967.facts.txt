@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 96adca12361e1967
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+group	divider-id-1		theia
+group	divider-id-3		volume
+group	pod	pod	divider-id-1,divider-id-3
+node	proxy	proxy	rounded
+node	theia	theia	rounded
+node	volume	volume	rounded
+note	proxy
+note	theia
+note	volume
+type	stateDiagram

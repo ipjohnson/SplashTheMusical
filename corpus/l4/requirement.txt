@@ -183,6 +183,8 @@ requirement/e2e-requirement-visual-check-with-a-title-default	n/a
 requirement/fuzz-22285d3f46ca7040	n/a
 requirement/fuzz-37fda3345e9a56aa	fail
 requirement/fuzz-6dc9de90c46b613b	pass
+requirement/fuzz-bf16521aff47c1b4	fail
+requirement/fuzz-cb1b9fb7f301a18d	fail
 requirement/gh-ahmedhosnypro-skills-1	n/a
 requirement/gh-ahmedhosnypro-skills-2	n/a
 requirement/gh-backnotprop-plannotator-1	fail

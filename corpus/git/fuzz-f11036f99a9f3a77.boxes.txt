@@ -1,0 +1,7 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f11036f99a9f3a77
+box	branch-label	&gt;	-81.469	77.34	46.469	21.32
+box	branch-label	main	-87.688	-12.5	52.687	21
+canvas	-95.687	-20.5	103.688	127.16
+font	Liberation Sans	16

@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 21f10e40af6ff08d
+accept	no
+# error Failed to execute 'insertRule' on 'CSSStyleSheet': Failed to parse the rule '.7 > * { direction !important; }'.

@@ -1,1 +1,12 @@
 # The parity ledger of radar. corpus/ledger/README.md describes it.
+bug #286
+fuzz-056ba848a124ad64	L1
+fuzz-2132331f3352aa87	L0
+fuzz-2132331f3352aa87	L1
+fuzz-2132331f3352aa87	L2
+fuzz-2132331f3352aa87	L3
+fuzz-270d4bf9b29c745f	L0
+fuzz-270d4bf9b29c745f	L1
+fuzz-270d4bf9b29c745f	L2
+fuzz-270d4bf9b29c745f	L3
+fuzz-3c828f218947b745	L1

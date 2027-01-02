@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 632454d6da6923dd
+accept	no
+# error Failed to execute 'insertRule' on 'CSSStyleSheet': Failed to parse the rule '.1N > * { % !important; }'.

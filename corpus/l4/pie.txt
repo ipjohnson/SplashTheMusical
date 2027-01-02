@@ -25,6 +25,8 @@ pie/e2e-pie-pr-check-should-render-a-pie-diagram-with-showdata	pass
 pie/e2e-pie-pr-check-should-render-a-simple-pie-diagram-with-capital-letters-for-labels	pass
 pie/e2e-pie-pr-check-should-render-a-simple-pie-diagram	pass
 pie/e2e-pie-pr-check-simple-sports	pass
+pie/fuzz-5555f6ca400c75d1	fail
+pie/fuzz-96cb44166513b09c	fail
 pie/gh-abdulmdev-sentinel-incident-copilot-1	pass
 pie/gh-agingchan-agentgloss-1	pass
 pie/gh-alfaxphoori-ros2-1	fail

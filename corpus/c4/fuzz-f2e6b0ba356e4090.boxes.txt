@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f2e6b0ba356e4090
+box	boundary	Holiday	150	438.136	316	202.179
+box	element		150	166	216	166.136
+box	element	detection	200	538.136	216	52.179
+canvas	0	-10	616	750.315
+font	Liberation Sans	110

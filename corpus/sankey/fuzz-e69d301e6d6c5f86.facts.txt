@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e69d301e6d6c5f86
+accept	no
+# error Cannot read properties of undefined (reading 'length')

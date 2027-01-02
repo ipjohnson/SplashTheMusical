@@ -62,6 +62,12 @@ gantt/e2e-gantt-visual-check-redux-color-theme	pass
 gantt/e2e-gantt-visual-check-redux-dark-color-theme	pass
 gantt/e2e-gantt-visual-check-redux-dark-theme	pass
 gantt/e2e-gantt-visual-check-redux-theme	pass
+gantt/fuzz-1087ea33f3f18b29	fail
+gantt/fuzz-16e6cf24d266d1e4	pass
+gantt/fuzz-17c14fd5fcffb6af	pass
+gantt/fuzz-2fb8d9b504c28e07	n/a
+gantt/fuzz-6b29bc183decd644	pass
+gantt/fuzz-7dfe4d24023a8af3	fail
 gantt/gh-1jehuang-mermaid-rs-renderer-1	pass
 gantt/gh-ai-implementer-setoka-1	pass
 gantt/gh-amo-tech-ai-mdeapp-1	pass

@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 24565a3348914668
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+node	Inactive	Inactive	rounded
+note	Inactive	alsobe
+type	stateDiagram

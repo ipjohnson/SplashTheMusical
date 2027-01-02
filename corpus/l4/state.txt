@@ -170,7 +170,10 @@ state/fuzz-047c5ed6c9d2e9eb	pass
 state/fuzz-0d9d473878ae5176	fail
 state/fuzz-13d5e04098581aef	pass
 state/fuzz-1c82acac807b5d87	fail
+state/fuzz-21f10e40af6ff08d	fail
+state/fuzz-24565a3348914668	fail
 state/fuzz-2da412f910397035	n/a
+state/fuzz-3108af8685ef2d5f	pass
 state/fuzz-31f500c33d0ec807	fail
 state/fuzz-3561f81d5ead6553	pass
 state/fuzz-38057d84ad5666ec	fail
@@ -183,6 +186,7 @@ state/fuzz-450e300f5e1d0cee	fail
 state/fuzz-4637f57b6b0a4aed	fail
 state/fuzz-49a2390394e73849	fail
 state/fuzz-49e48f73eceec9b4	pass
+state/fuzz-50d6853973f51aa1	fail
 state/fuzz-5583f099556c1bc4	fail
 state/fuzz-59c522c3f5c1cc67	pass
 state/fuzz-5eed1d5daeac0e9f	fail
@@ -196,11 +200,13 @@ state/fuzz-7dd1afb09afb5c62	fail
 state/fuzz-7f01108488fcf776	fail
 state/fuzz-84b5d01ea030dd20	fail
 state/fuzz-855e6faa5c58303d	fail
+state/fuzz-96adca12361e1967	fail
 state/fuzz-9a28256522397c54	n/a
 state/fuzz-9c174d23fac3a497	fail
 state/fuzz-9d153bc7e6abfbcc	fail
 state/fuzz-a00eef0b11de24d0	fail
 state/fuzz-a0a1922e7f1e03f9	fail
+state/fuzz-a211412bbd671994	pass
 state/fuzz-a7315e5d2bd98443	n/a
 state/fuzz-a85e7d50b50edffd	pass
 state/fuzz-ae93bcc2f853fbf6	n/a
@@ -209,10 +215,14 @@ state/fuzz-bd0d203bc502d930	fail
 state/fuzz-bfafa571db9bb2f5	fail
 state/fuzz-c9f3d2e28394e589	n/a
 state/fuzz-d1f62f22d550d903	pass
+state/fuzz-d388e40829734095	fail
 state/fuzz-d61aefb9bb15e4dd	fail
+state/fuzz-d9d4a31914736784	fail
 state/fuzz-de6a41b5e507b2d6	pass
+state/fuzz-df363c48d6ec90a4	fail
 state/fuzz-e03f069a8c18d939	fail
 state/fuzz-e642c8c45d8fce97	fail
+state/fuzz-ed5080cec3afcb64	fail
 state/fuzz-efcfaea6e41fab99	n/a
 state/fuzz-f57ff50d7c03e04c	fail
 state/gh-anubislms-anubis-1	fail

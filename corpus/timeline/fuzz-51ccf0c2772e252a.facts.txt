@@ -1,0 +1,6 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 51ccf0c2772e252a
+accept	yes
+drawn	yes
+type	timeline

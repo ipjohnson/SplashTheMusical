@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 96adca12361e1967
+layout	1
+graph	TB	50	20	50	8	8
+node	proxy		136	37
+node	proxy----parent		0	0
+node	proxy----note-0	proxy----parent	30	30
+node	pod		0	0
+node	divider-id-1	pod	0	0
+node	theia	divider-id-1	136	37
+node	theia----parent		0	0
+node	theia----note-1	theia----parent	30	30
+node	id-uxd2sah9u9r-1	pod	0	0
+node	volume	id-uxd2sah9u9r-1	136	37
+node	volume----parent		0	0
+node	volume----note-2	volume----parent	30	30
+edge	proxy	proxy----note-0	proxy-proxy----note-0	1	1	0	0	10	c
+edge	theia----note-1	theia	theia----note-1-theia	1	1	0	0	10	c
+edge	volume	volume----note-2	volume-volume----note-2	1	1	0	0	10	c
+size	626	420
+place	proxy	76	51.5	136	37
+place	proxy----parent	76	213.5	100	137
+place	proxy----note-0	76	213.5	30	30
+place	pod	382	213.5	472	137
+place	divider-id-1	269	213.5	206	87
+place	theia	269	213.5	136	37
+place	theia----parent	269	51.5	100	87
+place	theia----note-1	269	51.5	30	30
+place	id-uxd2sah9u9r-1	495	213.5	206	87
+place	volume	495	213.5	136	37
+place	volume----parent	495	372	100	80
+place	volume----note-2	495	372	30	30
+route	proxy	proxy----note-0	proxy-proxy----note-0			76,70 76,95 76,120 76,145 76,170 76,198.5
+route	theia----note-1	theia	theia----note-1-theia			269,66.5 269,95 269,120 269,145 269,170 269,195
+route	volume	volume----note-2	volume-volume----note-2			495,232 495,257 495,282 495,307 495,332 495,357

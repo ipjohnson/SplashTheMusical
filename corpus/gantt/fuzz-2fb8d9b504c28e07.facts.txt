@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2fb8d9b504c28e07
+accept	no
+# error Cannot read properties of undefined (reading 'endTime')

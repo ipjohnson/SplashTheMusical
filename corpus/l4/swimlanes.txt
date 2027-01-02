@@ -62,6 +62,9 @@ swimlanes/e2e-swimlanes-pr-check-subgraph-in-lane-tb	pass
 swimlanes/e2e-swimlanes-pr-check-synthetic-default-lane-colour	pass
 swimlanes/e2e-swimlanes-pr-check-synthetic-default-lane-handdrawn	pass
 swimlanes/e2e-swimlanes-pr-check-synthetic-shared-node-nested-lane	pass
+swimlanes/fuzz-1c3e4d6da31eb014	fail
+swimlanes/fuzz-6f7a9b5cd58cb57f	fail
+swimlanes/fuzz-9579e47ab4e8ca7b	pass
 swimlanes/parser-flow-002	pass
 swimlanes/parser-swimlanesdiagram-001	pass
 swimlanes/parser-swimlanesdiagram-003	pass

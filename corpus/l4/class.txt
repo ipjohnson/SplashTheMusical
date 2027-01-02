@@ -317,6 +317,7 @@ class/fuzz-00e7de886c1cdc10	fail
 class/fuzz-019339636c9d2c78	pass
 class/fuzz-115741e3e18acb8d	pass
 class/fuzz-123fb30a7756c89b	fail
+class/fuzz-14c9e3265f5e87be	fail
 class/fuzz-152ad74f46b40f20	fail
 class/fuzz-19b221aa64829d0f	fail
 class/fuzz-1a93c1d943238082	pass
@@ -325,11 +326,16 @@ class/fuzz-282d5877766fe737	pass
 class/fuzz-2c62df4ff148c197	fail
 class/fuzz-37729ca8665972d4	pass
 class/fuzz-3dbbd9b961186c27	pass
+class/fuzz-3e7b61abf15f273a	fail
+class/fuzz-424f80fe70e04295	fail
 class/fuzz-47c5685bbbc1348e	fail
+class/fuzz-4a83d519730d3670	fail
 class/fuzz-5a7f71bf82b2b02d	pass
 class/fuzz-5af21efbc43b06bc	pass
+class/fuzz-632454d6da6923dd	fail
 class/fuzz-65ae97014bbd3f29	fail
 class/fuzz-667f8d9fa2db3605	fail
+class/fuzz-66bb6828e2f61ea0	fail
 class/fuzz-675600aab11f528a	pass
 class/fuzz-6e9ce76ea2fddc7a	pass
 class/fuzz-6f220ee96d5de966	fail
@@ -345,6 +351,7 @@ class/fuzz-95ab20e11f6296b6	pass
 class/fuzz-a301189b8bcc078b	fail
 class/fuzz-a44ee0fcaefa5fb3	n/a
 class/fuzz-a7ee25bc2bfd04e8	pass
+class/fuzz-a84e873597684190	fail
 class/fuzz-bb0cc1f2d126435e	fail
 class/fuzz-bf733e4600c6d5a9	pass
 class/fuzz-ccf07391c8fd42a2	fail

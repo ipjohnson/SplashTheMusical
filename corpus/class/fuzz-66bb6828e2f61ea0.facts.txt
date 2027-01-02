@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 66bb6828e2f61ea0
+accept	yes
+class	89	89
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	().	89	lollipop	none	dashed
+type	classDiagram

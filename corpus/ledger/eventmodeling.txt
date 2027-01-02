@@ -1,1 +1,10 @@
 # The parity ledger of eventmodeling. corpus/ledger/README.md describes it.
+bug #286
+fuzz-442190f7f532cea8	L0
+fuzz-442190f7f532cea8	L1
+fuzz-442190f7f532cea8	L2
+fuzz-442190f7f532cea8	L3
+fuzz-7522c214eef6a99b	L0
+fuzz-7522c214eef6a99b	L1
+fuzz-7522c214eef6a99b	L2
+fuzz-7522c214eef6a99b	L3

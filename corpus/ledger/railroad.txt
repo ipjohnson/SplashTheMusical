@@ -1,1 +1,14 @@
 # The parity ledger of railroad. corpus/ledger/README.md describes it.
+bug #286
+fuzz-0fab6784e763bb1b	L0
+fuzz-0fab6784e763bb1b	L1
+fuzz-0fab6784e763bb1b	L2
+fuzz-0fab6784e763bb1b	L3
+fuzz-37648eea185c5bc5	L0
+fuzz-37648eea185c5bc5	L1
+fuzz-37648eea185c5bc5	L2
+fuzz-37648eea185c5bc5	L3
+fuzz-386bae2073a6e687	L1
+fuzz-c05c0e71085d7f88	L1
+fuzz-c05c0e71085d7f88	L2
+fuzz-c05c0e71085d7f88	L3

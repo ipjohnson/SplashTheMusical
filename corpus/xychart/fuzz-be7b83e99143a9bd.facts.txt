@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source be7b83e99143a9bd
+accept	yes
+config	theme	"base"
+drawn	yes
+preamble-config	theme	"base"
+series	bar	5
+type	xychart
+x-axis
+y-axis

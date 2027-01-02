@@ -8,6 +8,10 @@ radar/e2e-radar-pr-check-should-parse-radar-diagram-with-theme-override	pass
 radar/e2e-radar-pr-check-should-render-a-radar-diagram-with-multiple-curves	pass
 radar/e2e-radar-pr-check-should-render-a-simple-radar-diagram	pass
 radar/e2e-radar-pr-check-should-render-radar-diagram-with-config-override	pass
+radar/fuzz-056ba848a124ad64	pass
+radar/fuzz-2132331f3352aa87	fail
+radar/fuzz-270d4bf9b29c745f	fail
+radar/fuzz-3c828f218947b745	pass
 radar/gh-aovestdipaperino-sebastian-2	pass
 radar/gh-base58ed-rusty-mermaid-2	pass
 radar/gh-emotionbug-passession-2	pass

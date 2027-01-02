@@ -1,0 +1,8 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8c073fac2127f9a3
+accept	yes
+config	packet.bitsPerRow	";"
+drawn	no
+preamble-config	packet.bitsPerRow	";"
+type	packet

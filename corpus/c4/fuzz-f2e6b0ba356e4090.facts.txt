@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f2e6b0ba356e4090
+accept	yes
+boundary	Holiday	system	SYSTEM
+drawn	yes
+element		person	internal			Inventoryplanner
+element	detection	system	internal				Holiday
+label	Inventoryplanner
+label	SYSTEM
+type	c4

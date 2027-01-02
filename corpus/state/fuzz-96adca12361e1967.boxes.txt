@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 96adca12361e1967
+box	group	divider-id-1	183	208	184	85
+box	group	pod	159	150	466	167
+box	node	proxy	12	53	136	37
+box	node	theia	207	232	136	37
+box	node	volume	441	222	136	37
+box	note	proxy	65	174	30	30
+box	note	theia	260	36	30	30
+box	note	volume	494	401	30	30
+canvas	4	4	629	459
+font	Liberation Sans	38

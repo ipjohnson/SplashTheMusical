@@ -1,4 +1,17 @@
 # The parity ledger of block. corpus/ledger/README.md describes it.
+bug #286
+fuzz-3e44de83eb7b1746	L0
+fuzz-3e44de83eb7b1746	L1
+fuzz-3e44de83eb7b1746	L2
+fuzz-3e44de83eb7b1746	L3
+fuzz-4224fe7567018200	L1
+fuzz-b7887ebc04af351c	L1
+fuzz-b7887ebc04af351c	L2
+fuzz-b7887ebc04af351c	L3
+fuzz-c3d43c604bb5853a	L1
+fuzz-e0398df6848b316f	L1
+fuzz-e0398df6848b316f	L2
+fuzz-e7a88c1ab95a59f4	L1
 bug #363
 fuzz-7a8ac9bb40f52d58	L0
 fuzz-7a8ac9bb40f52d58	L1

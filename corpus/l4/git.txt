@@ -160,6 +160,11 @@ git/e2e-git-visual-check-tb-direction-with-parallelcommits-custom-mainbranchname
 git/e2e-git-visual-check-tb-direction-with-parallelcommits-custom-mainbranchname-and-quoted-branch-name-neo-look-redux-dark-color-theme	n/a
 git/e2e-git-visual-check-tb-direction-with-parallelcommits-custom-mainbranchname-and-quoted-branch-name-neo-look-redux-dark-theme	n/a
 git/e2e-git-visual-check-tb-direction-with-parallelcommits-custom-mainbranchname-and-quoted-branch-name-neo-look-redux-theme	n/a
+git/fuzz-57984a7a32960c24	fail
+git/fuzz-64599dcfe324d49d	fail
+git/fuzz-de89bee7035d5879	fail
+git/fuzz-e302b235d4b1de48	fail
+git/fuzz-f11036f99a9f3a77	pass
 git/gh-aniruddhaadak80-ferroscope-1	pass
 git/gh-aniruddhaadak80-noctiscope-1	pass
 git/gh-butterski-rayomd-1	n/a

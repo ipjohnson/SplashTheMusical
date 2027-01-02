@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8fc30916a2bf4141
+accept	yes
+drawn	yes
+fragment	section
+icon	_STARTER_
+label	Bank
+label	debit
+message	async	Bank	Bank
+message	sync	_STARTER_	_STARTER_	debit
+participant	0	_STARTER_
+participant	1	Bank	Bank
+type	zenuml

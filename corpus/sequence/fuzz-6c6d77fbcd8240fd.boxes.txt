@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6c6d77fbcd8240fd
+box	actor	MongoDB	200	0	150	73
+box	actor	Router	0	0	150	73
+box	actor-bottom	MongoDB	200	137	150	73
+box	actor-bottom	Router	0	137	150	73
+box	message	Router --> MongoDB	76	117	192	0
+box	message-text	Router --> MongoDB	127.234	94.219	89.531	17.391
+canvas	-50	-10	450	261
+font	Liberation Sans	78

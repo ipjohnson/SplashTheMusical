@@ -1,4 +1,17 @@
 # The parity ledger of xychart. corpus/ledger/README.md describes it.
+bug #286
+fuzz-520465035a24ffb9	L0
+fuzz-520465035a24ffb9	L1
+fuzz-520465035a24ffb9	L2
+fuzz-520465035a24ffb9	L3
+fuzz-876db7d798feb428	L1
+fuzz-876db7d798feb428	L3
+fuzz-be7b83e99143a9bd	L1
+fuzz-d499a3bdbe3f2d1e	L0
+fuzz-d499a3bdbe3f2d1e	L1
+fuzz-d499a3bdbe3f2d1e	L2
+fuzz-d499a3bdbe3f2d1e	L3
+fuzz-e216d2a2c34c42bf	L1
 bug #306
 # Chromium's box of a category label holds the ink of a j left of its advance, which the font tables do not have.
 e2e-xychart-nightly-check-should-use-all-the-config-from-directive	L3

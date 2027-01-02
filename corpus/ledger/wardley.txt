@@ -1,3 +1,10 @@
 # The parity ledger of wardley. corpus/ledger/README.md describes it.
+bug #286
+fuzz-2ad779b8db3d61db	L0
+fuzz-2ad779b8db3d61db	L1
+fuzz-2ad779b8db3d61db	L2
+fuzz-2ad779b8db3d61db	L3
+fuzz-4c16ea1cc34d0f0a	L1
+fuzz-4c16ea1cc34d0f0a	L2
 bug #491
 e2e-wardley-pr-check-6-should-render-gpt-tokeniser-architecture	L3

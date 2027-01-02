@@ -1,0 +1,6 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ae6cb75504a2bbc8
+accept	yes
+drawn	yes
+type	quadrantChart

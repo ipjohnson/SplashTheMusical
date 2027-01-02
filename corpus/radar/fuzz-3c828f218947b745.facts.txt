@@ -1,0 +1,9 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3c828f218947b745
+accept	yes
+config	theme	"base"
+drawn	yes
+preamble-config		"FF0000"
+preamble-config	theme	"base"
+type	radar

@@ -55,6 +55,11 @@ xychart/e2e-xychart-pr-check-should-render-horizontal-bar-chart-with-labels	pass
 xychart/e2e-xychart-pr-check-should-render-multiple-bar-plots-vertically-with-labels-correctly	pass
 xychart/e2e-xychart-pr-check-should-render-negative-and-decimal-values-with-correct-labels-for-horizontal-xy-chart	pass
 xychart/e2e-xychart-pr-check-should-render-vertical-bar-chart-with-labels	pass
+xychart/fuzz-520465035a24ffb9	fail
+xychart/fuzz-876db7d798feb428	pass
+xychart/fuzz-be7b83e99143a9bd	pass
+xychart/fuzz-d499a3bdbe3f2d1e	fail
+xychart/fuzz-e216d2a2c34c42bf	pass
 xychart/gh-anthony-chaudhary-fak-1	pass
 xychart/gh-anthony-chaudhary-fak-2	pass
 xychart/gh-ashihams-costwise-1	pass

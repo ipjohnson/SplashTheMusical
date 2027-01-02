@@ -1,1 +1,11 @@
 # The parity ledger of treemap. corpus/ledger/README.md describes it.
+bug #286
+fuzz-730d9d681a465063	L0
+fuzz-730d9d681a465063	L1
+fuzz-730d9d681a465063	L2
+fuzz-730d9d681a465063	L3
+fuzz-8d09772aef10dc85	L0
+fuzz-8d09772aef10dc85	L1
+fuzz-8d09772aef10dc85	L2
+fuzz-8d09772aef10dc85	L3
+fuzz-d0b42142b82e96bd	L1

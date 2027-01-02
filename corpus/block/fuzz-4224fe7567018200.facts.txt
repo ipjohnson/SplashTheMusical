@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4224fe7567018200
+accept	yes
+block	columns	columns	rect	1
+config	theme	"base"
+drawn	yes
+label	columns
+preamble-config		"transparent"
+preamble-config	theme	"base"
+type	block
