@@ -146,9 +146,9 @@ Two to six tracks fit. With more, leave out the ones that differ least, and name
 ## Things that share a clock
 
 When the reader asks how things on one clock hold each other up, the figure has `time` and a `lane` for each place,
-and no `path:`. **STM draws the lanes, their spans and their moments. It checks `strip`, `panels:`, `count` and
-`callout` and does not draw them yet**, and it refuses to draw a figure that has one. Leave them out where the picture
-is needed now.
+and no `path:`. **STM draws the lanes with their spans and their moments, the `strip` and the `panels:`. It checks
+`count` and `callout` and does not draw them yet**, and it refuses to draw a figure that has one. Leave them out where
+the picture is needed now.
 
 | The reader asks | Where the answer goes |
 |---|---|
@@ -157,8 +157,8 @@ is needed now.
 | What came straight after it? | A span with no start, `Ada [making] .. 08:13` |
 | How many run here at once? | A row for each place, with its spans under it, and a `count` of the lane with `full at:` |
 | What did this start or stop over there? | A moment, `at 08:10 -> The bar: a place is free`, with a kind before it, as `fail at 08:10 -> The bar` |
-| How was the whole time shared out? | `strip`, one row to scale over the lanes |
-| What happened in the two minutes that matter? | `panels:`, each with its own ticks, and a `break:` line that says what is not drawn |
+| How was the whole time shared out? | `strip`, one row to scale over the lanes. Start it with the first thing that matters and end it with the last, and say in each part how long it is |
+| What happened in the two minutes that matter? | `panels:`, each with its own ticks, and a `break:` line that says what is not drawn. A `strip` of the whole time shows where they lie in it |
 | Why does this moment matter? | `callout 08:03 in The bar: One order too many: Both places are taken.` |
 
 ```figure

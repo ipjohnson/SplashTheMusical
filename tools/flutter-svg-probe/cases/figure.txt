@@ -5,6 +5,7 @@ figure/garden-plot
 figure/late-ferry
 figure/letter-round
 figure/library-loan
+figure/office-lift
 figure/online-order
 figure/parcel-ways
 figure/photo-sorter

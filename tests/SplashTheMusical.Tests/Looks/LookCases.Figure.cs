@@ -54,6 +54,18 @@ public static partial class LookCases
 		+ "notes:\n  Spare keys: One stays at the desk.\nsource: The notice at the desk\nleftout: The front door\n";
 
 	/// <summary>
+	/// Lanes with a strip and panels with every part these can draw: texts in a part of the strip, over it and under the
+	/// picture, a wait and a role in it, panels with a break and with none between them, and spans torn at either side.
+	/// </summary>
+	public const string FigurePanels =
+		"figure Two busy minutes\nsubtitle: A house with one locksmith.\nrole work = active: someone works on it\nrole stuck = fail: nobody can get in\nmark form: Needs a form\ntime 08:00 .. 18:00, tick 1 h\n"
+		+ "strip The day: As the `porter` saw it\n  quiet 08:00 .. 11:59: Nobody **asks**.\n  locked out [stuck] .. 12:01: 2 min\n  lunch [wait] .. 16:00\n  new key [work, form] .. 16:02: 2 min\n  quiet again .. 18:00\n"
+		+ "panels: What happened\n  11:59 .. 12:01, tick 30 s: The door falls shut\n  break: nearly 4 h in which the **shop** is closed\n  15:59 .. 16:01: The `key 7`\n  16:01 .. 16:05, tick 1 min\n"
+		+ "lane The door\n  open 08:00 .. 11:59:40: With a stone.\n  locked [stuck, wait] .. 16:02: Nobody gets in.\n  open 16:02 ..\n  fail at 11:59:40 -> The desk: a bang\n  at 12:00: the bell\n"
+		+ "lane The desk\n  Front\n    asks for a key [form] 11:59:40 .. 12:00:30\n  Back: The store\n    cuts the key [work] 15:59:30 .. 16:02: From the pattern.\n  at 16:02 -> The door: it fits\n"
+		+ "notes:\n  Spare keys: One stays at the desk.\n";
+
+	/// <summary>
 	/// A map with every part it can draw: a heading, a group in a group, a group with a role, one below another, a part in
 	/// no group, a store, a folder, an end, a role, a mark and notes of a group and of a part.
 	/// </summary>
@@ -83,6 +95,7 @@ public static partial class LookCases
 		cases.Add(("figure-questions", FigureQuestions));
 		cases.Add(("figure-tracks", FigureTracks));
 		cases.Add(("figure-lanes", FigureLanes));
+		cases.Add(("figure-panels", FigurePanels));
 		cases.Add(("figure-map", FigureMap));
 		cases.Add(("figure-nest", FigureNest));
 	}

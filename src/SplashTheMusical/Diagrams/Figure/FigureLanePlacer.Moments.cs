@@ -20,37 +20,46 @@ internal sealed partial class FigureLanePlacer
 	private const int NearSteps = 8;
 	private const double StripGap = 4;
 
+	/// <summary>The width under which the text of a moment is not broken further.</summary>
+	private const double LeastText = 40;
+
 	private readonly List<Moment> _moments = [];
 
 	/// <summary>Finds the two ends of each moment's line and its place on the clock.</summary>
 	private void TraceMoments()
 	{
 		var byName = new Dictionary<string, Lane>(StringComparer.Ordinal);
-		foreach (var lane in _all)
+		var lanes = _all.FindAll(static lane => lane.StripPanel is null);
+		foreach (var lane in lanes)
 		{
 			_ = byName.TryAdd(lane.Source.Name.Text, lane);
 		}
 
-		foreach (var lane in _all)
+		foreach (var lane in lanes)
 		{
 			foreach (var source in lane.Source.Moments)
 			{
 				_context.Checkpoint.Check();
 				var target = source.Target is { } name && byName.GetValueOrDefault(name) is { } found && !ReferenceEquals(found, lane) ? found : null;
-				var moment = new Moment(source, lane, target, _moments.Count);
+				if (PanelAt(source.Time, lane, target) is not { } panel)
+				{
+					continue;
+				}
+
+				var moment = new Moment(source, lane, target, panel, _moments.Count);
 				_moments.Add(moment);
 				(moment.LeadsDown ? lane.Below : lane.Above).Add(moment);
 				if (target is null)
 				{
-					moment.To = BarAt(lane, source.Time, fromTop: true, endFirst: true);
+					moment.To = BarAt(lane, panel, source.Time, fromTop: true, endFirst: true);
 					(moment.FromAt, moment.ToAt) = (lane.AboveAt - Edge, moment.To is { } under ? under.Row!.At - Edge : lane.BelowAt - (2 * Edge));
 					continue;
 				}
 
 				// Each end is the bar nearest to the other lane, so the line runs behind as few bars as it can.
 				var down = moment.LeadsDown;
-				moment.From = BarAt(lane, source.Time, fromTop: !down, endFirst: true);
-				moment.To = BarAt(target, source.Time, fromTop: down, endFirst: false);
+				moment.From = BarAt(lane, panel, source.Time, fromTop: !down, endFirst: true);
+				moment.To = BarAt(target, panel, source.Time, fromTop: down, endFirst: false);
 				var side = down ? Edge : -Edge;
 				moment.FromAt = moment.From is { } from ? from.Row!.At + side : down ? lane.BelowAt - (2 * Edge) : lane.AboveAt + (2 * Edge);
 				moment.ToAt = moment.To is { } to ? to.Row!.At - side : down ? target.AboveAt + (2 * Edge) : target.BelowAt - (2 * Edge);
@@ -72,11 +81,37 @@ internal sealed partial class FigureLanePlacer
 	}
 
 	/// <summary>
-	/// The bar of a lane that ends or starts at a time, or else one that runs then, or <c>null</c>. Of several it is the
+	/// The panel that shows a time, or <c>null</c>. Where one ends and the next starts it is the one with the more bars for the
+	/// line to meet.
+	/// </summary>
+	private Panel? PanelAt(double time, Lane lane, Lane? target)
+	{
+		Panel? found = null;
+		var most = -1;
+		foreach (var panel in _panels)
+		{
+			if (HasPanels && (time < panel.Start || time > panel.End))
+			{
+				continue;
+			}
+
+			var meets = (BarAt(lane, panel, time, fromTop: true, endFirst: true) is null ? 0 : 1)
+				+ (target is null || BarAt(target, panel, time, fromTop: true, endFirst: false) is null ? 0 : 2);
+			if (meets > most)
+			{
+				(found, most) = (panel, meets);
+			}
+		}
+
+		return found;
+	}
+
+	/// <summary>
+	/// The bar of a lane in a panel that ends or starts at a time, or else one that runs then, or <c>null</c>. Of several it is the
 	/// one in the first row from the side that the line comes from.
 	/// </summary>
 	/// <param name="endFirst">Whether a bar that ends then goes before one that starts then.</param>
-	private static Bar? BarAt(Lane lane, double time, bool fromTop, bool endFirst)
+	private static Bar? BarAt(Lane lane, Panel panel, double time, bool fromTop, bool endFirst)
 	{
 		for (var pass = 0; pass < 3; pass++)
 		{
@@ -85,6 +120,11 @@ internal sealed partial class FigureLanePlacer
 				foreach (var bar in lane.Rows[fromTop ? i : lane.Rows.Count - 1 - i].Bars)
 				{
 					var span = bar.Span;
+					if (!ReferenceEquals(bar.Panel, panel))
+					{
+						continue;
+					}
+
 					if (pass == 2 ? span.Start < time && (span.End is not { } end || end > time)
 						: endFirst == (pass == 0) ? span.End == time
 						: span.Start == time)
@@ -105,10 +145,11 @@ internal sealed partial class FigureLanePlacer
 	private void PlaceLine(Moment moment, List<Moment> placed)
 	{
 		var time = moment.Source.Time;
-		var x = moment.To is not { } to ? _clock.X(time)
+		var (clock, panel) = (moment.Panel.Clock, moment.Panel);
+		var x = moment.To is not { } to ? clock.X(time)
 			: to.Span.Start == time ? to.Left
 			: to.Span.End == time ? to.Right
-			: _clock.X(time);
+			: clock.X(time);
 		moment.X = x;
 		if (IsLineFree(moment, x, placed))
 		{
@@ -121,7 +162,7 @@ internal sealed partial class FigureLanePlacer
 			_context.Checkpoint.Check();
 			var moved = x + ((step % 2 == 1 ? 1 : -1) * LeastApart * ((step + 1) / 2));
 			var meets = (Meets(moment.From, moved) ? 1 : 0) + (Meets(moment.To, moved) ? 1 : 0);
-			if (meets > most && moved > _plotLeft && moved < _plotRight && IsLineFree(moment, moved, placed))
+			if (meets > most && moved > panel.Left && moved < panel.Right && IsLineFree(moment, moved, placed))
 			{
 				(most, moment.X) = (meets, moved);
 			}
@@ -135,9 +176,9 @@ internal sealed partial class FigureLanePlacer
 
 	/// <summary>Places the texts of moments in lines over each other, the first nearest to the rows, and returns their height.</summary>
 	/// <param name="at">The number of the strip.</param>
-	private double PlaceStrip(List<Moment> strip, int at)
+	private double PlaceTextLines(List<Moment> moments, int at)
 	{
-		var order = new List<Moment>(strip);
+		var order = new List<Moment>(moments);
 		order.Sort(static (a, b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Index.CompareTo(b.Index));
 		var placed = new List<Moment>();
 		var heights = new List<double>();
@@ -160,7 +201,7 @@ internal sealed partial class FigureLanePlacer
 			heights[moment.Line] = Math.Max(heights[moment.Line], Math.Max(moment.Text?.Height ?? 0, moment.Target is null ? 2 * SignRadius : 0) + StripGap);
 		}
 
-		var height = strip.Count > 0 ? RowGap : 0.0;
+		var height = moments.Count > 0 ? RowGap : 0.0;
 		foreach (var line in heights)
 		{
 			height += line;
@@ -198,7 +239,7 @@ internal sealed partial class FigureLanePlacer
 		ReadOnlySpan<double> widths = [240, 160, 100];
 		foreach (var width in widths)
 		{
-			var lines = _texts.Wrap(FigureTextKind.Edge, runs, Math.Min(Math.Max(width, word), _plotRight - _plotLeft - (4 * ClockInset)));
+			var lines = _texts.Wrap(FigureTextKind.Edge, runs, Math.Min(Math.Max(width, word), moment.Panel.Right - moment.Panel.Left - (4 * ClockInset)));
 			texts.Add(new FigureChipText(lines, hasSign));
 		}
 
@@ -227,7 +268,7 @@ internal sealed partial class FigureLanePlacer
 			{
 				var x = side == 0 ? moment.X + gap : moment.X - gap - text.Width;
 				var (left, right) = (Math.Min(x, moment.X - around), Math.Max(x + text.Width, moment.X + around));
-				if (left < _plotLeft || right > _plotRight - MomentGap
+				if (left < moment.Panel.Left || right > moment.Panel.Right - MomentGap
 					|| _moments.Exists(other => !ReferenceEquals(other, moment) && other.Low < at && other.High > at && other.X > left - MomentGap && other.X < right + MomentGap))
 				{
 					continue;
@@ -244,10 +285,28 @@ internal sealed partial class FigureLanePlacer
 		if (!found)
 		{
 			_faults += 2;
-			var text = texts[0];
-			var x = moment.X + gap + text.Width <= _plotRight - MomentGap ? moment.X + gap : Math.Max(_plotLeft, moment.X - gap - text.Width);
+
+			// The text is broken to fit the wider side of its line, where it is wider than both.
+			var room = Math.Max(moment.X - gap - moment.Panel.Left, moment.Panel.Right - MomentGap - moment.X - gap);
+			var text = texts.Find(text => text.Width <= room) ?? BrokenText(moment, room);
+			var x = moment.X + gap + text.Width <= moment.Panel.Right - MomentGap ? moment.X + gap : Math.Max(moment.Panel.Left, moment.X - gap - text.Width);
 			(moment.Text, moment.TextX, moment.Left, moment.Right) = (text, x, Math.Min(x, moment.X - around), Math.Max(x + text.Width, moment.X + around));
 			moment.Line = LineOf(placed, moment.Left, moment.Right);
+		}
+	}
+
+	/// <summary>The text of a moment whose widest word has no room in <paramref name="room"/>, with that word broken.</summary>
+	private FigureChipText BrokenText(Moment moment, double room)
+	{
+		var (runs, hasSign) = (FigureTexts.Runs(moment.Source.Text), _tones[FigureTones.OfKind(_document, moment.Source.Kind)].Sign != ToneSign.None);
+		for (var width = room; ; width *= 0.9)
+		{
+			_context.Checkpoint.Check();
+			var text = new FigureChipText(_texts.Wrap(FigureTextKind.Edge, runs, width), hasSign);
+			if (text.Width <= room || width < LeastText)
+			{
+				return text;
+			}
 		}
 	}
 
@@ -325,13 +384,15 @@ internal sealed partial class FigureLanePlacer
 	}
 
 	/// <summary>A moment with its line, which runs from one number of the strips and the rows to another.</summary>
-	private sealed class Moment(FigureMoment source, Lane lane, Lane? target, int index)
+	private sealed class Moment(FigureMoment source, Lane lane, Lane? target, Panel panel, int index)
 	{
 		public FigureMoment Source { get; } = source;
 
 		public Lane Lane { get; } = lane;
 
 		public Lane? Target { get; } = target;
+
+		public Panel Panel { get; } = panel;
 
 		public int Index { get; } = index;
 

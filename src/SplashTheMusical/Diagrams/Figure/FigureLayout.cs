@@ -213,7 +213,7 @@ internal static class FigureLayoutStep
 				IsMarked = true,
 				Title = document.ShownTitle,
 				Subtitle = document.Subtitle,
-				Legend = FigureLegend.Of(document, tones, colors, questions, places.Tracks is { } tracks && tracks.Lines.Exists(static line => line.Passes)),
+				Legend = FigureLegend.Of(document, tones, colors, questions, places.Tracks is { } tracks && tracks.Lines.Exists(static line => line.Passes), places),
 				Marks = places.Lanes?.Notes ?? [],
 				Notes = document.Notes.ConvertAll(static note => new FrameNote(note.Text, note.Heading)),
 				Sources = document.Sources,
