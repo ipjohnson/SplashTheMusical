@@ -5,7 +5,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// <summary>
 /// Writes a figure's body, the inverse of <see cref="FigureReader"/>, in one order: the frame's first lines, the
 /// definitions, the row, the path, the sides with their blocks before their edges, the outcomes, the questions, the trace,
-/// the stages, the tracks with their edges last, the table, the notes, the sources and what was left out.
+/// the stages, the tracks with their edges last, the table, the clock, the strip, the panels, the lanes with their spans
+/// before their moments, the counts, the callouts, the notes, the sources and what was left out.
 /// </summary>
 internal sealed class FigureWriter(FigureDocument document, StringBuilder output)
 {
@@ -56,6 +57,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		Side("right", document.Right);
 		Questions();
 		Tracks();
+		Lanes();
 		if (document.Notes.Count > 0)
 		{
 			Part("notes", null);
@@ -241,10 +243,119 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		}
 	}
 
+	private void Lanes()
+	{
+		if (document.Clock is not { } clock)
+		{
+			return;
+		}
+
+		_ = output.Append('\n');
+		Line("", FigureSyntax.Time + " " + clock.Text());
+		if (document.Strip is { } strip)
+		{
+			_ = output.Append('\n');
+			Line("", Headed(FigureSyntax.Strip + " " + BlockName(strip.Name), strip.Sentence));
+			Spans(Indent, strip.Spans, clock);
+		}
+
+		if (document.Panels is { } panels)
+		{
+			Part(FigureSyntax.Panels, panels.Heading);
+			foreach (var panel in panels.Panels)
+			{
+				if (panel.Break is { } words)
+				{
+					Line(Indent, FigureSyntax.Break + After(words));
+				}
+
+				Line(Indent, Headed(clock.Written(panel.Start) + " " + FigureSyntax.Dots + " " + clock.Written(panel.End, panel.Start) + FigureClock.TickText(panel.Tick), panel.Words));
+			}
+		}
+
+		foreach (var lane in document.Lanes)
+		{
+			_ = output.Append('\n');
+			Line("", Headed(FigureSyntax.Lane + " " + BlockName(lane.Name), lane.Sentence));
+			foreach (var row in lane.Rows)
+			{
+				if (row.Name is { } name)
+				{
+					var written = BlockName(name);
+					Line(Indent, Headed(Quoted(written, name.Text, FigureSyntax.DotsIn(written, 0) >= 0), row.Words));
+				}
+
+				Spans(row.Name is null ? Indent : RowIndent, row.Spans, clock);
+			}
+
+			foreach (var moment in lane.Moments)
+			{
+				Line(Indent, Headed(Kind(moment.Kind) + FigureSyntax.At + " " + clock.Written(moment.Time) + (moment.Target is { } target ? " -> " + LaneName(target) : ""), moment.Text));
+			}
+
+			Notes(Indent, lane.Notes);
+		}
+
+		foreach (var count in document.Counts)
+		{
+			_ = output.Append('\n');
+			Line("", Headed(FigureSyntax.Count + " " + BlockName(count.Name), count.Words));
+			Line(Indent, FigureSyntax.Of + ": " + LaneName(count.Lane));
+			if (count.Limit is { } limit)
+			{
+				Line(Indent, FigureSyntax.FullAt + ": " + JsNumber.ToString(limit));
+			}
+		}
+
+		if (document.Callouts.Count > 0)
+		{
+			_ = output.Append('\n');
+			foreach (var callout in document.Callouts)
+			{
+				var place = callout.Time is { } time ? clock.Written(time)
+					: Quoted(Name(callout.Span!), callout.Span!, HoldsIn(callout.Span!) || FigureTimes.Read(callout.Span) is not null);
+				var lane = Quoted(LaneName(callout.Lane), callout.Lane, HoldsIn(callout.Lane));
+				Line("", Headed(FigureSyntax.Callout + " " + place + FigureSyntax.In + lane, RowText(callout.Text)));
+			}
+		}
+	}
+
+	/// <summary>Writes the spans of one row, each with its start unless that is the end of the one above it.</summary>
+	private void Spans(string indent, List<FigureSpan> spans, FigureClock clock)
+	{
+		for (var i = 0; i < spans.Count; i++)
+		{
+			var span = spans[i];
+			if (span.Follows && (i == 0 || spans[i - 1].End != span.Start))
+			{
+				throw new ArgumentException($"The span {span.Name} of a figure does not start where the one above it ends.", nameof(spans));
+			}
+
+			var tags = Tags(span.Block);
+			var written = BlockName(span.Block.Names[0]);
+			var name = Quoted(written, span.Block.Names[0].Code ? "`" + span.Name + "`" : span.Name, FigureSyntax.DotsIn(written, 0) >= 0 || (tags.Length == 0 && FigureReader.NameLength(written) != written.Length));
+			var start = span.Follows ? "" : " " + clock.Written(span.Start);
+			var end = span.End is { } stop ? " " + clock.Written(stop, span.Start) : "";
+			Line(indent, Headed(name + tags + start + " " + FigureSyntax.Dots + end, span.Block.Sentence));
+			Rows(indent + Indent, span.Block, inPath: false);
+		}
+	}
+
+	private string LaneName(string name) => BlockName(new FigureName(name));
+
+	/// <summary>Whether the line of a callout would read the name as the end of its place.</summary>
+	private static bool HoldsIn(string name) => (" " + name + " ").Contains(FigureSyntax.In, StringComparison.Ordinal);
+
+	/// <summary>A name as <see cref="Name"/> wrote it, in double quotes too when <paramref name="needsQuotes"/>.</summary>
+	private static string Quoted(string written, string name, bool needsQuotes) =>
+		!needsQuotes || written != name ? written
+		: name.Contains('"') ? throw new ArgumentException($"The name {name} of a figure needs double quotes and holds one.", nameof(name))
+		: "\"" + name + "\"";
+
 	private void Station(string head, FigureBlock block)
 	{
 		Line(Indent, head + Tags(block) + After(block.Sentence));
-		Rows(block, inPath: false);
+		Rows(RowIndent, block, inPath: false);
 	}
 
 	/// <summary>The name of a stage on a line of a track, which reads some names as another line that the stages do not.</summary>
@@ -289,7 +400,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 	private void Block(FigureBlock block, bool inPath)
 	{
 		Line(Indent, string.Join(" + ", block.Names.ConvertAll(BlockName)) + Tags(block) + After(block.Sentence));
-		Rows(block, inPath);
+		Rows(RowIndent, block, inPath);
 	}
 
 	/// <summary>The role and the marks of a block in their brackets, after a space, or nothing for a block without one.</summary>
@@ -315,7 +426,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		return tags.Count == 0 ? "" : " [" + string.Join(", ", tags) + "]";
 	}
 
-	private void Rows(FigureBlock block, bool inPath)
+	private void Rows(string indent, FigureBlock block, bool inPath)
 	{
 		foreach (var row in block.Rows)
 		{
@@ -326,10 +437,10 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 				throw new ArgumentException($"The row {row.Heading ?? row.Text} of a figure's block would read as a note, an edge or a hop.", nameof(block));
 			}
 
-			Row(RowIndent, row);
+			Row(indent, row);
 		}
 
-		Notes(RowIndent, block.Notes);
+		Notes(indent, block.Notes);
 	}
 
 	private void Notes(string indent, List<string> notes)
@@ -340,7 +451,9 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		}
 	}
 
-	private void Row(string indent, FigureText row)
+	private void Row(string indent, FigureText row) => Line(indent, RowText(row));
+
+	private static string RowText(FigureText row)
 	{
 		var text = row.Heading is not { } heading ? Text(row.Text) : Text(heading) + (row.Text.Length == 0 ? ":" : After(row.Text));
 		if (FigureSyntax.HeadingEnd(text) != (row.Heading?.Length ?? -1))
@@ -348,7 +461,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 			throw new ArgumentException($"The line {text} of a figure would read with another heading.", nameof(row));
 		}
 
-		Line(indent, text);
+		return text;
 	}
 
 	private void Hop(FigureHop hop)
@@ -375,7 +488,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 			_ = line.Append(i == 0 ? "" : chain.Stops[i].Both ? " <-> " : " -> ").Append(string.Join(", ", chain.Stops[i].Ends.ConvertAll(End)));
 		}
 
-		Line(Indent, KindOf(chain) + line + After(chain.Text));
+		Line(Indent, Kind(chain.Kind) + line + After(chain.Text));
 	}
 
 	private void Join(FigureJoin join)
@@ -385,7 +498,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 			throw new ArgumentException("A join of a figure has no target.", nameof(join));
 		}
 
-		Line(Indent, KindOf(join) + FigureSyntax.Join + " -> " + End(target) + After(join.Text));
+		Line(Indent, Kind(join.Kind) + FigureSyntax.Join + " -> " + End(target) + After(join.Text));
 		foreach (var member in join.Members)
 		{
 			Line(RowIndent, End(member.End) + After(member.Text));
@@ -397,20 +510,11 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		}
 	}
 
-	private string KindOf(FigureEdge edge)
-	{
-		if (edge.Kind is null)
-		{
-			return "";
-		}
-
-		if (!FigureSyntax.IsKind(edge.Kind, document.Kinds))
-		{
-			throw new ArgumentException($"The figure has no kind {edge.Kind}, so the edge would read as one from a block of that name.", nameof(edge));
-		}
-
-		return edge.Kind + " ";
-	}
+	/// <summary>The kind before an edge or a moment, with the space after it, or nothing without one.</summary>
+	private string Kind(string? kind) =>
+		kind is null ? ""
+		: FigureSyntax.IsKind(kind, document.Kinds) ? kind + " "
+		: throw new ArgumentException($"The figure has no kind {kind}, so its line would read as one that starts with that name.", nameof(kind));
 
 	private static string After(string? text) => text is null ? "" : ": " + Text(text);
 

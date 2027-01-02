@@ -134,7 +134,7 @@ void main() {
       expect(bounds.y, greaterThan(viewBox.y + 40));
       await tester.tapAt(Offset(point.x, point.y));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(tapped, contains('flowchart-$id-'));
+      expect(tapped, id);
     }
 
     for (final closed in [
