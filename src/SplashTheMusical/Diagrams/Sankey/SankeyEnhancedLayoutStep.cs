@@ -532,9 +532,9 @@ internal static class SankeyEnhancedLayoutStep
 			// Without a value there is nothing to scale, and every bar and flow has its least height.
 			var scale = heaviest > 0 ? Math.Min(LeastFlows + (FlowsPerPlace * most), MostFlows) / heaviest : 0;
 			_height = Size(scale);
-			if (Given("height", _conf.Height) is { } least)
+			if (Given("height", _conf.Height) is { } given)
 			{
-				least -= 2 * FrameLayout.Margin;
+				var least = given - (2 * FrameLayout.Margin);
 				if (scale > 0 && _height < least)
 				{
 					// The height never shrinks as the scale grows, so halving finds the scale of a height.
