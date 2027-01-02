@@ -4,11 +4,10 @@ Dec 31, 2026. This is the design of a diagram type of STM's own. It gives the ty
 arrangement a figure can have, the rules of its drawing, what an agent is given and what is not known yet.
 ipjohnson/SplashTheMusical#1122 tracks it.
 
-**What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it) or with
-[tracks](#tracks-on-shared-stages) or [questions over outcomes](#questions-over-outcomes), in
-`src/SplashTheMusical/Diagrams/Figure`. It [lays a path and tracks out](#the-layout), with their lines, and
-[draws them](#what-a-render-draws) in every look and in both SVG outputs. `FigureBuilder` there builds a figure with a
-path in code. Questions are not drawn yet: a render refuses them, and `stm figure --check` gives the warning `NotBuilt`.
+**What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it),
+[questions over outcomes](#questions-over-outcomes) or [tracks](#tracks-on-shared-stages), in
+`src/SplashTheMusical/Diagrams/Figure`. It [lays all three out](#the-layout) and [draws them](#what-a-render-draws) in
+every look and in both SVG outputs. `FigureBuilder` there builds a figure with a path in code.
 `stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
 `src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The
 skill `splashthemusical-figure` says when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds
@@ -221,8 +220,8 @@ path, 9 on the path and 10 beside it.
 
 ![STM's drawing of the life cycle of an online order: a row of four blocks from a visit to an order, nine numbered states down the middle from placed to kept with two points, the blocks restock, substitute, parcel shop and second try on the left over a panel of notes, and the blocks payment problem, support case, lost, returning, refunded and cancelled on the right with dashed failure lines and dotted lines where a person acts](figure/online-order-calm.svg)
 
-[It is dark](figure/online-order-midnight.svg) in the look `midnight`. `mise run readme-figures` writes these and
-the two of [tracks](#tracks-on-shared-stages) from the corpus.
+[It is dark](figure/online-order-midnight.svg) in the look `midnight`. `mise run readme-figures` writes these, the two
+of [questions](#questions-over-outcomes) and the two of [tracks](#tracks-on-shared-stages) from the corpus.
 
 The picture below is a reference placed by hand, as the hand figure was. It is older than STM's drawing, and it is the
 bar the rules of this design are held to: a build of the type is good when a reader picks its drawing of this source as
@@ -421,7 +420,7 @@ A figure has one arrangement, which its first line of the kind decides.
 | [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | **No rule yet** |
 | [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | **No rule yet** |
 
-The path, the questions and the tracks are read. Until another arrangement is built, the parser knows its lines and
+The path, the questions and the tracks are built. Until another arrangement is built, the parser knows its lines and
 says that it is not built yet. A source with the lines of two arrangements is an error, and so is a source with none,
 which is told to write a `flowchart` when none of them fits. `direction:` and `point:` say nothing of questions or
 tracks, and get the warning `UnusedWords` there.
@@ -531,6 +530,11 @@ questions:
 trace The amount is over the card's limit: An order of 96 euros. The bank answered at once, so its reason decided.
 ```
 
+[corpus/figure/book-donation.figure](../corpus/figure/book-donation.figure) has 20 answers and 7 outcomes. STM draws it so
+in the look `calm`, and [it is dark](figure/book-donation-midnight.svg) in the look `midnight`.
+
+![STM's drawing of where a given book goes: twenty numbered answers in five groups, each with a level line to a dot on the upright line of its outcome, which gets wider with each answer and ends in a box with the outcome's name. Under the seven boxes is a table of what happens there, who does it and how long it takes. The numbers 1 to 18 are linked at the left, the row of answer 18 has an outline and a heavy line to the box of the shelf, which has the number 18 too, and a panel beside the table says what the case was](figure/book-donation-calm.svg)
+
 - **`outcomes:` and `questions:`** have a heading or none, and a figure has both. They stand in any order.
 - **An outcome is a block.** Its rows are the rows of the table, and outcomes that share a heading share the row.
 - **A question holds its answers.** An answer is its words, `->`, one outcome and a text or none. The words may
@@ -541,13 +545,13 @@ trace The amount is over the card's limit: An order of 96 euros. The bank answer
 - **STM numbers the answers** through the whole list.
 - **`trace`** follows one real case, and a figure has one at most. It names the answer that decided, by its words, which
   stand once in the figure then. The answers above it are drawn as asked, and those under it as not asked.
-- **The columns** stand in the order that gives the fewest crossings, which STM works out.
+- **The columns** stand in the order in which `outcomes:` lists them. Another order may have fewer crossings, but the
+  author's keeps outcomes together that belong together.
 
 **Not known yet:**
 
 - An answer that leads to another question and not to the next one. The list asks from the top, and a real tree has no
   form yet.
-- What to do with more outcomes than fit a page's width. The spike had nine.
 - Whether an answer that several questions share should be one row.
 - How long the words and the text of an answer may be. No warning holds them yet.
 
@@ -841,7 +845,8 @@ suggested.
   has or an outcome no answer leads to, `OneTrack` for tracks with nothing to compare, and `UnusedWords` for a role, a
   kind, a mark or words of `point:` that the figure does not use, and for a `direction:` without a path. Three lines are
   120 characters, the width of a side block in the picture above. `Unreached` and `UnusedWords` wait until the source
-  has no error. `NoRoomForText` is a warning of the layout: an edge whose text covers something wherever it stands.
+  has no error. Two are warnings of the layout: `NoRoomForText` for an edge whose text covers something wherever it
+  stands, and `TooWide` for [questions that are wider than a screen](#questions-and-outcomes).
 - **The codes** are in `FigureProblems`, in `src/SplashTheMusical/Diagrams/Figure/FigureSyntax.cs`.
 - **Limits** are `ResourceLimits`', as for every type.
 
@@ -1014,11 +1019,31 @@ another text, a line through a block or a text, two lines that run along each ot
 panel of the frame over a part of the picture, and a part off the canvas. Every case of corpus/figure is held to it, and
 so will be the cases of the other arrangements.
 
-**For questions over outcomes** the spike drew one figure with no overlap. A row for each answer, a column for each
-outcome, and columns as wide as their widest text. The columns' order is the one whose lines cross the fewest columns.
-A column gets wider with each answer that joins it.
+### Questions and outcomes
 
-**For tracks on shared stages** `FigureTrackPlacer` gives every place as the `FigureTrackPlaces` of the `FigurePlaces`:
+`FigureQuestionsPlacer` gives the places of a figure with questions as a `FigureQuestionsPlaces`:
+
+- **Each answer is a numbered row** under the band of its question. Its text stands at the right end of the row.
+- **Each outcome is a column**, in the order of the source. A level line runs from the answer to a dot on the column, and
+  the column runs down to the outcome's box. It starts 2.5 wide and gets wider with each answer that joins it, up to 14.
+- **The room between an answer and its line grows with the answer**, because a font STM has no width table for, such as
+  Trebuchet MS, draws some texts wider than they are measured.
+- **A level line has a gap where it crosses a column** that has started above it. The column has none.
+- **The table stands under the boxes** in the same columns: the outcome's sentence, a row for each heading in the order
+  the source first has it, the rows with no heading, the marks and the notes. The headings stand at its left, and an
+  outcome without a row has nothing there.
+- **A column is as wide as its name and its texts need**, from 104 to 216. Its name has one line and its sentence five at
+  most.
+- **The corner at the left of the table** holds the traced case and, under it, the notes of the figure. Notes that do not
+  fit there stand under the picture.
+- **The widest figure is 1,920**, which a common screen shows at full size. A figure that would be wider gives its texts
+  more lines, down to columns as wide as their longest word. One that is still wider is drawn whole, with the warning
+  `TooWide`. It names the words to shorten, and says when there are too many outcomes. Twelve outcomes of ordinary words
+  fit.
+
+### Tracks and stages
+
+`FigureTrackPlacer` gives every place as the `FigureTrackPlaces` of the `FigurePlaces`:
 
 - A stage is a row and a track is a column. The names of the stages stand in a column of their own at the left, each
   with its words under it. The blocks of a row have one height and one top.
@@ -1065,6 +1090,16 @@ of its own to go back to. The look gives the colours and the font:
   flutter_svg draws the one the host registered, so code is in that.
 - **Only the first run of a line has a place.** Code and bold words follow the run before them, so a font that draws a
   run wider or narrower than STM measures it leaves neither an overlap nor a hole.
+
+**Questions have the same cards, marks and texts.** `FigureQuestionsRenderer` draws the rest:
+
+- **An outcome's box, its column and the lines into it have the colour of its role.** The box has the role's sign too. An
+  outcome without a role has a grey line.
+- **A traced case links the numbers of the answers that were asked** with a line at the left. The row that decided is the
+  strongest: it has an outline, bold words and a line of 3.5. The box it leads to has a heavy outline and the number of
+  that answer, and so has the panel that says what the case was.
+- **An answer that was not asked has a hollow number** and quieter words. The legend explains the link and the hollow
+  number.
 
 The title and the subtitle are the SVG's `title` and `desc`, which a screen reader reads.
 

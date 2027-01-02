@@ -234,11 +234,12 @@ with 1 on an error. Fix the warnings too. Each one is something a reader misses:
 - `OneTrack` says that there is nothing to compare. One process is a `path:`.
 - `UnusedWords` names a line of the legend that the figure does not use. Leave the line out. Do not add a block or a
   point to use it.
-- `NotBuilt` names an arrangement that this version of STM does not draw. Write a Mermaid type, which is a `flowchart` for
-  questions.
+- `NotBuilt` names an arrangement that this version of STM does not have. Write a Mermaid type.
 
 `stm render life.figure -o life.svg` draws the figure. `NoRoomForText` is a warning of the drawing: the text of an edge
-found no place and is left out. Make the text shorter, or take out an edge that says what another one says.
+found no place and is left out. Make the text shorter, or take out an edge that says what another one says. `TooWide` is
+one too: a figure of questions is wider than a screen. Shorten the words it names, or join outcomes that a reader need not
+tell apart.
 
 ## Mistakes to avoid
 

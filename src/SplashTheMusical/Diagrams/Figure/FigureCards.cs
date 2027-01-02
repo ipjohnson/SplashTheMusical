@@ -10,16 +10,23 @@ internal sealed class FigureCards(FigureDocument document, FigureTexts texts, Di
 	/// <summary>What a height is a multiple of, so the middle of a block is on the grid of 4 too.</summary>
 	public const double HeightStep = 8;
 
-	private const double Padding = 14;
-	private const double EndPadding = 20;
+	/// <summary>The room at the left and the right of a card's texts.</summary>
+	public const double Padding = 14;
+
+	/// <summary>The same for an end, which has round sides.</summary>
+	public const double EndPadding = 20;
+
+	public const double SignSize = 14;
+
+	/// <summary>The gap between a name and the sign, the number or a mark beside it.</summary>
+	public const double Gap = 6;
+
 	private const double PaddingTop = 12;
 	private const double PaddingBottom = 10;
 	private const double Corner = 6;
 	private const double EndCorner = 24;
-	private const double SignSize = 14;
 	private const double PillPadding = 7;
 	private const double LeastPill = 16;
-	private const double Gap = 6;
 	private const double SmallGap = 2;
 
 	/// <summary>The smallest multiple of <paramref name="step"/> that is not less than <paramref name="value"/>.</summary>

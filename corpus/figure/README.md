@@ -22,8 +22,8 @@ case is a `.figure` file, and its subject is made up.
 `FigureCorpusTests` in `tests/SplashTheMusical.Tests/Figure` reads every `.figure` file here. Each one parses without an
 error or a warning, and is written back as the same figure by the writer and by `stm format`, which prints its own text
 again the second time. A new file needs no change to a test. `FigureReaderTests` there holds the text of `pull-request`
-and of `parcel-ways` to the examples in docs/figure.md. Questions are not drawn yet, so the next tests and `FigureSvgs`
-leave out the cases that have them. `FigureRoutesTests` and `FigureRenderTests` lay each path out down and to the right,
-without the frame and with it, and hold the layout to `FigureLayoutCheck`. `FigureTracksTests` does so for the cases with
-tracks, and `FigureTableTests` holds the table of `garden-plot` to its columns. `FigureRenderTests` draws each one
-in every look and both SVG outputs, and `FigureSvgs` writes the attribute output that the flutter probe draws.
+and of `parcel-ways` to the examples in docs/figure.md. `FigureRoutesTests` and `FigureRenderTests` lay each path out down
+and to the right, without the frame and with it. `FigureTracksTests` lays out the cases with tracks, and
+`FigureQuestionsTests` the cases with questions. All hold the layout to `FigureLayoutCheck`. `FigureTableTests` holds the
+table of `garden-plot` to its columns. `FigureRenderTests` and `FigureQuestionsTests` draw each case in every look and
+both SVG outputs, and `FigureSvgs` writes the attribute output that the flutter probe draws.
