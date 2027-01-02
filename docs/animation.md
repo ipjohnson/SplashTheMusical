@@ -1589,6 +1589,10 @@ flow's stroke, and `LayerRecording` records a `url(#id)` stroke as the first sto
 `linearGradient`, so the manifest and `FrameAt` draw the same. A packet piece in a layer also draws an unpainted rect
 over itself and its bit numbers, so a browser and the manifest scale it about one centre.
 
+A treemap with `%% @view bars` takes the same targets and plays the same animations. A tile or a section is its bar with its
+name, its value and its share, and [the treemap's bars](enhanced-diagrams.md#the-treemaps-bars) says where a mark and a badge
+stand. With an `animation` block every value keeps its own bar, so each can be named.
+
 The browser check holds the treemap, Venn and packet cases. It leaves out sankey diagrams: the stylesheet output blends
 the flows over the labels with `mix-blend-mode: multiply`, which the attribute output has no form of, so the labels
 under a moving trail differ, as `SankeyRenderer` says. `AnimationChartPartsTests` holds the sankey forms.
@@ -2214,6 +2218,8 @@ root stays, and what is in the picture's group is moved by a `g` of its own.
   natural order and auto, `biggest` and `lowest`, the region a focus lights on a Venn overlap, a packet field over two
   rows, `trace` and its problems, and both outputs, and the browser check draws `treemap/steps`, `treemap/auto`,
   `venn/focus`, `venn/build` and `packet/steps`.
+  `TreemapBarsAnimationTests` holds the effects of a treemap with `%% @view bars` to the bars, and the browser check draws the
+  `enhanced/treemap-` cases in the look `stm`.
   `AnimationIshikawaCynefinWardleyTests` holds the Ishikawa diagram, the Cynefin diagram, the Wardley map and the
   swimlane: their names, natural order and auto, `expand` and `focus` on a cause, confusion's undrawn items, the
   extents of a scaled element, and both outputs on a corpus case of each, and the browser check draws

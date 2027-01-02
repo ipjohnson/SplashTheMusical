@@ -51,7 +51,7 @@ void main() {
 
 | Look | What it draws |
 |---|---|
-| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. It draws every other type as `mermaid` does |
+| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. It draws a treemap as bars when the source asks for them, and every other type as `mermaid` does |
 | `mermaid` | What mermaid.js draws, in every type |
 
 Every look of STM's own draws a gantt chart in the enhanced layout too. Each task's name stands in a column at the left,
@@ -103,6 +103,14 @@ was made, and add a note. When every commit has a date, the lanes stand to scale
 <<< @/.vitepress/theme/diagrams/shop-release.mmd{mermaid}
 
 <LookDiagram look="calm" diagram="release" />
+
+A treemap is drawn as mermaid.js draws it, until its source asks for bars with `%% @view bars`. Then each group has a bar for
+its sum with the bars of its parts under it, the largest first, and each bar has its value and its share of the whole. Use it
+when a reader compares sizes:
+
+<<< @/.vitepress/theme/diagrams/disk-space.mmd{mermaid}
+
+<LookDiagram look="calm" diagram="disk" />
 
 ### A title, notes and a source on any type
 

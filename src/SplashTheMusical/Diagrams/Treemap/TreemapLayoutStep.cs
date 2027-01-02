@@ -237,7 +237,7 @@ internal static class TreemapLayoutStep
 	}
 
 	/// <summary><c>buildHierarchy</c>'s tree under <c>getRoot</c>'s root, with each node's own value. A section has none.</summary>
-	private static void Build(List<TreemapNode> nodes, D3Node parent, Dictionary<D3Node, TreemapNode> names, DiagramRenderContext context)
+	internal static void Build(List<TreemapNode> nodes, D3Node parent, Dictionary<D3Node, TreemapNode> names, DiagramRenderContext context)
 	{
 		foreach (var node in nodes)
 		{
@@ -274,7 +274,7 @@ internal static class TreemapLayoutStep
 	/// <c>addClass</c>'s styles of each class: each statement's text with <c>\,</c> kept as a comma and every other
 	/// comma read as <c>;</c>, split at each <c>;</c>, added to the statements of the name before.
 	/// </summary>
-	private static Dictionary<string, List<string>> ClassStyles(TreemapDocument document)
+	internal static Dictionary<string, List<string>> ClassStyles(TreemapDocument document)
 	{
 		var classes = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 		foreach (var classDef in document.ClassDefs)
@@ -478,7 +478,7 @@ internal static class TreemapLayoutStep
 	private static bool Truthy(double value) => value != 0 && !double.IsNaN(value);
 
 	/// <summary>The text an SVG <c>text</c> draws: runs of white space as one space, with none at the ends.</summary>
-	private static string Collapse(string text)
+	internal static string Collapse(string text)
 	{
 		var span = text.AsSpan();
 		if (span.IndexOfAny(" \t\n\r") < 0)
@@ -584,7 +584,7 @@ internal static class TreemapLayoutStep
 	/// The rules that stand in for the <c>style</c> attributes <c>draw</c> writes, one per distinct style, each on a
 	/// class <c>stm-style-N</c>.
 	/// </summary>
-	private sealed class ElementRules
+	internal sealed class ElementRules
 	{
 		private readonly Dictionary<string, string> _classes = new(StringComparer.Ordinal);
 

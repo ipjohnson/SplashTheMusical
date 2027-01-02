@@ -65,7 +65,7 @@ internal sealed class FramedPicture
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		if (document.DiagramAnnotations.Count == 0 || context.Look.EnhancedTypes.Count == 0 || (module is DiagramModuleBase own && own.DrawsFrame(context)))
+		if (document.DiagramAnnotations.Count == 0 || context.Look.EnhancedTypes.Count == 0 || (module is DiagramModuleBase own && own.DrawsFrame(document, context)))
 		{
 			return null;
 		}
