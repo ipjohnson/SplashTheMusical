@@ -76,14 +76,14 @@ internal static class FigureCommand
 		}
 		else if (document is FigureDocument figure && figure.PartsNotDrawn() is { Count: > 0 } parts)
 		{
-			foreach (var (word, line, column) in parts)
+			foreach (var part in parts)
 			{
 				problems.Add(new MermaidDiagnostic(
 					DiagnosticSeverity.Warning,
-					$"STM reads and writes '{word}' and does not draw it yet, so it refuses to draw this figure. Leave it out where the picture is needed now.",
-					line,
-					column)
-				{ Code = FigureProblems.NotBuilt, Length = word.Length });
+					$"STM reads and writes '{part.Word}' and does not draw it yet, so it refuses to draw this figure. Leave it out where the picture is needed now.",
+					part.Line,
+					part.Column)
+				{ Code = FigureProblems.NotBuilt, Length = part.Word.Length });
 			}
 		}
 		else if (!HasError(problems))

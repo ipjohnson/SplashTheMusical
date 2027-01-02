@@ -55,7 +55,7 @@ internal sealed class FigureModule : DiagramModule<FigureDocument, FigureLayout>
 		FigureRenderer.Render(layout, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
 	}
 
-	private static string Listed(List<(string Word, int Line, int Column)> parts)
+	private static string Listed(List<FigurePartNotDrawn> parts)
 	{
 		var text = new StringBuilder();
 		for (var i = 0; i < parts.Count; i++)

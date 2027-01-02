@@ -119,31 +119,41 @@ internal sealed class FigureDocument : MermaidDocument
 	/// The parts that STM reads and writes and does not draw yet, by the word that starts each, with the place of the first
 	/// one. No render leaves one out in silence.
 	/// </summary>
-	internal List<(string Word, int Line, int Column)> PartsNotDrawn()
+	internal List<FigurePartNotDrawn> PartsNotDrawn()
 	{
-		var parts = new List<(string Word, int Line, int Column)>();
+		var parts = new List<FigurePartNotDrawn>();
 		if (Strip is { } strip)
 		{
-			parts.Add((FigureSyntax.Strip, strip.Line, strip.Column));
+			parts.Add(new FigurePartNotDrawn(FigureSyntax.Strip, strip.Line, strip.Column));
 		}
 
 		if (Panels is { } panels)
 		{
-			parts.Add((FigureSyntax.Panels, panels.Line, panels.Column));
+			parts.Add(new FigurePartNotDrawn(FigureSyntax.Panels, panels.Line, panels.Column));
 		}
 
 		if (Counts.Count > 0)
 		{
-			parts.Add((FigureSyntax.Count, Counts[0].Line, Counts[0].Column));
+			parts.Add(new FigurePartNotDrawn(FigureSyntax.Count, Counts[0].Line, Counts[0].Column));
 		}
 
 		if (Callouts.Count > 0)
 		{
-			parts.Add((FigureSyntax.Callout, Callouts[0].Line, Callouts[0].Column));
+			parts.Add(new FigurePartNotDrawn(FigureSyntax.Callout, Callouts[0].Line, Callouts[0].Column));
 		}
 
 		return parts;
 	}
+}
+
+/// <summary>A part of a figure that STM does not draw yet: the word that starts it and its place in the source.</summary>
+internal sealed class FigurePartNotDrawn(string word, int line, int column)
+{
+	public string Word { get; } = word;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
 }
 
 /// <summary>The way a path runs.</summary>
