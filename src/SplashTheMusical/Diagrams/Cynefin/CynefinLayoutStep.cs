@@ -137,10 +137,12 @@ internal static class CynefinLayoutStep
 			});
 		}
 
-		var title = Title(document);
+		// The title stands in the padding above the domains, which goes when the frame has the title.
+		var top = context.TitleInFrame ? padding : 0;
+		var title = context.OwnTitle(Title(document)) ?? "";
 		var domainFontSize = CynefinStyles.FontSize(CynefinStyles.Text(theme?["domainFontSize"]));
 		var labelFontSize = CynefinStyles.FontSize(CynefinStyles.Minus(theme?["itemFontSize"], 1));
-		return new CynefinLayout(totalWidth, cynefin.UseMaxWidth ?? true ? null : totalHeight, new(0, 0, totalWidth, totalHeight))
+		return new CynefinLayout(totalWidth, cynefin.UseMaxWidth ?? true ? null : totalHeight - top, new(0, top, totalWidth, totalHeight - top))
 		{
 			Padding = padding,
 			AccessibilityTitle = document.AccessibilityTitle is { Length: > 0 } accTitle ? accTitle : null,

@@ -26,6 +26,9 @@ public sealed class ZenUmlLayout : DiagramLayout
 
 	internal string? Title { get; init; }
 
+	/// <summary>Whether a line under the title parts a header from the content.</summary>
+	internal bool HasHeader { get; init; } = true;
+
 	internal List<ZenUmlParticipantGeometry> Participants { get; init; } = [];
 
 	internal List<ZenUmlLifelineGeometry> Lifelines { get; init; } = [];

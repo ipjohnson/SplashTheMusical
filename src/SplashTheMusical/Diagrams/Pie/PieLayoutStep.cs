@@ -191,7 +191,7 @@ internal static class PieLayoutStep
 			legend.Add(new PieLegendDrawing(sections[i].Label, texts[i], Color(sections[i].Label), transform, new PieBox(left, minY, maxX - left, maxY - minY)) { Slice = drawnAt[i] < 0 ? null : drawnAt[i] });
 		}
 
-		var title = document.DiagramTitle ?? "";
+		var title = context.OwnTitle(document.DiagramTitle) ?? "";
 		var titleMetrics = Drawn(context.TextMeasurer, title, titleFont);
 		var titleWidth = titleMetrics.Width;
 		var titleLeft = (PieWidth / 2) - (titleWidth / 2);
@@ -199,10 +199,12 @@ internal static class PieLayoutStep
 		var titleBaseline = Center - ((Height - 50) / 2);
 		PieBox? titleBox = titleWidth > 0 ? new PieBox(titleLeft, titleBaseline - titleMetrics.Ascent, titleWidth, titleMetrics.Height) : null;
 
+		// The title stands over the chart, which starts at its first slice or legend entry when the frame has the title.
+		var viewBoxY = context.TitleInFrame ? Top(Center + pieOffset.Y - radius, outerStrokeWidth, slicesDrawn, legend) : 0;
 		var viewBoxX = Math.Min(0, titleLeft);
 		var viewBoxRight = Math.Max(chartAndLegendWidth, titleRight);
 		var totalWidth = viewBoxRight - viewBoxX;
-		return new PieLayout(totalWidth, !(pieConfig.UseMaxWidth ?? true) ? chartAndLegendHeight : null, new SvgViewBox(viewBoxX, 0, totalWidth, chartAndLegendHeight))
+		return new PieLayout(totalWidth, !(pieConfig.UseMaxWidth ?? true) ? chartAndLegendHeight - viewBoxY : null, new SvgViewBox(viewBoxX, viewBoxY, totalWidth, chartAndLegendHeight - viewBoxY))
 		{
 			PieTransform = pieTransform,
 			PieOffset = pieOffset,
@@ -213,6 +215,25 @@ internal static class PieLayoutStep
 			Title = title,
 			TitleBox = titleBox,
 		};
+	}
+
+	/// <summary>The top of the chart, with <paramref name="stroke"/> above its slices and its <paramref name="circle"/>.</summary>
+	private static double Top(double circle, double stroke, List<PieSliceDrawing> slices, List<PieLegendDrawing> legend)
+	{
+		var top = circle;
+		foreach (var slice in slices)
+		{
+			top = Math.Min(top, slice.Box.Y);
+		}
+
+		top -= stroke;
+
+		foreach (var entry in legend)
+		{
+			top = Math.Min(top, entry.Box.Y);
+		}
+
+		return Math.Max(0, top);
 	}
 
 	/// <summary>

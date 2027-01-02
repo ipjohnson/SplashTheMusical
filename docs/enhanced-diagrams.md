@@ -6,8 +6,9 @@ written back, and [the default look with its way back](#the-default-and-the-way-
 drawing. [The gantt chart](#the-gantt-charts-layout), [the sequence diagram](#the-sequence-diagrams-layout),
 [the ER diagram](#the-er-diagrams-layout), [the XY chart](#the-xy-charts-layout) and
 [the user journey](#the-user-journeys-layout) have an enhanced layout, which draws a source's own statements, its
-comments and its animations, and which every look but `mermaid` draws.
-The section of each other type's layout says what it draws and whether a look turns it on, and
+comments and its animations, and which every look but `mermaid` draws. Around the picture of
+[every other Mermaid type](#the-frame-of-the-other-types) stand the title, the subtitle, the notes and the sources of its
+comments. The section of each other type's layout says what it draws and whether a look turns it on, and
 [What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
 and when to write a [figure](figure.md), and it gives the words the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
@@ -233,6 +234,11 @@ read the annotations above their statements. For every other Mermaid type
 | `@note` above a statement | Kept above the statement, or above the keyword line for a setting | A warning says that it is not kept, and a write leaves it out |
 | One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | `@view` is kept above the keyword line, wherever it stands, and its value is not checked |
 | Any other word | A warning names the type's words. A write keeps the comment | A warning names the type's words. A write keeps the comment only when it stands above the keyword line |
+
+**What is drawn.** A word that is kept above the keyword line is drawn in [the frame](#the-frame) by every Mermaid type, in
+every look but `mermaid`. A type that has an enhanced layout draws the frame with it, and
+[the frame of the other types](#the-frame-of-the-other-types) stands around mermaid.js's drawing. `@look` picks the look,
+and `@view` draws nothing yet.
 
 STM's own types, [mockup](mockup.md), [openapi](openapi.md), [asyncapi](asyncapi.md), [jsonschema](json-schema.md),
 [avro](avro.md), [graphql](graphql.md), [protobuf](protobuf.md), [xsd](xsd.md), [wsdl](xsd.md#wsdl), [sql](sql.md) and the
@@ -571,6 +577,27 @@ picture:
   does too.
 - **`NumberedMark` draws the number** in the picture and before its text, so the two are the same.
 
+### The frame of the other types
+
+A type without an enhanced layout is drawn as mermaid.js draws it, with the frame around it when the source has one of
+the words `@title`, `@subtitle`, `@note`, `@source` and `@leftout` for the whole diagram. `FramedPicture` in
+`src/SplashTheMusical/Rendering` does it for every module at once, in `Mermaid.Draw`:
+
+- **It is for a look that enhances a type**, which is every look but `mermaid` and a host's look with no
+  `EnhancedTypes`. A module that draws the frame itself says so in `DiagramModuleBase.DrawsFrame`. An ER diagram with
+  `look: handDrawn` has no enhanced layout, so it takes this frame too.
+- **A diagram has one title.** With `@title` the frame has the title, and the type draws neither its own nor the room for
+  it. `DiagramRenderContext.OwnTitle` gives a layout the title to draw. Without `@title` the type draws its own title in its
+  picture, and the frame has none. The accessible title and description are the source's in both cases.
+- **The picture is moved and not changed.** It is cut off at the edge of its own canvas, as the root `svg` cuts it off when
+  there is no frame, so nothing it draws covers a text of the frame.
+- **A diagram that plays an animation has no frame yet**, and draws its own title. ipjohnson/SplashTheMusical#1246 tracks
+  it. With its animation off it is a still, and has the frame.
+- **A source with none of these words draws the same bytes as without the frame.**
+
+`FramedDiagramTests` in the conformance project draws cases of each corpus folder with these words, in every look and both
+outputs.
+
 ## The tones
 
 A tone is a meaning a look gives a fill, an outline, a text colour and a sign. The set is closed. A source that names a
@@ -613,8 +640,8 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
   `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt`, `sequence`, `er`,
   `xychart` and `journey` so far.
 - **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
-  well. Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are
-  kept.
+  well. Until then a comment of the type is drawn only when it is one of
+  [the frame's](#the-frame-of-the-other-types), and [What is read now](#what-is-read-now) says which comments are kept.
 - **A module asks `LookOptions.Enhances` and never reads the look's name**, as
   [adding-a-diagram-type.md](adding-a-diagram-type.md) says.
 
@@ -1148,14 +1175,12 @@ them.
 | 8 | The words shared with a figure | One meaning and one drawing for each, in [one table](#the-words-shared-with-a-figure) | This document's |
 | 9 | Colours | A closed set of tones that the looks draw | The plan's |
 | 10 | Where a `@note` above a statement is taken | Only in a type whose parser reads annotations | The owner's, Dec 31, 2026, chosen on a card. The card's words were "Limit it: a statement's @note is for the types that read annotations" |
+| 11 | The frame of a type without an enhanced layout | It stands around mermaid.js's own drawing, and `@title` takes the place of the type's title. A `@note` above a statement comes to a type with the step that reads it there | The plan's, which answers what was open question 2 |
 
 ## Open questions
 
 1. **A comment for a person.** `%% @ada please check` gets a warning. Is that right, or should a word that is close to
    no known one stay silent?
-2. **The other Mermaid types.** Nothing draws the frame's words of a flowchart, a state diagram or another type that has
-   no enhanced layout. The frame could stand around mermaid.js's own drawing of them. Whether these types keep a `@note`
-   above a statement is decided again when something draws it there.
-3. **A phase and a block.** Is a phase that starts inside an `alt` ever what an author means?
-4. **`@took` in a `par` block.** Is the longest branch the phase's time, or is no total better?
-5. **An owner of several tasks.** Does a gantt chart need a view by owner, or is the name beside each task enough?
+2. **A phase and a block.** Is a phase that starts inside an `alt` ever what an author means?
+3. **`@took` in a `par` block.** Is the longest branch the phase's time, or is no total better?
+4. **An owner of several tasks.** Does a gantt chart need a view by owner, or is the name beside each task enough?

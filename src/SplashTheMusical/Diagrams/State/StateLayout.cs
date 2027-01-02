@@ -88,11 +88,11 @@ internal static class StateLayoutStep
 		}
 
 		FlowchartTitle? title = null;
-		if (!string.IsNullOrEmpty(document.Title))
+		if (context.OwnTitle(document.Title) is { Length: > 0 } titleText)
 		{
 			var y = -(state.TitleTopMargin ?? 25);
-			title = new FlowchartTitle(document.Title, bounds.MinX + (bounds.Width / 2), y, "statediagramTitleText");
-			var metrics = context.TextMeasurer.Measure(document.Title, new Text.FontSpec(measure.Font.Family, TitleFontSize));
+			title = new FlowchartTitle(titleText, bounds.MinX + (bounds.Width / 2), y, "statediagramTitleText");
+			var metrics = context.TextMeasurer.Measure(titleText, new Text.FontSpec(measure.Font.Family, TitleFontSize));
 			bounds = bounds.Union(new ShapeBounds(title.X - (metrics.Width / 2), y - metrics.Ascent, title.X + (metrics.Width / 2), y + metrics.Descent));
 		}
 

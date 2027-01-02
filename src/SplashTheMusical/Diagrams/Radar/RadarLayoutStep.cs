@@ -113,7 +113,8 @@ internal static class RadarLayoutStep
 			}
 		}
 
-		return new RadarLayout(totalWidth, !(config.UseMaxWidth ?? true) ? totalHeight : null, new SvgViewBox(0, 0, totalWidth, totalHeight))
+		var top = context.TitleInFrame ? Top(context, center.Y, radius, axes, legend) : 0;
+		return new RadarLayout(totalWidth, !(config.UseMaxWidth ?? true) ? totalHeight - top : null, new SvgViewBox(0, top, totalWidth, totalHeight - top))
 		{
 			Center = center,
 			Graticule = document.Graticule ?? RadarGraticule.Circle,
@@ -122,10 +123,30 @@ internal static class RadarLayoutStep
 			Axes = axes,
 			Curves = [.. curves],
 			Legend = legend,
-			Title = (!string.IsNullOrEmpty(document.DiagramTitle) ? document.DiagramTitle : document.Title) ?? "",
+			Title = context.OwnTitle(!string.IsNullOrEmpty(document.DiagramTitle) ? document.DiagramTitle : document.Title) ?? "",
 			TitleY = (-height / 2) - marginTop,
 			CurveTension = config.CurveTension ?? 0.17,
 		};
+	}
+
+	/// <summary>The top of the rings, the axes' labels and the legend, where the chart starts when the frame has the title.</summary>
+	private static double Top(DiagramRenderContext context, double center, double radius, RadarAxisDrawing[] axes, RadarLegendDrawing[] legend)
+	{
+		var size = context.Config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables
+			&& variables["radar"] is { Kind: MermaidValueKind.Mapping } radar
+			&& radar["axisLabelFontSize"] is { Kind: MermaidValueKind.Number } given ? given.Number : 12;
+		var top = -radius;
+		foreach (var axis in axes)
+		{
+			top = Math.Min(top, axis.LabelAt.Y - size);
+		}
+
+		foreach (var entry in legend)
+		{
+			top = Math.Min(top, entry.At.Y);
+		}
+
+		return Math.Max(0, center + top);
 	}
 
 	/// <summary>

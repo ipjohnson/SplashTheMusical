@@ -310,11 +310,12 @@ internal static class XyChartLayoutStep
 
 	private static MermaidValue? DefaultTheme => MermaidValue.DefaultThemeVariables?["xyChart"];
 
-	public static XyChartLayout Run(XyChartDocument document, MermaidConfig config, ITextMeasurer measurer)
+	public static XyChartLayout Run(XyChartDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		ArgumentNullException.ThrowIfNull(config);
-		ArgumentNullException.ThrowIfNull(measurer);
+		ArgumentNullException.ThrowIfNull(context);
+		var config = context.Config;
+		var measurer = context.TextMeasurer;
 		var db = XyChartDb.From(document, config.XyChart.ChartOrientation);
 		var c = config.XyChart;
 		var family = config.ThemeVariables?["fontFamily"] is { Kind: MermaidValueKind.String } f ? f.String : (config.FontFamily ?? "").TrimEnd(';');
@@ -338,7 +339,7 @@ internal static class XyChartLayoutStep
 			LegendPadding = c.LegendPadding ?? 10,
 			PlotReservedSpacePercent = c.PlotReservedSpacePercent ?? 50,
 			Horizontal = db.Horizontal,
-			Title = db.Title,
+			Title = context.OwnTitle(db.Title) ?? "",
 		};
 
 		for (var i = 0; i < db.Plots.Count; i++)

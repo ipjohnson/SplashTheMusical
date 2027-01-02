@@ -25,6 +25,12 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	public abstract void RenderDocument(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context);
 
 	/// <summary>
+	/// Whether the module draws the title, the notes and the sources of the document's annotations itself, as an enhanced
+	/// layout does. Around the picture of any other module <see cref="Mermaid"/> draws them, in a look that enhances a type.
+	/// </summary>
+	internal virtual bool DrawsFrame(DiagramRenderContext context) => false;
+
+	/// <summary>
 	/// Whether an animation block can play on the module's diagrams. A module that sets it gives their scope with
 	/// <see cref="AnimationScope"/>, their natural order with <see cref="NaturalOrder"/> and <see cref="Auto"/>, and what
 	/// its renderer draws of each element with <see cref="Target"/> and <see cref="Place"/>.

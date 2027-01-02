@@ -246,6 +246,15 @@ public sealed class DiagramRenderContext
 	internal bool RecordDagreInputs { get; init; }
 
 	/// <summary>
+	/// Whether the frame <see cref="Mermaid"/> draws around the picture has the title, set before the layout. The module's
+	/// layout then draws no title of its own and keeps no room for one.
+	/// </summary>
+	internal bool TitleInFrame { get; set; }
+
+	/// <summary><paramref name="title"/>, the diagram's own title, or <c>null</c> when <see cref="TitleInFrame"/> says the frame has one in its place.</summary>
+	internal string? OwnTitle(string? title) => TitleInFrame ? null : title;
+
+	/// <summary>
 	/// The seed of the mulberry32 generator that stands in for <c>Math.random</c>, which roughjs draws from in the
 	/// <c>handDrawn</c> look when <c>handDrawnSeed</c> is 0. Default: 0, so a host's render draws the same each time.
 	/// </summary>

@@ -231,11 +231,14 @@ internal static class GanttLayoutStep
 			var titles = SectionTitles();
 			var today = Today(out var todayRules);
 			var title = Title();
+
+			// The chart starts where the today line does when the frame has the title, unless it has an axis on top.
+			var start = _context.TitleInFrame && !(_conf.TopAxis ?? false) ? Math.Min(_titleTopMargin, _topPadding) : 0;
 			var drawing = new GanttDrawing(excludes, bottom, top, bands, bars, titles, today, title);
 			return new GanttLayout(
 				_width,
-				!(_conf.UseMaxWidth ?? true) ? _height : null,
-				new SvgViewBox(0, 0, _width, _height),
+				!(_conf.UseMaxWidth ?? true) ? _height - start : null,
+				new SvgViewBox(0, start, _width, _height - start),
 				drawing,
 				todayRules)
 			{
@@ -791,7 +794,7 @@ internal static class GanttLayoutStep
 
 		private GanttTitle Title()
 		{
-			var text = EntityCodes.Decode(_db.Title);
+			var text = EntityCodes.Decode(_context.OwnTitle(_db.Title) ?? "");
 			var x = _width / 2;
 			var font = new FontSpec(_family, 18);
 			var collapsed = Collapse(text);

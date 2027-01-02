@@ -42,12 +42,14 @@ internal static class WardleyLayoutStep
 		var theme = new Theme(config.ThemeVariables);
 		var squareSize = nodeRadius * 1.6;
 		var data = WardleyData.Build(document);
-		var title = !string.IsNullOrEmpty(document.DiagramTitle) ? document.DiagramTitle : document.Title;
+		var title = context.OwnTitle(!string.IsNullOrEmpty(document.DiagramTitle) ? document.DiagramTitle : document.Title);
 		var width = data.Size?.Width ?? c.Width ?? 900;
 		var height = data.Size?.Height ?? c.Height ?? 600;
 
+		// The title stands in the upper half of the padding, which the map does without when the frame has the title.
+		var top = context.TitleInFrame ? padding / 2 : 0;
 		var root = new WardleyGroup("wardley-map");
-		root.Children.Add(new WardleyRect("wardley-background", null, null, width, height, theme.BackgroundColor));
+		root.Children.Add(new WardleyRect("wardley-background", null, top > 0 ? top : null, width, height - top, theme.BackgroundColor));
 		var chartWidth = width - (padding * 2);
 		var chartHeight = height - (padding * 2);
 		if (!string.IsNullOrEmpty(title))
@@ -167,7 +169,7 @@ internal static class WardleyLayoutStep
 
 		AddForces(root, "wardley-accelerators", data.Accelerators, theme, ProjectX, ProjectY, left: false);
 		AddForces(root, "wardley-deaccelerators", data.Deaccelerators, theme, ProjectX, ProjectY, left: true);
-		return new WardleyLayout(width, height, c.UseMaxWidth ?? true, root, theme.EvolutionStroke, theme.LinkStroke);
+		return new WardleyLayout(top, width, height, c.UseMaxWidth ?? true, root, theme.EvolutionStroke, theme.LinkStroke);
 	}
 
 	/// <summary>
