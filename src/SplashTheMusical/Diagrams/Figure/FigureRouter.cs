@@ -109,12 +109,18 @@ internal sealed partial class FigureRouter
 		}
 	}
 
-	/// <summary>The figure's places with its lines and their texts. A text with no place is left out and reported.</summary>
+	/// <summary>
+	/// The figure's places with its lines and their texts, and its table under them. A text with no place is left out and
+	/// reported.
+	/// </summary>
 	public static FigurePlaces Route(FigureDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return new FigureRouter(document, context).Route();
+		var router = new FigureRouter(document, context);
+		var places = router.Route();
+		router._placer.Table?.PlaceUnder(places);
+		return places;
 	}
 
 	private FigurePlaces Route()

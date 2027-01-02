@@ -38,6 +38,9 @@ internal sealed class FigurePlaces(FigureDirection direction)
 	/// <summary>The headings of the parts, the notes of the row, and the texts of the stages, the tracks and the table.</summary>
 	public List<FigureLabel> Labels { get; } = [];
 
+	/// <summary>The level lines over each row of the table and between two stages of a band, with a gap at each text of an edge.</summary>
+	public List<FigureStroke> Rules { get; } = [];
+
 	/// <summary>The room for the lines between the path and the blocks at its left or above it, or an empty box.</summary>
 	public FigureBox LeftChannel { get; set; }
 

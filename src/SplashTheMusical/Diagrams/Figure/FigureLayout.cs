@@ -105,7 +105,10 @@ internal sealed class FigureColors
 	}
 }
 
-/// <summary>Places the frame around a figure, with the notes in the free room of a path's shorter side or beside the table of the outcomes.</summary>
+/// <summary>
+/// Places the frame around a figure, with the notes in the free room of a path's shorter side or beside the table of the
+/// outcomes. The notes of a path with a table stand under it.
+/// </summary>
 internal static class FigureLayoutStep
 {
 	/// <summary>How far the band reaches over the path at each side.</summary>
@@ -132,7 +135,8 @@ internal static class FigureLayoutStep
 		var band = questions is null ? BandOf(places) : default;
 		var (left, top) = (Math.Max(0, -band.X), Math.Max(0, -band.Y));
 		var (width, height) = (left + Math.Max(places.Width, band.Right), top + Math.Max(places.Height, band.Bottom));
-		FrameRoom? room = (questions is null ? NotesRoom(places) : questions.Corner) is { } free ? new FrameRoom(left + free.X + PanelPadding, top + free.Y + PanelPadding, free.Width - (2 * PanelPadding), free.Height - (2 * PanelPadding)) : null;
+		var freeRoom = questions is not null ? questions.Corner : document.Table is null ? NotesRoom(places) : null;
+		FrameRoom? room = freeRoom is { } free ? new FrameRoom(left + free.X + PanelPadding, top + free.Y + PanelPadding, free.Width - (2 * PanelPadding), free.Height - (2 * PanelPadding)) : null;
 		var frame = FrameLayout.Of(
 			new DiagramFrame
 			{

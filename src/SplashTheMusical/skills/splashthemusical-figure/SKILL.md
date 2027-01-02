@@ -67,6 +67,7 @@ Three pairs are easy to mix up:
    | What can happen at any time? | `any -> cancelled: the guest cancels` |
    | Who has to act, and where does something work on its own? | A `role`, which gives its blocks a tone |
    | What is true of several blocks, whatever their role is? | A `mark` |
+   | What does each size, price or sort of it have? | `table:`, a row for each fact. The first row may name the columns, as `Size: **Small** \| **Large**` |
    | Why is it so? Why 15 minutes? | `notes:`, or a `note:` under the block |
    | What led up to it? | `row:` |
    | Which case is this, and in which order is it asked? | The questions of `questions:`, with their answers |
@@ -254,7 +255,9 @@ tell apart.
 - **An answer that leads to a question.** It names an outcome. What no answer of a question fits goes on to the next one.
 - **Two questions with the answer `Yes`, and a `trace` of it.** Give the answer that decided words of its own, such as
   `Yes, and nobody has booked it`.
-- **Two arrangements in one figure**, such as `path:` and `stages:`. Write two figures.
+- **Two arrangements in one figure**, such as `path:` and `stages:`. Write two figures. A `table:` is not one: it stands
+  under a `path:` or under tracks. The table of questions is the rows of their outcomes.
+- **A row of a table with fewer cells than the others.** Write `none` where nothing holds.
 - **A stage that only says a process does not have it.** Leave the line out of the track, and its line passes the stage
   thin.
 - **An edge to a track's next stage.** The track joins its own stages.

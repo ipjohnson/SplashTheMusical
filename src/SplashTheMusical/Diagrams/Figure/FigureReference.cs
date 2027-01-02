@@ -169,6 +169,7 @@ internal static class FigureReference
 			is text and needs no quotes. In it `code` is monospaced and **words** are bold. Headings may be left out. Define
 			only what you use. %% starts a comment line. '%% @look midnight' picks a look.
 			A figure has either path: or outcomes: with questions:, and not both. row:, left: and right: go with path:.
+			A table: has a cell for each track. Under a path every row has as many cells as the first, which may name them.
 			""");
 
 		MockupReference.Heading(page, "BLOCKS  under row:, path:, left:, right: and outcomes:");
