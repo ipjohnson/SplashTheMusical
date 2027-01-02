@@ -397,10 +397,7 @@ internal static class FigureProblems
 	/// <summary>A line with no indent that starts with a word no figure has.</summary>
 	public const string UnknownKey = "UnknownKey";
 
-	/// <summary>
-	/// A line of an arrangement that <c>docs/figure.md</c> designs and STM does not have yet, or, as a warning of
-	/// <c>stm figure --check</c>, an arrangement that STM reads and does not draw yet.
-	/// </summary>
+	/// <summary>A line of an arrangement that <c>docs/figure.md</c> designs and STM does not have yet.</summary>
 	public const string NotBuilt = "NotBuilt";
 	public const string UnknownRole = "UnknownRole";
 	public const string UnknownTone = "UnknownTone";
@@ -464,6 +461,9 @@ internal static class FigureProblems
 
 	/// <summary>An edge whose text covers a block, a line or another text wherever it stands, which a render gives.</summary>
 	public const string NoRoomForText = "NoRoomForText";
+
+	/// <summary>A figure whose columns need more than <see cref="FigureQuestionsPlacer.MostWidth"/>, which a render gives.</summary>
+	public const string TooWide = "TooWide";
 
 	/// <summary>A side block that no edge touches, a point that no edge leaves, an outcome that no answer leads to, or a stage that no track has.</summary>
 	public const string Unreached = "Unreached";

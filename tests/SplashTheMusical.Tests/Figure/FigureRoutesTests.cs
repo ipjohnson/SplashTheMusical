@@ -17,7 +17,7 @@ public class FigureRoutesTests
 
 	/// <summary>The cases of the corpus with a path. <see cref="FigureTracksTests"/> has those with tracks.</summary>
 	public static IEnumerable<(string Name, string Source)> Cases() =>
-		FigureCorpusTests.DrawnCases().Select(name => (Name: name, Source: FigureCorpusTests.Source(name))).Where(item => item.Source.Contains("\npath:", StringComparison.Ordinal));
+		FigureCorpusTests.Cases().Select(name => (Name: name, Source: FigureCorpusTests.Source(name))).Where(item => item.Source.Contains("\npath:", StringComparison.Ordinal));
 
 	/// <summary>Every case of the corpus that has a path, with the path down and to the right.</summary>
 	public static IEnumerable<(string Name, string Source)> BothWays() => Cases().Concat(Cases().Select(item => (item.Name + " turned", Turned(item.Source))));
