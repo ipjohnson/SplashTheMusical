@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "splash-the-musical"
+description = "Draws Mermaid diagrams as SVG, without a browser"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Ian Johnson" }]
+keywords = ["mermaid", "diagram", "svg", "flowchart"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Graphics",
+  "Typing :: Typed",
+]
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://ipjohnson.github.io/SplashTheMusical/"
+Source = "https://github.com/ipjohnson/SplashTheMusical"
+Issues = "https://github.com/ipjohnson/SplashTheMusical/issues"
+
+# The version of every package of STM.
+[tool.hatch.version]
+source = "regex"
+path = "../../Directory.Build.props"
+pattern = "<VersionPrefix>(?P<version>[^<]+)</VersionPrefix>"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/splash_the_musical"]
+
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "hatch_build.py"

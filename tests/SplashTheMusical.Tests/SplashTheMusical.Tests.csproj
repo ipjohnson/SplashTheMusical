@@ -26,6 +26,7 @@
     <ProjectReference Include="../../src/SplashTheMusical.Raster/SplashTheMusical.Raster.csproj" />
     <ProjectReference Include="../../src/SplashTheMusical.Viewer/SplashTheMusical.Viewer.csproj" />
     <ProjectReference Include="../../src/SplashTheMusical.Cli/SplashTheMusical.Cli.csproj" />
+    <ProjectReference Include="../../src/SplashTheMusical.Native/SplashTheMusical.Native.csproj" />
     <ProjectReference Include="../SplashTheMusical.Benchmarks/SplashTheMusical.Benchmarks.csproj" />
     <ProjectReference Include="../SplashTheMusical.Benchmarks.Paired/SplashTheMusical.Benchmarks.Paired.csproj" />
     <ProjectReference Include="../../tools/SplashTheMusical.Upstream/SplashTheMusical.Upstream.csproj" />

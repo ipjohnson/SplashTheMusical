@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>STM as a shared library with a C interface, which the packages of other languages call.</Description>
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- ILC's Speed, as the stm command has. -->
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <!-- Without it the library needs ICU on Linux, which slim container images do not have. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SplashTheMusical.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SplashTheMusical/SplashTheMusical.csproj" />
+  </ItemGroup>
+
+  <!-- StmVersion.Value, which stm_version gives, is the Version this build stamps on its assemblies. -->
+  <Target Name="WriteStmVersion" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_StmVersionFile>$(IntermediateOutputPath)StmVersion.g.cs</_StmVersionFile>
+    </PropertyGroup>
+    <WriteLinesToFile
+      File="$(_StmVersionFile)"
+      Lines="namespace SplashTheMusical.Native%3B;internal static class StmVersion;{;	public const string Value = &quot;$(Version)&quot;%3B;	public static System.ReadOnlySpan&lt;byte&gt; Utf8 => &quot;$(Version)&quot;u8%3B;}"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_StmVersionFile)" />
+      <FileWrites Include="$(_StmVersionFile)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The library holds .NET's runtime, so a package that ships it ships the notices of the runtime. -->
+  <Target Name="CopyRuntimeNotices" AfterTargets="Publish" Condition="'$(RuntimePackagePath)' != ''">
+    <Copy SourceFiles="$(RuntimePackagePath)/THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(PublishDir)DOTNET-THIRD-PARTY-NOTICES.txt" />
+  </Target>
+</Project>
