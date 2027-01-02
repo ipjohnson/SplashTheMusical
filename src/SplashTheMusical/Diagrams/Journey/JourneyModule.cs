@@ -77,10 +77,12 @@ public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout
 
 	public override void Write(JourneyDocument document, StringBuilder output) => JourneyWriter.Write(document, output);
 
+	internal override bool DrawsFrame(DiagramRenderContext context) => context.Look.Enhances(DiagramType);
+
 	public override JourneyLayout Layout(JourneyDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		return context.Look.Enhances(DiagramType) ? JourneyEnhancedLayoutStep.Run(document, context) : JourneyLayoutStep.Run(document, context);
+		return DrawsFrame(context) ? JourneyEnhancedLayoutStep.Run(document, context) : JourneyLayoutStep.Run(document, context);
 	}
 
 	public override void Render(JourneyDocument document, JourneyLayout layout, SvgWriter svg, DiagramRenderContext context)

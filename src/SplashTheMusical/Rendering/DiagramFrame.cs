@@ -31,6 +31,41 @@ internal sealed class DiagramFrame
 	/// <summary>What the picture does not show, on the line that starts with <c>Left out</c>.</summary>
 	public IReadOnlyList<string> LeftOut { get; init; } = [];
 
+	/// <summary>Whether a text stands in the title, the subtitle, the notes, the sources or what was left out.</summary>
+	public bool HasWords
+	{
+		get
+		{
+			if (!string.IsNullOrWhiteSpace(Title) || !string.IsNullOrWhiteSpace(Subtitle))
+			{
+				return true;
+			}
+
+			foreach (var note in Notes)
+			{
+				if (!string.IsNullOrWhiteSpace(note.Text) || !string.IsNullOrWhiteSpace(note.Heading))
+				{
+					return true;
+				}
+			}
+
+			return Holds(Sources) || Holds(LeftOut);
+		}
+	}
+
+	private static bool Holds(IReadOnlyList<string> texts)
+	{
+		foreach (var text in texts)
+		{
+			if (!string.IsNullOrWhiteSpace(text))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	/// <summary>The frame with the words of the whole diagram that <paramref name="annotations"/> give.</summary>
 	/// <param name="title">The diagram's own title, which an <c>@title</c> takes the place of.</param>
 	/// <param name="notes">The notes of a statement that the picture has no place for, after those of the whole diagram.</param>

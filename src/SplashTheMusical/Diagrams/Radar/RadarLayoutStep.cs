@@ -1,6 +1,9 @@
 // Upstream: packages/mermaid/src/diagrams/radar/renderer.ts
 using InauguralSwim;
+using SplashTheMusical.Config;
+using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Diagrams.Radar;
 
@@ -113,19 +116,63 @@ internal static class RadarLayoutStep
 			}
 		}
 
-		return new RadarLayout(totalWidth, !(config.UseMaxWidth ?? true) ? totalHeight : null, new SvgViewBox(0, 0, totalWidth, totalHeight))
+		var graticule = document.Graticule ?? RadarGraticule.Circle;
+		var tension = config.CurveTension ?? 0.17;
+		var top = context.TitleInFrame ? Top(context, center.Y, radius, graticule, tension, axes, curves, legend) : 0;
+		return new RadarLayout(totalWidth, !(config.UseMaxWidth ?? true) ? totalHeight - top : null, new SvgViewBox(0, top, totalWidth, totalHeight - top))
 		{
 			Center = center,
-			Graticule = document.Graticule ?? RadarGraticule.Circle,
+			Graticule = graticule,
 			Rings = rings,
 			RingDirections = directions,
 			Axes = axes,
 			Curves = [.. curves],
 			Legend = legend,
-			Title = (!string.IsNullOrEmpty(document.DiagramTitle) ? document.DiagramTitle : document.Title) ?? "",
+			Title = context.OwnTitle(!string.IsNullOrEmpty(document.DiagramTitle) ? document.DiagramTitle : document.Title) ?? "",
 			TitleY = (-height / 2) - marginTop,
-			CurveTension = config.CurveTension ?? 0.17,
+			CurveTension = tension,
 		};
+	}
+
+	/// <summary>The top of the rings, the axes, their labels, the curves and the legend, where the chart starts when the frame has the title.</summary>
+	private static double Top(DiagramRenderContext context, double center, double radius, RadarGraticule graticule, double tension, RadarAxisDrawing[] axes, List<RadarCurveDrawing> curves, RadarLegendDrawing[] legend)
+	{
+		var variables = context.Config.ThemeVariables is { Kind: MermaidValueKind.Mapping } theme ? theme : null;
+		var options = variables?["radar"] is { Kind: MermaidValueKind.Mapping } radar ? radar : null;
+		double Option(string name, double missing) => options?[name] is { Kind: MermaidValueKind.Number } given ? given.Number : missing;
+		var family = variables?["fontFamily"] is { Kind: MermaidValueKind.String } font ? font.String : context.Config.FontFamily ?? "";
+		double Ascent(string text, double size) => Math.Ceiling(context.TextMeasurer.Measure(text, new FontSpec(family, size)).Ascent);
+
+		var top = -radius - (Option("graticuleStrokeWidth", 1) / 2);
+		var labelSize = Option("axisLabelFontSize", 12);
+		var axisStroke = Option("axisStrokeWidth", 2) / 2;
+		foreach (var axis in axes)
+		{
+			// A label stands on its point, and the baselines of the others only bring them lower.
+			top = Math.Min(top, Math.Min(axis.End.Y - axisStroke, axis.LabelAt.Y - Ascent(axis.Label, labelSize)));
+		}
+
+		var curveStroke = Option("curveStrokeWidth", 2) / 2;
+		foreach (var curve in curves)
+		{
+			// The smooth curve swings out past its points.
+			var box = graticule == RadarGraticule.Polygon ? ShapeBounds.Of(curve.Points) : PathBounds.Measure(SvgText.Format(new RadarCurvePath(curve.Points, tension)));
+
+			// The points of a chart whose values are all its lowest are no numbers.
+			if (double.IsFinite(box.MinY))
+			{
+				top = Math.Min(top, box.MinY - curveStroke);
+			}
+		}
+
+		var legendSize = Option("legendFontSize", 12);
+		foreach (var entry in legend)
+		{
+			// The text hangs four fifths of its ascent from the top of its swatch, whose stroke is one wide.
+			top = Math.Min(top, entry.At.Y - Math.Max(0.5, 0.2 * Ascent(entry.Label, legendSize)));
+		}
+
+		return Math.Max(0, center + top);
 	}
 
 	/// <summary>

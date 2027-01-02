@@ -65,7 +65,7 @@ public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLay
 	public override QuadrantLayout Layout(QuadrantDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		return QuadrantLayoutStep.Run(document, context.Config);
+		return QuadrantLayoutStep.Run(document, context);
 	}
 
 	public override void Render(QuadrantDocument document, QuadrantLayout layout, SvgWriter svg, DiagramRenderContext context)

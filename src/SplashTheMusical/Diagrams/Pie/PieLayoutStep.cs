@@ -146,6 +146,8 @@ internal static class PieLayoutStep
 
 		string? Color(string label) => palette[domain[label] % palette.Length];
 
+		var percentFont = new FontSpec(family, CssPixels(Option("pieSectionTextSize")) ?? rootSize);
+		var percentTop = double.PositiveInfinity;
 		var slicesDrawn = new List<PieSliceDrawing>(slices.Count);
 		foreach (var (index, arc, highlighted, className) in slices)
 		{
@@ -156,13 +158,19 @@ internal static class PieLayoutStep
 			var originX = Center + pieOffset.X;
 			var originY = Center + pieOffset.Y;
 			var box = new PieBox(originX + (minX * scale), originY + (minY * scale), (maxX - minX) * scale, (maxY - minY) * scale);
+			var percent = Percent(value, sum) + "%";
+			if (context.TitleInFrame)
+			{
+				percentTop = Math.Min(percentTop, originY + cy - Math.Ceiling(context.TextMeasurer.Measure(percent, percentFont).Ascent));
+			}
+
 			slicesDrawn.Add(new PieSliceDrawing(
 				label,
 				PieArc.Path(innerRadius, radius, arc),
 				Color(label),
 				className,
 				highlighted,
-				Percent(value, sum) + "%",
+				percent,
 				"translate(" + N(cx) + "," + N(cy) + ")",
 				box)
 			{
@@ -191,7 +199,7 @@ internal static class PieLayoutStep
 			legend.Add(new PieLegendDrawing(sections[i].Label, texts[i], Color(sections[i].Label), transform, new PieBox(left, minY, maxX - left, maxY - minY)) { Slice = drawnAt[i] < 0 ? null : drawnAt[i] });
 		}
 
-		var title = document.DiagramTitle ?? "";
+		var title = context.OwnTitle(document.DiagramTitle) ?? "";
 		var titleMetrics = Drawn(context.TextMeasurer, title, titleFont);
 		var titleWidth = titleMetrics.Width;
 		var titleLeft = (PieWidth / 2) - (titleWidth / 2);
@@ -199,10 +207,13 @@ internal static class PieLayoutStep
 		var titleBaseline = Center - ((Height - 50) / 2);
 		PieBox? titleBox = titleWidth > 0 ? new PieBox(titleLeft, titleBaseline - titleMetrics.Ascent, titleWidth, titleMetrics.Height) : null;
 
+		// The title stands over the chart, which starts at the highest thing it draws when the frame has the title.
+		var stroke = Math.Max(outerStrokeWidth, (ParseFontSize(Option("pieStrokeWidth")) ?? 2) / 2);
+		var viewBoxY = context.TitleInFrame ? Math.Max(0, Math.Min(percentTop, Top(Center + pieOffset.Y - radius, stroke, slicesDrawn, legend))) : 0;
 		var viewBoxX = Math.Min(0, titleLeft);
 		var viewBoxRight = Math.Max(chartAndLegendWidth, titleRight);
 		var totalWidth = viewBoxRight - viewBoxX;
-		return new PieLayout(totalWidth, !(pieConfig.UseMaxWidth ?? true) ? chartAndLegendHeight : null, new SvgViewBox(viewBoxX, 0, totalWidth, chartAndLegendHeight))
+		return new PieLayout(totalWidth, !(pieConfig.UseMaxWidth ?? true) ? chartAndLegendHeight - viewBoxY : null, new SvgViewBox(viewBoxX, viewBoxY, totalWidth, chartAndLegendHeight - viewBoxY))
 		{
 			PieTransform = pieTransform,
 			PieOffset = pieOffset,
@@ -213,6 +224,26 @@ internal static class PieLayoutStep
 			Title = title,
 			TitleBox = titleBox,
 		};
+	}
+
+	/// <summary>The top of the chart, with <paramref name="stroke"/> above its slices and its <paramref name="circle"/>.</summary>
+	private static double Top(double circle, double stroke, List<PieSliceDrawing> slices, List<PieLegendDrawing> legend)
+	{
+		var top = circle;
+		foreach (var slice in slices)
+		{
+			top = Math.Min(top, slice.Box.Y);
+		}
+
+		top -= stroke;
+
+		foreach (var entry in legend)
+		{
+			// The stroke of the swatch is one wide.
+			top = Math.Min(top, entry.Box.Y - 0.5);
+		}
+
+		return top;
 	}
 
 	/// <summary>

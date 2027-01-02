@@ -42,12 +42,10 @@ internal static class WardleyLayoutStep
 		var theme = new Theme(config.ThemeVariables);
 		var squareSize = nodeRadius * 1.6;
 		var data = WardleyData.Build(document);
-		var title = !string.IsNullOrEmpty(document.DiagramTitle) ? document.DiagramTitle : document.Title;
+		var title = context.OwnTitle(!string.IsNullOrEmpty(document.DiagramTitle) ? document.DiagramTitle : document.Title);
 		var width = data.Size?.Width ?? c.Width ?? 900;
 		var height = data.Size?.Height ?? c.Height ?? 600;
-
 		var root = new WardleyGroup("wardley-map");
-		root.Children.Add(new WardleyRect("wardley-background", null, null, width, height, theme.BackgroundColor));
 		var chartWidth = width - (padding * 2);
 		var chartHeight = height - (padding * 2);
 		if (!string.IsNullOrEmpty(title))
@@ -167,7 +165,70 @@ internal static class WardleyLayoutStep
 
 		AddForces(root, "wardley-accelerators", data.Accelerators, theme, ProjectX, ProjectY, left: false);
 		AddForces(root, "wardley-deaccelerators", data.Deaccelerators, theme, ProjectX, ProjectY, left: true);
-		return new WardleyLayout(width, height, c.UseMaxWidth ?? true, root, theme.EvolutionStroke, theme.LinkStroke);
+
+		// The title stands in the upper half of the padding, which the map does without when the frame has the title. What the
+		// map draws there stays.
+		var top = context.TitleInFrame ? Math.Max(0, Math.Min(padding / 2, Top(root, context.TextMeasurer, FontFamily(config)))) : 0;
+		root.Children.Insert(0, new WardleyRect("wardley-background", null, top > 0 ? top : null, width, height - top, theme.BackgroundColor));
+		return new WardleyLayout(top, width, height, c.UseMaxWidth ?? true, root, theme.EvolutionStroke, theme.LinkStroke);
+	}
+
+	/// <summary>The top of the highest shape or text of the map, or infinity for a map without one.</summary>
+	private static double Top(WardleyGroup map, ITextMeasurer measurer, string family)
+	{
+		var top = double.PositiveInfinity;
+		foreach (var shape in WardleyAnimation.Shapes(map))
+		{
+			var y = shape switch
+			{
+				WardleyCircle circle => circle.Cy - circle.R - (circle.StrokeWidth / 2),
+				WardleyRect rect => (rect.Y ?? 0) - ((rect.StrokeWidth ?? 0) / 2),
+
+				// An arrow's head is six wide.
+				WardleyLine line => Math.Min(line.Y1, line.Y2) - (line.MarkerStart == WardleyMarker.None && line.MarkerEnd == WardleyMarker.None ? line.StrokeWidth / 2 : 3),
+				WardleyArrowPath arrow => Top(arrow),
+				WardleyText text => Top(text, measurer, family),
+				_ => double.PositiveInfinity,
+			};
+
+			// The line of a link whose ends share a place has no coordinates, and draws nothing.
+			if (!double.IsNaN(y))
+			{
+				top = Math.Min(top, y);
+			}
+		}
+
+		return top;
+	}
+
+	private static double Top(WardleyArrowPath arrow)
+	{
+		var top = double.PositiveInfinity;
+		foreach (var (_, y) in arrow.Points)
+		{
+			top = Math.Min(top, y);
+		}
+
+		// The stroke is one wide, and its corners are sharp.
+		return top - 2;
+	}
+
+	/// <summary>The top of a text from its ascent, which the baselines <c>middle</c> and <c>central</c> only bring lower, at the angle it is turned by.</summary>
+	private static double Top(WardleyText text, ITextMeasurer measurer, string family)
+	{
+		var metrics = measurer.Measure(Collapse(text.Text), new FontSpec(family, text.FontSize, text.FontWeight == "bold" ? 700 : 400));
+		var ascent = Math.Ceiling(metrics.Ascent);
+
+		// The label of a link whose ends share a place has no coordinates, and is drawn at the origin.
+		var y = double.IsFinite(text.Y) ? text.Y : 0;
+		if (text.Rotation is not { } rotation || !double.IsFinite(rotation.Angle) || !double.IsFinite(rotation.Y))
+		{
+			return y - ascent;
+		}
+
+		// A turned text has the anchor middle, and is turned about it by no more than a quarter.
+		var angle = rotation.Angle * Math.PI / 180;
+		return y - (metrics.Width / 2 * Math.Abs(JsMath.Sin(angle))) - (ascent * JsMath.Cos(angle));
 	}
 
 	/// <summary>

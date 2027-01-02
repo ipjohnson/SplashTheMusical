@@ -92,10 +92,12 @@ public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
 
 	public override void Write(GitDocument document, StringBuilder output) => GitWriter.Write(document, output);
 
+	internal override bool DrawsFrame(DiagramRenderContext context) => context.Look.Enhances(DiagramType);
+
 	public override GitLayout Layout(GitDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		return context.Look.Enhances(DiagramType) ? GitEnhancedLayoutStep.Run(document, context) : GitLayoutStep.Run(document, context);
+		return DrawsFrame(context) ? GitEnhancedLayoutStep.Run(document, context) : GitLayoutStep.Run(document, context);
 	}
 
 	public override void Render(GitDocument document, GitLayout layout, SvgWriter svg, DiagramRenderContext context)

@@ -38,8 +38,12 @@ internal static class ZenUmlRenderer
 		var height = box.Height;
 		Rect(svg, "frame-border-outer", 0, 0, width, height, rx: 4, fill: "#666");
 		Rect(svg, "frame-border-inner", 1, 1, width - 2, height - 2, rx: 3, fill: "#fff");
-		var headerLineY = layout.ContentY - 0.5;
-		Line(svg, "frame-header-line", 1, headerLineY, width - 1, headerLineY);
+		if (layout.HasHeader)
+		{
+			var headerLineY = layout.ContentY - 0.5;
+			Line(svg, "frame-header-line", 1, headerLineY, width - 1, headerLineY);
+		}
+
 		if (layout.Title is { } title)
 		{
 			Text(svg, "frame-title", title, 5, ZenUmlBoxes.TitleY, null, "central");

@@ -35,6 +35,8 @@ internal sealed class FigureModule : DiagramModule<FigureDocument, FigureLayout>
 		new FigureWriter(document, output).Write();
 	}
 
+	internal override bool DrawsFrame(DiagramRenderContext context) => true;
+
 	/// <exception cref="DiagramNotDrawnException">The figure has lanes.</exception>
 	public override FigureLayout Layout(FigureDocument document, DiagramRenderContext context)
 	{
