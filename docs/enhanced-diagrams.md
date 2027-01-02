@@ -468,8 +468,6 @@ names stand under each other in the order the source names them.
 
 ### Git graph
 
-These words are read and written back, and not drawn yet.
-
 | Word | Above | Value | It says |
 |---|---|---|---|
 | `@about` | A `branch` | A text | What the branch is for. Above the keyword line it is about the main branch, which no statement makes |
@@ -505,6 +503,9 @@ gitGraph
   the same statement, a warning says so, and the last one counts.
 - **A `@note` stands above any statement.** One above `title`, `accTitle` or `accDescr` is about the whole graph, and an
   `@about` there is about the main branch. A write puts both above the keyword line.
+- **A `@note` above a `checkout` or a `switch`** is about the branch it names, because the statement draws nothing.
+
+[The git graph's layout](#the-git-graphs-layout) says how each word is drawn.
 
 ## The words shared with a figure
 
@@ -1021,8 +1022,8 @@ when a quote, a fix, a cell or a note is missing or is not at its own task. The 
 ### The git graph's layout
 
 `GitEnhancedLayoutStep` and `GitEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Git` draw it. No look turns it on yet,
-so `EnhancedDiagrams.Types` does not hold `gitGraph`. The title and the frame's words are drawn in it. The words of
-[the comments](#git-graph) and the animations are not yet.
+so `EnhancedDiagrams.Types` does not hold `gitGraph`. The animations are not drawn in it yet. The title, the frame's words and
+the words of [the comments](#git-graph) are. `GitDetails` reads what the comments say.
 
 `GitHistory` runs the statements once more and gives each branch its start, its end and its lane. What mermaid.js refuses is
 refused here too, because `GitData` reads the document first.
@@ -1033,8 +1034,8 @@ refused here too, because `GitData` reads the document first.
   lane. A branch that was never merged keeps its lane to the end.
 - **The `order:` of the branches is the order of their lanes.** A branch never stands over one of a lower order that it is
   beside. `mainBranchOrder` counts too.
-- **The commits stand in the order of the source.** With `parallelCommits` those at the same distance from the start stand side
-  by side.
+- **The commits stand in the order of the source**, unless [every one has a date](#a-git-graph-to-scale). With
+  `parallelCommits` those at the same distance from the start stand side by side.
 - **A line changes its lane only between two commits**, and never where a label or a name stands. A label moves its commit
   along the lane until both have room. So no label touches another one, a commit or a lane.
 - **A label has up to four lines**, and up to 156 in width from left to right or 220 in an upright graph. A longer text has a
@@ -1052,14 +1053,49 @@ refused here too, because `GitData` reads the document first.
 - **A commit that takes the place of an earlier one with its id** stands where it was made, as in mermaid.js. A branch that
   started at the earlier one starts at the last commit before it.
 
+The comments add to it:
+
+- **A branch's sentence stands under its name** at the start of its lane, in three lines where it is up to 216 wide, or 220 in
+  an upright graph. A longer one takes more lines, and none is cut. A lane that goes on in another row has its name there
+  again, and not its sentence.
+- **A date stands with its commit**, over the label. It has the year on the first commit and on each one of another year than
+  the one before it, as `Feb 1, 2027` and then `Feb 9` or `Feb 9, 14:30`.
+- **A note is a card at its commit, under the label and the tags, or under the sentence of its branch.** A card has up to four
+  lines, and the cards of one commit or branch have up to six. Any other note is a numbered mark there, and its text stands
+  under the graph. A note above a commit that a later one with its id takes the place of stands there too, without a mark.
+- **With `showBranches` or `showCommitLabel` off** the sentences, the dates and the notes stay. A branch without a commit is
+  then drawn only when it has a sentence or a note.
+- **When every commit has a date, the lanes stand to scale**, as the next section says. When one has none, the commits stand
+  in order as without any.
+
 Of the `gitGraph` config the layout reads `showBranches`, `showCommitLabel`, `mainBranchOrder`, `parallelCommits`, `useWidth` and
 `useMaxWidth`. No label is turned, so `rotateCommitLabel` changes nothing. The theme's `git0` to `git7` change nothing either,
 because the branches have the colours of a chart's series.
 
-`GitPicture` in the tests reads the commits, the lines, the names, the tags and the labels from an SVG. `GitEnhancedTests` of the
-conformance project draws the corpus in every look. It fails when a label, a name or a tag is cut or touches another one, a
-commit or a line, when a line goes over a commit that it does not end at, when a commit is not joined with its parents, and when
-a commit, a name, an id, a message or a tag of the source is missing. The unit tests do the same for random graphs.
+`GitPicture` in the tests reads the commits, the lines, the names, the tags, the labels, the dates, the sentences, the notes and
+the breaks from an SVG. `GitEnhancedTests` of the conformance project draws the corpus in every look. It fails when one of the
+texts is cut or touches another one, a commit, a line or a break, when a line goes over a commit that it does not end at, when a
+commit is not joined with its parents, and when a commit, a name, an id, a message or a tag of the source is missing. It fails
+too when a date, a sentence or a note is missing or is not at its own commit or branch, when a commit of a graph on a scale
+stands before an earlier one, and when a break does not say its time. The unit tests do the same for random graphs.
+
+#### A git graph to scale
+
+- **Two neighbouring commits are at least as far apart as the time between them.** They are further apart only where a label, a
+  note, a name or a line between them needs the room, as for commits of one day.
+- **The scale is the graph's own.** At a small one the texts make a short gap as long as a long one, and at a large one the
+  long gaps break. `SetScale` takes the one that does the least of both, and it counts the length of the graph too.
+- **A long gap is a break**: two jagged lines through every lane, with the time between the two commits before the first lane,
+  as "81 days". A gap is long when it would be over three times the length that the middle one needs, or over half a row.
+- **The commits stand in the order of their dates**, also where the source gives all of one branch before the next one.
+- **A date earlier than the one of a commit before it in the graph**, such as its parent or the last commit of the branch it
+  merges, does not move the commit before that one. The commit stands right after it, keeps its own date, and the time to the
+  next commit is counted from the later date.
+- **Commits of one day stand in the order of their times.** One without a time stands after those of its day that the source
+  has before it.
+- **With `parallelCommits`** only commits of one date stand side by side.
+- **A merged branch goes on to its merge**, so its lane shows how long it lived.
+- **A graph in rows goes on with the time.** What a gap has at the end of a row counts for the start of the next one.
 
 ## What was dropped, renamed and merged
 

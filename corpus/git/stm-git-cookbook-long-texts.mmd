@@ -1,0 +1,24 @@
+%% @about The book as the printer has it, in two languages and with the corrections of the readers of the first edition
+gitGraph TB:
+    title A cookbook that two people write
+    %% @date 2027-01-11
+    %% @note Measures: Every weight is in grams. Cups and spoons are only in the second column, because the two countries do not agree on how large a cup is, and the first readers asked about it more than about anything else.
+    commit id: "Soups and stews" msg: "Forty recipes from the notebooks of three families, with a photo of each" tag: "first draft"
+    %% @about Baking at high altitude, which needs less yeast, more water and a hotter oven, and which nobody had written down before
+    branch baking-above-two-thousand-metres
+    %% @date 2027-01-25
+    %% @note Each loaf was baked three times.
+    %% @note Oven: The one in the hut is ten degrees too cold.
+    commit id: "Bread"
+    checkout main
+    %% @note The editor reads every change from here on.
+    checkout main
+    %% @date 2027-02-08
+    commit id: "An index by ingredient, by season and by the time that a recipe takes from start to table"
+    checkout baking-above-two-thousand-metres
+    %% @date 2027-02-09 14:30
+    %% @note Tested in the valley as well, where the dough rose over the edge of the bowl.
+    commit id: "Cakes" tag: "tested" tag: "needs photos"
+    checkout main
+    %% @date 2027-02-22
+    merge baking-above-two-thousand-metres id: "Baking is in" tag: "second draft"

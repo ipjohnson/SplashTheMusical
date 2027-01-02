@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ec484be907c836b7
+accept	yes
+branch	beds
+branch	main
+branch	pipes
+commit	0	main	normal			Paths and gates
+commit	1	beds	normal			Beds 1 to 20
+commit	2	beds	reverse			Move six beds
+commit	3	pipes	normal	open		First tap
+commit	4	main	merge		beds	Beds are in
+commit	5	main	merge	summer	pipes	Water is in
+config	theme	"dark"
+drawn	yes
+label	Beds 1 to 20
+label	Beds are in
+label	First tap
+label	Move six beds
+label	Paths and gates
+label	Water is in
+label	beds
+label	main
+label	open
+label	pipes
+label	summer
+preamble-config	theme	"dark"
+type	gitGraph

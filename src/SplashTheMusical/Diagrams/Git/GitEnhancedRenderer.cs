@@ -30,6 +30,11 @@ internal static class GitEnhancedRenderer
 			svg.EndElement();
 		}
 
+		foreach (var gap in drawing.Breaks)
+		{
+			Break(svg, gap, colors);
+		}
+
 		foreach (var dot in drawing.Dots)
 		{
 			checkpoint.Check();
@@ -67,9 +72,22 @@ internal static class GitEnhancedRenderer
 			NumberedMark.Write(svg, colors.Tones, number, x, y, fontFamily, measurer);
 		}
 
-		foreach (var label in drawing.Labels)
+		foreach (var card in drawing.Cards)
 		{
-			Text(svg, "stm-git-label", label.Lines, label.QuietFrom, label.X, label.Middle, label.IsCentred, GitEnhancedLayoutStep.LabelLine, GitEnhancedLayoutStep.LabelFont(fontFamily), colors.Text, colors.Quiet, measurer);
+			Card(svg, card, plain, fontFamily, measurer);
+		}
+
+		foreach (var text in drawing.Texts)
+		{
+			checkpoint.Check();
+			var (@class, height, font, quietFrom) = text.Kind switch
+			{
+				GitTextKind.Label => ("stm-git-label", GitEnhancedLayoutStep.LabelLine, GitEnhancedLayoutStep.LabelFont(fontFamily), text.QuietFrom),
+				GitTextKind.Date => ("stm-git-date", GitEnhancedLayoutStep.TextLine, GitEnhancedLayoutStep.TextFont(fontFamily), 0),
+				GitTextKind.About => ("stm-git-about", GitEnhancedLayoutStep.TextLine, GitEnhancedLayoutStep.TextFont(fontFamily), int.MaxValue),
+				_ => ("stm-git-break-text", GitEnhancedLayoutStep.TextLine, GitEnhancedLayoutStep.TextFont(fontFamily), 0),
+			};
+			Text(svg, @class, text.Lines, quietFrom, text.X, text.Middle, text.IsCentred, height, font, colors.Text, colors.Quiet, measurer);
 		}
 
 		drawing.Frame.Write(svg);
@@ -141,6 +159,42 @@ internal static class GitEnhancedRenderer
 		if (path.Kind == GitLinkKind.CherryPick)
 		{
 			svg.WriteAttribute(SvgName.StrokeDashArray, "4 3");
+		}
+
+		svg.EndElement();
+	}
+
+	/// <summary>Two jagged edges through the lanes, with nothing between them.</summary>
+	private static void Break(SvgWriter svg, GitBreak gap, GitColors colors)
+	{
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "stm-git-break");
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.D, new BreakPath(gap, true));
+		svg.WriteAttribute(SvgName.Fill, colors.Background);
+		svg.EndElement();
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.D, new BreakPath(gap, false));
+		EndStroke(svg, colors.Quiet, 1);
+		svg.EndElement();
+	}
+
+	private static void Card(SvgWriter svg, GitCard card, TonePaint paint, string fontFamily, ITextMeasurer measurer)
+	{
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "stm-git-note");
+		Box(svg, card.Box.MinX, card.Box.MinY, card.Box.Width, card.Box.Height, 3, paint.Fill, paint.Outline);
+		var x = card.Box.MinX + GitEnhancedLayoutStep.CardPaddingX;
+		var top = card.Box.MinY + GitEnhancedLayoutStep.CardPaddingY;
+		const double Line = GitEnhancedLayoutStep.TextLine;
+		if (card.Heading.Count > 0)
+		{
+			Text(svg, "stm-git-note-heading", card.Heading, int.MaxValue, x, top + (card.Heading.Count * Line / 2), false, Line, GitEnhancedLayoutStep.HeadingFont(fontFamily), paint.Text, paint.Text, measurer);
+		}
+
+		if (card.Lines.Count > 0)
+		{
+			Text(svg, "stm-git-note-text", card.Lines, int.MaxValue, x, top + (card.Heading.Count * Line) + (card.Lines.Count * Line / 2), false, Line, GitEnhancedLayoutStep.TextFont(fontFamily), paint.Text, paint.Text, measurer);
 		}
 
 		svg.EndElement();
@@ -230,6 +284,47 @@ internal static class GitEnhancedRenderer
 		}
 
 		svg.EndElement();
+	}
+
+	/// <summary>The edges of a break, as one closed shape or as two open lines. Both have their teeth at the same places.</summary>
+	private readonly struct BreakPath(GitBreak gap, bool isClosed) : ISvgValue
+	{
+		private const double Tooth = 10;
+		private const double Depth = 3;
+
+		public bool TryFormat(Span<char> destination, out int written)
+		{
+			var text = new SvgText(destination);
+			var length = Math.Abs(gap.To.X - gap.From.X) + Math.Abs(gap.To.Y - gap.From.Y);
+			var teeth = Math.Max(1, (int)Math.Ceiling(length / Tooth));
+			for (var i = 0; i <= teeth; i++)
+			{
+				Point(ref text, i == 0 ? "M" : "L", i, teeth, -1);
+			}
+
+			for (var i = 0; i <= teeth; i++)
+			{
+				Point(ref text, i == 0 && !isClosed ? "M" : "L", isClosed ? teeth - i : i, teeth, 1);
+			}
+
+			text.Append(isClosed ? "Z" : "");
+			written = text.Length;
+			return !text.Overflowed;
+		}
+
+		private void Point(ref SvgText text, string command, int tooth, int teeth, int side)
+		{
+			// An edge stands half a line inside the room of the break, so its stroke does too.
+			const double Edge = GitEnhancedLayoutStep.BreakReach - Depth - 0.5;
+			var part = (double)tooth / teeth;
+			var across = (side * Edge) + (tooth % 2 == 0 ? -Depth : Depth);
+			var (x, y) = (gap.From.X + ((gap.To.X - gap.From.X) * part), gap.From.Y + ((gap.To.Y - gap.From.Y) * part));
+			var isUpright = gap.From.X == gap.To.X;
+			text.Append(command);
+			text.Append(Round(isUpright ? x + across : x));
+			text.Append(",");
+			text.Append(Round(isUpright ? y : y + across));
+		}
 	}
 
 	/// <summary>Straight lines between points, with a round corner at each turn.</summary>

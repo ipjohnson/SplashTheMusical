@@ -1,0 +1,75 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a18f1e9206fa5fa4
+accept	yes
+branch	fix-card
+branch	fix-noon
+branch	main
+branch	page
+branch	rain
+branch	wind
+commit	0	main	normal	v0.1		Read the thermometer
+commit	1	main	normal			Write to the card
+commit	10	main	merge	v0.2.1	fix-noon	Noon is right
+commit	11	page	cherry-pick	cherry-pick:Shade the sensor
+commit	12	page	normal			Add the wind rose
+commit	13	main	normal	v0.3		Keep a month of data
+commit	14	main	normal			New battery
+commit	15	page	normal			Works on a phone
+commit	16	main	merge	v1.0	page	Page is in
+commit	17	rain	normal			Count the drops
+commit	18	rain	normal			Empty the cup
+commit	19	rain	normal			Ignore the spray
+commit	2	wind	normal			Count the turns
+commit	20	main	normal			Two readings a minute
+commit	21	fix-card	normal			Drop the oldest
+commit	22	main	merge	v1.0.1	fix-card	Card is fine
+commit	23	rain	normal			New cup
+commit	24	main	merge	v1.1	rain	Rain is in
+commit	3	wind	normal			Turns to knots
+commit	4	main	normal			Sleep at night
+commit	5	wind	normal			Smooth the gusts
+commit	6	main	merge	v0.2	wind	Wind is in
+commit	7	page	normal			Draw the last day
+commit	8	page	normal			Draw the last week
+commit	9	fix-noon	highlight			Shade the sensor
+drawn	yes
+label	Add the wind rose
+label	Card is fine
+label	Count the drops
+label	Count the turns
+label	Draw the last day
+label	Draw the last week
+label	Drop the oldest
+label	Empty the cup
+label	Ignore the spray
+label	Keep a month of data
+label	New battery
+label	New cup
+label	Noon is right
+label	Page is in
+label	Rain is in
+label	Read the thermometer
+label	Shade the sensor
+label	Sleep at night
+label	Smooth the gusts
+label	Turns to knots
+label	Two readings a minute
+label	Wind is in
+label	Works on a phone
+label	Write to the card
+label	cherry-pick:Shade the sensor
+label	fix-card
+label	fix-noon
+label	main
+label	page
+label	rain
+label	v0.1
+label	v0.2
+label	v0.2.1
+label	v0.3
+label	v1.0
+label	v1.0.1
+label	v1.1
+label	wind
+type	gitGraph

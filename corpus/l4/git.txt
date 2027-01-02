@@ -289,3 +289,7 @@ git/parser-langium-gitgraph-024	pass
 git/parser-langium-gitgraph-025	pass
 git/parser-langium-gitgraph-026	n/a
 git/parser-langium-gitgraph-027	n/a
+git/stm-git-cookbook-long-texts	pass
+git/stm-git-garden-map-dark	pass
+git/stm-git-login-fix	pass
+git/stm-git-weather-station-long	pass

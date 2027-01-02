@@ -1,0 +1,47 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a18f1e9206fa5fa4
+box	branch	fix-card	0	448	1250	0
+box	branch	fix-noon	0	268	1250	0
+box	branch	main	0	-2	1250	0
+box	branch	page	0	178	1250	0
+box	branch	rain	0	358	1250	0
+box	branch	wind	0	88	1250	0
+box	branch-label	fix-card	-105.453	437.5	70.453	21
+box	branch-label	fix-noon	-109.922	257.5	74.922	21
+box	branch-label	main	-87.688	-12.5	52.688	21
+box	branch-label	page	-88.594	167.34	53.594	21.32
+box	branch-label	rain	-79.688	347.5	44.688	21
+box	branch-label	wind	-85.93	77.5	50.93	21
+box	commit	0	0	-12	20	20
+box	commit	1	50	-12	20	20
+box	commit	10	550	168	20	20
+box	commit	11	600	168	20	20
+box	commit	12	650	-12	20	20
+box	commit	13	700	-12	470	380
+box	commit	14	750	168	20	20
+box	commit	15	800	-12	20	20
+box	commit	16	900	348	20	20
+box	commit	17	950	348	20	20
+box	commit	18	1000	-12	20	20
+box	commit	19	1050	438	20	20
+box	commit	2	100	78	770	290
+box	commit	20	1100	-12	20	20
+box	commit	21	1200	-12	20	20
+box	commit	3	150	78	20	20
+box	commit	4	200	-12	20	20
+box	commit	5	250	78	20	20
+box	commit	6	300	-12	20	20
+box	commit	7	350	168	70	20
+box	commit	8	450	258	20	20
+box	commit	9	500	-12	20	20
+box	tag	0 / v0.1	-11.453	-28.7	34.906	15
+box	tag	10 / v0.2.1	484.375	-28.7	43.25	15
+box	tag	11 / cherry-pick:Shade the sensor	482.961	151.262	146.078	15.075
+box	tag	13 / v0.3	638.547	-28.7	34.906	15
+box	tag	16 / v1.0	788.547	-28.7	34.906	15
+box	tag	22 / v1.0.1	1084.375	-28.7	43.25	15
+box	tag	24 / v1.1	1188.547	-28.7	34.906	15
+box	tag	6 / v0.2	288.547	-28.7	34.906	15
+canvas	-117.922	-49	1375.922	576.591
+font	Liberation Sans	956
