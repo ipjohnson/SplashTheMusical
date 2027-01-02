@@ -9,10 +9,10 @@
   },
   "devDependencies": {
     "@mermaid-js/core": "13.0.0",
-    "@mermaid-js/layout-tidy-tree": "1.0.1",
+    "@mermaid-js/layout-tidy-tree": "13.0.0",
     "@mermaid-js/mermaid-zenuml": "1.0.1",
     "mermaid": "12.3.0",
-    "puppeteer": "26.1.0"
+    "puppeteer": "26.3.0"
   },
   "overrides": {
     "mermaid": "$mermaid"
