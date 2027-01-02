@@ -65,7 +65,7 @@ Find the question your reader asks. One subject can raise several, and each ques
 | When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` with [comments](#gantt-chart) |
 | How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock) |
 | How do several processes differ, stage by stage? | Three ways a parcel is delivered. Two kinds of review | `figure` with [`track`](figure.md#tracks-on-shared-stages) |
-| Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `figure` with [`map:`](figure.md#a-map-with-a-route), once its routes are drawn. Until then `flowchart` |
+| Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `figure` with [`map:`](figure.md#a-map-with-a-route), once the lines of its routes are drawn. Until then `flowchart` |
 | What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` with [`nest`](figure.md#nesting) |
 | What sits inside what, in one tree? | A folder. A topic with its parts | `treeView-beta` or `mindmap` |
 | What depends on what, with no usual way to point out? | The packages of a repository | `flowchart`. With too many edges to follow, `flowchart` with `%% @view matrix` |
@@ -705,6 +705,8 @@ flowchart LR
   which a flowchart shows better.
 - **Any other value is a warning**, and so is a missing one. The flowchart is drawn then.
 - **A swimlane diagram has no matrix**, though its statements are a flowchart's. `@view` is a warning in one.
+- **An animated flowchart keeps its steps.** A node's action plays on the names of its row and its column, and an edge's on its
+  cell, as [the matrix's animation](#its-animation) says.
 
 [The flowchart's matrix](#the-flowcharts-matrix) says what is drawn.
 
@@ -1570,8 +1572,32 @@ the edges are those of `FlowchartData`, which the flowchart's own layouts draw, 
 Shapes, the strokes of the edges, and the colours of `classDef`, `style` and `linkStyle` are left out. The sizes are the
 layout's own, and of the `flowchart` config only `useMaxWidth` has an effect.
 
-A matrix plays no animation yet. A source with an `animation` block draws the flowchart with its animation, and a warning says
-so.
+#### Its animation
+
+A flowchart with an `animation` block keeps its steps when it is drawn as a matrix. `FlowchartMatrixAnimation` gives the
+players what each element is here:
+
+- **A node is its two names**, before its row and over its column, and its two counts fade with them. Every track plays on both
+  names, such as the pulse of a `highlight`. The name over the column is a follower that `Mirrors` the other, `<node>~column`.
+- **An edge is its cell**, and an edge with two arrowheads is both of its cells. A cell of several edges is drawn once for each,
+  so it stays while one of them shows. A role, a `cut`, a `draw` and a highlight are drawn along the cell's outline.
+- **A subgraph is its band**: the title's row, the outline of its own cells and the line beside the names. A `fill` track paints
+  the title's row, and of a parted band the first one. No `scale` moves the band off its cells and over the texts beside it.
+  The outline of the cells grows in width instead, so that is what a `highlight` shows. The band is the follower `<subgraph>~band`,
+  and the outline that grows is `<subgraph>~outline`.
+- **What runs along an edge becomes a highlight of the cell**, because a cell has no line. That is a travel's dot, a token, a
+  `stream` and the dashes of `flow`. The outline is drawn around the cell, stays until the action ends, and takes the token's
+  role. `AnimationMessages.Lower` does it for a layout that `DrawsLinksAsCells`. `stm animate --check` and the parser's
+  diagnostics say so once, as an `OptionNotApplicable` warning. What `auto` picks gives no warning.
+- **A mark rings both names**, and the one before the row has its glyph. The badge, the count, the replica tag and the meter stand
+  on one line after the row's count, because other rows are close over and under it. `scale` shows the tag alone.
+- **The number of a note shows with its part.** The one after a name fades with the node's counts, the one after a title with the
+  band, and the one in a cell with the cell. The texts under the matrix stay.
+- **mermaid.js's own `step` of an edge plays** as a highlight of its cell in its step, in both outputs. The dashes of `animate`
+  have no step and stay still.
+
+The look `mermaid` ignores `@view` and plays the animation on the flowchart. A source that picks it with `%% @look mermaid` gets no
+warning about a matrix. When only a render's options pick it, the check does not know and warns.
 
 `FlowchartMatrixPicture` in the tests reads the rows, the columns and the cells from an SVG. `FlowchartMatrixTests` of the
 conformance project draws every flowchart of the corpus with up to 60 nodes as a matrix. It fails when a text is cut, when one

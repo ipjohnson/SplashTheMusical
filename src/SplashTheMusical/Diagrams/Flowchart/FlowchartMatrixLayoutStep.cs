@@ -128,9 +128,9 @@ internal sealed class FlowchartMatrixLayoutStep
 	}
 
 	/// <summary>The edges from one node to another.</summary>
-	private sealed class Cell(string id, int from, int to)
+	private sealed class Cell(int from, int to)
 	{
-		public string Id { get; } = id;
+		public List<string> Edges { get; } = [];
 
 		public int From { get; set; } = from;
 
@@ -287,9 +287,14 @@ internal sealed class FlowchartMatrixLayoutStep
 	{
 		if (!_cellOf.TryGetValue((from, to), out var cell))
 		{
-			cell = new Cell(id, from, to);
+			cell = new Cell(from, to);
 			_cellOf[(from, to)] = cell;
 			_cells.Add(cell);
+		}
+
+		if (!cell.Edges.Contains(id))
+		{
+			cell.Edges.Add(id);
 		}
 
 		_ = _cellOfEdge.TryAdd(id, cell);
@@ -329,6 +334,23 @@ internal sealed class FlowchartMatrixLayoutStep
 	}
 
 	private static bool ClosesCycle(Cell cell) => cell.From >= cell.To;
+
+	/// <summary>The edges with a cell that mermaid.js's <c>step</c> plays, in the order of the source, or <c>null</c>.</summary>
+	private EdgeAnimations? Steps()
+	{
+		var steps = new List<EdgeStep>();
+		var (duration, count) = (0.0, 0);
+		foreach (var edge in _edges)
+		{
+			if (edge.Step is { } step && _cells.Exists(cell => cell.Edges.Contains(edge.Id)))
+			{
+				steps.Add(new EdgeStep(edge.Id, step.Step));
+				(duration, count) = (step.Duration, Math.Max(count, step.Count));
+			}
+		}
+
+		return steps.Count == 0 ? null : new EdgeAnimations([], steps, TimeSpan.FromSeconds(duration), count);
+	}
 
 	/// <summary>Gives each note to its name or its cell, and returns the notes about what the matrix does not have.</summary>
 	private List<FrameNote> ReadNotes(IReadOnlyList<PartNote> notes, List<Band> bands)
@@ -487,13 +509,27 @@ internal sealed class FlowchartMatrixLayoutStep
 
 		var (x, y) = (frame.PictureX + margin, frame.PictureY + margin);
 		var grid = Grid(x, y, gridLeft, gridTop, gridRight, gridBottom);
-		var drawing = new FlowchartMatrixDrawing(frame, colors, grid);
+		var drawing = new FlowchartMatrixDrawing(frame, colors, grid)
+		{
+			Steps = Steps(),
+			Right = x + width,
+		};
 		AddBands(drawing, bands, x, y, gridLeft, gridRight, indent);
-		AddNodes(drawing, x, y, gridTop, gridRight, gridBottom, counts, indent);
+		AddNodes(drawing, x, y, gridLeft, gridTop, gridRight, gridBottom, counts, indent);
 		foreach (var cell in _cells)
 		{
 			var box = CellBox(cell.From, cell.To, side, x, y);
-			drawing.Cells.Add(new FlowchartMatrixCell(cell.Id, cell.From, cell.To, box, cell.Points, ClosesCycle(cell), markOf.GetValueOrDefault(cell)));
+			var drawn = new FlowchartMatrixCell(cell.Edges, cell.From, cell.To, box, cell.Points, ClosesCycle(cell), markOf.GetValueOrDefault(cell));
+			drawing.Cells.Add(drawn);
+			foreach (var edge in cell.Edges)
+			{
+				if (!drawing.CellsOf.TryGetValue(edge, out var own))
+				{
+					drawing.CellsOf[edge] = own = [];
+				}
+
+				own.Add(drawn);
+			}
 		}
 
 		var quiet = Readable(tones[DiagramTone.Muted].Text, colors);
@@ -705,7 +741,7 @@ internal sealed class FlowchartMatrixLayoutStep
 					new ShapeBounds(textLeft, bar.MinY + TitlePadding, textLeft + WrappedText.Widest(lines, font, _context.TextMeasurer), bar.MaxY - TitlePadding),
 					color,
 					isBold: true);
-				AddMarks(drawing, band.Marks, title.Box);
+				AddMarks(drawing, band.Marks, title.Box, band.Id, FlowchartMatrixAnimation.BandId(band.Id));
 			}
 
 			drawing.Bands.Add(new FlowchartMatrixBand(
@@ -718,18 +754,20 @@ internal sealed class FlowchartMatrixLayoutStep
 	}
 
 	/// <summary>Adds the marks of a name after the box of its text.</summary>
-	private void AddMarks(FlowchartMatrixDrawing drawing, MarkRow marks, ShapeBounds text)
+	private void AddMarks(FlowchartMatrixDrawing drawing, MarkRow marks, ShapeBounds text, string owner, string element)
 	{
 		var left = text.MaxX;
+		var middle = (text.MinY + text.MaxY) / 2;
 		for (var i = 0; i < marks.Notes.Count; i++)
 		{
 			var width = MarkWidth(marks.First + i);
-			drawing.Marks.Add(new FlowchartMatrixMark(marks.First + i, left + MarkGap + (width / 2), (text.MinY + text.MaxY) / 2));
-			left += MarkGap + width;
+			left += MarkGap;
+			drawing.Marks.Add(new FlowchartMatrixMark(owner, element, marks.First + i, new ShapeBounds(left, middle - (NumberedMark.Height / 2), left + width, middle + (NumberedMark.Height / 2))));
+			left += width;
 		}
 	}
 
-	private void AddNodes(FlowchartMatrixDrawing drawing, double x, double y, double gridTop, double gridRight, double gridBottom, double counts, double indent)
+	private void AddNodes(FlowchartMatrixDrawing drawing, double x, double y, double gridLeft, double gridTop, double gridRight, double gridBottom, double counts, double indent)
 	{
 		var colors = drawing.Colors;
 		var text = Readable(colors.Tones[DiagramTone.Plain].Text, colors);
@@ -757,7 +795,7 @@ internal sealed class FlowchartMatrixLayoutStep
 				new ShapeBounds(left, middleY - half, left + WrappedText.Widest(item.RowLines, font, _context.TextMeasurer), middleY + half),
 				color,
 				isBold: item.IsBold);
-			AddMarks(drawing, item.Marks, row.Box);
+			AddMarks(drawing, item.Marks, row.Box, item.Node.Id, AnimationFollowers.TextsId(item.Node.Id));
 
 			half = item.ColumnLines.Count * line / 2;
 			var bottom = y + gridTop - NameGap;
@@ -775,7 +813,11 @@ internal sealed class FlowchartMatrixLayoutStep
 				column,
 				Count(item.RowCount, x + gridRight + CountGap + (counts / 2), middleY, isMost: false),
 				Count(item.ColumnCount, middleX, y + gridBottom + CountGap + (LineHeight(FlowchartMatrixTextKind.Count) / 2), item.ColumnCount == most),
-				new ShapeBounds(x + item.Left, y + item.Top, x + item.Left + item.Width, y + item.Top + item.Height)));
+				new ShapeBounds(x + item.Left, y + item.Top, x + item.Left + item.Width, y + item.Top + item.Height))
+			{
+				RowHead = new ShapeBounds(left, row.Box.MinY, x + gridLeft - NameGap, row.Box.MaxY),
+				ColumnHead = new ShapeBounds(column.Box.MinX, y, column.Box.MaxX, bottom),
+			});
 		}
 
 		FlowchartMatrixText Count(int count, double middleX, double middleY, bool isMost)

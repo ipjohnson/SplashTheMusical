@@ -20,6 +20,9 @@ internal readonly struct AnimationTarget(string? fill, string? stroke, string? p
 	/// <summary>The path data of an edge or a message, which a travel runs along, or <c>null</c>.</summary>
 	public string? Path { get; } = path;
 
+	/// <summary>The colour of a highlight of the path, or <c>null</c> for <see cref="Stroke"/>.</summary>
+	public string? Highlight { get; init; }
+
 	/// <summary>The stroke width of an edge's or a message's line, which a drawing of it takes.</summary>
 	public double StrokeWidth { get; } = strokeWidth;
 }

@@ -42,6 +42,7 @@ internal sealed class FigureMapPlacer
 	private readonly DiagramRenderContext _context;
 	private readonly FigureTexts _texts;
 	private readonly FigureCards _cards;
+	private readonly FigureStepsPlacer _steps;
 	private readonly FigureMap _map;
 	private readonly FigurePlaces _places = new(FigureDirection.Down);
 	private readonly FigureMapPlaces _found = new();
@@ -58,6 +59,7 @@ internal sealed class FigureMapPlacer
 		var family = Mermaid.FontFamily(context.Config);
 		_texts = new FigureTexts(context.TextMeasurer, family, context.Checkpoint);
 		_cards = new FigureCards(document, _texts, DiagramTones.Of(context), family, context.TextMeasurer);
+		_steps = new FigureStepsPlacer(document, _places, _texts, family, context.TextMeasurer, context.Checkpoint);
 		_places.Map = _found;
 		_partWidth = FigureCards.Up(Math.Clamp(WidestWord(map.Parts), PartWidth, MostPartWidth), Grid);
 		foreach (var part in map.Parts)
@@ -406,7 +408,7 @@ internal sealed class FigureMapPlacer
 		}
 	}
 
-	/// <summary>Moves the map under its heading, with its first frame at the left, and gives the picture its size.</summary>
+	/// <summary>Moves the map under its heading, with its first frame at the left, puts the steps under it, and gives the picture its size.</summary>
 	private void Finish()
 	{
 		var (left, top, right, bottom) = (double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity);
@@ -449,6 +451,7 @@ internal sealed class FigureMapPlacer
 		}
 
 		(_places.Width, _places.Height) = (right - left, bottom - top + down);
+		_steps.Place(_found);
 	}
 
 	/// <summary>A part or a group with its size, which has the room around a frame in it.</summary>

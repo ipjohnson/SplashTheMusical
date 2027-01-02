@@ -394,6 +394,8 @@ internal sealed partial class AnimationReader
 
 		if (name == "auto")
 		{
+			_isAuto = true;
+
 			// A point that comes here has nothing to pick, and the problems of a preset auto does not play are not the block's.
 			var picked = _order.Auto();
 			if (picked is not ("build" or "point"))

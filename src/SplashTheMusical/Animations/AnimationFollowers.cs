@@ -3,12 +3,18 @@ namespace SplashTheMusical.Animations;
 /// <summary>
 /// The tracks of the scope's <see cref="ScopeFollower"/>s, made from their leaders' tracks after the layout, so both
 /// players draw a follower as an element of its own: each <c>opacity</c> track of a leader, with the focus's dims merged
-/// into it, and each <c>translate</c> track as a move of at most <see cref="Nudge"/> towards the chart.
+/// into it, and each <c>translate</c> track as a move of at most <see cref="Nudge"/> towards the chart. A follower of
+/// another <see cref="FollowerKind"/> gets the tracks its kind names as they are.
 /// </summary>
 internal static class AnimationFollowers
 {
 	/// <summary>How far a follower moves towards the chart while its leader is moved out by a highlight's pull or more.</summary>
 	public const double Nudge = 4;
+
+	/// <summary>The width of the line of a follower that <see cref="FollowerKind.Outlines"/> its leader, while nothing scales the leader.</summary>
+	public const double RestingOutline = 1.25;
+
+	private const double WidestOutline = 3;
 
 	/// <summary>
 	/// The id of the follower that holds what an enhanced layout draws of an element beside its own shape, such as a gantt
@@ -38,8 +44,20 @@ internal static class AnimationFollowers
 		}
 
 		var byLeader = new Dictionary<AnimationElement, List<AnimationElement>>();
+		var mirrors = new Dictionary<AnimationElement, List<ScopeFollower>>();
 		foreach (var follower in followers)
 		{
+			if (follower.Kind != FollowerKind.Fades)
+			{
+				if (!mirrors.TryGetValue(follower.Leader.Element, out var others))
+				{
+					mirrors[follower.Leader.Element] = others = [];
+				}
+
+				others.Add(follower);
+				continue;
+			}
+
 			if (!byLeader.TryGetValue(follower.Leader.Element, out var own))
 			{
 				byLeader[follower.Leader.Element] = own = [];
@@ -53,6 +71,23 @@ internal static class AnimationFollowers
 		foreach (var track in animation.Tracks)
 		{
 			tracks.Add(track);
+			foreach (var element in track.Elements)
+			{
+				if (!mirrors.TryGetValue(element, out var others))
+				{
+					continue;
+				}
+
+				foreach (var other in others)
+				{
+					if (Mirrored(track, other.Kind) is { } mirrored)
+					{
+						tracks.Add(mirrored with { Id = null, Target = other.Element.Id, Elements = [other.Element], Reversed = [] });
+						added = true;
+					}
+				}
+			}
+
 			if (track.Property is not (AnimationProperty.Opacity or AnimationProperty.Translate) || (track.Property == AnimationProperty.Translate && toward.X == 0 && toward.Y == 0))
 			{
 				continue;
@@ -97,6 +132,40 @@ internal static class AnimationFollowers
 		}
 
 		return added ? animation with { Tracks = tracks } : animation;
+	}
+
+	/// <summary>
+	/// The width of the line around an element scaled to <paramref name="scale"/>: twice as wide at the scale a
+	/// <c>highlight</c> keeps, and never so wide that it reaches what stands beside it.
+	/// </summary>
+	public static double OutlineWidth(double scale) => Math.Round(Math.Clamp(RestingOutline + ((scale - 1) * 20), RestingOutline, WidestOutline), 3);
+
+	/// <summary>What a follower of the kind plays of <paramref name="track"/>, or <c>null</c> for nothing.</summary>
+	private static AnimationTrack? Mirrored(AnimationTrack track, FollowerKind kind)
+	{
+		if (kind == FollowerKind.Mirrors || track.Property is AnimationProperty.Opacity or AnimationProperty.Translate)
+		{
+			return track;
+		}
+
+		if (track.Property != AnimationProperty.Scale)
+		{
+			return kind == FollowerKind.Stays ? track : null;
+		}
+
+		if (kind == FollowerKind.Stays)
+		{
+			return null;
+		}
+
+		var keyframes = new AnimationKeyframe[track.Keyframes.Count];
+		for (var i = 0; i < keyframes.Length; i++)
+		{
+			var keyframe = track.Keyframes[i];
+			keyframes[i] = keyframe.Value is AnimationNumber scale ? keyframe with { Value = new AnimationNumber(OutlineWidth(scale.Value)) } : keyframe;
+		}
+
+		return track with { Property = AnimationProperty.StrokeWidth, Keyframes = keyframes };
 	}
 
 	private static AnimationValue Nudged(AnimationValue value, (double X, double Y) toward)

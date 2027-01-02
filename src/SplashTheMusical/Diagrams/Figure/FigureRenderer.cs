@@ -5,8 +5,8 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
-/// Draws a <see cref="FigureLayout"/>: a path, tracks, lanes or a map from what stands behind the blocks to the texts of the
-/// edges, with <see cref="FigureLanesRenderer"/> for what only lanes have, questions with
+/// Draws a <see cref="FigureLayout"/>: a path, tracks, lanes or a map with its steps, from what stands behind the blocks
+/// to the texts, with <see cref="FigureLanesRenderer"/> for what only lanes have, questions with
 /// <see cref="FigureQuestionsRenderer"/>, or blocks inside blocks with <see cref="FigureNestRenderer"/>, and then the frame.
 /// </summary>
 internal static class FigureRenderer
@@ -88,6 +88,10 @@ internal static class FigureRenderer
 			else
 			{
 				Blocks();
+				if (_places.Map is { } routed && routed.Routes.Count > 0)
+				{
+					Steps(routed);
+				}
 			}
 
 			svg.EndElement();
@@ -118,6 +122,25 @@ internal static class FigureRenderer
 
 			svg.EndElement();
 			Texts();
+		}
+
+		/// <summary>Draws the column of each route under the map.</summary>
+		private void Steps(FigureMapPlaces map)
+		{
+			_pen.Start("stm-figure-steps");
+			foreach (var route in map.Routes)
+			{
+				_pen.Line(route.Sample, _colors.Line, route.Stroke.Width, 0, route.Stroke.Dash, "stm-figure-route-sample");
+				_pen.Label(route.Heading, _colors.Text);
+				foreach (var step in route.Steps)
+				{
+					checkpoint.Check();
+					NumberedMark.Write(svg, _tones, step.Step.Number, step.Mark.MiddleX, step.Mark.MiddleY, fontFamily, measurer);
+					_pen.Label(step.Label, _colors.Text);
+				}
+			}
+
+			svg.EndElement();
 		}
 
 		/// <summary>Draws what stands behind the tracks: the panels over them and the bands of the stages.</summary>

@@ -660,10 +660,27 @@ internal sealed class FigureMap
 
 	/// <summary>The groups of the map itself, and the parts that stand in none, in the order of the source.</summary>
 	public List<FigureMapPart> Parts { get; init; } = [];
+
+	/// <summary>The blocks of the groups and the parts, a group's before those of what it holds.</summary>
+	public List<FigureBlock> Blocks()
+	{
+		var blocks = new List<FigureBlock>();
+		Add(Parts, blocks);
+		return blocks;
+	}
+
+	private static void Add(List<FigureMapPart> parts, List<FigureBlock> blocks)
+	{
+		foreach (var part in parts)
+		{
+			blocks.Add(part.Block);
+			Add(part.Parts, blocks);
+		}
+	}
 }
 
 /// <summary>A part of a map, or a group when it has parts of its own. Its name stands once among the parts and the groups.</summary>
-/// <param name="block">What is said of it. It has notes and no rows, because a line under it is a part inside it.</param>
+/// <param name="block">What is said of it. Its rows stand in <c>blocks:</c>, because a line under it is a part inside it.</param>
 internal sealed class FigureMapPart(FigureBlock block)
 {
 	public FigureBlock Block { get; } = block;
