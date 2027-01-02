@@ -158,6 +158,8 @@ internal sealed class FigurePen(FigureLayout layout, SvgWriter svg, string fontF
 		FigureTextKind.Stub => "stm-figure-stub-text",
 		FigureTextKind.Question => "stm-figure-question",
 		FigureTextKind.Answer => "stm-figure-answer",
+		FigureTextKind.Stage => "stm-figure-stage",
+		FigureTextKind.Cell => "stm-figure-cell",
 		_ => "stm-figure-edge-text",
 	};
 

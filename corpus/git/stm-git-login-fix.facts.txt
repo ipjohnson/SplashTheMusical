@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 020f4d353e5ae0fc
+accept	yes
+branch	fix-login
+branch	main
+branch	search
+commit	0	main	normal	v1.0		Release 1
+commit	1	search	normal			Search index
+commit	2	fix-login	normal			Accept long names
+commit	3	main	merge	v1.0.1	fix-login	Fix is in
+commit	4	search	normal			Search page
+commit	5	main	merge	v1.1	search	Search is in
+drawn	yes
+label	Accept long names
+label	Fix is in
+label	Release 1
+label	Search index
+label	Search is in
+label	Search page
+label	fix-login
+label	main
+label	search
+label	v1.0
+label	v1.0.1
+label	v1.1
+type	gitGraph

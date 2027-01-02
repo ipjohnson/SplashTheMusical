@@ -1,3 +1,4 @@
+using InauguralSwim;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.XyChart;
@@ -24,6 +25,11 @@ namespace SplashTheMusical.Diagrams.Git;
 /// A line changes its lane only between two ranks of commits. Each lane has two strips, one on each side of its line, and a
 /// strip knows how far something stands in it. Every label, every name and every line that crosses a strip comes after
 /// that, so no two of them touch.
+/// </para>
+/// <para>
+/// When every commit has a date, two commits stand at least as far apart as the time between them at the scale of the graph,
+/// and further where a label or a line needs the room. A gap that is long against the others is cut short by a break, which
+/// goes through every lane and names its time.
 /// </para>
 /// </remarks>
 internal static class GitEnhancedLayoutStep
@@ -63,13 +69,41 @@ internal static class GitEnhancedLayoutStep
 	public const double ChipHole = 11;
 	private const double ChipPaddingY = 2;
 
-	/// <summary>The lines of a label that stands in the graph, at most. A longer one stands under it.</summary>
+	/// <summary>The lines of a label or a note that stands in the graph, at most. A longer one stands under it.</summary>
 	private const int MostLines = 4;
 
 	/// <summary>The widths a label from left to right takes, the first that gives it two lines at most.</summary>
 	private const double NarrowestLabel = 84;
 	private const double WidestLabel = 156;
 	private const double LabelStep = 24;
+
+	/// <summary>The lines of all notes of a commit or a branch in the graph, at most.</summary>
+	private const int MostNoteLines = 6;
+	public const double CardPaddingX = 7;
+	public const double CardPaddingY = 4;
+
+	/// <summary>The widths the sentence of a branch takes from left to right, the first that gives it three lines at most.</summary>
+	private const double NarrowestAbout = 120;
+	private const double WidestAbout = 216;
+	private const int MostAboutLines = 3;
+
+	/// <summary>How far a break reaches from its middle along the lanes.</summary>
+	public const double BreakReach = 6;
+
+	/// <summary>The room over the lanes of a row for the words of its breaks.</summary>
+	private const double BreakRoom = TextLine + 4;
+
+	private const int MostScales = 48;
+
+	/// <summary>
+	/// What counts against a scale for a broken gap, and for each time e that a gap is longer than what stands in it needs. A
+	/// gap that is e times as long as its time, because of what stands in it, counts 1.
+	/// </summary>
+	private const double BreakCost = 2;
+	private const double LengthCost = 0.3;
+
+	/// <summary>How many times as long as the middle one a gap is before it is broken.</summary>
+	private const double LongestGap = 3;
 
 	/// <summary>The width up to which a word is not broken.</summary>
 	private const double WidestWord = 200;
@@ -94,29 +128,117 @@ internal static class GitEnhancedLayoutStep
 
 	public static FontSpec ChipFont(string family) => new(family, 11);
 
+	/// <summary>The font of a date, a sentence, a note and the words of a break.</summary>
+	public static FontSpec TextFont(string family) => new(family, 11);
+
+	public static FontSpec HeadingFont(string family) => new(family, 11, 700);
+
 	public const double LabelLine = 15;
 
 	public const double ChipLine = 14;
 
-	/// <summary>The label and the tags of a commit, from the top left of their block.</summary>
+	public const double TextLine = 14;
+
+	private enum PartKind
+	{
+		Name,
+		About,
+		Date,
+		Label,
+
+		/// <summary>The number of a label or a note that stands under the picture.</summary>
+		Mark,
+		Chip,
+		Note,
+	}
+
+	/// <summary>A text of a commit or a branch, placed from the top left of its block.</summary>
+	private sealed class Part(PartKind kind, List<string> lines, double width, double height)
+	{
+		public PartKind Kind { get; } = kind;
+
+		public List<string> Lines { get; } = lines;
+
+		public double Width { get; } = width;
+
+		public double Height { get; } = height;
+
+		/// <summary>The number of the first line that is quiet in a label, and of the first after the heading in a note.</summary>
+		public int Split { get; init; } = int.MaxValue;
+
+		public int Number { get; init; }
+
+		public double X { get; set; }
+
+		public double Y { get; set; }
+	}
+
+	/// <summary>What stands at a commit: its date, its label, its tags and its notes. Or the name, the sentence and the notes of a branch.</summary>
 	private sealed class Block
 	{
-		public List<string> Lines { get; set; } = [];
+		private readonly List<(List<Part> Parts, double Gap)> _rows = [];
 
-		public int QuietFrom { get; set; }
+		public List<Part> Parts { get; } = [];
 
-		/// <summary>The middle of the label, or its left from top to bottom, and its middle height.</summary>
-		public (double X, double Y) Label { get; set; }
+		public double Width { get; private set; }
 
-		public int? Mark { get; set; }
+		public double Height { get; private set; }
 
-		public (double X, double Y) MarkAt { get; set; }
+		/// <summary>Adds parts in rows of <paramref name="most"/> at most, each row <paramref name="gap"/> under the one before.</summary>
+		public void Add(List<Part> parts, double most, double gap)
+		{
+			var width = 0.0;
+			for (var i = 0; i < parts.Count; i++)
+			{
+				if (i == 0 || width + ChipGap + parts[i].Width > most)
+				{
+					_rows.Add(([], gap));
+					width = -ChipGap;
+				}
 
-		public List<(List<string> Lines, ShapeBounds Box)> Chips { get; } = [];
+				_rows[^1].Parts.Add(parts[i]);
+				width += ChipGap + parts[i].Width;
+			}
+		}
 
-		public double Width { get; set; }
+		/// <summary>Places the rows under each other, in the middle of the block or at its left.</summary>
+		public void Place(bool isCentred)
+		{
+			foreach (var (parts, _) in _rows)
+			{
+				Width = Math.Max(Width, WidthOf(parts));
+			}
 
-		public double Height { get; set; }
+			foreach (var (parts, gap) in _rows)
+			{
+				var top = Parts.Count > 0 ? Height + gap : 0;
+				var (x, height) = (isCentred ? (Width - WidthOf(parts)) / 2 : 0, 0.0);
+				foreach (var part in parts)
+				{
+					height = Math.Max(height, part.Height);
+				}
+
+				foreach (var part in parts)
+				{
+					(part.X, part.Y) = (x, top + ((height - part.Height) / 2));
+					x += part.Width + ChipGap;
+					Parts.Add(part);
+				}
+
+				Height = top + height;
+			}
+		}
+
+		private static double WidthOf(List<Part> parts)
+		{
+			var width = -ChipGap;
+			foreach (var part in parts)
+			{
+				width += ChipGap + part.Width;
+			}
+
+			return width;
+		}
 	}
 
 	/// <summary>A point of a line: a place along a row, on a lane or on a track.</summary>
@@ -148,6 +270,9 @@ internal static class GitEnhancedLayoutStep
 
 		public List<double> Tracks { get; } = [];
 
+		/// <summary>The room before the first lane for the words of the breaks.</summary>
+		public double Head { get; set; }
+
 		public double Depth { get; set; }
 	}
 
@@ -166,7 +291,12 @@ internal static class GitEnhancedLayoutStep
 		private readonly bool _hasNames;
 		private readonly Block[] _blocks;
 		private readonly List<FrameNote> _marks = [];
-		private readonly List<(List<string> Lines, double Width, double Height)> _names = [];
+
+		/// <summary>The name of each branch, or <c>null</c> when the names are off.</summary>
+		private readonly Part?[] _names;
+
+		/// <summary>What stands at the start of each branch: its name, its sentence and its notes.</summary>
+		private readonly Block[] _headers;
 		private readonly List<GitHistoryCommit>[] _ranks;
 
 		// What goes into each rank and out of it.
@@ -181,6 +311,12 @@ internal static class GitEnhancedLayoutStep
 		private readonly int[] _rowOf;
 		private readonly double[] _startAt;
 		private readonly double[] _nameAt;
+
+		/// <summary>The row that each branch starts in.</summary>
+		private readonly int[] _startRow;
+
+		/// <summary>The middle of the break before each rank that has one.</summary>
+		private readonly double[] _breakAt;
 		private readonly Dictionary<GitLink, double> _leaves = [];
 		private readonly Dictionary<GitLink, double> _enters = [];
 
@@ -197,6 +333,17 @@ internal static class GitEnhancedLayoutStep
 		/// <summary>The place of the last commits.</summary>
 		private double _last;
 
+		/// <summary>The place that the time to the next commits counts from: the last commits, or a place before the start of the row.</summary>
+		private double _since;
+
+		/// <summary>How far the words of a break reach.</summary>
+		private double _head;
+
+		/// <summary>The length of a millisecond, or 0 when a commit has no date, and of the longest gap that is not broken.</summary>
+		private double _scale;
+		private double _longest;
+		private double? _year;
+
 		public Step(GitDocument document, DiagramRenderContext context)
 		{
 			_document = document;
@@ -211,11 +358,13 @@ internal static class GitEnhancedLayoutStep
 			_hasNames = _conf.ShowBranches ?? true;
 			_history = GitHistory.Of(document, _conf, _checkpoint);
 			_blocks = new Block[_history.Commits.Count];
+			(_names, _headers) = (new Part?[_history.Branches.Count], new Block[_history.Branches.Count]);
 			var ranks = _history.Ranks;
 			(_ranks, _roots, _forks) = (new List<GitHistoryCommit>[ranks], new List<GitHistoryBranch>[ranks], new List<GitHistoryBranch>[ranks]);
 			(_into, _out) = (new List<GitLink>[ranks], new List<GitLink>[ranks]);
 			(_at, _rowOf) = (new double[ranks], new int[ranks]);
-			(_startAt, _nameAt) = (new double[_history.Branches.Count], new double[_history.Branches.Count]);
+			_breakAt = new double[ranks];
+			(_startAt, _nameAt, _startRow) = (new double[_history.Branches.Count], new double[_history.Branches.Count], new int[_history.Branches.Count]);
 			for (var i = 0; i < ranks; i++)
 			{
 				(_ranks[i], _roots[i], _forks[i], _into[i], _out[i]) = ([], [], [], [], []);
@@ -225,7 +374,9 @@ internal static class GitEnhancedLayoutStep
 		public GitLayout Run()
 		{
 			ReadHistory();
-			PlaceRows(PageWidthOf());
+			var page = PageWidthOf();
+			SetScale(page);
+			PlaceRows(page);
 			foreach (var row in _rows)
 			{
 				PlaceAcross(row);
@@ -240,7 +391,7 @@ internal static class GitEnhancedLayoutStep
 
 			var (width, height) = _upright ? (depth, length) : (length, depth);
 			var title = (_document.DiagramTitle ?? _document.Title) is { } given ? XyChartText.ShownOf(given) : null;
-			var words = DiagramFrame.Of(_document.DiagramAnnotations, title, Legend(), _marks, []);
+			var words = DiagramFrame.Of(_document.DiagramAnnotations, title, Legend(), _marks, _history.LooseNotes);
 			var frame = FrameLayout.Of(words, width, height, _colors.Tones, _family, _measurer, _checkpoint);
 			var margin = 0.0;
 			if (frame.PictureX == 0)
@@ -280,17 +431,11 @@ internal static class GitEnhancedLayoutStep
 			var upright = Math.Clamp(UprightPage / Math.Max(1, _history.Lanes), 120, 220);
 			foreach (var branch in _history.Branches)
 			{
-				var lines = _hasNames ? Wrap(XyChartText.ShownOf(branch.Name), _upright ? upright - (2 * NamePaddingX) : WidestName, NameFont(_family)) : [];
-				_names.Add((
-					lines,
-					lines.Count == 0 ? 0 : Math.Ceiling(WrappedText.Widest(lines, NameFont(_family), _measurer)) + (2 * NamePaddingX),
-					lines.Count == 0 ? 0 : (lines.Count * LabelLine) + (2 * NamePaddingY)));
 				if (branch.Lane < 0)
 				{
-					continue;
+					_headers[branch.Index] = new Block();
 				}
-
-				if (branch.From is null)
+				else if (branch.From is null)
 				{
 					_roots[branch.Commits.Count > 0 ? branch.Commits[0].Rank : 0].Add(branch);
 				}
@@ -300,12 +445,9 @@ internal static class GitEnhancedLayoutStep
 				}
 			}
 
-			for (var i = 0; i < _history.Commits.Count; i++)
+			foreach (var commit in _history.Commits)
 			{
-				_checkpoint.Check();
-				var commit = _history.Commits[i];
 				_ranks[commit.Rank].Add(commit);
-				_blocks[i] = BlockOf(commit, upright);
 			}
 
 			foreach (var link in _history.Links)
@@ -330,6 +472,27 @@ internal static class GitEnhancedLayoutStep
 			{
 				_forks[i].Sort(static (a, b) => Compare(Distance(b.From!, b), Distance(a.From!, a), a.Index, b.Index));
 				_into[i].Sort(static (a, b) => Compare(Distance(a.Via, a.To.Branch), Distance(b.Via, b.To.Branch), a.Via.Index, b.Via.Index));
+				_ranks[i].Sort(static (a, b) => Compare(a.Branch.Lane, b.Branch.Lane, a.Index, b.Index));
+			}
+
+			// The marks get their numbers here, so the texts are read in the order of the graph.
+			for (var i = 0; i < _history.Ranks; i++)
+			{
+				_checkpoint.Check();
+				foreach (var branch in _roots[i])
+				{
+					_headers[branch.Index] = HeaderOf(branch, upright);
+				}
+
+				foreach (var commit in _ranks[i])
+				{
+					_blocks[commit.Index] = BlockOf(commit, upright);
+				}
+
+				foreach (var branch in _forks[i])
+				{
+					_headers[branch.Index] = HeaderOf(branch, upright);
+				}
 			}
 		}
 
@@ -350,28 +513,67 @@ internal static class GitEnhancedLayoutStep
 			return Math.Min(Math.Ceiling(widest), WidestWord);
 		}
 
+		/// <summary>The name of a branch, the numbers of its long notes, its sentence and its other notes.</summary>
+		private Block HeaderOf(GitHistoryBranch branch, double upright)
+		{
+			var header = new Block();
+			var first = new List<Part>();
+			if (_hasNames && Wrap(XyChartText.ShownOf(branch.Name), _upright ? upright - (2 * NamePaddingX) : WidestName, NameFont(_family)) is { Count: > 0 } lines)
+			{
+				var name = new Part(PartKind.Name, lines, WidthOf(lines, NameFont(_family)) + (2 * NamePaddingX), (lines.Count * LabelLine) + (2 * NamePaddingY));
+				_names[branch.Index] = name;
+				first.Add(name);
+			}
+
+			var notes = new List<Part>();
+			AddNotes(branch.Details.Notes, upright, first, notes);
+			header.Add(first, _upright ? upright : WidestName, 0);
+			if (branch.Details.About is { } about)
+			{
+				var sentence = Fitting(about, TextFont(_family), _upright ? upright : NarrowestAbout, _upright ? upright : WidestAbout, MostAboutLines);
+				if (sentence.Count > 0)
+				{
+					header.Add([new Part(PartKind.About, sentence, WidthOf(sentence, TextFont(_family)), sentence.Count * TextLine)], 0, 2);
+				}
+			}
+
+			header.Add(notes, 0, ChipGap);
+			header.Place(false);
+			return header;
+		}
+
 		/// <summary>
-		/// The label and the tags of a commit. A generated id says nothing to a reader, so it is left out. The message, which
-		/// mermaid.js does not draw, stands under the id.
+		/// The date, the label, the tags and the notes of a commit. A generated id says nothing to a reader, so it is left out.
+		/// The message, which mermaid.js does not draw, stands under the id.
 		/// </summary>
 		private Block BlockOf(GitHistoryCommit commit, double upright)
 		{
 			var block = new Block();
 			var data = commit.Data;
+			if (commit.Details.Date is { } date)
+			{
+				var words = new List<string> { date.Words(date.Year != _year) };
+				_year = date.Year;
+				block.Add([new Part(PartKind.Date, words, WidthOf(words, TextFont(_family)), TextLine)], 0, 0);
+			}
+
+			var marks = new List<Part>();
+			Part? label = null;
 			if (commit.Picked is { } picked)
 			{
 				var parent = picked.Parent is { } of ? ", parent " + XyChartText.ShownOf(of) : "";
-				SetLabel(block, "", $"from {XyChartText.ShownOf(picked.Id)}{parent}", upright);
-				block.QuietFrom = 0;
+				label = LabelOf("", $"from {XyChartText.ShownOf(picked.Id)}{parent}", upright, marks, isQuiet: true);
 			}
 			else if (_conf.ShowCommitLabel ?? true)
 			{
 				var id = data.Id is { } own ? XyChartText.ShownOf(own).Trim() : "";
 				var message = data.Message is { } text ? XyChartText.ShownOf(text).Trim() : "";
-				SetLabel(block, id, id == message ? "" : message, upright);
+				label = LabelOf(id, id == message ? "" : message, upright, marks);
 			}
 
-			var chips = new List<(List<string> Lines, double Width, double Height)>();
+			var notes = new List<Part>();
+			AddNotes(commit.Details.Notes, upright, marks, notes);
+			var chips = new List<Part>();
 			foreach (var tag in data.Tags)
 			{
 				if (commit.Picked is not null)
@@ -382,23 +584,61 @@ internal static class GitEnhancedLayoutStep
 				var lines = Wrap(XyChartText.ShownOf(tag), _upright ? upright - ChipHole - (2 * ChipPadding) : WidestLabel, ChipFont(_family));
 				if (lines.Count > 0)
 				{
-					chips.Add((lines, Math.Ceiling(WrappedText.Widest(lines, ChipFont(_family), _measurer)) + ChipHole + (2 * ChipPadding), (lines.Count * ChipLine) + (2 * ChipPaddingY)));
+					chips.Add(new Part(PartKind.Chip, lines, WidthOf(lines, ChipFont(_family)) + ChipHole + (2 * ChipPadding), (lines.Count * ChipLine) + (2 * ChipPaddingY)));
 				}
 			}
 
-			Arrange(block, chips, upright);
+			// Beside an upright lane the label, the numbers and the tags stand in one line where they fit.
+			List<Part> line = [.. label is null ? [] : new List<Part> { label }, .. marks, .. chips];
+			var width = 0.0;
+			foreach (var part in line)
+			{
+				width += (width > 0 ? ChipGap : 0) + part.Width;
+			}
+
+			if (_upright && width <= upright && (label is null || label.Height <= NumberedMark.Height))
+			{
+				block.Add(line, upright, 0);
+			}
+			else
+			{
+				var most = _upright ? upright : Math.Max(label?.Width ?? 0, 120);
+				block.Add(label is null ? [] : [label], most, 0);
+				block.Add(marks, most, ChipGap);
+				block.Add(chips, most, ChipGap);
+			}
+
+			block.Add(notes, 0, ChipGap);
+			block.Place(!_upright);
 			return block;
 		}
 
-		private void SetLabel(Block block, string id, string message, double upright)
+		private double WidthOf(List<string> lines, in FontSpec font) => Math.Ceiling(WrappedText.Widest(lines, font, _measurer));
+
+		/// <summary>The lines of a text at the first width that gives it <paramref name="most"/> at most, or at the widest.</summary>
+		private List<string> Fitting(string text, in FontSpec font, double narrowest, double widest, int most)
+		{
+			var lines = Wrap(text, narrowest, font);
+			for (var width = narrowest + LabelStep; width <= widest && lines.Count > most; width += LabelStep)
+			{
+				lines = Wrap(text, width, font);
+			}
+
+			return lines;
+		}
+
+		/// <summary>The id and the message of a commit, or <c>null</c> for none, or when they are long and their number goes to <paramref name="marks"/>.</summary>
+		private Part? LabelOf(string id, string message, double upright, List<Part> marks, bool isQuiet = false)
 		{
 			if (id.Length + message.Length == 0)
 			{
-				return;
+				return null;
 			}
 
 			var widest = Math.Max(WidestWordOf(id), WidestWordOf(message));
 			var most = _upright ? upright : WidestLabel;
+			List<string> first = [];
+			List<string> second = [];
 			for (var width = _upright ? upright : NarrowestLabel; width <= most; width += LabelStep)
 			{
 				if (widest > width && width < most)
@@ -406,94 +646,145 @@ internal static class GitEnhancedLayoutStep
 					continue;
 				}
 
-				var first = Wrap(id, Math.Max(width, widest), LabelFont(_family));
-				var second = Wrap(message, Math.Max(width, widest), LabelFont(_family));
-				block.QuietFrom = first.Count > 0 ? first.Count : int.MaxValue;
-				block.Lines = [.. first, .. second];
-				if (block.Lines.Count <= 2)
+				first = Wrap(id, Math.Max(width, widest), LabelFont(_family));
+				second = Wrap(message, Math.Max(width, widest), LabelFont(_family));
+				if (first.Count + second.Count <= 2)
 				{
-					return;
+					break;
 				}
 			}
 
-			if (block.Lines.Count > MostLines)
+			List<string> lines = [.. first, .. second];
+			if (lines.Count > MostLines)
 			{
-				_marks.Add(id.Length > 0 && message.Length > 0 ? new FrameNote(message, id) : new FrameNote(id + message));
-				block.Lines = [];
-				block.Mark = _marks.Count;
+				marks.Add(MarkOf(id.Length > 0 && message.Length > 0 ? new FrameNote(message, id) : new FrameNote(id + message)));
+				return null;
 			}
+
+			return lines.Count == 0 ? null : new Part(PartKind.Label, lines, WidthOf(lines, LabelFont(_family)), lines.Count * LabelLine)
+			{
+				Split = isQuiet ? 0 : first.Count > 0 ? first.Count : int.MaxValue,
+			};
 		}
 
-		/// <summary>Places the label and the tags: under each other, or in one line beside an upright lane where they fit.</summary>
-		private void Arrange(Block block, List<(List<string> Lines, double Width, double Height)> chips, double upright)
+		private Part MarkOf(FrameNote note)
 		{
-			var label = (Width: 0.0, Height: 0.0);
-			if (block.Mark is { } number)
-			{
-				label = (NumberedMark.Width(number, _family, _measurer), NumberedMark.Height);
-			}
-			else if (block.Lines.Count > 0)
-			{
-				label = (Math.Ceiling(WrappedText.Widest(block.Lines, LabelFont(_family), _measurer)), block.Lines.Count * LabelLine);
-			}
+			_marks.Add(note);
+			return new Part(PartKind.Mark, [], NumberedMark.Width(_marks.Count, _family, _measurer), NumberedMark.Height) { Number = _marks.Count };
+		}
 
-			var most = _upright ? upright : Math.Max(label.Width, 120);
-			var all = label.Width;
-			foreach (var chip in chips)
+		/// <summary>Adds each note to <paramref name="cards"/>, or its number to <paramref name="marks"/> when it is long or others took the room.</summary>
+		private void AddNotes(List<FrameNote> notes, double upright, List<Part> marks, List<Part> cards)
+		{
+			var used = 0;
+			foreach (var note in notes)
 			{
-				all += (all > 0 ? ChipGap : 0) + chip.Width;
-			}
-
-			// The rows of tags, where the label takes the start of the only one.
-			var isOneLine = _upright && all <= most && label.Height <= NumberedMark.Height;
-			var rows = new List<(int Start, int End, double Width, double Height)>();
-			for (var i = 0; i < chips.Count; i++)
-			{
-				var chip = chips[i];
-				if (rows.Count > 0 && (isOneLine || rows[^1].Width + ChipGap + chip.Width <= most))
+				var most = (_upright ? upright : WidestLabel) - (2 * CardPaddingX);
+				var narrowest = _upright ? most : NarrowestLabel;
+				var (heading, text) = (new List<string>(), new List<string>());
+				for (var width = narrowest; width <= most; width += LabelStep)
 				{
-					var row = rows[^1];
-					rows[^1] = (row.Start, i + 1, row.Width + ChipGap + chip.Width, Math.Max(row.Height, chip.Height));
-				}
-				else
-				{
-					rows.Add((i, i + 1, chip.Width, chip.Height));
-				}
-			}
-
-			block.Width = label.Width;
-			foreach (var row in rows)
-			{
-				block.Width = Math.Max(block.Width, row.Width);
-			}
-
-			if (isOneLine)
-			{
-				block.Width = all;
-			}
-
-			var line = isOneLine && rows.Count > 0 ? Math.Max(label.Height, rows[0].Height) : label.Height;
-			block.Label = (_upright ? 0 : block.Width / 2, line / 2);
-			block.MarkAt = (_upright ? label.Width / 2 : block.Width / 2, line / 2);
-			var top = isOneLine || label.Height == 0 ? 0 : label.Height + ChipGap;
-			block.Height = line;
-			foreach (var row in rows)
-			{
-				var x = isOneLine ? (label.Width > 0 ? label.Width + ChipGap : 0) : _upright ? 0 : (block.Width - row.Width) / 2;
-				for (var i = row.Start; i < row.End; i++)
-				{
-					var y = isOneLine ? (line - chips[i].Height) / 2 : top;
-					block.Chips.Add((chips[i].Lines, new ShapeBounds(x, y, x + chips[i].Width, y + chips[i].Height)));
-					x += chips[i].Width + ChipGap;
+					heading = Wrap(note.Heading ?? "", width, HeadingFont(_family));
+					text = Wrap(note.Text, width, TextFont(_family));
+					if (heading.Count + text.Count <= 2)
+					{
+						break;
+					}
 				}
 
-				block.Height = Math.Max(block.Height, top + row.Height);
-				top += row.Height + ChipGap;
+				var count = heading.Count + text.Count;
+				if (count == 0)
+				{
+					continue;
+				}
+
+				if (count > MostLines || used + count > MostNoteLines)
+				{
+					marks.Add(MarkOf(note));
+					continue;
+				}
+
+				used += count;
+				cards.Add(new Part(
+					PartKind.Note,
+					[.. heading, .. text],
+					Math.Max(WidthOf(heading, HeadingFont(_family)), WidthOf(text, TextFont(_family))) + (2 * CardPaddingX),
+					(count * TextLine) + (2 * CardPaddingY))
+				{
+					Split = heading.Count,
+				});
 			}
 		}
 
 		/// <summary>The length of a row, or <c>null</c> for an upright graph, which has one.</summary>
 		private double? PageWidthOf() => _upright ? null : Math.Clamp(_conf.UseWidth ?? PageWidth, 1, 1e6) - (2 * FrameLayout.Margin);
+
+		/// <summary>
+		/// Gives a graph whose commits have dates its scale. At a small one, what stands in the short gaps makes them as long as
+		/// the long ones. At a large one the long gaps are broken and the others empty.
+		/// </summary>
+		private void SetScale(double? page)
+		{
+			if (_history.Times is not { } times)
+			{
+				return;
+			}
+
+			PlaceRanks(double.PositiveInfinity);
+			var needed = new List<double>();
+			var (gaps, scales) = (new List<(double Time, double Needed)>(), new List<double>());
+			for (var rank = 1; rank < _history.Ranks; rank++)
+			{
+				var (time, length) = (times[rank] - times[rank - 1], _at[rank] - _at[rank - 1]);
+				needed.Add(length);
+				if (time > 0)
+				{
+					gaps.Add((time, length));
+				}
+			}
+
+			if (gaps.Count == 0)
+			{
+				return;
+			}
+
+			needed.Sort(static (a, b) => a.CompareTo(b));
+			_longest = Math.Min(LongestGap * needed[needed.Count / 2], Math.Max(2 * LeastStep, (page ?? double.PositiveInfinity) / 2));
+			foreach (var (time, length) in gaps)
+			{
+				scales.Add(length / time);
+				scales.Add(_longest / time);
+			}
+
+			scales.Sort(static (a, b) => a.CompareTo(b));
+			var least = double.PositiveInfinity;
+			var tries = Math.Min(MostScales, scales.Count);
+			for (var i = 0; i < tries; i++)
+			{
+				_checkpoint.Check();
+				var scale = scales[i * (scales.Count - 1) / (tries - 1)];
+				var cost = 0.0;
+				foreach (var (time, length) in gaps)
+				{
+					var stretch = JsMath.Log(length / (time * scale));
+					cost += IsLong(time * scale) ? BreakCost : stretch > 0 ? stretch : -stretch * LengthCost;
+				}
+
+				if (cost < least)
+				{
+					(_scale, least) = (scale, cost);
+				}
+			}
+		}
+
+		/// <summary>The time from the rank before to <paramref name="rank"/> as a length along the lanes.</summary>
+		private double TimeBefore(int rank) => _scale > 0 && rank > 0 ? (_history.Times![rank] - _history.Times[rank - 1]) * _scale : 0;
+
+		private bool IsBroken(int rank) => IsLong(TimeBefore(rank));
+
+		private bool IsLong(double length) => length > _longest + 0.01;
+
+		private List<string> BreakWords(int rank) => [GitMoment.Between(_history.Times![rank - 1], _history.Times[rank])];
 
 		/// <summary>Breaks the ranks into rows of about the same length, as few as fit.</summary>
 		private void PlaceRows(double? page)
@@ -530,17 +821,22 @@ internal static class GitEnhancedLayoutStep
 			for (var rank = 0; rank < _history.Ranks; rank++)
 			{
 				_checkpoint.Check();
-				var before = (Over: (double[])_over.Clone(), Under: (double[])_under.Clone(), Floor: _floor, Crossed: _crossed, Last: _last, _rows[^1].Length);
+				var before = (Over: (double[])_over.Clone(), Under: (double[])_under.Clone(), Floor: _floor, Crossed: _crossed, Last: _last, Since: _since, Head: _head);
+				var length = _rows[^1].Length;
 				PlaceRank(rank);
 				if (_rows[^1].Length + OnwardRoom <= most || _rows[^1].Start == rank)
 				{
 					continue;
 				}
 
-				(_over, _under, _floor, _crossed, _last, _rows[^1].Length) = before;
-				_rows[^1].Length += OnwardRoom;
+				(_over, _under, _floor, _crossed, _last, _since, _head) = before;
+				_rows[^1].Length = length + OnwardRoom;
 				_rows[^1].End = rank - 1;
+
+				// The time goes on over the end of the row.
+				var since = _last - (_rows[^1].Length - OnwardWidth);
 				StartRow(rank);
+				_since = since;
 				PlaceRank(rank);
 			}
 
@@ -557,12 +853,12 @@ internal static class GitEnhancedLayoutStep
 				(_over[i], _under[i]) = (-Gap, -Gap);
 			}
 
-			(_floor, _crossed, _last) = (Bend, 0, double.NegativeInfinity);
+			(_floor, _crossed, _last, _since, _head) = (Bend, 0, double.NegativeInfinity, 0, -Gap);
 			foreach (var branch in _history.Branches)
 			{
-				if (rank > 0 && branch.Lane >= 0 && GoesOn(branch, rank) && _names[branch.Index].Width > 0)
+				if (rank > 0 && branch.Lane >= 0 && GoesOn(branch, rank) && _names[branch.Index] is { } name)
 				{
-					_over[branch.Lane] = _names[branch.Index].Width;
+					_over[branch.Lane] = name.Width;
 					Reached(_over[branch.Lane]);
 				}
 			}
@@ -578,6 +874,12 @@ internal static class GitEnhancedLayoutStep
 		private void PlaceRank(int rank)
 		{
 			_rowOf[rank] = _rows.Count - 1;
+			var since = _since + Math.Min(TimeBefore(rank), IsBroken(rank) ? _longest / 2 : double.PositiveInfinity);
+			if (IsBroken(rank))
+			{
+				PlaceBreak(rank, (_since + since) / 2);
+			}
+
 			var at = Math.Max(_floor, _crossed + Bend) + Reach;
 			if (_rows[^1].Start == 0 && rank == 0)
 			{
@@ -591,11 +893,19 @@ internal static class GitEnhancedLayoutStep
 				at = Math.Max(at, _startAt[branch.Index] + Reach);
 			}
 
+			// On a scale a merged branch lives until the merge, so its line comes in right before the commit and its label.
+			var room = Bend + Reach;
+			foreach (var commit in _ranks[rank])
+			{
+				room = Math.Max(room, Gap + (AlongOf(_blocks[commit.Index]) / 2));
+			}
+
+			var late = _scale > 0 ? since - room - (Gap * (_into[rank].Count - 1)) : double.NegativeInfinity;
 			foreach (var link in _into[rank])
 			{
 				var (from, to) = (link.HasTrack ? link.Gap : link.Via.Lane, link.To.Branch.Lane);
 				var isDown = link.HasTrack ? from <= to : from < to;
-				var v = CrossingAt(from, to, link.HasTrack, false, isDown);
+				var v = Math.Max(late, CrossingAt(from, to, link.HasTrack, false, isDown));
 				if (!link.HasTrack && link.Via.Commits.Count == 0)
 				{
 					v = Math.Max(v, _startAt[link.Via.Index] + (2 * Bend));
@@ -606,7 +916,7 @@ internal static class GitEnhancedLayoutStep
 				at = Math.Max(at, v + Bend + Reach);
 			}
 
-			at = Math.Max(at, _last + LeastStep);
+			at = Math.Max(at, Math.Max(since, _last + LeastStep));
 			foreach (var commit in _ranks[rank])
 			{
 				if (_blocks[commit.Index] is { Width: > 0 } block)
@@ -616,7 +926,7 @@ internal static class GitEnhancedLayoutStep
 			}
 
 			_at[rank] = at;
-			_last = at;
+			(_last, _since) = (at, at);
 			_floor = at + Reach + Bend;
 			Reached(at + Reach);
 			foreach (var commit in _ranks[rank])
@@ -655,10 +965,34 @@ internal static class GitEnhancedLayoutStep
 		/// <summary>Keeps the lines that come next after the ones there are, because one may start on a lane that another leads to.</summary>
 		private void EndLines() => _floor = Math.Max(_floor, _crossed + Gap);
 
+		/// <summary>
+		/// Places the break before a rank through every lane, at <paramref name="middle"/> or after what stands there. Its words
+		/// stand before the first lane.
+		/// </summary>
+		private void PlaceBreak(int rank, double middle)
+		{
+			var words = _upright ? TextLine / 2 : WidthOf(BreakWords(rank), TextFont(_family)) / 2;
+			var at = Math.Max(middle, Math.Max(Math.Max(_floor, _crossed + Bend) + BreakReach, _head + Gap + words));
+			for (var lane = 0; lane < _history.Lanes; lane++)
+			{
+				at = Math.Max(at, Math.Max(_over[lane], _under[lane]) + Gap + BreakReach);
+			}
+
+			for (var lane = 0; lane < _history.Lanes; lane++)
+			{
+				(_over[lane], _under[lane]) = (at + BreakReach, at + BreakReach);
+			}
+
+			_breakAt[rank] = at;
+			(_floor, _crossed, _head) = (at + BreakReach + Bend, at + BreakReach, at + words);
+			Reached(at + Math.Max(words, BreakReach));
+		}
+
 		/// <summary>Places the start of a branch and its name, after <paramref name="line"/>, the line that leads to it.</summary>
 		private void PlaceName(GitHistoryBranch branch, double start, double line)
 		{
-			var (_, width, height) = _names[branch.Index];
+			var (width, height) = (_headers[branch.Index].Width, _headers[branch.Index].Height);
+			_startRow[branch.Index] = _rows.Count - 1;
 			var isForked = branch.From is not null;
 			var at = isForked ? line + 6 : start;
 			if (_upright)
@@ -731,7 +1065,9 @@ internal static class GitEnhancedLayoutStep
 				var lane = branch.Lane;
 				used[lane] = true;
 				(over[lane], under[lane]) = (Math.Max(over[lane], Reach), Math.Max(under[lane], Reach));
-				var (_, width, height) = _names[branch.Index];
+				var (width, height) = _startRow[branch.Index] == _rowOf[row.Start]
+					? (_headers[branch.Index].Width, _headers[branch.Index].Height)
+					: (_names[branch.Index]?.Width ?? 0, _names[branch.Index]?.Height ?? 0);
 				if (width > 0 && _upright)
 				{
 					under[lane] = Math.Max(under[lane], Reach + SignGap + width);
@@ -759,7 +1095,15 @@ internal static class GitEnhancedLayoutStep
 				}
 			}
 
-			var y = 0.0;
+			for (var rank = row.Start; rank <= row.End; rank++)
+			{
+				if (IsBroken(rank))
+				{
+					row.Head = Math.Max(row.Head, _upright ? WidthOf(BreakWords(rank), TextFont(_family)) + SignGap : BreakRoom);
+				}
+			}
+
+			var y = row.Head;
 			for (var lane = 0; lane <= lanes; lane++)
 			{
 				if (tracks[lane] > 0)
@@ -886,6 +1230,22 @@ internal static class GitEnhancedLayoutStep
 				}
 			}
 
+			for (var rank = 1; rank < _history.Ranks; rank++)
+			{
+				if (!IsBroken(rank))
+				{
+					continue;
+				}
+
+				var row = _rowOf[rank];
+				var (from, to) = (Point(row, _breakAt[rank], _rows[row].Head), Point(row, _breakAt[rank], _rows[row].Depth));
+				var words = BreakWords(rank);
+				drawing.Breaks.Add(new GitBreak(from, to));
+				drawing.Texts.Add(_upright
+					? new GitText(GitTextKind.Break, words, from.X - SignGap - (WidthOf(words, TextFont(_family)) / 2), from.Y, true)
+					: new GitText(GitTextKind.Break, words, from.X, from.Y - 2 - (TextLine / 2), true));
+			}
+
 			foreach (var branch in _history.Branches)
 			{
 				if (branch.Lane < 0)
@@ -894,7 +1254,7 @@ internal static class GitEnhancedLayoutStep
 				}
 
 				DrawStart(branch, Line);
-				DrawNames(drawing, branch, (row, along, across) => Point(row, along, across));
+				DrawHeaders(drawing, branch, (row, along, across) => Point(row, along, across));
 			}
 
 			for (var i = 0; i < _history.Commits.Count; i++)
@@ -903,14 +1263,15 @@ internal static class GitEnhancedLayoutStep
 				var row = _rowOf[commit.Rank];
 				var (x, y) = Point(row, _at[commit.Rank], _rows[row].Lines[commit.Branch.Lane]);
 				drawing.Dots.Add(new GitDot(commit.Data.DrawnId, SignOf(commit.Data), x, y, _colors.Of(commit.Branch).Line));
-				DrawBlock(drawing, _blocks[i], x, y);
+				var block = _blocks[i];
+				var (blockLeft, blockTop) = _upright ? (x + Reach + SignGap, y - (block.Height / 2)) : (x - (block.Width / 2), y + Reach + SignGap);
+				DrawBlock(drawing, block, blockLeft, blockTop, commit.Branch);
 			}
 		}
 
 		/// <summary>The line of a branch from its name to its first commit, or under the name of a branch without one.</summary>
 		private void DrawStart(GitHistoryBranch branch, Action<GitLinkKind, string?, string, List<Stop>> draw)
 		{
-			var (_, width, height) = _names[branch.Index];
 			var start = _startAt[branch.Index];
 			var stops = new List<Stop>();
 			var row = _rowOf[branch.From is null ? (branch.Commits.Count > 0 ? branch.Commits[0].Rank : 0) : branch.FromRank];
@@ -941,21 +1302,17 @@ internal static class GitEnhancedLayoutStep
 
 			if (branch.Commits.Count == 0)
 			{
-				stops.Add(new(row, Math.Max(start + Bend + Gap, _nameAt[branch.Index] + (_upright ? height : width)), branch.Lane));
+				var length = _names[branch.Index] is { } name ? _upright ? name.Height : name.Width : 0;
+				stops.Add(new(row, Math.Max(start + Bend + Gap, _nameAt[branch.Index] + length), branch.Lane));
 			}
 
 			draw(branch.Commits.Count == 0 || branch.From is not null ? GitLinkKind.Fork : GitLinkKind.Lane, null, _colors.Of(branch).Line, stops);
 		}
 
-		private void DrawNames(GitLaneDrawing drawing, GitHistoryBranch branch, Func<int, double, double, (double X, double Y)> point)
+		/// <summary>Draws what stands at the start of a branch, and its name again in every row its lane goes on in.</summary>
+		private void DrawHeaders(GitLaneDrawing drawing, GitHistoryBranch branch, Func<int, double, double, (double X, double Y)> point)
 		{
-			var (lines, width, height) = _names[branch.Index];
-			if (width == 0)
-			{
-				return;
-			}
-
-			var first = _rowOf[branch.From is null ? (branch.Commits.Count > 0 ? branch.Commits[0].Rank : 0) : branch.FromRank];
+			var first = _startRow[branch.Index];
 			for (var row = first; row < _rows.Count; row++)
 			{
 				if (row > first && !GoesOn(branch, _rows[row].Start))
@@ -963,34 +1320,66 @@ internal static class GitEnhancedLayoutStep
 					break;
 				}
 
+				var header = _headers[branch.Index];
 				var along = row > first ? 0 : _nameAt[branch.Index];
 				var line = _rows[row].Lines[branch.Lane];
-				var (x, y) = _upright
-					? point(row, along + (height / 2), line + Reach + SignGap + (width / 2))
-					: point(row, along + (width / 2), line - NameLift - (height / 2));
-				drawing.Names.Add(new GitName(
-					GitAnimation.BranchId(branch.Name),
-					lines,
-					new ShapeBounds(x - (width / 2), y - (height / 2), x + (width / 2), y + (height / 2)),
-					_colors.Of(branch)));
+				if (row > first)
+				{
+					if (_names[branch.Index] is { } name)
+					{
+						var (left, bottom) = point(row, along, line - NameLift);
+						DrawPart(drawing, name, left, bottom - name.Height, branch);
+					}
+
+					continue;
+				}
+
+				if (_upright)
+				{
+					var (x, y) = point(row, along + (header.Height / 2), line + Reach + SignGap);
+					DrawBlock(drawing, header, x, y - (header.Height / 2), branch);
+				}
+				else
+				{
+					var (x, y) = point(row, along, line - NameLift);
+					DrawBlock(drawing, header, x, y - header.Height, branch);
+				}
 			}
 		}
 
-		private void DrawBlock(GitLaneDrawing drawing, Block block, double x, double y)
+		private void DrawBlock(GitLaneDrawing drawing, Block block, double left, double top, GitHistoryBranch branch)
 		{
-			var (left, top) = _upright ? (x + Reach + SignGap, y - (block.Height / 2)) : (x - (block.Width / 2), y + Reach + SignGap);
-			if (block.Mark is { } number)
+			foreach (var part in block.Parts)
 			{
-				drawing.Marks.Add((number, left + block.MarkAt.X, top + block.MarkAt.Y));
+				DrawPart(drawing, part, left + part.X, top + part.Y, branch);
 			}
-			else if (block.Lines.Count > 0)
-			{
-				drawing.Labels.Add(new GitLabelText(block.Lines, block.QuietFrom, left + block.Label.X, top + block.Label.Y, !_upright));
-			}
+		}
 
-			foreach (var (lines, box) in block.Chips)
+		private void DrawPart(GitLaneDrawing drawing, Part part, double left, double top, GitHistoryBranch branch)
+		{
+			var box = new ShapeBounds(left, top, left + part.Width, top + part.Height);
+			var middle = top + (part.Height / 2);
+			switch (part.Kind)
 			{
-				drawing.Chips.Add(new GitChip(lines, new ShapeBounds(left + box.MinX, top + box.MinY, left + box.MaxX, top + box.MaxY)));
+				case PartKind.Name:
+					drawing.Names.Add(new GitName(GitAnimation.BranchId(branch.Name), part.Lines, box, _colors.Of(branch)));
+					break;
+				case PartKind.Mark:
+					drawing.Marks.Add((part.Number, left + (part.Width / 2), middle));
+					break;
+				case PartKind.Chip:
+					drawing.Chips.Add(new GitChip(part.Lines, box));
+					break;
+				case PartKind.Note:
+					drawing.Cards.Add(new GitCard(part.Lines[..part.Split], part.Lines[part.Split..], box));
+					break;
+				case PartKind.About:
+					drawing.Texts.Add(new GitText(GitTextKind.About, part.Lines, left, middle, false));
+					break;
+				default:
+					var kind = part.Kind == PartKind.Date ? GitTextKind.Date : GitTextKind.Label;
+					drawing.Texts.Add(new GitText(kind, part.Lines, _upright ? left : left + (part.Width / 2), middle, !_upright) { QuietFrom = part.Split });
+					break;
 			}
 		}
 

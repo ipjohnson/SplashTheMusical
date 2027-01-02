@@ -1,0 +1,38 @@
+figure Three ways a parcel reaches a customer
+subtitle: Read down a column for one way, and along a row to compare them.
+
+role shop = active: the shop works
+role carrier = other: the carrier works
+role customer = ask: the customer acts
+
+stages:
+  Ready
+    packed
+    collected
+  On the road
+    sorted
+    carried
+  Arrived
+    handed over
+
+track To the door: A driver brings it.
+  packed [shop]
+  collected [carrier]: once a day
+  sorted [carrier]
+  carried [carrier]: by a driver
+  handed over [customer]: at the door
+  fail handed over -> sorted: no one is home, 2 times at most
+track To a locker: The customer fetches it.
+  packed [shop]
+  collected [carrier]: once a day
+  sorted [carrier]
+  carried [carrier]: with many others
+  handed over as put in a locker [customer]: a code opens it
+track From the counter: The customer comes to the shop.
+  packed [shop]
+  handed over as waiting at the counter [customer]
+
+table: The same three, in words
+  It takes: 1 to 2 days | 1 to 2 days | 1 hour
+  It costs: 4.90 | 2.90 | nothing
+  When no one comes: It goes back after 2 tries | It goes back after 7 days | It stays for 14 days

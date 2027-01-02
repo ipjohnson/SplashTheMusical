@@ -4,14 +4,14 @@ Dec 31, 2026. This is the design of a diagram type of STM's own. It gives the ty
 arrangement a figure can have, the rules of its drawing, what an agent is given and what is not known yet.
 ipjohnson/SplashTheMusical#1122 tracks it.
 
-**What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it) or with
-[questions over outcomes](#questions-over-outcomes), in `src/SplashTheMusical/Diagrams/Figure`. It
-[lays both out](#the-layout) and [draws them](#what-a-render-draws) in every look and in both SVG outputs, and
-`FigureBuilder` builds a path in code. `stm figure --reference`
-prints the language and `stm figure --check` the problems of a file, in `src/SplashTheMusical.Commands`. `stm figure
---from-flowchart` there [converts a flowchart](#from-a-flowchart). The skill `splashthemusical-figure` says when
-to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds the figures that tests read. The other
-arrangements are not built.
+**What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it),
+[questions over outcomes](#questions-over-outcomes) or [tracks](#tracks-on-shared-stages), in
+`src/SplashTheMusical/Diagrams/Figure`. It [lays all three out](#the-layout) and [draws them](#what-a-render-draws) in
+every look and in both SVG outputs. `FigureBuilder` there builds a figure with a path in code.
+`stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
+`src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The
+skill `splashthemusical-figure` says when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds
+the figures that tests read. The other arrangements are not built.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
@@ -160,6 +160,7 @@ is not the owner's.
 | 18 | A block named after a kind, such as `pay machine` beside `kind pay` | Still refused, with one problem that gives both ways out. Edges that use the name get no problem of their own | The trial's, from 2 runs. Taken as a block, `fail queued: main moved` would be a block too, and it is an edge with its arrow missing |
 | 19 | A thing that goes round between its states, such as a lock | A `stateDiagram-v2`, named in the reference's first sentences and in the skill | The trial's. 5 of 6 Opus replies drew a door lock as a figure, and "no way is the usual one" did not stop them |
 | 20 | What a host puts in its prompt | The whole page of `stm figure --reference`, and not its sentence alone | The trial's. None of 19 figures written from the sentence was valid, and 20 of 23 written from the page were |
+| 21 | Two places of a track at one stage | `beside <stage> as <name>`, a line of its own that stands off the track's line | This document's. Two lines for one stage would read as a stage that the track has twice, and most of those are mistakes |
 
 ## An example
 
@@ -219,8 +220,8 @@ path, 9 on the path and 10 beside it.
 
 ![STM's drawing of the life cycle of an online order: a row of four blocks from a visit to an order, nine numbered states down the middle from placed to kept with two points, the blocks restock, substitute, parcel shop and second try on the left over a panel of notes, and the blocks payment problem, support case, lost, returning, refunded and cancelled on the right with dashed failure lines and dotted lines where a person acts](figure/online-order-calm.svg)
 
-[It is dark](figure/online-order-midnight.svg) in the look `midnight`. `mise run readme-figures` writes the drawings from
-the corpus.
+[It is dark](figure/online-order-midnight.svg) in the look `midnight`. `mise run readme-figures` writes these, the two
+of [questions](#questions-over-outcomes) and the two of [tracks](#tracks-on-shared-stages) from the corpus.
 
 The picture below is a reference placed by hand, as the hand figure was. It is older than STM's drawing, and it is the
 bar the rules of this design are held to: a build of the type is good when a reader picks its drawing of this source as
@@ -279,7 +280,7 @@ Every other comment line is a comment. A directive, `%%{init: …}%%`, stands on
   |---|---|
   | On any line | A comma, a round or square bracket, ` + `, `->`, or a colon that a space or the end of the line follows |
   | After `callout` | ` in ` too, because `in` stands before the lane |
-  | A stage on a line of a `track` | ` as ` too, because `as` stands before the track's own name for it |
+  | A stage on a line of a `track` | ` as ` too, because `as` stands before the track's own name for it, and a first word `beside` |
   | First on an indented line | A first word that such a line may start with: `any`, `at`, `break`, `join`, `note` or a kind, such as `fail` |
 
   So `count Drinks in the making:` and `handed over as put in a locker` need no quotes, and
@@ -308,8 +309,8 @@ These have the meaning and the drawing they have around a Mermaid type.
 - **A numbered mark has no line.** STM numbers a note or a callout that has no room where it belongs, and its text
   stands under the picture.
 
-`direction: right` runs a path along a row, and lanes and tracks need no direction. `down` is what a figure has without
-it.
+`direction: right` runs a path along a row. Lanes and tracks need no direction, and a figure with tracks that has the
+line gets `UnusedWords`. `down` is what a figure has without it.
 
 ## Roles, kinds and marks
 
@@ -414,15 +415,15 @@ A figure has one arrangement, which its first line of the kind decides.
 |---|---|---|---|
 | [A path with blocks beside it](#a-path-with-blocks-beside-it) | `path:`, with `left:`, `right:` and `row:` | What is the usual way, and what happens off it? | A rule, which a spike drew two figures by |
 | [Questions over outcomes](#questions-over-outcomes) | `questions:` and `outcomes:`, with `trace` | Which case leads where? | A rule, which a spike drew one figure by |
-| [Tracks on shared stages](#tracks-on-shared-stages) | `stages:` and `track`, with `table:` | How do these processes differ, stage by stage? | A rule, not tried yet |
+| [Tracks on shared stages](#tracks-on-shared-stages) | `stages:` and `track`, with `table:` | How do these processes differ, stage by stage? | A rule, which is [built](#the-layout) |
 | [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, not tried yet |
 | [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | **No rule yet** |
 | [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | **No rule yet** |
 
-The path and the questions are built. Until another arrangement is built, the parser knows its lines and says that it is
-not built yet. A source with the lines of two arrangements is an error, and so is a source with none, which is told to
-write a `flowchart` when neither fits. `direction:` and `point:` say nothing of questions, and get the warning
-`UnusedWords` there.
+The path, the questions and the tracks are built. Until another arrangement is built, the parser knows its lines and
+says that it is not built yet. A source with the lines of two arrangements is an error, and so is a source with none,
+which is told to write a `flowchart` when none of them fits. `direction:` and `point:` say nothing of questions or
+tracks, and get the warning `UnusedWords` there.
 
 ### A path with blocks beside it
 
@@ -588,18 +589,44 @@ table: The same three, in words
   When no one comes: It goes back after 2 tries | It goes back after 7 days | It stays for 14 days
 ```
 
-- **`stages:`** names the stages in order. A stage with stages under it is a heading for them.
-- **A line of a `track`** names a stage it has, once in each track. `as` gives it the track's own name for it. A stage
-  the track does not name is passed with a thin line.
-- **An edge in a track** is one that does not go on to the next stage.
-- **`table:`** has a row for each line, and a cell for each track with `|` between them. A row with too few or too many
-  cells is an error.
+STM draws it so, in the look `calm`. [In the look `midnight`](figure/parcel-ways-midnight.svg) it is dark.
+
+![STM's drawing of three ways a parcel reaches a customer: three columns of blocks on five rows of stages in three bands, where a thin line of the third column passes the stages collected, sorted and carried, a dashed failure line goes back from handed over to sorted at the left of the first column, and a table under the columns compares them in words](figure/parcel-ways-calm.svg)
+
+- **`stages:`** names the stages in order. After a stage's colon stand words that say what it is. A stage with stages
+  under it is a group, which is a heading for them and no stage itself. A group holds no group. What follows `stages:`
+  is a heading.
+- **`track`** has the process's name, and after the colon one sentence that says what it is. A figure with one track
+  gets the warning `OneTrack`.
+- **A line of a `track`** names a stage it has, once in each track and in the order of `stages:`. `as` gives it the
+  track's own name for it. Roles, marks, a sentence, and the rows and the notes under it are as in [a block](#blocks),
+  but a stage needs no sentence. A stage the track does not name is passed with a thin line.
+- **A stage that `stages:` does not have is an error**, which suggests the nearest one:
+
+```text
+  parcel.figure:20:3: error UnknownStage: The track 'To the door' names no stage 'sortd'. Did you mean 'sorted'?
+```
+
+- **`beside`** is a second place at a stage, such as where a job waits or is given up:
+
+```text
+  a few users [machine, users]: the staff first
+  beside a few users as held back [wait]: The error count is above its limit.
+```
+
+  It stands off the track's line, at the right of the stage. Its line goes there and back, and only there when it is
+  an `end`. A stage has one at most, and it gets `NoSentence` without a sentence.
+- **An edge in a track** is one that does not go on to the next stage. It has one arrow between two of the track's
+  stages, which it names by the stage or by the track's own name. A count stands in its text, as `2 times at most`
+  does. An edge of no kind to the next stage is an error, because the track goes there by itself.
+- **`table:`** has a row for each line, and a cell for each track with ` | ` between them. A row with too few or too
+  many cells is an error, and so is an empty cell. A cell that holds ` | ` itself has it in backticks.
 
 **Not known yet:**
 
-- What a track draws when it is in two places at one stage, such as a parked job beside the one that runs.
-- How many tracks fit before the table's cells are too narrow to read. Five were drawn by hand.
-- Whether a stage's text belongs in its box or beside it.
+- What seven tracks and more look like. [six-breads](../corpus/figure/six-breads.figure) has six, in blocks of 144. A
+  block never gets narrower than that, so a figure of more tracks gets wider.
+- Whether a stage's words belong under its name at the left, where they are drawn now, when a stage has a long sentence.
 
 ### Lanes on one clock
 
@@ -791,24 +818,28 @@ suggested.
   - a role, a kind, a mark, a lane, a track or a route defined twice, and a role and a mark with one name
   - an edge that names no block or no point, and an edge that stands outside `left:` and `right:`
   - a name that needs quotes and has none, a tab in an indent, and a line that no line above it takes
-  - a line of a track that names no stage or one it has already, and a line of `blocks:`
-    that names no block or repeats its role or its sentence
+  - a line of a track that names no stage, one it has already or one that comes before the stage above it, and a track
+    with no stage
+  - a line of `blocks:` that names no block or repeats its role or its sentence
   - an answer that names no outcome or several, a question with no answer, an answer that stands twice in its question,
     and a `trace` that names no answer or one that several questions have
   - a callout that names no lane, or a span that its lane does not have or has twice
   - a row of `table:` with the wrong number of cells
-  - a source with no arrangement or with two, and `questions:` without `outcomes:` or the other way round
-- **Warnings** come with the picture: `NoSentence` for a block or a `trace`, `LongText` for a sentence of more than three lines, `LongLabel`,
-  `Unreached` for a side block no edge touches, a point no edge leaves or an outcome no answer leads to, and
-  `UnusedWords` for a role, a kind, a mark or words of `point:` that the figure does not use. Three lines are 120
-  characters, the width of a side block in the picture above. `Unreached` and `UnusedWords` wait until the source has no
-  error. Two are warnings of the layout: `NoRoomForText` for an edge whose text covers something wherever it stands, and
-  `TooWide` for [questions that are wider than a screen](#questions-and-outcomes).
+  - a source with no arrangement or with two, `questions:` without `outcomes:` or the other way round, and `stages:`
+    without a `track` or the other way round
+- **Warnings** come with the picture: `NoSentence` for a block, a track or a `trace`, `LongText` for a sentence of more
+  than three lines, `LongLabel`, `Unreached` for a side block no edge touches, a point no edge leaves, a stage no track
+  has or an outcome no answer leads to, `OneTrack` for tracks with nothing to compare, and `UnusedWords` for a role, a
+  kind, a mark or words of `point:` that the figure does not use, and for a `direction:` without a path. Three lines are
+  120 characters, the width of a side block in the picture above. `Unreached` and `UnusedWords` wait until the source
+  has no error. Two are warnings of the layout: `NoRoomForText` for an edge whose text covers something wherever it
+  stands, and `TooWide` for [questions that are wider than a screen](#questions-and-outcomes).
 - **The codes** are in `FigureProblems`, in `src/SplashTheMusical/Diagrams/Figure/FigureSyntax.cs`.
 - **Limits** are `ResourceLimits`', as for every type.
 
 `NoSentence` is what makes a figure hold more than a flowchart. An agent that writes a bare graph is told, block by
-block, what a reader would ask. A stage, a span and an end do not get it.
+block, what a reader would ask. A stage, a span and an end do not get it. A track does, and so does a block beside a
+stage.
 
 ## What an agent is given
 
@@ -817,9 +848,9 @@ from STM, in the three forms a mockup has:
 
 - **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by a
   test. It says first when to write a figure and when which Mermaid type, and gives the lines, the forms of a block, a
-  hop, an edge, a `join` and a question, the tones, and a worked example of each arrangement. It names only what the
-  parser takes, so it has the path and the questions alone. A host puts it in every session, so a test keeps it to
-  7,500 characters, which are about 1,900 tokens. It was 6,000 for the path alone.
+  hop, an edge, a `join`, a question and a line of a track, the tones, and a worked example of each arrangement. It
+  names only what the parser takes, so it has the path, the questions and the tracks alone. A host puts it in every
+  session, so a test keeps it to 9,500 characters, which are about 2,400 tokens. It was 6,000 for the path alone.
 - **Problems that say what to write**, `stm figure --check [input] [--json]`, in the form above. It exits with 1
   on an error and with 0 on warnings alone. A source whose first line is no keyword gets `NoKeyword`.
 - **A skill**, `src/SplashTheMusical/skills/splashthemusical-figure/SKILL.md`, beside the animation's. It says how to
@@ -988,8 +1019,28 @@ so will be the cases of the other arrangements.
   `TooWide`. It names the words to shorten, and says when there are too many outcomes. Twelve outcomes of ordinary words
   fit.
 
-The other arrangements have no layout that ran. Tracks and lanes follow from their stages and their clock.
-[A map](#a-map-with-a-route) and [nesting](#nesting) have no placement rule.
+### Tracks and stages
+
+`FigureTrackPlacer` gives every place as the `FigureTrackPlaces` of the `FigurePlaces`:
+
+- A stage is a row and a track is a column. The names of the stages stand in a column of their own at the left, each
+  with its words under it. The blocks of a row have one height and one top.
+- All the blocks of the tracks have one width, which is 240 for two tracks, 208 for three, 184 for four, 160 for five
+  and 144 for six and more. A word that is wider makes them wider, up to 304, and after that it breaks.
+- A group of stages is a band across all the tracks with its name at its top. Stages between two groups have a band
+  with no name.
+- The line of a track runs straight down the middle of its blocks. It is 4 wide between two stages that follow each
+  other, and 1 wide where it passes a stage that the track does not have. After its last stage it goes on thin to the
+  last row, unless that stage is an `end`.
+- What stands beside a stage is at the right of the stage's block, and its column is wider for it.
+- An edge runs in a lane at the left of its track's blocks, in the tone of its kind, with its text at the left of the
+  lane. The shortest edges have the nearest lanes. Where a line to a block crosses a lane, the lane has a gap. A text
+  that finds no place is left out with `NoRoomForText`.
+- The table stands under the last row, with each cell under its track and the headings under the names of the stages.
+- The notes stand under the picture, in as many columns as it has room for.
+
+The other arrangements have no layout that ran. Lanes follow from their clock. [A map](#a-map-with-a-route) and
+[nesting](#nesting) have no placement rule.
 
 Each layout is written in InauguralSwim's subset from its first commit, with `swim check` on its folder, as the layout
 project's engines are.
@@ -1002,7 +1053,10 @@ of its own to go back to. The look gives the colours and the font:
 - **A plain block is a card between the background and the text in colour**, and so is a block with the role `wait`. It
   does not have the theme's node colour, which is violet in Mermaid's default theme and would read as a role.
 - **A role's blocks have the fill, the outline and the sign of its tone.** An end is a pill.
-- **The path has a band behind it**, a line of 2.5 and a number in each block. Every other line is 1.5 wide.
+- **The path has a band behind it**, a line of 2.5 and a number in each block. Every other line is 1.5 wide, but for
+  the lines of [tracks](#the-layout).
+- **Tracks have a thin rule between two rows**, which has a gap where a text of an edge stands on it. The legend ends
+  with "Thin line: the track does not have this stage" when a track passes one.
 - **An edge with a kind has its tone's line, dash and sign**, and its text is a chip with the tone's fill. The text of an
   ordinary edge has no fill. A chip leaves a little room at each side of its text, because a font STM has no width table
   for, such as Trebuchet MS, draws some texts wider than they are measured.

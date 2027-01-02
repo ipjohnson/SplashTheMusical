@@ -1,0 +1,25 @@
+---
+config:
+  theme: dark
+---
+%% @title The map of the community garden
+%% @subtitle The beds were drawn again after the flood.
+%% @about The map at the gate
+gitGraph
+    %% @date 2027-04-02
+    commit id: "Paths and gates"
+    %% @about Who grows what
+    branch beds
+    commit id: "Beds 1 to 20"
+    %% @note Flood: Beds 15 to 20 stood under water for a week.
+    commit id: "Move six beds" type: REVERSE
+    checkout main
+    %% @about Water for the dry end
+    %% @note Paid for by the city.
+    branch pipes
+    %% @date 2027-05-10
+    commit id: "First tap" tag: "open"
+    checkout main
+    merge beds id: "Beds are in"
+    %% @date 2027-06-01
+    merge pipes id: "Water is in" tag: "summer"

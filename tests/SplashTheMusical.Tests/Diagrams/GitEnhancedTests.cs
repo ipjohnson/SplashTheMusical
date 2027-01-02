@@ -30,11 +30,11 @@ public class GitEnhancedTests
 
 	private static readonly Mermaid Host = HostOf(EnhancedGitLook.Instance);
 
-	private static Mermaid HostOf(IDiagramLook look) =>
+	internal static Mermaid HostOf(IDiagramLook look) =>
 		new(new MermaidOptions { Look = look.Name, Limits = ResourceLimits.Unlimited }, looks: [look]);
 
 	/// <summary>Draws the graph in both outputs, which have the same texts, and gives the one in the stylesheet output.</summary>
-	private static GitPicture Draw(string source, Mermaid? host = null, string background = "#ffffff", bool hasNames = true, bool hasLabels = true)
+	internal static GitPicture Draw(string source, Mermaid? host = null, string background = "#ffffff", bool hasNames = true, bool hasLabels = true)
 	{
 		host ??= Host;
 		var document = (GitDocument)host.Parse(source)!;
@@ -51,12 +51,12 @@ public class GitEnhancedTests
 		return pictures[0];
 	}
 
-	private static Gen<string> OneOf(params string[] words) => Gen.Int[0, words.Length - 1].Select(i => words[i]);
+	internal static Gen<string> OneOf(params string[] words) => Gen.Int[0, words.Length - 1].Select(i => words[i]);
 
-	private static string With(string config, string source) => $"---\nconfig:\n  gitGraph:\n    {config}\n---\n{source}";
+	internal static string With(string config, string source) => $"---\nconfig:\n  gitGraph:\n    {config}\n---\n{source}";
 
 	/// <summary>A graph of 60 commits on five lanes at most, each with a label.</summary>
-	private static string Sixty(string direction)
+	internal static string Sixty(string direction)
 	{
 		var source = new StringBuilder($"gitGraph {direction}:\n  commit id: \"Start\"\n");
 		for (var i = 1; i < 60; i++)
@@ -422,7 +422,7 @@ public class GitEnhancedTests
 	}
 
 	/// <summary>A graph of random statements without those that mermaid.js refuses.</summary>
-	private static string Random((string Direction, bool IsParallel, int Order) config, (int Kind, string Word, int Pick)[] steps)
+	internal static string Random((string Direction, bool IsParallel, int Order) config, (int Kind, string Word, int Pick)[] steps)
 	{
 		var statements = new List<string>();
 		var branches = new List<string> { "main" };

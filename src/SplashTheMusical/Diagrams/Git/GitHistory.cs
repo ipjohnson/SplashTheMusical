@@ -1,5 +1,6 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Git;
 
@@ -14,10 +15,16 @@ internal sealed class GitHistoryBranch(string name, int index, double order)
 	public double Order { get; } = order;
 
 	/// <summary>The branch this one starts from, or <c>null</c> for one that starts from no commit.</summary>
-	public GitHistoryBranch? From { get; set; }
+	public GitHistoryBranch? From => FromCommit?.Branch;
 
-	/// <summary>The rank of the commit of <see cref="From"/> this branch starts at.</summary>
-	public int FromRank { get; set; } = -1;
+	/// <summary>The commit of <see cref="From"/> this branch starts at.</summary>
+	public GitHistoryCommit? FromCommit { get; set; }
+
+	/// <summary>The rank of <see cref="FromCommit"/>, or -1.</summary>
+	public int FromRank => FromCommit?.Rank ?? -1;
+
+	/// <summary>What the annotations above the <c>branch</c> say, and the notes above each <c>checkout</c> of it.</summary>
+	public GitDetails Details { get; } = new();
 
 	/// <summary>The commits of the branch that are drawn, in order.</summary>
 	public List<GitHistoryCommit> Commits { get; } = [];
@@ -46,6 +53,14 @@ internal sealed class GitHistoryCommit(GitDataCommit data, GitHistoryBranch bran
 
 	/// <summary>The place of the commit along the graph. With <c>parallelCommits</c> several commits share one.</summary>
 	public int Rank { get; set; }
+
+	public GitDetails Details { get; } = new();
+
+	/// <summary>
+	/// When the commit stands on the scale of a graph that has one: at its date, or at the time of a commit before it in the
+	/// graph that is later.
+	/// </summary>
+	public double Time { get; set; }
 
 	/// <summary>The id and the parent that a cherry-pick without a <c>tag:</c> names.</summary>
 	public (string Id, string? Parent)? Picked { get; set; }
@@ -94,6 +109,7 @@ internal sealed class GitLink(GitLinkKind kind, GitHistoryCommit from, GitHistor
 /// <remarks>
 /// A commit with the id of an earlier one takes its place, as in <see cref="GitData"/>, so the earlier one is not drawn.
 /// A line that would start at it starts at the last commit before it that is drawn.
+/// When every commit has a <c>@date</c>, the ranks follow the dates and not the source.
 /// </remarks>
 internal sealed class GitHistory
 {
@@ -118,6 +134,12 @@ internal sealed class GitHistory
 	public List<GitLink> Links { get; } = [];
 
 	public int Ranks { get; private set; }
+
+	/// <summary>The time of each rank, or <c>null</c> when a commit has no date.</summary>
+	public List<double>? Times { get; private set; }
+
+	/// <summary>The notes above a commit that is not drawn, because a later one took its place.</summary>
+	public List<FrameNote> LooseNotes { get; } = [];
 
 	public int Lanes { get; private set; }
 
@@ -153,6 +175,7 @@ internal sealed class GitHistory
 		var parallel = config.ParallelCommits ?? false;
 		var ids = new Dictionary<string, int>(StringComparer.Ordinal);
 		var current = AddBranch(data.Branches[0].Name, config.MainBranchOrder ?? 0);
+		current.Details.ReadAbout(document.DiagramAnnotations);
 		foreach (var statement in document.Statements)
 		{
 			checkpoint.Check();
@@ -161,13 +184,15 @@ internal sealed class GitHistory
 				var head = _heads[current.Index];
 				current = AddBranch(FlowchartLabels.Sanitized(branch.Name), branch.Order ?? 0);
 				_heads[current.Index] = head;
-				StartAt(current, head);
+				current.FromCommit = Drawn(head);
+				current.Details.Read(branch.Annotations);
 				continue;
 			}
 
 			if (statement is GitCheckout checkout)
 			{
 				current = _byName[FlowchartLabels.Sanitized(checkout.Branch)];
+				current.Details.Read(checkout.Annotations);
 				continue;
 			}
 
@@ -197,15 +222,34 @@ internal sealed class GitHistory
 
 			if (kept.TryGetValue(number, out var drawn))
 			{
-				AddCommit(new GitHistoryCommit(drawn, current, Commits.Count)
+				var commit = new GitHistoryCommit(drawn, current, Commits.Count)
 				{
 					Rank = rank,
 					Picked = pick is not null && pick.Tags.Count == 0 ? (pick.Id!, pick.Parent is { Length: > 0 } of ? of : null) : null,
-				}, number, parent, other, via);
+				};
+				commit.Details.Read(statement.Annotations);
+				AddCommit(commit, number, parent, other, via);
+			}
+			else
+			{
+				var replaced = new GitDetails();
+				replaced.Read(statement.Annotations);
+				LooseNotes.AddRange(replaced.Notes);
 			}
 		}
 
+		var hasScale = OrderByDate(parallel);
 		CloseRanks();
+		if (hasScale)
+		{
+			var times = new double[Ranks];
+			foreach (var commit in Commits)
+			{
+				times[commit.Rank] = commit.Time;
+			}
+
+			Times = [.. times];
+		}
 	}
 
 	private GitHistoryBranch AddBranch(string name, double order)
@@ -219,16 +263,6 @@ internal sealed class GitHistory
 	}
 
 	private int RankOf(int number) => number < 0 ? -1 : _made[number].Rank;
-
-	/// <summary>Starts a branch at the commit <paramref name="head"/>, or at the last one before it that is drawn.</summary>
-	private void StartAt(GitHistoryBranch branch, int head)
-	{
-		if (Drawn(head) is { } commit)
-		{
-			branch.From = commit.Branch;
-			branch.FromRank = commit.Rank;
-		}
-	}
 
 	/// <summary>The commit <paramref name="number"/>, or the last one before it, back through the starts of the branches, that is drawn.</summary>
 	private GitHistoryCommit? Drawn(int number)
@@ -281,6 +315,62 @@ internal sealed class GitHistory
 		_drawn[number] = commit;
 	}
 
+	/// <summary>
+	/// Ranks the commits by their dates when each has one. A commit never stands before one that a line leads from to it, so
+	/// one with an earlier date has the time of that one and stands right after it. With <paramref name="isParallel"/> those of
+	/// one time share a rank where no line leads from one to the other.
+	/// </summary>
+	private bool OrderByDate(bool isParallel)
+	{
+		foreach (var commit in Commits)
+		{
+			if (commit.Details.Date is null)
+			{
+				return false;
+			}
+		}
+
+		// The latest time on each day, which a date without a time takes. So the commits of one day stay in order.
+		var latest = new Dictionary<int, double>();
+		var depths = new int[Commits.Count];
+		var next = 0;
+		foreach (var commit in Commits)
+		{
+			var date = commit.Details.Date!;
+			var time = date.HasTime ? date.Time : Math.Max(date.Time, latest.GetValueOrDefault((int)JsDate.Day(date.Time), date.Time));
+			var first = next;
+			for (; next < Links.Count && Links[next].To == commit; next++)
+			{
+				time = Math.Max(time, Links[next].From.Time);
+			}
+
+			for (var i = first; i < next; i++)
+			{
+				if (Links[i].From.Time == time)
+				{
+					depths[commit.Index] = Math.Max(depths[commit.Index], depths[Links[i].From.Index] + 1);
+				}
+			}
+
+			commit.Time = time;
+			var day = (int)JsDate.Day(time);
+			latest[day] = Math.Max(time, latest.GetValueOrDefault(day, time));
+		}
+
+		var order = new List<GitHistoryCommit>(Commits);
+		order.Sort((a, b) =>
+			a.Time != b.Time ? a.Time.CompareTo(b.Time)
+			: isParallel && depths[a.Index] != depths[b.Index] ? depths[a.Index].CompareTo(depths[b.Index])
+			: a.Index.CompareTo(b.Index));
+		for (var i = 0; i < order.Count; i++)
+		{
+			var isBeside = isParallel && i > 0 && order[i].Time == order[i - 1].Time && depths[order[i].Index] == depths[order[i - 1].Index];
+			order[i].Rank = isBeside ? order[i - 1].Rank : i;
+		}
+
+		return order.Count > 0;
+	}
+
 	/// <summary>Numbers the ranks again without those that have no commit left.</summary>
 	private void CloseRanks()
 	{
@@ -303,11 +393,6 @@ internal sealed class GitHistory
 		foreach (var commit in Commits)
 		{
 			commit.Rank = numbers[commit.Rank];
-		}
-
-		foreach (var branch in Branches)
-		{
-			branch.FromRank = branch.From is null ? -1 : numbers[branch.FromRank];
 		}
 
 		foreach (var link in Links)
@@ -365,7 +450,8 @@ internal sealed class GitHistory
 		var placed = new List<GitHistoryBranch>();
 		foreach (var branch in branches)
 		{
-			if (!showBranches && branch.Commits.Count == 0 && !used.Contains(branch.Index))
+			var hasWords = branch.Details.About is not null || branch.Details.Notes.Count > 0;
+			if (!showBranches && !hasWords && branch.Commits.Count == 0 && !used.Contains(branch.Index))
 			{
 				continue;
 			}

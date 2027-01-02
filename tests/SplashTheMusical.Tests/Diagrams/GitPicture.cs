@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Git;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Looks;
@@ -8,7 +9,7 @@ using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
-/// <summary>A git graph in the enhanced layout as its SVG gives it: its commits, lines, names, tags, labels and frame.</summary>
+/// <summary>A git graph in the enhanced layout as its SVG gives it: its commits, lines, names, tags, labels, dates, sentences, notes, breaks and frame.</summary>
 public sealed class GitPicture
 {
 	// Coordinates are written with two decimals.
@@ -45,6 +46,21 @@ public sealed class GitPicture
 				case "stm-git-label":
 					Labels.Add(new Text(element));
 					break;
+				case "stm-git-date":
+					Dates.Add(new Text(element));
+					break;
+				case "stm-git-about":
+					Abouts.Add(new Text(element));
+					break;
+				case "stm-git-note":
+					Notes.Add(new Note(element));
+					break;
+				case "stm-git-break":
+					Breaks.Add(new Break(element));
+					break;
+				case "stm-git-break-text":
+					BreakTexts.Add(new Text(element));
+					break;
 				case "stm-git-lane" or "stm-git-fork" or "stm-git-merge" or "stm-git-pick":
 					Lines.Add(new Line(element));
 					break;
@@ -79,9 +95,23 @@ public sealed class GitPicture
 
 	public List<Text> Labels { get; } = [];
 
+	public List<Text> Dates { get; } = [];
+
+	/// <summary>The sentences of the branches.</summary>
+	public List<Text> Abouts { get; } = [];
+
+	/// <summary>The notes that stand in the graph.</summary>
+	public List<Note> Notes { get; } = [];
+
+	/// <summary>The breaks through the lanes.</summary>
+	public List<Break> Breaks { get; } = [];
+
+	/// <summary>The time that each break leaves out.</summary>
+	public List<Text> BreakTexts { get; } = [];
+
 	public List<Line> Lines { get; } = [];
 
-	/// <summary>The numbers that stand for a label.</summary>
+	/// <summary>The numbers that stand for a label or a note.</summary>
 	public List<Chip> Marks { get; } = [];
 
 	public List<Text> FrameTexts { get; } = [];
@@ -99,21 +129,25 @@ public sealed class GitPicture
 	public Line LineOf(string from, string to) => Lines.Single(l => l.Id == GitAnimation.ArrowId(from, to));
 
 	/// <summary>
-	/// One line for each label, name, tag or mark that is cut, touches another one, a commit or a line, or does not hold its
-	/// text, for each commit that touches another or stands on a line that does not end at it, and for each text with too
+	/// One line for each label, date, sentence, note, name, tag or mark that is cut, touches another one, a commit, a line or a
+	/// break, or does not hold its text, for each commit that touches another or stands on a line that does not end at it, and for each text with too
 	/// little contrast.
 	/// </summary>
 	public List<string> Problems()
 	{
 		var problems = new List<string>();
-		var boxes = Labels.Select(l => l.Box).Concat(Names.Concat(Tags).Concat(Marks).Select(c => c.Box)).ToList();
+		var boxes = Labels.Concat(Dates).Concat(Abouts).Concat(BreakTexts).Select(l => l.Box)
+			.Concat(Names.Concat(Tags).Concat(Marks).Select(c => c.Box)).Concat(Notes.Select(n => n.Box)).Concat(Breaks.Select(b => b.Box)).ToList();
 		var all = boxes.Concat(FrameTexts.Select(t => t.Box)).ToList();
 		for (var i = 0; i < all.Count; i++)
 		{
 			CheckCut(all[i], problems);
 			problems.AddRange(all.Skip(i + 1).Where(all[i].Meets).Select(other => $"{all[i]} touches {other}"));
 			problems.AddRange(Commits.Where(c => c.Box.Meets(all[i])).Select(c => $"{all[i]} touches the commit {c}"));
-			problems.AddRange(Lines.Where(l => l.Parts.Exists(p => p.Meets(all[i]))).Select(l => $"{all[i]} touches the line {l}"));
+			if (all[i].Name != "stm-git-break")
+			{
+				problems.AddRange(Lines.Where(l => l.Parts.Exists(p => p.Meets(all[i]))).Select(l => $"{all[i]} touches the line {l}"));
+			}
 		}
 
 		foreach (var chip in Names.Concat(Tags).Concat(Marks))
@@ -122,6 +156,20 @@ public sealed class GitPicture
 			{
 				problems.Add($"{chip.Text} is past {chip.Box}");
 			}
+		}
+
+		foreach (var note in Notes)
+		{
+			problems.AddRange(note.Texts.Where(t => !note.Box.Holds(t.Box)).Select(t => $"{t} is past {note}"));
+			if (note.Texts.Count > 1 && note.Texts[0].Box.Meets(note.Texts[1].Box))
+			{
+				problems.Add($"{note.Texts[0]} touches {note.Texts[1]}");
+			}
+		}
+
+		if (Breaks.Count != BreakTexts.Count)
+		{
+			problems.Add($"{Breaks.Count} breaks have {BreakTexts.Count} texts");
 		}
 
 		for (var i = 0; i < Commits.Count; i++)
@@ -194,6 +242,7 @@ public sealed class GitPicture
 			return problems;
 		}
 
+		problems.AddRange(AnnotationProblems(document));
 		foreach (var commit in data.Commits)
 		{
 			foreach (var parent in commit.Parents)
@@ -207,6 +256,115 @@ public sealed class GitPicture
 		}
 
 		return problems;
+	}
+
+	/// <summary>
+	/// One line for each date, sentence or note of the source that is missing or is not at its own commit or branch, for each
+	/// commit of a graph on a scale that stands before an earlier one, and for each break that does not say its time.
+	/// </summary>
+	private List<string> AnnotationProblems(GitDocument document)
+	{
+		var problems = new List<string>();
+		var history = GitHistory.Of(document, MermaidConfig.Resolve(null, document, document.DiagramType).GitGraph, default);
+		var isUpright = document.Direction is GitDirection.TB or GitDirection.BT;
+		var frame = Solid(string.Concat(FrameTexts.Select(t => t.Words)));
+
+		// A text of a commit stands under its sign, or in an upright graph at the right of it.
+		bool IsAt(Box box, Commit commit) => isUpright
+			? Math.Abs(box.Left - commit.X - 14) < Slack && Math.Abs(box.Top - commit.Y) < 200
+			: box.Top > commit.Box.Bottom && box.Left < commit.X && box.Right > commit.X;
+
+		void CheckNotes(List<FrameNote> notes, string what, Func<Box, bool> isAt)
+		{
+			foreach (var note in notes)
+			{
+				var words = Solid(note.Heading + note.Text);
+				var isMark = Marks.Count > 0 && frame.Contains(words, StringComparison.Ordinal);
+				if (!isMark && !Notes.Exists(n => Solid(string.Concat(n.Texts.Select(t => t.Words))) == words && isAt(n.Box)))
+				{
+					problems.Add($"The note {note.Text} of {what} is missing");
+				}
+			}
+		}
+
+		foreach (var commit in history.Commits)
+		{
+			var sign = this[commit.Data.DrawnId];
+			if (commit.Details.Date is { } date && !Dates.Exists(d => (d.Words == date.Words(false) || d.Words == date.Words(true)) && IsAt(d.Box, sign)))
+			{
+				problems.Add($"{sign} lacks its date {date.Words(true)}");
+			}
+
+			CheckNotes(commit.Details.Notes, sign.Id, b => IsAt(b, sign));
+		}
+
+		if (Dates.Count != history.Commits.Count(c => c.Details.Date is not null))
+		{
+			problems.Add($"The dates are {string.Join(", ", Dates)}");
+		}
+
+		foreach (var branch in history.Branches)
+		{
+			var name = Names.Find(n => n.Id == GitAnimation.BranchId(branch.Name));
+
+			// What stands at a branch starts at the left of its name.
+			bool IsUnder(Box box) => name is null || (box.Top >= name.Box.Bottom - Slack && Math.Abs(box.Left - name.Box.Left) < Slack);
+			if (branch.Details.About is { } about && Solid(about) is { Length: > 0 } words && !Abouts.Exists(a => Solid(a.Words) == words && IsUnder(a.Box)))
+			{
+				problems.Add($"The sentence of {branch.Name} is missing");
+			}
+
+			CheckNotes(branch.Details.Notes, branch.Name, IsUnder);
+		}
+
+		CheckScale(history, document.Direction ?? GitDirection.LR, problems);
+		return problems;
+	}
+
+	private void CheckScale(GitHistory history, GitDirection direction, List<string> problems)
+	{
+		if (history.Times is not { } times)
+		{
+			if (Breaks.Count > 0)
+			{
+				problems.Add("A graph without a scale has a break");
+			}
+
+			return;
+		}
+
+		// How far something is along the lanes.
+		double Along(double x, double y) => direction switch { GitDirection.LR => x, GitDirection.TB => y, _ => -y };
+		var ranks = history.Commits.OrderBy(c => c.Rank).DistinctBy(c => c.Rank).Select(c => this[c.Data.DrawnId]).ToList();
+		var words = Enumerable.Range(1, Math.Max(0, ranks.Count - 1)).Select(i => GitMoment.Between(times[i - 1], times[i])).ToList();
+		for (var i = 1; i < ranks.Count; i++)
+		{
+			var (from, to) = (ranks[i - 1], ranks[i]);
+			var (start, end) = (Along(from.X, from.Y), Along(to.X, to.Y));
+			if (end < start)
+			{
+				// Only a new row starts at the left again, and it is under the one before.
+				if (direction != GitDirection.LR || to.Y <= from.Y)
+				{
+					problems.Add($"{to} stands before {from}");
+				}
+
+				continue;
+			}
+
+			for (var b = 0; b < Breaks.Count; b++)
+			{
+				var gap = Breaks[b].Box;
+				var middle = Along((gap.Left + gap.Right) / 2, (gap.Top + gap.Bottom) / 2);
+				var isInRow = direction != GitDirection.LR || (gap.Top < from.Y && gap.Bottom > from.Y && gap.Top < to.Y && gap.Bottom > to.Y);
+				if (isInRow && middle > start && middle < end && BreakTexts[b].Words != words[i - 1])
+				{
+					problems.Add($"{BreakTexts[b]} is between {from} and {to}, which are {words[i - 1]} apart");
+				}
+			}
+		}
+
+		problems.AddRange(BreakTexts.Where(t => !words.Contains(t.Words)).Select(t => $"No gap is as long as {t}"));
 	}
 
 	/// <summary>The text without its spaces, because a line may end in a long word.</summary>
@@ -235,7 +393,7 @@ public sealed class GitPicture
 			}
 		}
 
-		foreach (var text in Labels.Concat(FrameTexts))
+		foreach (var text in Labels.Concat(Dates).Concat(Abouts).Concat(BreakTexts).Concat(FrameTexts))
 		{
 			text.Colors.ForEach(c => Check(c, page, DiagramTones.TextContrast, text));
 		}
@@ -245,6 +403,12 @@ public sealed class GitPicture
 			Check(chip.Text.Colors[0], SchemeColor.FromKhroma(chip.Fill), DiagramTones.TextContrast, chip);
 		}
 
+		foreach (var note in Notes)
+		{
+			note.Texts.ForEach(t => Check(t.Colors[0], SchemeColor.FromKhroma(note.Fill), DiagramTones.TextContrast, t));
+		}
+
+		Breaks.ForEach(b => Check(b.Color, page, DiagramTones.LineContrast, b.Box));
 		foreach (var line in Lines)
 		{
 			Check(line.Color, page, DiagramTones.LineContrast, line);
@@ -338,6 +502,44 @@ public sealed class GitPicture
 		public Box Box { get; }
 
 		public override string ToString() => Box.ToString();
+	}
+
+	/// <summary>A note in the graph, with its heading first where it has one.</summary>
+	public sealed class Note
+	{
+		internal Note(XElement element)
+		{
+			Texts = [.. element.Elements().Where(e => e.Name.LocalName == "text" && e.Value.Length > 0).Select(e => new Text(e))];
+			var rect = element.Elements().First(e => e.Name.LocalName == "rect");
+			Box = BoxOf($"The note {Words}", rect);
+			Fill = (string)rect.Attribute("fill")!;
+		}
+
+		public List<Text> Texts { get; }
+
+		public string Words => string.Join(": ", Texts.Select(t => t.Words));
+
+		public string Fill { get; }
+
+		public Box Box { get; }
+
+		public override string ToString() => Box.ToString();
+	}
+
+	public sealed class Break
+	{
+		internal Break(XElement element)
+		{
+			var edges = element.Elements().Last();
+			Color = (string)edges.Attribute("stroke")!;
+			var numbers = ((string)edges.Attribute("d")!).Split(['M', 'L', ','], StringSplitOptions.RemoveEmptyEntries).Select(Parse).ToList();
+			var (x, y) = (numbers.Where((_, i) => i % 2 == 0).ToList(), numbers.Where((_, i) => i % 2 == 1).ToList());
+			Box = new Box("stm-git-break", x.Min(), y.Min(), x.Max(), y.Max());
+		}
+
+		public string Color { get; }
+
+		public Box Box { get; }
 	}
 
 	public sealed class Line

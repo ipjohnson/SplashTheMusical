@@ -39,11 +39,8 @@ public class FigureCorpusTests
 	public static IEnumerable<string> Cases() =>
 		Directory.GetFiles(Repository.Resolve("corpus/figure"), "*.figure").Select(Path.GetFileNameWithoutExtension).Order(StringComparer.Ordinal)!;
 
-	public static IEnumerable<string> PathCases() => Cases().Where(name => !HasQuestions(name));
-
-	public static IEnumerable<string> QuestionsCases() => Cases().Where(HasQuestions);
-
-	private static bool HasQuestions(string name) => NotNull(FigureReaderTests.Parse(Source(name)).Document).Questions is not null;
+	/// <summary>The cases with questions, which <see cref="FigureQuestionsTests"/> lays out.</summary>
+	public static IEnumerable<string> QuestionsCases() => Cases().Where(name => NotNull(FigureReaderTests.Parse(Source(name)).Document).Questions is not null);
 
 	[VerifyTest]
 	[RowSource(nameof(Cases))]

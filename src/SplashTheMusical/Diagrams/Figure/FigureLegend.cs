@@ -5,7 +5,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// The legend of a figure: the roles, the point, the marks and the kinds that it uses, each in the order of the source's
-/// definitions and then of the ones STM knows.
+/// definitions and then of the ones STM knows. Last is the line of a track past a stage that it does not have.
 /// </summary>
 /// <remarks>
 /// A traced case adds how the answers that were asked and those that were not are drawn.
@@ -18,11 +18,14 @@ internal static class FigureLegend
 	public const string Traced = "decides the traced case";
 
 	private const string PointSays = "a rule with more than one answer";
+	private const string PassingSays = "Thin line: the track does not have this stage";
+	private const double PassingWidth = 28;
 	private const double NumberRadius = 6;
 	private const double TrailWidth = 34;
 
 	/// <param name="places">The places of a figure with questions, or <c>null</c>.</param>
-	public static List<LegendEntry> Of(FigureDocument document, DiagramTones tones, FigureColors colors, FigureQuestionsPlaces? places = null)
+	/// <param name="passes">Whether the line of a track passes a stage that the track does not have.</param>
+	public static List<LegendEntry> Of(FigureDocument document, DiagramTones tones, FigureColors colors, FigureQuestionsPlaces? places = null, bool passes = false)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(tones);
@@ -33,7 +36,7 @@ internal static class FigureLegend
 		// The value of a role says whether all its blocks are ends, which are pills.
 		var roles = new Dictionary<string, bool>(StringComparer.Ordinal);
 		var marks = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, document.Outcomes?.Blocks })
+		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, document.Outcomes?.Blocks, StationsOf(document) })
 		{
 			foreach (var block in blocks ?? [])
 			{
@@ -62,16 +65,17 @@ internal static class FigureLegend
 		}
 
 		var kinds = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var edges in new[] { document.Left?.Edges, document.Right?.Edges })
+		void AddKind(FigureEdge edge)
 		{
-			foreach (var edge in edges ?? [])
+			if (edge.Kind is { } kind and not FigureSyntax.Flow)
 			{
-				if (edge.Kind is { } kind and not FigureSyntax.Flow)
-				{
-					kinds.Add(kind);
-				}
+				_ = kinds.Add(kind);
 			}
 		}
+
+		document.Left?.Edges.ForEach(AddKind);
+		document.Right?.Edges.ForEach(AddKind);
+		document.Tracks.ForEach(track => track.Edges.ForEach(AddKind));
 
 		foreach (var (name, words) in Used(document.Kinds, FigureSyntax.KnownKindTable, kinds.Contains))
 		{
@@ -79,7 +83,39 @@ internal static class FigureLegend
 		}
 
 		AddTrace(entries, tones, colors, places);
+		if (passes)
+		{
+			entries.Add(LegendEntry.Drawing(PassingSays, PassingWidth, (svg, left, middle) =>
+			{
+				svg.StartElement(SvgName.Path);
+				svg.WriteAttribute(SvgName.D, $"M{FrameLayout.Round(left)},{FrameLayout.Round(middle)}L{FrameLayout.Round(left + PassingWidth)},{FrameLayout.Round(middle)}");
+				svg.WriteAttribute(SvgName.Fill, "none");
+				svg.WriteAttribute(SvgName.Stroke, colors.Line);
+				svg.WriteAttribute("stroke-width", FigureRenderer.PassingLine);
+				svg.EndElement();
+			}));
+		}
+
 		return entries;
+	}
+
+	/// <summary>The blocks of every track, with the ones beside them.</summary>
+	private static List<FigureBlock> StationsOf(FigureDocument document)
+	{
+		var blocks = new List<FigureBlock>();
+		foreach (var track in document.Tracks)
+		{
+			foreach (var station in track.Stations)
+			{
+				blocks.Add(station.Block);
+				if (station.Beside is { } beside)
+				{
+					blocks.Add(beside);
+				}
+			}
+		}
+
+		return blocks;
 	}
 
 	private static void AddTrace(List<LegendEntry> entries, DiagramTones tones, FigureColors colors, FigureQuestionsPlaces? places)

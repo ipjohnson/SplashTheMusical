@@ -5,13 +5,18 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
-/// Draws a <see cref="FigureLayout"/>: a path from the band behind it to the texts of the edges, or questions with
-/// <see cref="FigureQuestionsRenderer"/>, and then the frame.
+/// Draws a <see cref="FigureLayout"/>: a path or tracks from the bands behind the blocks to the texts of the edges, or
+/// questions with <see cref="FigureQuestionsRenderer"/>, and then the frame.
 /// </summary>
 internal static class FigureRenderer
 {
 	private const double PathLine = 2.5;
 	private const double EdgeLine = 1.5;
+
+	/// <summary>The line of a track between two stages that it has, and past one that it does not have.</summary>
+	private const double TrackLine = 4;
+	public const double PassingLine = 1;
+	private const double TrackArrow = 13;
 	private const double PathArrow = 11;
 	private const double EdgeArrow = 9;
 	private const double DotRadius = 3;
@@ -40,7 +45,11 @@ internal static class FigureRenderer
 		{
 			_pen.Start("stm-figure");
 			svg.WriteAttribute(SvgName.Transform, $"translate({layout.Left}, {layout.Top})");
-			if (layout.Questions is null)
+			if (_places.Tracks is { } tracks)
+			{
+				Across(tracks);
+			}
+			else if (layout.Questions is null)
 			{
 				_pen.Box(layout.Band, 12, _colors.Band, null, 0, "stm-figure-band");
 			}
@@ -56,18 +65,19 @@ internal static class FigureRenderer
 			}
 			else
 			{
-				Path();
+				Blocks();
 			}
 
 			svg.EndElement();
 			layout.Frame.Write(svg);
 		}
 
-		private void Path()
+		/// <summary>Draws the lines, the blocks and the texts of a path or of tracks.</summary>
+		private void Blocks()
 		{
 			Lines();
 			_pen.Start("stm-figure-blocks");
-			foreach (var blocks in new[] { _places.Row, _places.Path, _places.Left, _places.Right })
+			foreach (var blocks in new[] { _places.Row, _places.Path, _places.Left, _places.Right, _places.Tracks?.Stations ?? [] })
 			{
 				foreach (var block in blocks)
 				{
@@ -80,9 +90,38 @@ internal static class FigureRenderer
 			Texts();
 		}
 
+		/// <summary>Draws what stands behind the tracks: the panels over them, the bands of the stages and the lines between rows.</summary>
+		private void Across(FigureTrackPlaces tracks)
+		{
+			foreach (var header in tracks.Headers)
+			{
+				_pen.Box(header, 8, _colors.Band, null, 0, "stm-figure-track");
+			}
+
+			foreach (var band in tracks.Bands)
+			{
+				_pen.Box(band, 8, _colors.Band, null, 0, "stm-figure-stages");
+			}
+
+			foreach (var rule in tracks.Rules)
+			{
+				_pen.Line(rule, _colors.Rule, 1, 0, null, "stm-figure-rule");
+			}
+		}
+
 		private void Lines()
 		{
 			_pen.Start("stm-figure-lines");
+			foreach (var line in _places.Tracks?.Lines ?? [])
+			{
+				_pen.Line(line.Stroke, _colors.Line, line.Passes ? PassingLine : TrackLine, line.Passes ? EdgeArrow : TrackArrow, null, line.Passes ? "stm-figure-passing" : "stm-figure-track-line");
+			}
+
+			foreach (var way in _places.Tracks?.Ways ?? [])
+			{
+				_pen.Line(way, _colors.Line, EdgeLine, EdgeArrow, null, "stm-figure-beside");
+			}
+
 			foreach (var line in _places.RowLines)
 			{
 				_pen.Line(line, _colors.Line, EdgeLine, EdgeArrow, null, "stm-figure-row-line");
@@ -141,7 +180,7 @@ internal static class FigureRenderer
 			_pen.Start("stm-figure-texts");
 			foreach (var label in _places.Labels)
 			{
-				_pen.Label(label, _colors.Quiet);
+				_pen.Label(label, label.Text.Kind is FigureTextKind.Heading or FigureTextKind.Note ? _colors.Quiet : _colors.Text);
 			}
 
 			foreach (var hop in _places.Hops)

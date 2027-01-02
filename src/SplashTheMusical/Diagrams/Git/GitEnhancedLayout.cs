@@ -26,10 +26,16 @@ internal sealed class GitLaneDrawing(FrameLayout frame, GitColors colors, double
 
 	public List<GitChip> Chips { get; } = [];
 
-	/// <summary>The numbers in the place of the labels that stand under the picture, each by its middle.</summary>
+	/// <summary>The numbers in the place of the labels and the notes that stand under the picture, each by its middle.</summary>
 	public List<(int Number, double X, double Y)> Marks { get; } = [];
 
-	public List<GitLabelText> Labels { get; } = [];
+	/// <summary>The labels and the dates of the commits, the sentences of the branches and the words of the breaks.</summary>
+	public List<GitText> Texts { get; } = [];
+
+	/// <summary>The notes that stand in the graph.</summary>
+	public List<GitCard> Cards { get; } = [];
+
+	public List<GitBreak> Breaks { get; } = [];
 }
 
 /// <summary>What the enhanced layout draws in, each as <c>#rrggbb</c>.</summary>
@@ -41,7 +47,7 @@ internal sealed class GitColors(DiagramTones tones, string background, string te
 
 	public string Text { get; } = text;
 
-	/// <summary>A message under its commit's id, where a cherry-pick comes from, and the signs of the legend.</summary>
+	/// <summary>A message under its commit's id, where a cherry-pick comes from, a date, a break and the signs of the legend.</summary>
 	public string Quiet { get; } = quiet;
 
 	/// <summary>The paints of the branches. After the last one they repeat from the second, so no branch looks like the main one.</summary>
@@ -122,17 +128,50 @@ internal sealed class GitChip(List<string> lines, ShapeBounds box)
 	public ShapeBounds Box { get; } = box;
 }
 
-/// <summary>The label of a commit: lines around a middle height, which start at <see cref="X"/> or are centred there.</summary>
-internal sealed class GitLabelText(List<string> lines, int quietFrom, double x, double middle, bool isCentred)
+internal enum GitTextKind
 {
+	/// <summary>The id and the message of a commit.</summary>
+	Label,
+	Date,
+
+	/// <summary>What a branch is for.</summary>
+	About,
+
+	/// <summary>The time that a break leaves out.</summary>
+	Break,
+}
+
+/// <summary>Lines around a middle height, which start at <see cref="X"/> or are centred there.</summary>
+internal sealed class GitText(GitTextKind kind, List<string> lines, double x, double middle, bool isCentred)
+{
+	public GitTextKind Kind { get; } = kind;
+
 	public List<string> Lines { get; } = lines;
 
-	/// <summary>The number of the first line that is quiet.</summary>
-	public int QuietFrom { get; } = quietFrom;
+	/// <summary>The number of the first line of a label that is quiet.</summary>
+	public int QuietFrom { get; init; } = int.MaxValue;
 
 	public double X { get; } = x;
 
 	public double Middle { get; } = middle;
 
 	public bool IsCentred { get; } = isCentred;
+}
+
+/// <summary>A note beside its commit or its branch.</summary>
+internal sealed class GitCard(List<string> heading, List<string> lines, ShapeBounds box)
+{
+	public List<string> Heading { get; } = heading;
+
+	public List<string> Lines { get; } = lines;
+
+	public ShapeBounds Box { get; } = box;
+}
+
+/// <summary>A break through the lanes of a row, by the two ends of its middle line.</summary>
+internal sealed class GitBreak((double X, double Y) from, (double X, double Y) to)
+{
+	public (double X, double Y) From { get; } = from;
+
+	public (double X, double Y) To { get; } = to;
 }
