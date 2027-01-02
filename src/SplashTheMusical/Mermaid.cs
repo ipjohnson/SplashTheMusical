@@ -612,8 +612,9 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		AnimationTarget Target(AnimationElement element) => element.Kind == AnimationElementKind.Overlay ? default : animated!.Target(layout, context, element);
-		var messages = plays && lowered is not null && AnimationMessages.HasMessages(lowered)
-			? AnimationMessages.Lower(lowered, Target, (module as DiagramModuleBase)?.Sweep(layout, context), (module as DiagramModuleBase)?.Board(layout, context), (module as DiagramModuleBase)?.Bars(layout))
+		var overRows = plays && lowered is not null && animated is not null && animated.TravelsOverRows(layout);
+		var messages = plays && lowered is not null && AnimationMessages.HasMessages(lowered, overRows)
+			? AnimationMessages.Lower(lowered, Target, (module as DiagramModuleBase)?.Sweep(layout, context), (module as DiagramModuleBase)?.Board(layout, context), (module as DiagramModuleBase)?.Bars(layout), overRows)
 			: null;
 		lowered = messages?.Lowered ?? lowered;
 		if (plays && lowered is not null && animated is not null && animated.FollowerNudge(layout) is { } toward)
@@ -637,8 +638,9 @@ public sealed partial class Mermaid : IMermaid
 		// An output that plays the animation draws every state, and a still output the states of the final frame.
 		var all = states is not null && (writesAnimation || (capture is not null && states.Lowered.Duration > TimeSpan.Zero));
 		var roles = states is not null || messages is not null ? AnimationRoles.From(config.ThemeVariables, look.Look) : null;
+		var room = states is null ? default : StatesRoom(states, animated, layout, config);
 		var attention = states is not null && roles is not null && animated is not null && layout.ViewBox is { } diagram && AttentionDrawing.Draws(states)
-			? new AttentionDrawing(states, ScopeOf(module, document), element => animated.Place(layout, element), diagram, roles, _textMeasurer, FontFamily(config), all, animated.Texts(layout, context))
+			? new AttentionDrawing(states, ScopeOf(module, document), element => animated.Place(layout, element), diagram, roles, _textMeasurer, FontFamily(config), all, animated.Texts(layout, context), room)
 			: null;
 		var animation = svg.WritesAnimation && lowered is not null
 			? AnimationStylesheet.Build(lowered, ScopeOf(module, document), Target, id, animationOptions.Autoplay, states, messages, attention?.View)
@@ -667,7 +669,7 @@ public sealed partial class Mermaid : IMermaid
 			capture.Attention = attention;
 		}
 
-		var margin = attention?.Margin ?? (states is { HasElementOverlays: true } ? StateDrawing.Margin : default);
+		var margin = attention?.Margin ?? room;
 		if (messages is { Below: > 0 } && (animation is not null || capture is not null))
 		{
 			margin = (margin.Top, margin.Right, Math.Max(margin.Bottom, messages.Below), margin.Left);
@@ -687,6 +689,27 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		svg.GiveStacks(scratch);
+	}
+
+	/// <summary>
+	/// How far the root grows past <paramref name="layout"/> for the badges, the counts and the rings of
+	/// <paramref name="states"/>. It is not a part of <see cref="Draw"/>, because what its lambda captures would make
+	/// the closure that every render allocates larger.
+	/// </summary>
+	private (double Top, double Right, double Bottom, double Left) StatesRoom(AnimationStates states, DiagramModuleBase? animated, DiagramLayout layout, Config.MermaidConfig config)
+	{
+		var room = states.HasElementOverlays ? StateDrawing.Margin : default;
+		if (animated is null || layout.ViewBox is not { } box
+			|| animated.StatesBox(layout, states, text => StateDrawing.PillWidth(text, _textMeasurer, FontFamily(config))) is not { IsEmpty: false } reach)
+		{
+			return room;
+		}
+
+		return (
+			Math.Max(room.Top, Math.Ceiling(box.Y + 2 - reach.MinY)),
+			Math.Max(room.Right, Math.Ceiling(reach.MaxX + 2 - box.X - box.Width)),
+			Math.Max(room.Bottom, Math.Ceiling(reach.MaxY + 2 - box.Y - box.Height)),
+			Math.Max(room.Left, Math.Ceiling(box.X + 2 - reach.MinX)));
 	}
 
 	/// <summary>

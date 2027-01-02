@@ -269,7 +269,7 @@ public class GitEnhancedAnnotationTests
 	public void AnAnnotationThatTheParseRefusesIsNotDrawn()
 	{
 		const string Plain = "gitGraph\n  commit id: \"a\"\n  commit id: \"b\"\n";
-		var host = GitEnhancedTests.HostOf(EnhancedGitLook.Instance);
+		var host = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited });
 		foreach (var comment in new[] { "%% @date 2027-02-30", "%% @date", "%% @about Of a commit", "%% @note", "%% @owner Ada" })
 		{
 			host.RenderSvg(Plain.Replace("  commit id: \"b\"", $"  {comment}\n  commit id: \"b\"", StringComparison.Ordinal)).Should().Be(host.RenderSvg(Plain));
@@ -313,7 +313,7 @@ public class GitEnhancedAnnotationTests
 		var source = Release.Replace("2027-03-01", "2027-12-01", StringComparison.Ordinal);
 		foreach (var look in StmLook.All)
 		{
-			GitEnhancedTests.Draw(source, GitEnhancedTests.HostOf(new EnhancedGitLook("enhanced-" + look.Name, look)), look.Background).Breaks.Should().HaveCount(1);
+			GitEnhancedTests.Draw(source, GitEnhancedTests.HostOf(look), look.Background).Breaks.Should().HaveCount(1);
 		}
 
 		foreach (var (theme, background) in new[] { ("dark", "#333333"), ("forest", "#ffffff"), ("neutral", "#ffffff"), ("base", "#ffffff") })

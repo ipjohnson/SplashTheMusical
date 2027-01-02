@@ -1049,9 +1049,10 @@ internal sealed class AnimationScope
 		IEnumerable<ScopeElement> elements,
 		IReadOnlyDictionary<string, IReadOnlyList<string>> children,
 		ScopeWords words,
-		bool notesBelow)
+		bool notesBelow,
+		IReadOnlyList<ScopeFollower>? followers = null)
 	{
-		var scope = new AnimationScope(typeName) { Children = children, _words = words, Lands = true, NotesBelow = notesBelow };
+		var scope = new AnimationScope(typeName) { Children = children, _words = words, Lands = true, NotesBelow = notesBelow, Followers = followers ?? [] };
 		foreach (var element in elements)
 		{
 			scope.Add(element);

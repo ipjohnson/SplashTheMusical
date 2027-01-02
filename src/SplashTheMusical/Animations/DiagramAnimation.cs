@@ -113,6 +113,9 @@ public sealed record AnimationTrack
 
 	/// <summary>The time of the last keyframe, or the end of the travel's span.</summary>
 	public TimeSpan End { get; init; }
+
+	/// <summary>Whether this opacity track holds what the drawings and erasings of its link give it, as <see cref="AnimationMessages.LinkTrack"/> does.</summary>
+	internal bool DrawsLink { get; init; }
 }
 
 /// <summary>The properties a track animates. Each is one both players draw the same way.</summary>

@@ -2,7 +2,7 @@
 
 A look decides how STM draws every diagram: its colours, line weights, corners, spacing and the styles of a few class
 names. With no look named, STM draws in the look `stm`, which has mermaid.js's colours and, outside gantt charts, sequence
-diagrams, ER diagrams, XY charts and user journeys, its shapes.
+diagrams, ER diagrams, XY charts, user journeys and git graphs, its shapes.
 [The look `mermaid`](#the-default-and-mermaid-js-s-drawing) draws what mermaid.js draws. Every `Mermaid` also knows ten
 looks with a design of their own: three looks each in a light and a dark palette, and four that draw shadows, glows and
 sheens:
@@ -51,7 +51,7 @@ void main() {
 
 | Look | What it draws |
 |---|---|
-| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram, the ER diagram, the XY chart and the user journey. It draws every other type as `mermaid` does |
+| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. It draws every other type as `mermaid` does |
 | `mermaid` | What mermaid.js draws, in every type |
 
 Every look of STM's own draws a gantt chart in the enhanced layout too. Each task's name stands in a column at the left,
@@ -95,6 +95,14 @@ the best and the worst stand out. Comments add what the person said and what wou
 <<< @/.vitepress/theme/diagrams/library-visit.mmd{mermaid}
 
 <LookDiagram look="calm" diagram="library" />
+
+A git graph is drawn in the enhanced layout too. A branch is a lane with its name at its start, and the lane is free again
+once the branch is merged. No label is turned, and none touches a line. Comments say what a branch is for and when a commit
+was made, and add a note. When every commit has a date, the lanes stand to scale and a long wait is a break:
+
+<<< @/.vitepress/theme/diagrams/shop-release.mmd{mermaid}
+
+<LookDiagram look="calm" diagram="release" />
 
 [The enhanced layouts](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/enhanced-diagrams.md#each-types-words)
 list the words of each type.

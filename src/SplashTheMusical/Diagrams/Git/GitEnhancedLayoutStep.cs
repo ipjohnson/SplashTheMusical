@@ -53,6 +53,9 @@ internal static class GitEnhancedLayoutStep
 	private const double LeastStep = 28;
 	private const double SignGap = 5;
 
+	/// <summary>The gap between a sign and its label beside an upright lane, where a ring around the sign stands.</summary>
+	private const double BesideGap = 9;
+
 	/// <summary>The shortest line from the name of a branch to its first commit.</summary>
 	private const double LeastStart = 15;
 	private const double LaneGap = 10;
@@ -400,7 +403,7 @@ internal static class GitEnhancedLayoutStep
 				frame = FrameLayout.Of(words, width + (2 * margin), height + (2 * margin), _colors.Tones, _family, _measurer, _checkpoint);
 			}
 
-			var drawing = new GitLaneDrawing(frame, _colors, Math.Min(_context.Look.CornerRadius ?? 4, 10));
+			var drawing = new GitLaneDrawing(frame, _colors, Math.Min(_context.Look.CornerRadius ?? 4, 10), _upright);
 			Draw(drawing, frame.PictureX + margin, frame.PictureY + margin);
 			return new GitLayout(frame.Width, _conf.UseMaxWidth ?? true ? null : frame.Height, new SvgViewBox(0, 0, frame.Width, frame.Height)) { Enhanced = drawing };
 		}
@@ -1070,7 +1073,7 @@ internal static class GitEnhancedLayoutStep
 					: (_names[branch.Index]?.Width ?? 0, _names[branch.Index]?.Height ?? 0);
 				if (width > 0 && _upright)
 				{
-					under[lane] = Math.Max(under[lane], Reach + SignGap + width);
+					under[lane] = Math.Max(under[lane], Reach + BesideGap + width);
 				}
 				else if (width > 0)
 				{
@@ -1083,7 +1086,7 @@ internal static class GitEnhancedLayoutStep
 				var commit = _history.Commits[i];
 				if (commit.Rank >= row.Start && commit.Rank <= row.End && _blocks[i].Width > 0)
 				{
-					under[commit.Branch.Lane] = Math.Max(under[commit.Branch.Lane], Reach + SignGap + (_upright ? _blocks[i].Width : _blocks[i].Height));
+					under[commit.Branch.Lane] = Math.Max(under[commit.Branch.Lane], Reach + (_upright ? BesideGap + _blocks[i].Width : SignGap + _blocks[i].Height));
 				}
 			}
 
@@ -1153,9 +1156,10 @@ internal static class GitEnhancedLayoutStep
 
 			var onward = new HashSet<(int Row, int Lane, int Track)>();
 
-			void Line(GitLinkKind kind, string? id, string color, List<Stop> stops)
+			void Line(GitLinkKind kind, string owner, bool isStart, string color, List<Stop> stops)
 			{
 				var points = new List<(double X, double Y)>();
+				var path = new GitPath(kind, owner, isStart, [points], color);
 				for (var i = 0; i < stops.Count; i++)
 				{
 					var stop = stops[i];
@@ -1165,20 +1169,16 @@ internal static class GitEnhancedLayoutStep
 						{
 							var end = Point(row, _rows[row].Length - OnwardWidth, Across(row, stop.Lane, stop.Track));
 							points.Add(end);
-							drawing.Paths.Add(new GitPath(kind, id, points, color));
-							if (onward.Add((row, stop.Lane, stop.Track)))
-							{
-								drawing.Onward.Add((end.X, end.Y, color));
-							}
-
+							path.Onward.Add((end.X, end.Y, !onward.Add((row, stop.Lane, stop.Track))));
 							points = [Point(row + 1, 0, Across(row + 1, stop.Lane, stop.Track))];
+							path.Runs.Add(points);
 						}
 					}
 
 					points.Add(Point(stop.Row, stop.Along, Across(stop.Row, stop.Lane, stop.Track)));
 				}
 
-				drawing.Paths.Add(new GitPath(kind, id, points, color));
+				drawing.Paths.Add(path);
 			}
 
 			Stop Dot(GitHistoryCommit commit) => new(_rowOf[commit.Rank], _at[commit.Rank], commit.Branch.Lane);
@@ -1226,7 +1226,7 @@ internal static class GitEnhancedLayoutStep
 					}
 
 					stops.Add(to);
-					Line(kind, GitAnimation.ArrowId(link.From.Data.DrawnId, link.To.Data.DrawnId), _colors.Of(link.Via).Line, stops);
+					Line(kind, GitAnimation.ArrowId(link.From.Data.DrawnId, link.To.Data.DrawnId), false, _colors.Of(link.Via).Line, stops);
 				}
 			}
 
@@ -1240,12 +1240,12 @@ internal static class GitEnhancedLayoutStep
 				var row = _rowOf[rank];
 				var (from, to) = (Point(row, _breakAt[rank], _rows[row].Head), Point(row, _breakAt[rank], _rows[row].Depth));
 				var words = BreakWords(rank);
-				drawing.Breaks.Add(new GitBreak(from, to));
-				drawing.Texts.Add(_upright
+				drawing.Breaks.Add(new GitBreak(_ranks[rank][0].Data.DrawnId, from, to, _upright
 					? new GitText(GitTextKind.Break, words, from.X - SignGap - (WidthOf(words, TextFont(_family)) / 2), from.Y, true)
-					: new GitText(GitTextKind.Break, words, from.X, from.Y - 2 - (TextLine / 2), true));
+					: new GitText(GitTextKind.Break, words, from.X, from.Y - 2 - (TextLine / 2), true)));
 			}
 
+			var lanes = new GitLane?[_history.Branches.Count];
 			foreach (var branch in _history.Branches)
 			{
 				if (branch.Lane < 0)
@@ -1254,7 +1254,8 @@ internal static class GitEnhancedLayoutStep
 				}
 
 				DrawStart(branch, Line);
-				DrawHeaders(drawing, branch, (row, along, across) => Point(row, along, across));
+				lanes[branch.Index] = LaneOf(branch, (row, along, across) => Point(row, along, across));
+				drawing.Lanes.Add(lanes[branch.Index]!);
 			}
 
 			for (var i = 0; i < _history.Commits.Count; i++)
@@ -1262,15 +1263,17 @@ internal static class GitEnhancedLayoutStep
 				var commit = _history.Commits[i];
 				var row = _rowOf[commit.Rank];
 				var (x, y) = Point(row, _at[commit.Rank], _rows[row].Lines[commit.Branch.Lane]);
-				drawing.Dots.Add(new GitDot(commit.Data.DrawnId, SignOf(commit.Data), x, y, _colors.Of(commit.Branch).Line));
+				var dot = new GitDot(commit.Data.DrawnId, SignOf(commit.Data), x, y, _colors.Of(commit.Branch).Line);
+				drawing.Dots.Add(dot);
+				lanes[commit.Branch.Index]?.Dots.Add(dot);
 				var block = _blocks[i];
-				var (blockLeft, blockTop) = _upright ? (x + Reach + SignGap, y - (block.Height / 2)) : (x - (block.Width / 2), y + Reach + SignGap);
-				DrawBlock(drawing, block, blockLeft, blockTop, commit.Branch);
+				var (blockLeft, blockTop) = _upright ? (x + Reach + BesideGap, y - (block.Height / 2)) : (x - (block.Width / 2), y + Reach + SignGap);
+				DrawBlock(dot.Parts, block, blockLeft, blockTop, commit.Branch);
 			}
 		}
 
 		/// <summary>The line of a branch from its name to its first commit, or under the name of a branch without one.</summary>
-		private void DrawStart(GitHistoryBranch branch, Action<GitLinkKind, string?, string, List<Stop>> draw)
+		private void DrawStart(GitHistoryBranch branch, Action<GitLinkKind, string, bool, string, List<Stop>> draw)
 		{
 			var start = _startAt[branch.Index];
 			var stops = new List<Stop>();
@@ -1306,12 +1309,13 @@ internal static class GitEnhancedLayoutStep
 				stops.Add(new(row, Math.Max(start + Bend + Gap, _nameAt[branch.Index] + length), branch.Lane));
 			}
 
-			draw(branch.Commits.Count == 0 || branch.From is not null ? GitLinkKind.Fork : GitLinkKind.Lane, null, _colors.Of(branch).Line, stops);
+			draw(branch.Commits.Count == 0 || branch.From is not null ? GitLinkKind.Fork : GitLinkKind.Lane, branch.Commits.Count > 0 ? branch.Commits[0].Data.DrawnId : GitAnimation.BranchId(branch.Name), true, _colors.Of(branch).Line, stops);
 		}
 
 		/// <summary>Draws what stands at the start of a branch, and its name again in every row its lane goes on in.</summary>
-		private void DrawHeaders(GitLaneDrawing drawing, GitHistoryBranch branch, Func<int, double, double, (double X, double Y)> point)
+		private GitLane LaneOf(GitHistoryBranch branch, Func<int, double, double, (double X, double Y)> point)
 		{
+			var lane = new GitLane(GitAnimation.BranchId(branch.Name), LineOf(branch, point));
 			var first = _startRow[branch.Index];
 			for (var row = first; row < _rows.Count; row++)
 			{
@@ -1328,7 +1332,7 @@ internal static class GitEnhancedLayoutStep
 					if (_names[branch.Index] is { } name)
 					{
 						var (left, bottom) = point(row, along, line - NameLift);
-						DrawPart(drawing, name, left, bottom - name.Height, branch);
+						lane.Later.Add(new GitName(name.Lines, new ShapeBounds(left, bottom - name.Height, left + name.Width, bottom), _colors.Of(branch)));
 					}
 
 					continue;
@@ -1336,18 +1340,38 @@ internal static class GitEnhancedLayoutStep
 
 				if (_upright)
 				{
-					var (x, y) = point(row, along + (header.Height / 2), line + Reach + SignGap);
-					DrawBlock(drawing, header, x, y - (header.Height / 2), branch);
+					var (x, y) = point(row, along + (header.Height / 2), line + Reach + BesideGap);
+					DrawBlock(lane.Parts, header, x, y - (header.Height / 2), branch);
 				}
 				else
 				{
 					var (x, y) = point(row, along, line - NameLift);
-					DrawBlock(drawing, header, x, y - header.Height, branch);
+					DrawBlock(lane.Parts, header, x, y - header.Height, branch);
 				}
 			}
+
+			return lane;
 		}
 
-		private void DrawBlock(GitLaneDrawing drawing, Block block, double left, double top, GitHistoryBranch branch)
+		/// <summary>The box of the line of a lane, from the start of its branch to its last commit or its merge.</summary>
+		private ShapeBounds LineOf(GitHistoryBranch branch, Func<int, double, double, (double X, double Y)> point)
+		{
+			var box = ShapeBounds.None;
+			var first = _startRow[branch.Index];
+			for (var row = first; row < _rows.Count && (row == first || GoesOn(branch, _rows[row].Start)); row++)
+			{
+				var end = branch.End > GitHistory.After(_rows[row].End) ? _rows[row].Length : _at[Math.Clamp(branch.End / 3, _rows[row].Start, _rows[row].End)];
+				foreach (var along in (ReadOnlySpan<double>)[row == first ? _startAt[branch.Index] : 0, end])
+				{
+					var (x, y) = point(row, along, _rows[row].Lines[branch.Lane]);
+					box = box.Add(x, y);
+				}
+			}
+
+			return box;
+		}
+
+		private void DrawBlock(GitParts drawing, Block block, double left, double top, GitHistoryBranch branch)
 		{
 			foreach (var part in block.Parts)
 			{
@@ -1355,14 +1379,15 @@ internal static class GitEnhancedLayoutStep
 			}
 		}
 
-		private void DrawPart(GitLaneDrawing drawing, Part part, double left, double top, GitHistoryBranch branch)
+		private void DrawPart(GitParts drawing, Part part, double left, double top, GitHistoryBranch branch)
 		{
 			var box = new ShapeBounds(left, top, left + part.Width, top + part.Height);
 			var middle = top + (part.Height / 2);
+			drawing.Boxes.Add(box);
 			switch (part.Kind)
 			{
 				case PartKind.Name:
-					drawing.Names.Add(new GitName(GitAnimation.BranchId(branch.Name), part.Lines, box, _colors.Of(branch)));
+					drawing.Name = new GitName(part.Lines, box, _colors.Of(branch));
 					break;
 				case PartKind.Mark:
 					drawing.Marks.Add((part.Number, left + (part.Width / 2), middle));

@@ -28,7 +28,7 @@ public class GitEnhancedTests
 		    merge search id: "Search is in" tag: "v1.1"
 		""";
 
-	private static readonly Mermaid Host = HostOf(EnhancedGitLook.Instance);
+	private static readonly Mermaid Host = new(new MermaidOptions { Limits = ResourceLimits.Unlimited });
 
 	internal static Mermaid HostOf(IDiagramLook look) =>
 		new(new MermaidOptions { Look = look.Name, Limits = ResourceLimits.Unlimited }, looks: [look]);
@@ -74,16 +74,23 @@ public class GitEnhancedTests
 	}
 
 	[VerifyTest]
-	public void TheEnhancedLayoutIsOffUntilALookTurnsItOn()
+	[Row("")]
+	[Row("---\nanimation: build\n---\n")]
+	public void TheDefaultIsTheEnhancedLayoutAndTheLookMermaidIsTheWayBack(string before)
 	{
+		var source = before + Release;
+		var mermaid = Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "mermaid" });
+		mermaid.Should().Contain("commit-bullets");
+		mermaid.Should().NotContain("stm-git");
+
+		var plain = Mermaid.Default.RenderSvg(source);
+		plain.Should().Contain("stm-git-commit");
+		plain.Should().NotContain("commit-bullets");
+		Mermaid.Default.RenderSvg($"{before}%% @look mermaid\n{Release}").Should().Be(mermaid);
 		foreach (var look in StmLook.All)
 		{
-			look.Options.Enhances("gitGraph").Should().BeFalse();
+			look.Options.Enhances("gitGraph").Should().BeTrue(look.Name);
 		}
-
-		var mermaid = Mermaid.Default.RenderSvg(Release, new RenderOptions { Look = "mermaid" });
-		Mermaid.Default.RenderSvg(Release).Should().Be(mermaid);
-		mermaid.Should().NotContain("stm-git");
 	}
 
 	[VerifyTest]
@@ -370,7 +377,7 @@ public class GitEnhancedTests
 	{
 		foreach (var look in StmLook.All)
 		{
-			Draw(Release, HostOf(new EnhancedGitLook("enhanced-" + look.Name, look)), look.Background);
+			Draw(Release, HostOf(look), look.Background);
 		}
 
 		foreach (var (theme, background) in new[] { ("dark", "#333333"), ("forest", "#ffffff"), ("neutral", "#ffffff"), ("base", "#ffffff") })
