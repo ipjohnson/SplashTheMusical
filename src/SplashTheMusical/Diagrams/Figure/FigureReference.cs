@@ -67,7 +67,7 @@ internal static class FigureReference
 	/// <summary>The forms of a line under a <c>route</c>.</summary>
 	internal static readonly (string Form, string Says)[] RouteForms = BuildRouteForms();
 
-	/// <summary>The worked example of a map, a whole source that has no problem but that its route is not drawn.</summary>
+	/// <summary>The worked example of a map, a whole source that has no problem but that the lines of its route are not drawn.</summary>
 	internal const string MapExample = """
 		figure How a book comes to the desk
 		map:
@@ -263,7 +263,7 @@ internal static class FigureReference
 
 	private static (string Form, string Says)[] BuildDetailForms() =>
 	[
-		("name [role, mark]: What it is.\n  Heading: text\n  note: text", "What the block's line in a chain leaves out: brackets, sentence, rows, notes"),
+		("name [role, mark]: What it is.\n  Heading: text\n  note: text", "What the block's own line leaves out: brackets, sentence, rows, notes"),
 	];
 
 	private static string Build()
@@ -279,7 +279,7 @@ internal static class FigureReference
 			stateDiagram-v2 for what goes round between its states and never ends, such as a lock, sequenceDiagram for
 			messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts. Lanes on one clock show how
 			things hold each other up. STM checks them and does not draw them yet, so write a gantt where the picture is needed.
-			A map: shows a system's parts too. STM draws its groups and its parts so far, and not yet the routes through them.
+			A map: shows a system's parts too. STM draws them with the steps of each route under them, and not yet the lines.
 
 			Write what things mean, with no colour, size or position. STM places and draws them.
 			'stm figure --check life.figure' prints each problem and what to write.
@@ -296,7 +296,7 @@ internal static class FigureReference
 			is text and needs no quotes. In it `code` is monospaced and **words** are bold. Headings may be left out. Define
 			only what you use. %% starts a comment line. '%% @look midnight' picks a look.
 			A figure has one of path:, outcomes: with questions:, stages: with track, time with lane, map: with route, and nest.
-			row:, left: and right: go with path:, strip, panels:, count and callout with lane, and blocks: with nest.
+			row:, left: and right: go with path:, strip, panels:, count and callout with lane, and blocks: with map: and nest.
 			A table: goes with a path or with tracks. It has a cell for each track. Under a path every row has as many cells as
 			the first, which may name them.
 			""");
@@ -357,6 +357,7 @@ internal static class FigureReference
 		MockupReference.Lines(page, "  ", """
 			A map needs a route, because the routes place its groups: one column to the right for each group that a step comes
 			to. The parts of a group stand in the order of their lines, so write them in the order the route reaches them.
+			STM numbers the steps, and a step two routes share has one number. A part's rows go under 'blocks:'.
 			""");
 		page.Append('\n');
 		MockupReference.Lines(page, "  ", MapExample);

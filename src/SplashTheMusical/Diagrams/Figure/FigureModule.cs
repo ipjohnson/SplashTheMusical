@@ -8,7 +8,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 /// a figure with a main path, with questions over their outcomes, with tracks on shared stages, with lanes on one clock or
 /// with a map or with blocks inside blocks.
 /// <see cref="FigureLayoutStep"/> lays it out with the frame around it, and <see cref="FigureRenderer"/> draws it, the
-/// same in every look. Lanes are not drawn yet, and neither are the routes of a map.
+/// same in every look. Lanes are not drawn yet, and neither are the lines of a map's routes.
 /// </summary>
 internal sealed class FigureModule : DiagramModule<FigureDocument, FigureLayout>
 {

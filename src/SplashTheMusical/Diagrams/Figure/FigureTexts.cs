@@ -42,6 +42,12 @@ internal enum FigureTextKind
 
 	/// <summary>A cell of the table.</summary>
 	Cell,
+
+	/// <summary>The name of a route, which is bold, and what it shows.</summary>
+	Route,
+
+	/// <summary>What happens at a step of a route.</summary>
+	Step,
 }
 
 /// <summary>A part of a text in one face.</summary>
@@ -282,7 +288,7 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 
 	private static double Size(FigureTextKind kind) => kind switch
 	{
-		FigureTextKind.Name => 14,
+		FigureTextKind.Name or FigureTextKind.Route => 14,
 		FigureTextKind.Mark or FigureTextKind.Note => 11,
 		_ => 12,
 	};

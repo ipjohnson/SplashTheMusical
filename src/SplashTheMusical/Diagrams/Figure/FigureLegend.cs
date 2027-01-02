@@ -36,8 +36,7 @@ internal static class FigureLegend
 		// The value of a role says whether all its blocks are ends, which are pills.
 		var roles = new Dictionary<string, bool>(StringComparer.Ordinal);
 		var marks = new HashSet<string>(StringComparer.Ordinal);
-		var mapped = new List<FigureBlock>();
-		AddParts(document.Map?.Parts ?? [], mapped);
+		var mapped = document.Map?.Blocks() ?? [];
 		foreach (var blocks in new[] { document.Row?.Blocks, document.Path?.Blocks, document.Left?.Blocks, document.Right?.Blocks, document.Outcomes?.Blocks, StationsOf(document), mapped, FigureChains.Blocks(document.Nests) })
 		{
 			foreach (var block in blocks ?? [])
@@ -127,16 +126,6 @@ internal static class FigureLegend
 		}
 
 		return blocks;
-	}
-
-	/// <summary>Adds the blocks of the parts and the groups of a map.</summary>
-	private static void AddParts(List<FigureMapPart> parts, List<FigureBlock> blocks)
-	{
-		foreach (var part in parts)
-		{
-			blocks.Add(part.Block);
-			AddParts(part.Parts, blocks);
-		}
 	}
 
 	private static void AddTrace(List<LegendEntry> entries, DiagramTones tones, FigureColors colors, FigureQuestionsPlaces? places)

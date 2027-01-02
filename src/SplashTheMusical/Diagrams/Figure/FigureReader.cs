@@ -124,7 +124,11 @@ internal ref partial struct FigureReader
 	private readonly Dictionary<FigureBlock, int> _tagLines = [];
 	private readonly Dictionary<FigureBlock, int> _sentenceLines = [];
 
-	// Whether a line of a chain was refused, so that the chains are not as the author meant them.
+	// The blocks of a map whose line has no sentence, which 'blocks:' may give, and the steps of its routes that say nothing.
+	private readonly List<(FigureBlock Block, FigureLine Line)> _unsaid = [];
+	private readonly List<(FigureMapStep Step, FigureLine Line)> _unsaidSteps = [];
+
+	// Whether a line of a chain or of a map was refused, so that a block may be missing that the author meant.
 	private bool _hasRefusedNested;
 
 	private FigureReader(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -276,6 +280,7 @@ internal ref partial struct FigureReader
 		ReadLanes();
 		ReadRoutes();
 		ReadDetails();
+		WarnOfUnsaid();
 		WarnOfNestedWithoutSentence();
 		CheckChains();
 		if (!_mayHaveArrangement && !_hasTwoArrangements)
@@ -357,7 +362,7 @@ internal ref partial struct FigureReader
 		FigureArrangement.Questions => "'outcomes:' or 'questions:'",
 		FigureArrangement.Tracks => "'stages:', a 'track' or 'table:'",
 		FigureArrangement.Lanes => "a 'lane', the 'strip', a 'count' or 'panels:'",
-		FigureArrangement.Map => "'map:' or a 'route'",
+		FigureArrangement.Map => "'map:', a 'route' or 'blocks:'",
 		FigureArrangement.Nest => "a 'nest' or 'blocks:'",
 		_ => "'path:', 'left:' or 'right:'",
 	};
@@ -667,18 +672,7 @@ internal ref partial struct FigureReader
 		{
 			Error(
 				FigureProblems.TwoArrangements,
-				$"'blocks:' goes with 'nest', and the '{Word(_arrangementLine).ToString()}' of line {_arrangementLine.Line} makes this another figure. Write 'Heading: text' on indented lines under the block itself.",
-				line,
-				line.Start,
-				word.Length);
-			return;
-		}
-
-		if (word.SequenceEqual(FigureSyntax.Details) && _arrangement == FigureArrangement.Map && !_hasTwoArrangements)
-		{
-			Error(
-				FigureProblems.NotBuilt,
-				"'blocks:' goes with 'nest', and says no more about the parts of a map yet. Write what a part does after its name, and the rest as a 'note:' on an indented line under it.",
+				$"'blocks:' goes with 'map:' and with 'nest', and the '{Word(_arrangementLine).ToString()}' of line {_arrangementLine.Line} makes this another figure. Write 'Heading: text' on indented lines under the block itself.",
 				line,
 				line.Start,
 				word.Length);
@@ -700,7 +694,7 @@ internal ref partial struct FigureReader
 		{
 			Error(
 				FigureProblems.TwoArrangements,
-				$"'table:' stands under a 'path:' or under tracks, and the '{Word(_arrangementLine).ToString()}' of line {_arrangementLine.Line} makes this a map, which has none. Write what it says as a 'note:' under a part or under 'notes:'.",
+				$"'table:' stands under a 'path:' or under tracks, and the '{Word(_arrangementLine).ToString()}' of line {_arrangementLine.Line} makes this a map, which has none. Write what a row says under the name of its part in 'blocks:'.",
 				line,
 				line.Start,
 				word.Length);
@@ -717,7 +711,7 @@ internal ref partial struct FigureReader
 		var first = Word(_arrangementLine).ToString();
 		Error(
 			FigureProblems.TwoArrangements,
-			$"'{word.ToString()}' and the '{first}' of line {_arrangementLine.Line} belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout', 'map:' with 'route', or 'nest' with 'blocks:'. A 'table:' goes with the first and the third. Write two figures.",
+			$"'{word.ToString()}' and the '{first}' of line {_arrangementLine.Line} belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout', 'map:' with 'route' and 'blocks:', or 'nest' with 'blocks:'. A 'table:' goes with the first and the third. Write two figures.",
 			line,
 			line.Start,
 			word.Length);

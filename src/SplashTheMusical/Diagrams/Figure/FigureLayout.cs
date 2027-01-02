@@ -168,7 +168,7 @@ internal static class FigureLayoutStep
 		{
 			context.Report(new MermaidDiagnostic(
 				DiagnosticSeverity.Warning,
-				"STM places a map by its routes and draws its groups and its parts, and does not draw the routes yet. Write a 'flowchart' where a reader needs to see the way now.",
+				"STM draws the parts of a map and writes the steps of its routes under them, and does not draw the lines of the steps yet. Write a 'flowchart' where a reader needs to see the way now.",
 				document.Routes[0].Line,
 				document.Routes[0].Column)
 			{ Code = FigureProblems.NotBuilt, Length = FigureSyntax.Route.Length });

@@ -301,7 +301,7 @@ public class FigureNestTests
 	[Row("blocks:\n  note: Text.", "14:3: error InvalidIndent: A note about a block has more indent than the block's name, and stands on a line under it.")]
 	[Row("blocks: More\n  bell", "13:9: error InvalidLine: 'blocks:' has no text. Write the name of each block on an indented line under it.")]
 	[Row("table:\n  Cut: twice", "13:1: error TwoArrangements: 'table:' stands under a 'path:' or under tracks, and the 'nest' of line 4 makes this a figure of blocks inside blocks. Write what a row says under the name of its block in 'blocks:'.")]
-	[Row("path:\n  a: A.", "13:1: error TwoArrangements: 'path' and the 'nest' of line 4 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout', 'map:' with 'route', or 'nest' with 'blocks:'. A 'table:' goes with the first and the third. Write two figures.")]
+	[Row("path:\n  a: A.", "13:1: error TwoArrangements: 'path' and the 'nest' of line 4 belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', 'questions:' with 'outcomes:' and 'trace', 'stages:' with 'track', 'time' with 'lane', 'strip', 'panels:', 'count' and 'callout', 'map:' with 'route' and 'blocks:', or 'nest' with 'blocks:'. A 'table:' goes with the first and the third. Write two figures.")]
 	public void AnErrorStopsARenderAndSaysWhatToWrite(string lines, string expected)
 	{
 		var (document, problems) = FigureReaderTests.Parse(Start + lines + "\n");
@@ -316,7 +316,7 @@ public class FigureNestTests
 	[Row("nest\n  a: A.", "2:1: warning OneChain: The figure has one chain, which is a tree. Write a 'treeView-beta' or a 'mindmap' for it, or a second 'nest' for the other things that one of its blocks sits in.")]
 	[Row("nest\n  a: A.\nnest\n  b: B.", "4:1: warning NoSharedBlock: No block sits in both chains, so they do not meet. Write the name of the block that they have in common in both, or write two figures.")]
 	[Row("nest\n  a: A.\n    c\nnest\n  b [end]\n    c", "4:5: warning NoSentence: The block 'c' has no sentence. Say in one sentence what it is, here or under its name in 'blocks:'.")]
-	[Row("path:\n  a: A.\nblocks:\n  a:\n    H: t", "4:1: error TwoArrangements: 'blocks:' goes with 'nest', and the 'path' of line 2 makes this another figure. Write 'Heading: text' on indented lines under the block itself.")]
+	[Row("path:\n  a: A.\nblocks:\n  a:\n    H: t", "4:1: error TwoArrangements: 'blocks:' goes with 'map:' and with 'nest', and the 'path' of line 2 makes this another figure. Write 'Heading: text' on indented lines under the block itself.")]
 	[Row("nest\n  a: A.\n    s: S.\n      x: X.\nnest\n  b: B.\n    s\n    x", "9:5: error TwoHolders: 'x' sits in 's' on line 5 and in 'b' here. 's' sits in both chains already, and so does all that is in it. Write 'x' in one chain alone, or under the same block in both.")]
 	[Row("nest\n  A: 1.\n    a: a.\n    b: b.\n  B: 2.\n    c: c.\n    d: d.\nnest\n  C: 3.\n    a\n    c\n  D: 4.\n    b\n    d", "13:3: error TangledChains: 'D' holds 'b' and 'd', and no order of the blocks in both chains keeps it whole with every other block that holds two of them. Leave one of these blocks out of a chain, or write two figures.")]
 	public void AFigureThatLacksAPartSaysSo(string lines, string expected)

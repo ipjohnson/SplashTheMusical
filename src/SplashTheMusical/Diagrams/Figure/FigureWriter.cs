@@ -366,7 +366,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 			Nested(nest.Blocks, Indent, shared);
 		}
 
-		Details(FigureChains.Blocks(document.Nests), shared);
+		Details(FigureChains.Blocks(document.Nests), shared, hasNotes: true);
 	}
 
 	private void Nested(List<FigureNested> blocks, string indent, HashSet<FigureBlock> named)
@@ -381,13 +381,14 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 
 	/// <summary>Writes <c>blocks:</c> with the blocks that have something to say there, or nothing.</summary>
 	/// <param name="named">The blocks whose own line is their name alone, so their role, marks and sentence stand here too.</param>
-	private void Details(List<FigureBlock> blocks, HashSet<FigureBlock> named)
+	/// <param name="hasNotes">Whether the notes stand here, and not under the block's own line.</param>
+	private void Details(List<FigureBlock> blocks, HashSet<FigureBlock> named, bool hasNotes)
 	{
 		var isFirst = true;
 		foreach (var block in blocks)
 		{
 			var head = named.Contains(block) ? Tags(block) + After(block.Sentence) : "";
-			if (head.Length == 0 && block.Rows.Count + block.Notes.Count == 0)
+			if (head.Length == 0 && block.Rows.Count + (hasNotes ? block.Notes.Count : 0) == 0)
 			{
 				continue;
 			}
@@ -399,7 +400,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 			}
 
 			Line(Indent, Names(block) + head);
-			Rows(RowIndent, block, inPath: false);
+			Rows(RowIndent, block, inPath: false, hasNotes);
 		}
 	}
 
@@ -442,14 +443,19 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 				Line(Indent, string.Join(" -> ", step.Stops.ConvertAll(End)) + After(step.Text));
 			}
 		}
+
+		if (document.Map is not null)
+		{
+			Details(document.Map.Blocks(), [], hasNotes: false);
+		}
 	}
 
 	private void MapPart(FigureMapPart part, string indent)
 	{
 		var block = part.Block;
-		if (block.Rows.Count > 0 || (part.Below is not null && indent != Indent))
+		if (part.Below is not null && indent != Indent)
 		{
-			throw new ArgumentException($"The part {block.Display} of a figure's map has rows, which would read as parts inside it, or stands in a group and below another one.", nameof(part));
+			throw new ArgumentException($"The part {block.Display} of a figure's map stands in a group and below another one.", nameof(part));
 		}
 
 		Line(indent, string.Join(" + ", block.Names.ConvertAll(PartName)) + (part.Below is { } below ? FigureSyntax.Below + PartName(new FigureName(below)) : "") + Tags(block) + After(block.Sentence));
@@ -531,7 +537,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		return tags.Count == 0 ? "" : " [" + string.Join(", ", tags) + "]";
 	}
 
-	private void Rows(string indent, FigureBlock block, bool inPath)
+	private void Rows(string indent, FigureBlock block, bool inPath, bool hasNotes = true)
 	{
 		foreach (var row in block.Rows)
 		{
@@ -545,7 +551,10 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 			Row(indent, row);
 		}
 
-		Notes(indent, block.Notes);
+		if (hasNotes)
+		{
+			Notes(indent, block.Notes);
+		}
 	}
 
 	private void Notes(string indent, List<string> notes)

@@ -73,12 +73,12 @@ public class FigureCliTests
 			"a.figure:12:3: error TimeOrder: The span 'waits for printer C' ends at 7 min, before it starts at 10 min. Change one of them.\n");
 	}
 
-	/// <summary>A map is drawn without its routes, which the check and the render say.</summary>
+	/// <summary>A map is drawn without the lines of its routes, which the check and the render say.</summary>
 	[VerifyTest]
 	public void AMapIsCheckedAndFormattedAndDrawn()
 	{
 		var map = FigureCorpusTests.Source("web-shop");
-		const string Warning = "20:1: warning NotBuilt: STM places a map by its routes and draws its groups and its parts, and does not draw the routes yet. Write a 'flowchart' where a reader needs to see the way now.\n";
+		const string Warning = "20:1: warning NotBuilt: STM draws the parts of a map and writes the steps of its routes under them, and does not draw the lines of the steps yet. Write a 'flowchart' where a reader needs to see the way now.\n";
 
 		Run(map, "figure", "--check", "a.figure").Should().Be((0, "a.figure:" + Warning, ""));
 		Run(map.Replace("-> Queue", "-> Quue", StringComparison.Ordinal), "figure", "--check", "a.figure").Should().Be(
