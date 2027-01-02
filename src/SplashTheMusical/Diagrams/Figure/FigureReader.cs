@@ -1170,7 +1170,10 @@ internal ref partial struct FigureReader
 			names.AddRange(_document.Marks.ConvertAll(static mark => mark.Name));
 			if (_arrangement == FigureArrangement.Map)
 			{
-				names.AddRange(Array.ConvertAll(FigureSyntax.ShapeTable, static shape => shape.Word));
+				foreach (var (word, _) in FigureSyntax.ShapeTable)
+				{
+					names.Add(word);
+				}
 			}
 
 			var nearest = Nearest(tag, names);

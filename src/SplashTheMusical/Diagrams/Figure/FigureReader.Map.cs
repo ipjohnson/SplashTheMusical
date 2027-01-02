@@ -107,7 +107,8 @@ internal ref partial struct FigureReader
 		{
 			part.Below = Code(other) ?? other;
 			var start = Skip(below + FigureSyntax.Below.Length, nameEnd);
-			_below.Add((part, line, start, Trim(_source[start..nameEnd]).Length));
+			var length = Trim(_source[start..nameEnd]).Length;
+			_below.Add((part, line, start, length));
 		}
 
 		if (bracket >= 0)
