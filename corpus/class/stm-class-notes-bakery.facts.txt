@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d86673fb10e448a0
+accept	yes
+attribute	Baker	+String name
+attribute	Customer	+String email
+attribute	Customer	+String name
+attribute	Loaf	+Date baked
+attribute	Loaf	+int weight
+attribute	Order	+List<Loaf> loaves
+attribute	Order	+int id
+class	Baker	Baker
+class	Customer	Customer
+class	Loaf	Loaf
+class	Order	Order
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Baker	+bake(Order order) : Loaf
+method	Loaf	+isFresh() : bool
+method	Order	+place() : bool
+namespace	Shop	Baker,Loaf
+note	Order	Mermaid's own note stays here
+relation	Baker	Order	none	arrow	dashed
+relation	Customer	Customer	none	arrow	solid	recommends
+relation	Customer	Order	none	arrow	solid	places	1	0..*
+relation	Order	Loaf	diamond-filled	none	solid	holds	1	1..*
+type	classDiagram

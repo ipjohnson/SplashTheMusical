@@ -60,6 +60,17 @@ public class ClassGeneratorTests
 			.Should().NotBeEmpty("a namespace holds a namespace that holds a namespace");
 
 	[VerifyTest]
+	public void TheNotesStandAboveEveryStatementThatDrawsAPart()
+	{
+		VerifyEquivalent(
+			Statements.Value.Where(s => s.Annotations.Count > 0).Select(s => s.GetType()).ToHashSet(),
+			Statements.Value.Select(s => s.GetType()).Where(t => t != typeof(ClassDirection) && t != typeof(ClassStyleDefinition)).ToHashSet());
+		Statements.Value.OfType<ClassDefinition>().Where(d => d.MemberAnnotations is { Count: > 1 }).Should().NotBeEmpty();
+		Statements.Value.OfType<ClassNamespace>().SelectMany(n => n.Statements).Where(s => s.Annotations.Count > 1).Should().NotBeEmpty();
+		Sample.Value.Where(d => d.DiagramAnnotations.Count == 0 && All(d.Statements).All(s => s.Annotations.Count == 0)).Should().NotBeEmpty();
+	}
+
+	[VerifyTest]
 	public void TheTextHoldsHardCharacters()
 	{
 		var quoted = Statements.Value.OfType<ClassNote>().Select(n => n.Text)

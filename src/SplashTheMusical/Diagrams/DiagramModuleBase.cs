@@ -32,6 +32,37 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	internal virtual bool DrawsFrame(DiagramRenderContext context) => false;
 
 	/// <summary>
+	/// The notes above the statements of <paramref name="document"/>, in source order, each with the element its statement
+	/// draws. <see cref="Rendering.PartMarks"/> draws a numbered mark at each, around the picture of a module that does not
+	/// draw the frame itself. A module whose parser keeps no such note gives none.
+	/// </summary>
+	internal virtual IReadOnlyList<PartNote> PartNotes(MermaidDocument document) => [];
+
+	/// <summary>
+	/// Where the mark of <paramref name="note"/> stands on <paramref name="layout"/>, or <c>null</c> when it draws nothing of
+	/// the element. It is the top right corner of the element's box, or the point where a callout meets an edge. A module
+	/// whose element is not as wide as its box, such as a slice, gives another place.
+	/// </summary>
+	internal virtual MarkPlace? MarkPlace(DiagramLayout layout, DiagramRenderContext context, PartNote note)
+	{
+		ArgumentNullException.ThrowIfNull(note);
+		if (Place(layout, note.Element) is not { } place)
+		{
+			return null;
+		}
+
+		return note.Element.Kind switch
+		{
+			AnimationElementKind.Group => Rendering.MarkPlace.AroundArea(place.Box),
+			_ when place.Anchor is { Width: 0, Height: 0 } point => Rendering.MarkPlace.On(point.MinX, point.MinY),
+			_ => Rendering.MarkPlace.Around(place.Box),
+		};
+	}
+
+	/// <summary>The texts and the shapes of <paramref name="layout"/> that a mark keeps off.</summary>
+	internal virtual MarkSurroundings MarkSurroundings(DiagramLayout layout, DiagramRenderContext context) => new();
+
+	/// <summary>
 	/// Whether an animation block can play on the module's diagrams. A module that sets it gives their scope with
 	/// <see cref="AnimationScope"/>, their natural order with <see cref="NaturalOrder"/> and <see cref="Auto"/>, and what
 	/// its renderer draws of each element with <see cref="Target"/> and <see cref="Place"/>.

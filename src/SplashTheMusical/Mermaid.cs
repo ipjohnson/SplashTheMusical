@@ -452,10 +452,11 @@ public sealed partial class Mermaid : IMermaid
 			: AnimationReader.Read(block, default, null, scope, order, limits, checkpoint);
 	}
 
-	private static AnimationScope ScopeOf(IDiagramModule module, MermaidDocument document)
+	private static AnimationScope ScopeOf(IDiagramModule module, MermaidDocument document, IReadOnlyList<ScopeFollower>? followers = null)
 	{
 		var scope = module is DiagramModuleBase { Animated: true } animated ? animated.AnimationScope(document) : AnimationScope.None(document.DiagramType);
 		scope.Title = document.Title;
+		scope.Follow(followers ?? []);
 		return scope;
 	}
 
@@ -593,11 +594,19 @@ public sealed partial class Mermaid : IMermaid
 			Level = Levels.LevelChoice.Of(options),
 			Played = animationOptions.Enabled && module is DiagramModuleBase { Animated: true, LaysOutPlayed: true } ? capture?.Source ?? chosen : null,
 		};
-		var frame = chosen is { MarksStill: true } || !Plays(module, document, chosen, animationOptions) ? FramedPicture.FrameOf(document, module, context) : null;
+		var still = chosen is { MarksStill: true } || !Plays(module, document, chosen, animationOptions);
+		var frame = still ? FramedPicture.FrameOf(document, module, context) : null;
+		var notes = still ? FramedPicture.NotesOf(document, module, context) : [];
 		context.TitleInFrame = !string.IsNullOrWhiteSpace(frame?.Title);
 		var layout = module.LayoutDocument(document, context);
 		checkpoint.Check();
-		var framed = frame is null ? null : new FramedPicture(frame, layout, context);
+		var marks = notes.Count == 0 ? null : PartMarks.Of(notes, (DiagramModuleBase)module, layout, context);
+		if (marks is not null)
+		{
+			frame = FramedPicture.FrameOf(document, module, context, marks);
+		}
+
+		var framed = frame is null ? null : new FramedPicture(frame, layout, context, marks);
 
 		var svgOutput = options?.Output ?? _options.Output;
 		if (capture is not null && !svgOutput.PresentationAttributes)
@@ -635,6 +644,12 @@ public sealed partial class Mermaid : IMermaid
 			lowered = AnimationFollowers.Lower(lowered, ScopeOf(module, document).Followers, toward);
 		}
 
+		var followers = plays && lowered is not null ? marks?.Followers(ScopeOf(module, document)) : null;
+		if (followers is not null)
+		{
+			lowered = AnimationFollowers.Lower(lowered!, followers, (0, 0));
+		}
+
 		LayerRecording? layers = null;
 		if (capture is not null)
 		{
@@ -656,7 +671,7 @@ public sealed partial class Mermaid : IMermaid
 			? new AttentionDrawing(states, ScopeOf(module, document), element => animated.Place(layout, element), diagram, roles, _textMeasurer, FontFamily(config), all, animated.Texts(layout, context), room)
 			: null;
 		var animation = svg.WritesAnimation && lowered is not null
-			? AnimationStylesheet.Build(lowered, ScopeOf(module, document), Target, id, animationOptions.Autoplay, states, messages, attention?.View)
+			? AnimationStylesheet.Build(lowered, ScopeOf(module, document, followers), Target, id, animationOptions.Autoplay, states, messages, attention?.View)
 			: null;
 		context.Animation = animation;
 		context.Scaled = (animation is not null || capture is not null) && lowered is not null
@@ -693,6 +708,7 @@ public sealed partial class Mermaid : IMermaid
 		var view = AnimationStylesheet.StartGroup(svg, animation?.ViewClass);
 		framed?.StartPicture(svg);
 		module.RenderDocument(document, layout, svg, context);
+		framed?.WriteMarks(svg, animation);
 		framed?.EndPicture(svg);
 		attention?.Write(svg);
 		AnimationStylesheet.EndGroup(svg, view);

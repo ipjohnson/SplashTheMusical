@@ -16,6 +16,9 @@ internal static class AnimationFollowers
 	/// </summary>
 	public static string TextsId(string element) => element + "~texts";
 
+	/// <summary>The id of the follower that holds the numbered marks of the notes about an element.</summary>
+	public static string MarksId(string element) => element + "~marks";
+
 	/// <summary>
 	/// <paramref name="animation"/> with a track per follower after each of its leader's opacity and translate tracks.
 	/// A leader moved <c>d</c> out moves its follower <see cref="Nudge"/> times <c>d</c> over

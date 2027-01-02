@@ -43,6 +43,9 @@ public sealed class ClassLayout : DiagramLayout
 
 	internal FlowchartTitle? Title { get; }
 
+	/// <summary>The box of the text of <see cref="Title"/>, or <c>null</c>.</summary>
+	internal ShapeBounds? TitleBox { get; init; }
+
 	internal FlowchartStyle Style { get; }
 
 	/// <summary>The graph of each call to dagre's <c>layout</c>, in call order.</summary>
@@ -82,13 +85,16 @@ internal static class ClassLayoutStep
 		}
 
 		FlowchartTitle? title = null;
+		ShapeBounds? titleBox = null;
 		if (context.OwnTitle(document.Title) is { Length: > 0 } titleText)
 		{
 			var y = -(state.TitleTopMargin ?? 25);
 			title = new FlowchartTitle(titleText, bounds.MinX + (bounds.Width / 2), y, "classDiagramTitleText");
 			// The styles' .classTitleText rule does not match the title's class, so it takes the diagram's font size.
 			var metrics = context.TextMeasurer.Measure(titleText, new Text.FontSpec(measure.Font.Family, measure.Font.Size));
-			bounds = bounds.Union(new ShapeBounds(title.X - (metrics.Width / 2), y - Math.Floor(metrics.Ascent + 0.5), title.X + (metrics.Width / 2), y + Math.Floor(metrics.Descent + 0.5)));
+			var box = new ShapeBounds(title.X - (metrics.Width / 2), y - Math.Floor(metrics.Ascent + 0.5), title.X + (metrics.Width / 2), y + Math.Floor(metrics.Descent + 0.5));
+			titleBox = box;
+			bounds = bounds.Union(box);
 		}
 
 		var width = bounds.Width + (ViewPadding * 2);
@@ -121,7 +127,10 @@ internal static class ClassLayoutStep
 			title,
 			style,
 			dagre.Inputs,
-			ClassStyles.Classes(data));
+			ClassStyles.Classes(data))
+		{
+			TitleBox = titleBox,
+		};
 	}
 
 	/// <summary>The graph mermaid.js's ELK layout gives ELK for the document.</summary>

@@ -9,7 +9,7 @@ namespace SplashTheMusical.Diagrams.Class;
 /// is when its text reads as the tokens of a name, and otherwise between backquotes. Quoted text writes <c>"</c> as
 /// <c>#quot;</c>, and the text after a colon writes <c>:</c>, <c>;</c> and a line break as <c>#58;</c>, <c>#59;</c>
 /// and a space, which mermaid.js draws as the same text. A name, annotation or class that no text reads back as
-/// itself is refused.
+/// itself is refused. The annotations of a statement and of a member stand above it.
 /// </summary>
 internal static class ClassWriter
 {
@@ -26,6 +26,12 @@ internal static class ClassWriter
 	{
 		foreach (var statement in statements)
 		{
+			if (statement is ClassDirection or ClassStyleDefinition && statement.Annotations.Count > 0)
+			{
+				throw new ArgumentException($"An annotation above a {(statement is ClassDirection ? "direction" : "classDef")} reads back as one of the diagram. Add it to DiagramAnnotations.", nameof(statements));
+			}
+
+			WriteAnnotations(statement.Annotations, output, depth);
 			Indent(output, depth);
 			switch (statement)
 			{
@@ -111,6 +117,14 @@ internal static class ClassWriter
 		}
 	}
 
+	private static void WriteAnnotations(IReadOnlyList<MermaidAnnotation> annotations, StringBuilder output, int depth)
+	{
+		if (annotations.Count > 0)
+		{
+			AnnotationWriter.WriteAbove(output, annotations, ClassNotes.Words, new string(' ', depth * 2));
+		}
+	}
+
 	private static void WriteDefinition(ClassDefinition definition, StringBuilder output, int depth)
 	{
 		if (definition.CssClass is not null && definition.Annotation is not null)
@@ -143,11 +157,20 @@ internal static class ClassWriter
 		}
 
 		output.Append(" {\n");
-		foreach (var member in members)
+		for (var i = 0; i < members.Count; i++)
 		{
+			var member = members[i];
 			if (member.AsSpan().IndexOfAny('{', '}', '\n') >= 0)
 			{
 				throw new ArgumentException($"The member {member} of {definition.Name} holds a brace or a line break.", nameof(definition));
+			}
+
+			foreach (var above in definition.MemberAnnotations ?? [])
+			{
+				if (above.Index == i)
+				{
+					WriteAnnotations(above.Annotations, output, depth + 1);
+				}
 			}
 
 			Indent(output, depth + 1);

@@ -114,20 +114,10 @@ internal static class ErWriter
 
 	private static void WriteAnnotations(IReadOnlyList<MermaidAnnotation> annotations, StringBuilder output, int depth)
 	{
-		if (annotations.Count == 0)
+		if (annotations.Count > 0)
 		{
-			return;
+			AnnotationWriter.WriteAbove(output, annotations, ErAnnotations.Words, new string(' ', depth * 2));
 		}
-
-		for (var i = 0; i < annotations.Count; i++)
-		{
-			if (ErAnnotations.Words.Find(annotations[i].Word) is { OfDiagram: true })
-			{
-				throw new ArgumentException($"'@{annotations[i].Word}' is about the whole diagram, so it reads back as one of the diagram. Add it to DiagramAnnotations.", nameof(annotations));
-			}
-		}
-
-		AnnotationWriter.Write(output, annotations, new string(' ', depth * 2));
 	}
 
 	private static void WriteEntity(ErEntity entity, StringBuilder output, int depth, List<(int Start, int End)> initial)

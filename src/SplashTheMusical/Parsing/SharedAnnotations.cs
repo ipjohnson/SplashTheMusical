@@ -38,7 +38,6 @@ internal static class SharedAnnotations
 		"flowchart-v2" or "flowchart-elk" => Of("A flowchart", Own("view")),
 		"swimlane" => Of("A swimlane diagram"),
 		"stateDiagram" => Of("A state diagram"),
-		"classDiagram" => Of("A class diagram"),
 		"requirement" => Of("A requirement diagram"),
 		"block" => Of("A block diagram"),
 		"c4" => Of("A C4 diagram"),
