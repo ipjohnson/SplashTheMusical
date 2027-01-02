@@ -6,6 +6,7 @@ figure/letter-round
 figure/library-loan
 figure/online-order
 figure/parcel-ways
+figure/photo-sorter
 figure/pull-request
 figure/release-ways
 figure/repair-desk

@@ -34,6 +34,12 @@ internal ref partial struct FigureReader
 				line);
 		}
 
+		if (_document.Nests.Count == 0)
+		{
+			RefuseOutlivesAsName(_document.Roles, "role");
+			RefuseOutlivesAsName(_document.Marks, "mark");
+		}
+
 		var nest = new FigureNest { Heading = TextIn(start, line.End), Line = line.Line, Column = ColumnOf(line, line.Start) };
 		_document.Nests.Add(nest);
 		if (EndOf(index) == index + 1)
@@ -42,6 +48,21 @@ internal ref partial struct FigureReader
 		}
 
 		ReadNested(index, nest.Blocks, [], [], isRefused: false);
+	}
+
+	/// <summary>Adds an error for a definition with the name <c>outlives</c>, which the brackets of every chain's blocks take already.</summary>
+	private readonly void RefuseOutlivesAsName(List<FigureDefinition> definitions, string word)
+	{
+		if (Definition(definitions, FigureSyntax.Outlives) is { } definition)
+		{
+			Problem(
+				DiagnosticSeverity.Error,
+				FigureProblems.DuplicateName,
+				$"'{definition.Name}' says in every '{FigureSyntax.Nest}' already that a block outlives the one that holds it. Give this {word} another name.",
+				definition.Line,
+				definition.Column,
+				definition.Name.Length);
+		}
 	}
 
 	/// <summary>Reads the blocks under a line, each with the blocks in it.</summary>
@@ -218,7 +239,7 @@ internal ref partial struct FigureReader
 		}
 		else if (hasTags && !isFirst)
 		{
-			(block.Role, block.End, block.Wait) = (said.Role, said.End, said.Wait);
+			(block.Role, block.End, block.Wait, block.Outlives) = (said.Role, said.End, said.Wait, said.Outlives);
 			block.Marks.AddRange(said.Marks);
 		}
 

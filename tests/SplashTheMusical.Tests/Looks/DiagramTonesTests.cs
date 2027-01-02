@@ -33,10 +33,10 @@ public class DiagramTonesTests
 
 	private static readonly ColorSchemeLook Dark = new("brand-dark", new ColorScheme("#101418", "#e8e6e3"));
 
-	private static readonly Mermaid Host = new(looks: [Faint, Light, Dark]);
+	internal static readonly Mermaid Host = new(looks: [Faint, Light, Dark]);
 
 	/// <summary>Every look of the core, each theme of the mermaid.js look, and three looks of a host.</summary>
-	private static IEnumerable<(string Name, RenderOptions Options)> Looks =>
+	internal static IEnumerable<(string Name, RenderOptions Options)> Looks =>
 	[
 		.. StmLook.All.Select(l => (l.Name, new RenderOptions { Look = l.Name })),
 		.. ColorSchemeLook.BuiltIn.Append(Light).Append(Dark).Select(l => (l.Name, new RenderOptions { Look = l.Name })),
