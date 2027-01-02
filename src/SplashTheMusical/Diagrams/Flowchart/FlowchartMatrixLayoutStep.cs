@@ -427,7 +427,13 @@ internal sealed class FlowchartMatrixLayoutStep
 				}
 				else
 				{
-					marks.Add(new FrameNote(string.Join("<br>", [.. cell.Labels, .. cell.Notes.ConvertAll(static note => note.Text)]), heading));
+					var texts = new List<string>(cell.Labels);
+					foreach (var note in cell.Notes)
+					{
+						texts.Add(note.Text);
+					}
+
+					marks.Add(new FrameNote(string.Join("<br>", texts), heading));
 				}
 
 				markOf[cell] = marks.Count;

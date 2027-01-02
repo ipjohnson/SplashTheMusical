@@ -68,8 +68,8 @@ internal static class RequirementNotes
 	{
 		RequirementDefinition definition => definition.Name,
 		RequirementElement element => element.Name,
-		RequirementStyle { Ids.Count: > 0 } style => style.Ids[0],
-		RequirementClassAssignment { Ids.Count: > 0 } assignment => assignment.Ids[0],
+		RequirementStyle style when style.Ids.Count > 0 => style.Ids[0],
+		RequirementClassAssignment assignment when assignment.Ids.Count > 0 => assignment.Ids[0],
 		_ => null,
 	};
 

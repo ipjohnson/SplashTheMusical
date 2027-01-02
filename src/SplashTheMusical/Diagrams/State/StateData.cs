@@ -119,11 +119,12 @@ internal sealed class StateData
 			return id;
 		}
 
-		return Nodes[index] switch
+		var node = Nodes[index];
+		return node.Shape switch
 		{
-			{ Shape: "stateStart" } => "Start",
-			{ Shape: "stateEnd" } => "End",
-			var node => Plain(node.Label[0]) is { Length: > 0 } name ? name : id,
+			"stateStart" => "Start",
+			"stateEnd" => "End",
+			_ => Plain(node.Label[0]) is { Length: > 0 } name ? name : id,
 		};
 	}
 
@@ -132,7 +133,7 @@ internal sealed class StateData
 	/// <summary>Keeps the statement of <paramref name="item"/> when it has an annotation above it.</summary>
 	private void Remark(Stmt item, string? node, int edge = -1)
 	{
-		if (item.Source is { Annotations.Count: > 0 } statement)
+		if (item.Source is { } statement && statement.Annotations.Count > 0)
 		{
 			(_remarks ??= []).Add((statement, node, edge));
 		}
@@ -606,7 +607,7 @@ internal sealed class StateData
 				{
 					Remark(child, itemId);
 				}
-				else if (child.Source is { Annotations.Count: > 0 } && StateNotes.StateOf(child.Source) is { } about)
+				else if (child.Source is { } source && source.Annotations.Count > 0 && StateNotes.StateOf(source) is { } about)
 				{
 					Remark(child, about == StateRef.StartOrEnd ? itemId + "_start" : StateLexer.Trim(about).ToString());
 				}
