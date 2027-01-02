@@ -748,7 +748,7 @@ internal static class GitEnhancedLayoutStep
 				return;
 			}
 
-			needed.Sort();
+			needed.Sort(static (a, b) => a.CompareTo(b));
 			_longest = Math.Min(LongestGap * needed[needed.Count / 2], Math.Max(2 * LeastStep, (page ?? double.PositiveInfinity) / 2));
 			foreach (var (time, length) in gaps)
 			{
@@ -756,7 +756,7 @@ internal static class GitEnhancedLayoutStep
 				scales.Add(_longest / time);
 			}
 
-			scales.Sort();
+			scales.Sort(static (a, b) => a.CompareTo(b));
 			var least = double.PositiveInfinity;
 			var tries = Math.Min(MostScales, scales.Count);
 			for (var i = 0; i < tries; i++)
@@ -821,15 +821,16 @@ internal static class GitEnhancedLayoutStep
 			for (var rank = 0; rank < _history.Ranks; rank++)
 			{
 				_checkpoint.Check();
-				var before = (Over: (double[])_over.Clone(), Under: (double[])_under.Clone(), Floor: _floor, Crossed: _crossed, Last: _last, Since: _since, Head: _head, _rows[^1].Length);
+				var before = (Over: (double[])_over.Clone(), Under: (double[])_under.Clone(), Floor: _floor, Crossed: _crossed, Last: _last, Since: _since, Head: _head);
+				var length = _rows[^1].Length;
 				PlaceRank(rank);
 				if (_rows[^1].Length + OnwardRoom <= most || _rows[^1].Start == rank)
 				{
 					continue;
 				}
 
-				(_over, _under, _floor, _crossed, _last, _since, _head, _rows[^1].Length) = before;
-				_rows[^1].Length += OnwardRoom;
+				(_over, _under, _floor, _crossed, _last, _since, _head) = before;
+				_rows[^1].Length = length + OnwardRoom;
 				_rows[^1].End = rank - 1;
 
 				// The time goes on over the end of the row.
@@ -1253,7 +1254,7 @@ internal static class GitEnhancedLayoutStep
 				}
 
 				DrawStart(branch, Line);
-				DrawHeaders(drawing, branch, Point);
+				DrawHeaders(drawing, branch, (row, along, across) => Point(row, along, across));
 			}
 
 			for (var i = 0; i < _history.Commits.Count; i++)

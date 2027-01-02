@@ -331,13 +331,13 @@ internal sealed class GitHistory
 		}
 
 		// The latest time on each day, which a date without a time takes. So the commits of one day stay in order.
-		var latest = new Dictionary<double, double>();
+		var latest = new Dictionary<int, double>();
 		var depths = new int[Commits.Count];
 		var next = 0;
 		foreach (var commit in Commits)
 		{
 			var date = commit.Details.Date!;
-			var time = date.HasTime ? date.Time : Math.Max(date.Time, latest.GetValueOrDefault(JsDate.Day(date.Time), date.Time));
+			var time = date.HasTime ? date.Time : Math.Max(date.Time, latest.GetValueOrDefault((int)JsDate.Day(date.Time), date.Time));
 			var first = next;
 			for (; next < Links.Count && Links[next].To == commit; next++)
 			{
@@ -353,7 +353,8 @@ internal sealed class GitHistory
 			}
 
 			commit.Time = time;
-			latest[JsDate.Day(time)] = Math.Max(time, latest.GetValueOrDefault(JsDate.Day(time), time));
+			var day = (int)JsDate.Day(time);
+			latest[day] = Math.Max(time, latest.GetValueOrDefault(day, time));
 		}
 
 		var order = new List<GitHistoryCommit>(Commits);

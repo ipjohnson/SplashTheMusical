@@ -60,8 +60,6 @@ internal sealed class GitDetails
 /// <summary>A <c>@date</c>.</summary>
 internal sealed class GitMoment(double time, bool hasTime)
 {
-	private static readonly string[] _months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
 	/// <summary>The milliseconds from 1970, to the start of the day for a date without a time.</summary>
 	public double Time { get; } = time;
 
@@ -72,11 +70,27 @@ internal sealed class GitMoment(double time, bool hasTime)
 	/// <summary>The date as a reader sees it, such as <c>Feb 9</c>, <c>Feb 9, 2027</c> or <c>Feb 9, 14:30</c>.</summary>
 	public string Words(bool withYear)
 	{
-		var day = $"{_months[(int)JsDate.Month(Time)]} {JsNumber.ToString(JsDate.Date(Time))}";
+		var day = $"{Month((int)JsDate.Month(Time))} {JsNumber.ToString(JsDate.Date(Time))}";
 		var year = withYear ? $", {JsNumber.ToString(Year)}" : "";
 		var clock = HasTime ? $", {TwoDigits(JsDate.Hours(Time))}:{TwoDigits(JsDate.Minutes(Time))}" : "";
 		return day + year + clock;
 	}
+
+	private static string Month(int month) => month switch
+	{
+		0 => "Jan",
+		1 => "Feb",
+		2 => "Mar",
+		3 => "Apr",
+		4 => "May",
+		5 => "Jun",
+		6 => "Jul",
+		7 => "Aug",
+		8 => "Sep",
+		9 => "Oct",
+		10 => "Nov",
+		_ => "Dec",
+	};
 
 	private static string TwoDigits(double number) => (number < 10 ? "0" : "") + JsNumber.ToString(number);
 
@@ -85,12 +99,10 @@ internal sealed class GitMoment(double time, bool hasTime)
 	{
 		const double Hour = 3_600_000;
 		const double Minute = 60_000;
-		var (count, name) = (to - from) switch
-		{
-			>= JsDate.MsPerDay => (JsDate.Day(to) - JsDate.Day(from), "day"),
-			>= Hour and var time => (Math.Floor((time / Hour) + 0.5), "hour"),
-			var time => (Math.Floor((time / Minute) + 0.5), "minute"),
-		};
+		var time = to - from;
+		var (count, name) = time >= JsDate.MsPerDay ? (JsDate.Day(to) - JsDate.Day(from), "day")
+			: time >= Hour ? (Math.Floor((time / Hour) + 0.5), "hour")
+			: (Math.Floor((time / Minute) + 0.5), "minute");
 		return $"{JsNumber.ToString(count)} {name}{(count == 1 ? "" : "s")}";
 	}
 }
