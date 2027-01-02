@@ -111,7 +111,8 @@ jobs:
       - name: Call the library from C
         if: runner.os != 'Windows'
         run: |
-          library=$(find .artifacts/python/native -name 'SplashTheMusical.Native.so' -o -name 'SplashTheMusical.Native.dylib')
+          # macOS has the symbols in a folder .dSYM, which holds a file of the library's name.
+          library=$(find .artifacts/python/native -maxdepth 2 -type f \( -name '*.so' -o -name '*.dylib' \))
           cc -std=c11 -Wall -Wextra -Werror bindings/c/example.c "$library" -Wl,-rpath,"$(dirname "$PWD/$library")" -o .artifacts/example
           printf 'flowchart TD\n  A --> B\n' | .artifacts/example | grep -q '^<svg '
           if printf 'no diagram' | .artifacts/example; then exit 1; fi

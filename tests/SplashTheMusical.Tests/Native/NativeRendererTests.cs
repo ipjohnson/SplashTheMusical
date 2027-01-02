@@ -60,7 +60,7 @@ public class NativeRendererTests
 	];
 
 	[VerifyTest]
-	[RowSource(nameof(OptionRows))]
+	[RowSource(nameof(OptionRows), DeterministicReplay = true)]
 	public void AnOptionDrawsAsItsRenderOption(string source, string json, RenderOptions options) =>
 		Svg(source, json).Should().Be(Mermaid.Default.RenderSvg(source, options));
 
