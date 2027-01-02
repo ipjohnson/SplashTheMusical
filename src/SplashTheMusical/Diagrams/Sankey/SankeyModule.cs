@@ -8,7 +8,8 @@ namespace SplashTheMusical.Diagrams.Sankey;
 /// The sankey diagram of <c>packages/mermaid/src/diagrams/sankey</c>: the detector <c>/^\s*sankey(-beta)?/</c> of
 /// <c>sankeyDetector.ts</c>, the parser of <see cref="SankeyParser"/> and the writer of <see cref="SankeyWriter"/>, the
 /// layout of <see cref="SankeyLayoutStep"/> and the renderer of <see cref="SankeyRenderer"/>, which port
-/// <c>sankeyRenderer.ts</c>.
+/// <c>sankeyRenderer.ts</c>. In a look that enhances the type, <see cref="SankeyEnhancedLayoutStep"/> and
+/// <see cref="SankeyEnhancedRenderer"/> draw it.
 /// </summary>
 public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>
 {
@@ -52,12 +53,25 @@ public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>
 
 	public override void Write(SankeyDocument document, StringBuilder output) => SankeyWriter.Write(document, output);
 
+	internal override bool DrawsFrame(DiagramRenderContext context) => context.Look.Enhances(DiagramType);
+
 	/// <summary>Fails where <c>sankeyRenderer.ts</c>'s <c>draw</c> fails: where d3-sankey throws, as on links that hold a cycle.</summary>
-	public override SankeyLayout Layout(SankeyDocument document, DiagramRenderContext context) => SankeyLayoutStep.Run(document, context);
+	public override SankeyLayout Layout(SankeyDocument document, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		return DrawsFrame(context) ? SankeyEnhancedLayoutStep.Run(document, context) : SankeyLayoutStep.Run(document, context);
+	}
 
 	public override void Render(SankeyDocument document, SankeyLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
+		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(context);
+		if (layout.Enhanced is { } enhanced)
+		{
+			SankeyEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			return;
+		}
+
 		SankeyRenderer.Render(layout, svg, context.Animation, context.States, context.Messages);
 	}
 }

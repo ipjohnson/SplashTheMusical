@@ -21,6 +21,9 @@ public sealed class SankeyLayout : DiagramLayout
 	internal string LabelDy { get; init; } = "0.35em";
 
 	internal IReadOnlyList<SankeyLinkDrawing> Links { get; init; } = [];
+
+	/// <summary>The sankey in the enhanced layout, or <c>null</c> in mermaid.js's. The other parts are empty with it.</summary>
+	internal SankeyLaneDrawing? Enhanced { get; init; }
 }
 
 /// <summary>A <c>g.node</c> and its <c>rect</c>, from d3-sankey's <c>x0</c>, <c>y0</c>, <c>x1</c> and <c>y1</c>.</summary>

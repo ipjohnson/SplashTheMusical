@@ -695,7 +695,8 @@ and a kind with the tone `other` dash-dotted. Every other edge is solid.
 ## The parts of a chart
 
 The slices of a pie, the nodes of a sankey and the sections of a timeline are areas that stand side by side. `PartColors` in
-`src/SplashTheMusical/Rendering` gives them their colours. No type draws with it yet.
+`src/SplashTheMusical/Rendering` gives them their colours. [The sankey's layout](#the-sankeys-layout) draws with it, and no look turns
+that on yet.
 
 - **The colours are the ten that mermaid.js gives a sankey's nodes**, in their order and in every look, because the owner
   chose that scheme. After ten they start again. On a dark background a colour is made lighter until it has a contrast of 3
@@ -1254,6 +1255,45 @@ stands before an earlier one, and when a break does not say its time. The unit t
 - **With `parallelCommits`** only commits of one date stand side by side.
 - **A merged branch goes on to its merge**, so its lane shows how long it lived.
 - **A graph in rows goes on with the time.** What a gap has at the end of a row counts for the start of the next one.
+
+### The sankey's layout
+
+`SankeyEnhancedLayoutStep` and `SankeyEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Sankey` draw it, with the title and the
+frame's words. No look turns it on yet, so every look draws mermaid.js's layout. The drawing is plain: each node has one colour,
+and a flow has its source's.
+
+- **Each node has room for its name and its value.** A source's name is at the left of its bar and a last node's at the right.
+  Any other name stands over its bar, at the side where it covers the least of the flows. No name touches another one or a bar,
+  but one may stand on a flow.
+- **A name wraps and is never cut.** A word is broken only where it is wider than the widest distance of two columns, which is
+  200. The value follows the last word, or stands under it. The names of the nodes from 12 percent of the largest value are bold.
+- **A value has up to four digits that count**, and a comma before each three digits: 1,392, 204.5, 26.86 and 0.13. A whole
+  number keeps all its digits. mermaid.js rounds to hundredths.
+- **A node stands in the column after the last one that feeds it.** One that feeds none stands in the last column, and a source in
+  the column before the first node it feeds.
+- **A flow over several columns has a lane in each one between**, so it goes around the bars there and never behind them.
+- **The order of a column is the one with the least crossing that `SankeyLanes` finds.** It sweeps over the columns from the order
+  of the source and from the largest to the smallest. A crossing costs the width of the thinner flow, so wide flows cross
+  least. Then the bars move, in that order, until the flows are as level as they can be. A tie keeps the order of the source.
+- **All columns have one scale.** A bar is as high as the larger of its two sums, and 2 at least. A flow is 1 high at least.
+- **The picture grows with its nodes.** Two flows take about 360 by 160. The columns stand 150 to 200 apart in a picture of up to
+  1020 in width, and closer, down to 128, where they do not fit it. A sankey of more columns than that is wider. Every further
+  node in a column adds to the height.
+- **A cycle is refused**, with mermaid.js's message.
+
+Of the `sankey` config the layout reads `showValues`, `prefix`, `suffix`, `nodeWidth`, `nodeColors` and `useMaxWidth`.
+`nodeAlignment` counts when the source or the site sets it, and then the columns are d3-sankey's. A `width` or a `height` that is
+set is the least size of the picture, without the words of the frame. `nodePadding` changes nothing, because the names need more
+room, and `linkColor` and `labelStyle` change nothing yet.
+
+A sankey with over 20,000 lanes, such as a chain of 300 nodes whose first one feeds every other, draws the flows past that
+straight to their targets.
+
+`SankeyPicture` in the tests reads the bars, the flows and the names from an SVG. `SankeyEnhancedTests` of the conformance project
+draws the corpus in every look. It fails when a name or a bar is cut or touches another one, when a text has too little contrast,
+when a flow goes behind a bar that it does not end at, when a bar is not as high as the larger of its two sums, and when a node, a
+value or a flow of the source is missing. The unit tests do the same for random sankeys, and draw each one twice to hold that
+the places are the same.
 
 ### The treemap's bars
 
