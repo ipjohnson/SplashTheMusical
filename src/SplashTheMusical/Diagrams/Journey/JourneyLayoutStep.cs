@@ -97,7 +97,7 @@ internal static class JourneyLayoutStep
 			bounds.Insert(0, 0, leftMargin, _actors.Count * 50);
 			var parts = Parts(tasks, leftMargin, bounds);
 
-			var title = document.DiagramTitle ?? document.Title;
+			var title = context.OwnTitle(document.DiagramTitle ?? document.Title);
 			var diagramMarginX = _conf.DiagramMarginX ?? 50;
 			var diagramMarginY = _conf.DiagramMarginY ?? 10;
 			var height = bounds.StopY - bounds.StartY + (2 * diagramMarginY);

@@ -55,7 +55,7 @@ internal static class TreemapLayoutStep
 		var measurer = context.TextMeasurer;
 		var format = TreemapValueFormat.For(treemap.ValueFormat, context.Limits.MaxOutputLength);
 
-		var title = document.DiagramTitle;
+		var title = context.OwnTitle(document.DiagramTitle);
 		var titleHeight = string.IsNullOrEmpty(title) ? 0 : 30;
 		var width = treemap.Width;
 		var height = treemap.Height;

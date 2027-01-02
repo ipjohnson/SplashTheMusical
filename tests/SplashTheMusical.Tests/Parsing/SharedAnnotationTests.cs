@@ -98,16 +98,16 @@ public class SharedAnnotationTests
 	[Row("flowchart TD\n%% @note Hi\nA --> B\n", "2:4: warning: A flowchart does not keep '@note' above a statement yet, so a write leaves it out.")]
 	[Row("flowchart TD\nA --> B\n%% @note Hi\n\n%% plain\n", "3:4: warning: '@note' has no statement under it.")]
 	[Row("flowchart TD\nA --> B\n%% @title\n", "3:4: warning: '@title' takes a text, and none is given.")]
-	[Row("%% @look @title T\nflowchart TD\nA --> B\n", "1:4: warning: '@look' takes the name of a look, and none is given.")]
-	[Row("%% @title One\nflowchart TD\nA --> B\n%% @title Two\n", "1:4: warning: '@title' is given again on line 4, and the last one counts.")]
+	[Row("%% @look @title T\nflowchart TD\nA --> B\n", "1:4: warning: '@look' takes the name of a look, and none is given.", "%% @title T\n")]
+	[Row("%% @title One\nflowchart TD\nA --> B\n%% @title Two\n", "1:4: warning: '@title' is given again on line 4, and the last one counts.", "%% @title Two\n")]
 	[Row("%% @title a %%{ }\nflowchart TD\nA --> B\n", "1:11: warning: '@title' holds '%%{', which starts a directive, so a write leaves it out.")]
-	public void AProblemIsAWarningAndTheDiagramDraws(string source, string warning)
+	public void AProblemIsAWarningAndTheDiagramDraws(string source, string warning, string drawn = "")
 	{
 		var (_, warnings) = Parse(source);
 
 		warnings.Should().Equal([warning]);
 		var plain = string.Join('\n', source.Split('\n').Where(line => !line.StartsWith("%%", StringComparison.Ordinal)));
-		Mermaid.Default.RenderSvg(source).Should().Be(Mermaid.Default.RenderSvg(plain));
+		Mermaid.Default.RenderSvg(source).Should().Be(Mermaid.Default.RenderSvg(drawn + plain));
 	}
 
 	/// <summary>The types with words of their own in <c>docs/enhanced-diagrams.md</c>, and those words.</summary>

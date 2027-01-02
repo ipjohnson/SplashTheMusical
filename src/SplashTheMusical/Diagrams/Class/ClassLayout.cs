@@ -82,12 +82,12 @@ internal static class ClassLayoutStep
 		}
 
 		FlowchartTitle? title = null;
-		if (!string.IsNullOrEmpty(document.Title))
+		if (context.OwnTitle(document.Title) is { Length: > 0 } titleText)
 		{
 			var y = -(state.TitleTopMargin ?? 25);
-			title = new FlowchartTitle(document.Title, bounds.MinX + (bounds.Width / 2), y, "classDiagramTitleText");
+			title = new FlowchartTitle(titleText, bounds.MinX + (bounds.Width / 2), y, "classDiagramTitleText");
 			// The styles' .classTitleText rule does not match the title's class, so it takes the diagram's font size.
-			var metrics = context.TextMeasurer.Measure(document.Title, new Text.FontSpec(measure.Font.Family, measure.Font.Size));
+			var metrics = context.TextMeasurer.Measure(titleText, new Text.FontSpec(measure.Font.Family, measure.Font.Size));
 			bounds = bounds.Union(new ShapeBounds(title.X - (metrics.Width / 2), y - Math.Floor(metrics.Ascent + 0.5), title.X + (metrics.Width / 2), y + Math.Floor(metrics.Descent + 0.5)));
 		}
 
