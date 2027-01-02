@@ -613,3 +613,7 @@ class/parser-classdiagram-styles-007	pass
 class/parser-classdiagram-styles-008	pass
 class/parser-classdiagram-styles-009	pass
 class/parser-classdiagram-styles-010	pass
+class/stm-class-notes-bakery	fail
+class/stm-class-notes-dark	fail
+class/stm-class-notes-long	fail
+class/stm-class-notes-small	pass

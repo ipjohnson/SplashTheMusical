@@ -1,4 +1,5 @@
 using SplashTheMusical.Diagrams.Figure;
+using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Tests.Figure;
 
@@ -25,6 +26,7 @@ internal static class FigureLayoutCheck
 			? (Blocks(questions), Texts(questions), Lines(questions))
 			: (Blocks(layout.Places), Texts(layout.Places), Lines(layout.Places));
 		var problems = Problems(blocks, pictureTexts, lines, layout.Places.Rules, layout.Places.Width, layout.Places.Height);
+		problems.AddRange(LaneProblems(layout.Places));
 		problems.AddRange(GroupProblems(layout.Places));
 		FigureBox OnCanvas(FigureBox box) => new(box.X + layout.Left, box.Y + layout.Top, box.Width, box.Height);
 		var parts = blocks.Select(block => (block.Name, Box: OnCanvas(block.Box)))
@@ -77,8 +79,77 @@ internal static class FigureLayoutCheck
 		return problems;
 	}
 
-	public static List<string> Problems(FigurePlaces places) =>
-		[.. Problems(Blocks(places), Texts(places), Lines(places), places.Rules, places.Width, places.Height), .. GroupProblems(places)];
+	public static List<string> Problems(FigurePlaces places)
+	{
+		var problems = Problems(Blocks(places), Texts(places), Lines(places), places.Rules, places.Width, places.Height);
+		problems.AddRange(LaneProblems(places));
+		problems.AddRange(GroupProblems(places));
+		return problems;
+	}
+
+	/// <summary>What is wrong inside a bar, where a text has to keep to it and off the hatch, and where a line of the clock meets a text.</summary>
+	private static List<string> LaneProblems(FigurePlaces places)
+	{
+		var problems = new List<string>();
+		if (places.Lanes is not { } lanes)
+		{
+			return problems;
+		}
+
+		foreach (var bar in lanes.Bars)
+		{
+			var held = InBar(bar).ToList();
+			for (var i = 0; i < held.Count; i++)
+			{
+				var (name, box) = held[i];
+				var end = bar.Span.Block.Wait ? bar.HatchFrom : bar.Span.End is null ? bar.Box.Right - ClockBar.ToothDepth : bar.Box.Right;
+				if (box.X < bar.Box.X || box.Right > end || box.Y < bar.Box.Y || box.Bottom > bar.Box.Bottom)
+				{
+					problems.Add($"{name} leaves the room in the bar '{bar.Span.Name}'");
+				}
+
+				problems.AddRange(held.Skip(i + 1).Where(other => Overlap(box, other.Box)).Select(other => $"{name} covers {other.Name}"));
+			}
+		}
+
+		foreach (var number in lanes.Numbers.Where(number => number.IsInBar))
+		{
+			var bar = Single(lanes.Bars, bar => Overlap(bar.Box, number.Box));
+			problems.AddRange(InBar(bar).Where(text => Overlap(text.Box, number.Box)).Select(text => $"{text.Name} covers the number {number.Number}"));
+			if (number.Box.X < bar.Box.X || number.Box.Right > bar.Box.Right || number.Box.Y < bar.Box.Y || number.Box.Bottom > bar.Box.Bottom)
+			{
+				problems.Add($"the number {number.Number} leaves the bar '{bar.Span.Name}'");
+			}
+		}
+
+		var texts = Texts(places).Concat(Blocks(places).Where(block => block.Name.StartsWith("the number", StringComparison.Ordinal)).Select(block => (block.Name, block.Box))).ToList();
+		foreach (var piece in lanes.Grid.SelectMany(line => line.Pieces()))
+		{
+			var box = new FigureBox(piece[0].X, piece[0].Y, 0, piece[1].Y - piece[0].Y);
+			problems.AddRange(texts.Where(text => Overlap(text.Item2, box)).Select(text => $"{text.Item1} covers a line of the clock"));
+		}
+
+		return problems;
+	}
+
+	/// <summary>The sign, the marks and the texts of a span by whether they stand in its bar.</summary>
+	private static IEnumerable<(string Name, FigureBox Box)> InBar(FigureLaneBar bar, bool isInside = true)
+	{
+		if (bar.HoldsName == isInside && bar.Sign is { } sign)
+		{
+			yield return ($"the sign of '{bar.Span.Name}'", sign);
+		}
+
+		foreach (var mark in bar.Marks.Where(_ => bar.HoldsName == isInside))
+		{
+			yield return ($"the mark '{mark.Name}' of '{bar.Span.Name}'", mark.Box);
+		}
+
+		foreach (var label in bar.Labels.Where(label => (label.Text.Kind == FigureTextKind.Span ? bar.HoldsName : bar.HoldsWords) == isInside))
+		{
+			yield return ($"the text '{Text(label.Text)}'", label.Box);
+		}
+	}
 
 	/// <summary>
 	/// What is wrong with the groups of a map: one over another that does not stand in it, a part or a group in the one it
@@ -279,6 +350,13 @@ internal static class FigureLayoutCheck
 			}
 		}
 
+		if (places.Lanes is { } lanes)
+		{
+			lanes.Bars.ForEach(bar => blocks.Add(($"the bar '{bar.Span.Name}'", bar.Box, false, 3)));
+			lanes.Moments.ForEach(moment => blocks.Add(("the diamond of a moment", moment.Box, true, 0)));
+			blocks.AddRange(lanes.Numbers.Where(number => !number.IsInBar).Select(number => ($"the number {number.Number}", number.Box, false, number.Box.Height / 2)));
+		}
+
 		return blocks;
 	}
 
@@ -390,6 +468,7 @@ internal static class FigureLayoutCheck
 			route.Steps.ForEach(step => Add(step.Label));
 		}
 
+		places.Lanes?.Bars.ForEach(bar => texts.AddRange(InBar(bar, isInside: false)));
 		return texts;
 	}
 
@@ -462,6 +541,11 @@ internal static class FigureLayoutCheck
 
 	private static string Name(FigureEdge edge)
 	{
+		if (edge is FigureChain { Stops.Count: 0 })
+		{
+			return $"the moment '{edge.Text}'";
+		}
+
 		static string Ends(IEnumerable<FigureEnd> ends) => string.Join(", ", ends.Select(end => end.Kind == FigureEndKind.Any ? "any" : string.Join(" + ", end.Names)));
 		return edge is FigureJoin join
 			? $"{Ends(join.Members.Select(member => member.End))} -> {Ends(join.Leaving.Select(leaving => leaving.End).Prepend(join.Target!))}"

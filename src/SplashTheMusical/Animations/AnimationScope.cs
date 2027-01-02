@@ -481,6 +481,15 @@ internal sealed class AnimationScope
 	/// <summary>The elements that play another element's tracks, such as a pie's legend entries, in the order they are drawn.</summary>
 	public IReadOnlyList<ScopeFollower> Followers { get; private set; } = [];
 
+	/// <summary>Adds <paramref name="followers"/> after the scope's own <see cref="Followers"/>.</summary>
+	public void Follow(IReadOnlyList<ScopeFollower> followers)
+	{
+		if (followers.Count > 0)
+		{
+			Followers = [.. Followers, .. followers];
+		}
+	}
+
 	/// <summary>
 	/// The layers a module draws only for an animation whose tracks name them, such as a mockup's pointer and the focus
 	/// ring of each control. A target names one by its exact id alone, and no part, order, focus or suggestion of the

@@ -502,8 +502,8 @@ internal static class FigureProblems
 	public const string UnknownKey = "UnknownKey";
 
 	/// <summary>
-	/// What STM reads and does not draw yet: lanes, of which <c>stm figure --check</c> warns, or the lines of a map's
-	/// routes, of which a render does.
+	/// What STM reads and does not draw yet: a part of lanes, of which <c>stm figure --check</c> warns, or the lines of a
+	/// map's routes, of which a render does.
 	/// </summary>
 	public const string NotBuilt = "NotBuilt";
 	public const string UnknownRole = "UnknownRole";

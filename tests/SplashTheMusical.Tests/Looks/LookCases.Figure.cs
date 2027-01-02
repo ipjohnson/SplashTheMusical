@@ -42,6 +42,18 @@ public static partial class LookCases
 		+ "table: In words\n  It takes: 3 days | `10 min`\nnotes:\n  Spare keys: One stays at the desk.\n";
 
 	/// <summary>
+	/// A figure of lanes with every part they can draw: named rows and none, spans that overlap, a wait, one that runs on, a
+	/// role, a mark, texts in a bar, beside one and under the picture, moments that lead up, down and nowhere, and notes.
+	/// </summary>
+	public const string FigureLanes =
+		"figure Who waits for a key\nsubtitle: A house with one locksmith.\nrole work = active: someone works on it\nmark form: Needs a form\ntime 08:00 .. 09:00, tick 10 min\n"
+		+ "lane The desk: One porter\n  asks for a key [wait] 08:05 .. 08:20: The tenant has **three** keys.\n  asks again [wait, form] 08:10 .. 08:48\n  signs 08:48 .. 08:50: In the book `keys`.\n"
+		+ "  at 08:20 -> The shop: a new key\n  note: It opens at eight.\n"
+		+ "lane The shop\n  Front\n    cuts the key [work] 08:20 .. 08:32: From the pattern.\n    cuts it again [work] 08:36 .. 08:46\n  Back: The store\n    looks for a blank [work, form] 08:32 .. 08:36: There is one left.\n    counts the blanks 08:50 ..\n"
+		+ "  fail at 08:32: it snaps\n  at 08:46 -> The desk: it fits\n"
+		+ "notes:\n  Spare keys: One stays at the desk.\nsource: The notice at the desk\nleftout: The front door\n";
+
+	/// <summary>
 	/// A map with every part it can draw: a heading, a group in a group, a group with a role, one below another, a part in
 	/// no group, a store, a folder, an end, a role, a mark, notes and rows of a group and of a part, and a step of two routes.
 	/// </summary>
@@ -71,6 +83,7 @@ public static partial class LookCases
 		cases.Add(("figure", Figure));
 		cases.Add(("figure-questions", FigureQuestions));
 		cases.Add(("figure-tracks", FigureTracks));
+		cases.Add(("figure-lanes", FigureLanes));
 		cases.Add(("figure-map", FigureMap));
 		cases.Add(("figure-nest", FigureNest));
 	}

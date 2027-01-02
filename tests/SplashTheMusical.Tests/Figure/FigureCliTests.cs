@@ -59,18 +59,29 @@ public class FigureCliTests
 		Run(Questions, "format", "a.figure").Should().Be((0, Questions, ""));
 	}
 
-	/// <summary>The check says what a render would, which refuses the figure, and the other commands read it.</summary>
+	/// <summary>The check names each part that makes a render refuse the figure, and the other commands read it.</summary>
 	[VerifyTest]
-	public void LanesAreCheckedAndFormattedAndNotDrawnYet()
+	public void APartOfLanesThatIsNotDrawnYetIsNamed()
 	{
 		var source = FigureCorpusTests.Source("poster-printers");
 
 		Run(source, "figure", "--check", "a.figure").Should().Be(
-			(0, "a.figure:9:1: warning NotBuilt: STM reads and writes a figure with 'time' and 'lane', and does not draw it yet. Write a 'gantt' where the picture is needed now.\n", ""));
-		Run(source, "render", "a.figure").Should().Be((1, "", "stm: STM parses and writes a figure with 'lane' but does not draw it yet.\n"));
+			(0, string.Concat(new[] { ("11:1", "strip"), ("41:1", "count"), ("45:1", "callout") }.Select(part =>
+				$"a.figure:{part.Item1}: warning NotBuilt: STM reads and writes '{part.Item2}' and does not draw it yet, so it refuses to draw this figure. Leave it out where the picture is needed now.\n")), ""));
+		Run(source, "render", "a.figure").Should().Be((1, "", "stm: STM parses and writes a figure with 'strip', 'count' and 'callout' but does not draw it yet.\n"));
 		Run(source, "parse", "a.figure").Should().Be((0, "", ""));
 		Run(source.Replace(".. 17: 7 min", ".. 7: 7 min", StringComparison.Ordinal), "figure", "--check", "a.figure").Stdout.Should().StartWith(
 			"a.figure:12:3: error TimeOrder: The span 'waits for printer C' ends at 7 min, before it starts at 10 min. Change one of them.\n");
+	}
+
+	[VerifyTest]
+	public void LanesAreCheckedAndFormattedAndDrawn()
+	{
+		var source = FigureCorpusTests.Source("late-ferry");
+
+		Run(source, "figure", "--check", "a.figure").Should().Be((0, "", ""));
+		Run(source, "render", "a.figure").Stdout.Should().Contain("stm-figure-lane");
+		Run(Run(source, "format", "a.figure").Stdout, "render", "a.figure").Should().Be(Run(source, "render", "a.figure"));
 	}
 
 	/// <summary>A map is drawn without the lines of its routes, which the check and the render say.</summary>

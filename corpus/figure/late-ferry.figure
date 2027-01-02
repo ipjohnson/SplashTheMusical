@@ -1,0 +1,34 @@
+figure Why the ferry left eleven minutes late
+subtitle: One quay on a Saturday morning, from the arrival of the ferry to its departure.
+
+role work = active: someone works
+role moving = good: people or cars move
+role stuck = fail: nothing moves, and nobody planned it
+kind starts = good: it starts what runs there
+
+time 08:30 .. 09:20, tick 10 min
+
+lane Ferry: Carries 40 cars and 300 people
+  docking [work] 08:34 .. 08:40
+  cars drive off [moving] .. 08:52: 38 cars, one after the other.
+  waiting for the ramp [stuck, wait] .. 09:03
+  cars drive on [moving] .. 09:11
+  under way [moving] ..
+  starts at 08:40 -> Ramp: the ferry is tied up
+  at 09:00: planned departure
+lane Ramp: One lane, moved by a motor
+  lowered 08:40 .. 08:52
+  jammed [stuck] .. 09:03: A strap of a trailer is in the hinge.
+  lowered .. 09:11
+  fail at 08:52 -> Crew: the alarm sounds
+  starts at 09:03 -> Ferry: the ramp is free
+  note: It takes one car at a time.
+lane Crew: Two people on the quay
+  selling tickets [work] 08:30 .. 08:52
+  cutting the strap [work] .. 09:03
+  letting cars on [work] .. 09:11
+  starts at 09:03 -> Ramp: the strap is out
+
+notes:
+  What changed after it: The crew checks each trailer for loose straps before it drives on.
+leftout: The second ferry, which left on time

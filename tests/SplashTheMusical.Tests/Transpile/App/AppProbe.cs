@@ -61,6 +61,32 @@ internal static class AppProbe
 			  Animal <|-- Dog
 
 			""",
+			// Class with notes on its parts.
+			"""
+			%% @title A bakery's orders
+			classDiagram
+			  %% @note The shop's own part
+			  namespace Shop {
+			    %% @note Made once: A loaf is never changed.
+			    %% @note Ask the baker for the recipe.
+			    class Loaf {
+			      %% @note In grams
+			      +int weight
+			      %% @note Counts the days
+			      +isFresh() bool
+			    }
+			  }
+			  %% @note One customer in nine has two open orders.
+			  Customer "1" --> "0..*" Order : places
+			  Order *-- Loaf
+			  %% @note The same customer can recommend another.
+			  Customer --> Customer : recommends
+			  %% @note A box of its own
+			  note for Order "Closed on Monday"
+			  %% @note Nothing draws it
+			  style Nowhere fill:#f00
+
+			""",
 			// State.
 			"""
 			stateDiagram-v2

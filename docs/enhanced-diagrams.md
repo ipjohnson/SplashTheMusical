@@ -10,7 +10,9 @@ draws a source's own statements, its comments and its animations, and which ever
 `%% @view bars` is drawn as [sorted bars](#the-treemaps-bars) in the same looks, and a flowchart with `%% @view matrix` as
 [a matrix](#the-flowcharts-matrix). Around the picture of
 [every other Mermaid type](#the-frame-of-the-other-types) stand the title, the subtitle, the notes and the sources of its
-comments. The section of each other type's layout says what it draws and whether a look turns it on, and
+comments. In a [class diagram](#class-diagram) a note can also be about one part of the picture, and
+[a numbered mark](#the-marks-on-the-parts-of-a-picture) stands at that part. The section of each other type's layout says
+what it draws and whether a look turns it on, and
 [What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
 and when to write a [figure](figure.md), and it gives the words the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
@@ -60,7 +62,7 @@ Find the question your reader asks. One subject can raise several, and each ques
 | Which states and transitions exist, with no usual way to point out? | A door lock. A parser's states | `stateDiagram-v2` |
 | What does a database hold, and how do its tables relate? | The tables of a shop. A new schema under review | `erDiagram` with [comments](#er-diagram) |
 | When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` with [comments](#gantt-chart) |
-| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock), once it is drawn. Until then `gantt` |
+| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock) |
 | How do several processes differ, stage by stage? | Three ways a parcel is delivered. Two kinds of review | `figure` with [`track`](figure.md#tracks-on-shared-stages) |
 | Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `figure` with [`map:`](figure.md#a-map-with-a-route), once the lines of its routes are drawn. Until then `flowchart` |
 | What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` with [`nest`](figure.md#nesting) |
@@ -225,13 +227,13 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. These are the
-gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. In every other type
-such a note gets a warning, and a write leaves it out, as [What is read now](#what-is-read-now) says.
+gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and the class diagram. In
+every other type such a note gets a warning, and a write leaves it out, as [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph
-read the annotations above their statements. For every other Mermaid type
+The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and the
+class diagram read the annotations above their statements. For every other Mermaid type
 `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram. The parsers of the treemap and
 the flowchart read the same words, and they check the value of `@view` too:
 
@@ -575,6 +577,45 @@ title What fills the disk, in GB
 
 [The treemap's bars](#the-treemaps-bars) says what is drawn.
 
+### Class diagram
+
+A class diagram has no word of its own. It takes the words of every type, and a `@note` above a statement or a member.
+
+```mermaid
+%% @title A bakery's orders
+classDiagram
+    %% @note The shop's own part, which the web page never writes to.
+    namespace Shop {
+        class Loaf {
+            %% @note In grams, before it is baked.
+            +int weight
+            +isFresh() bool
+        }
+    }
+    %% @note Paid first: An order is paid before its loaves are baked.
+    class Order {
+        +int id
+    }
+    %% @note One order in nine has more than ten.
+    Order "1" *-- "1..*" Loaf : holds
+    note for Order "Kept for seven years"
+```
+
+| The note stands above | It is about | Its heading, when it gives none |
+|---|---|---|
+| A `class`, a `style`, a `cssClass`, a `click`, a `link`, a `callback` or an annotation such as `<<interface>> Loaf` | The class. Of several classes, the first one the statement names | The class's label |
+| A member, in a class's body or in its own statement `Loaf : +int weight` | The member | The class and the member, such as `Loaf: int weight` |
+| A relation | The relation | Both classes, and the label when it has one, such as `Order and Loaf: holds` |
+| A `namespace` | The namespace | Its label |
+| A `note` or a `note for` | The box that the statement draws | None |
+| A `direction`, a `classDef`, `accTitle` or `accDescr` | The whole diagram. A write puts it above the keyword line | None |
+
+- **Mermaid's own `note for` stays what it is**, a box in the picture that every host draws. A `@note` is a number in the
+  picture and a text under it.
+- **A note above the `}` of a class or a namespace** has no statement under it, and gets a warning.
+
+[The marks on the parts of a picture](#the-marks-on-the-parts-of-a-picture) says where each number stands.
+
 ### Flowchart
 
 A flowchart takes the words of [every type](#the-words-of-every-type), and one of them asks for another picture of it:
@@ -651,8 +692,8 @@ From top to bottom:
 7. **The left-out line**, which starts with "Left out".
 
 A note about a statement stands beside what the statement draws. When there is no room for it, a numbered mark stands
-there instead, and its text goes to part 5. The numbers follow the reading order of the picture. The author writes no
-number.
+there instead, and its text goes to part 5. In a type without an enhanced layout it is always a mark. The numbers follow
+the reading order of the picture. The author writes no number.
 
 A narrow picture widens to a least width, so the title stays readable. Text wraps and is never cut.
 
@@ -693,6 +734,34 @@ the words `@title`, `@subtitle`, `@note`, `@source` and `@leftout` for the whole
   dimmed, moved or enlarged. [animation.md](animation.md#attention-actions) says what a close focus does there.
 - **A source with none of these words draws the same bytes as without the frame.**
 
+#### The marks on the parts of a picture
+
+A note above a statement in a type without an enhanced layout is a numbered mark at the part the statement draws, with its
+text under the picture. A note with no heading of its own has the part's name as its heading. `PartMarks` in
+`src/SplashTheMusical/Rendering` numbers, places and draws the marks of every such type. The class diagram is the first
+whose parser keeps the notes.
+
+- **A mark stands at the top right corner of its part**, half over the edge. A mark of a class's member stands at the right
+  edge of the class, at the member's row. A mark of a relation stands beside its label, or on the middle of its line when it
+  has none.
+- **Two marks at one part stand side by side**, in the order of the source.
+- **A mark moves along the edge of its part** when it would cover a text, another mark, another part or an arrowhead. When
+  every place covers something, it stands where it covers the least, and a text counts a thousand times as much as a shape.
+- **The numbers follow the order of the picture.** `PartMarks` splits it into rows, each row into columns and so on, and
+  reads them from the top left. A namespace comes before its classes, and a class before its members.
+- **The picture grows for a mark at its edge**, and nothing else in it moves.
+- **In an animation a mark comes and fades with its part**, and stands still while the part is raised. It keeps off the signs
+  that the actions `mark`, `badge`, `count`, `fill`, `cut` and `scale` draw at the parts. The texts under the picture are
+  always shown.
+- **A note about something the picture does not draw**, such as a `style` of a class that no statement adds, keeps its text
+  under the picture, without a number.
+
+A module says what its notes are about, where a mark can stand and what it keeps off, as
+[adding-a-diagram-type.md](adding-a-diagram-type.md) describes.
+
+`PartMarkTests` in the conformance project draws every case of the class corpus with notes above its statements and its
+members, in both outputs. It fails when a mark covers a text or another mark, is cut, or has no text with its number.
+
 `FramedDiagramTests` in the conformance project draws cases of each corpus folder with these words, in every look and both
 outputs. It also holds that no text of a picture is cut with `@title` that is whole without it.
 
@@ -729,7 +798,8 @@ and a kind with the tone `other` dash-dotted. Every other edge is solid.
 ## The parts of a chart
 
 The slices of a pie, the nodes of a sankey and the sections of a timeline are areas that stand side by side. `PartColors` in
-`src/SplashTheMusical/Rendering` gives them their colours. No type draws with it yet.
+`src/SplashTheMusical/Rendering` gives them their colours. [The sankey's layout](#the-sankeys-layout) draws with it, and no look turns
+that on yet.
 
 - **The colours are the ten that mermaid.js gives a sankey's nodes**, in their order and in every look, because the owner
   chose that scheme. After ten they start again. On a dark background a colour is made lighter until it has a contrast of 3
@@ -831,7 +901,8 @@ hold.
 
 - **The names stand in a column at the left.** A name longer than 220, or than a quarter of a wider page, wraps. One long
   word widens the column to 300 before it is broken.
-- **`GanttClock` is the axis**, and it knows nothing of tasks. Its ticks are the finest whose labels have room, and no finer
+- **`GanttClock` is the axis**, and it knows nothing of tasks. [A figure's lanes](figure.md#lanes-and-their-clock) have it
+  too, and `ClockBar` draws the bars, the hatch and the torn edge of both. Its ticks are the finest whose labels have room, and no finer
   than the chart's own times. Where those give fewer than four labels, the next finer ticks are drawn, with a label on every
   second, third or later one. The months stand over the days, the days over the hours and the years over the months. A
   part of a date that the `dateFormat` does not give is not written. The clock is repeated under the rows when they are
@@ -1292,6 +1363,45 @@ stands before an earlier one, and when a break does not say its time. The unit t
 - **A merged branch goes on to its merge**, so its lane shows how long it lived.
 - **A graph in rows goes on with the time.** What a gap has at the end of a row counts for the start of the next one.
 
+### The sankey's layout
+
+`SankeyEnhancedLayoutStep` and `SankeyEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Sankey` draw it, with the title and the
+frame's words. No look turns it on yet, so every look draws mermaid.js's layout. The drawing is plain: each node has one colour,
+and a flow has its source's.
+
+- **Each node has room for its name and its value.** A source's name is at the left of its bar and a last node's at the right.
+  Any other name stands over its bar, at the side where it covers the least of the flows. No name touches another one or a bar,
+  but one may stand on a flow.
+- **A name wraps and is never cut.** A word is broken only where it is wider than the widest distance of two columns, which is
+  200. The value follows the last word, or stands under it. The names of the nodes from 12 percent of the largest value are bold.
+- **A value has up to four digits that count**, and a comma before each three digits: 1,392, 204.5, 26.86 and 0.13. A whole
+  number keeps all its digits. mermaid.js rounds to hundredths.
+- **A node stands in the column after the last one that feeds it.** One that feeds none stands in the last column, and a source in
+  the column before the first node it feeds.
+- **A flow over several columns has a lane in each one between**, so it goes around the bars there and never behind them.
+- **The order of a column is the one with the least crossing that `SankeyLanes` finds.** It sweeps over the columns from the order
+  of the source and from the largest to the smallest. A crossing costs the width of the thinner flow, so wide flows cross
+  least. Then the bars move, in that order, until the flows are as level as they can be. A tie keeps the order of the source.
+- **All columns have one scale.** A bar is as high as the larger of its two sums, and 2 at least. A flow is 1 high at least.
+- **The picture grows with its nodes.** Two flows take about 360 by 160. The columns stand 150 to 200 apart in a picture of up to
+  1020 in width, and closer, down to 128, where they do not fit it. A sankey of more columns than that is wider. Every further
+  node in a column adds to the height.
+- **A cycle is refused**, with mermaid.js's message.
+
+Of the `sankey` config the layout reads `showValues`, `prefix`, `suffix`, `nodeWidth`, `nodeColors` and `useMaxWidth`.
+`nodeAlignment` counts when the source or the site sets it, and then the columns are d3-sankey's. A `width` or a `height` that is
+set is the least size of the picture, without the words of the frame. `nodePadding` changes nothing, because the names need more
+room, and `linkColor` and `labelStyle` change nothing yet.
+
+A sankey with over 20,000 lanes, such as a chain of 300 nodes whose first one feeds every other, draws the flows past that
+straight to their targets.
+
+`SankeyPicture` in the tests reads the bars, the flows and the names from an SVG. `SankeyEnhancedTests` of the conformance project
+draws the corpus in every look. It fails when a name or a bar is cut or touches another one, when a text has too little contrast,
+when a flow goes behind a bar that it does not end at, when a bar is not as high as the larger of its two sums, and when a node, a
+value or a flow of the source is missing. The unit tests do the same for random sankeys, and draw each one twice to hold that
+the places are the same.
+
 ### The treemap's bars
 
 `TreemapBarsLayoutStep` and `TreemapBarsRenderer` in `src/SplashTheMusical/Diagrams/Treemap` draw a treemap with
@@ -1402,7 +1512,7 @@ them.
 | 8 | The words shared with a figure | One meaning and one drawing for each, in [one table](#the-words-shared-with-a-figure) | This document's |
 | 9 | Colours | A closed set of tones that the looks draw | The plan's |
 | 10 | Where a `@note` above a statement is taken | Only in a type whose parser reads annotations | The owner's, Dec 31, 2026, chosen on a card. The card's words were "Limit it: a statement's @note is for the types that read annotations" |
-| 11 | The frame of a type without an enhanced layout | It stands around mermaid.js's own drawing, and `@title` takes the place of the type's title. A `@note` above a statement comes to a type with the step that reads it there | The plan's, which answers what was open question 2 |
+| 11 | The frame of a type without an enhanced layout | It stands around mermaid.js's own drawing, and `@title` takes the place of the type's title. A `@note` above a statement is [a numbered mark at its part](#the-marks-on-the-parts-of-a-picture) in a class diagram, and comes to each other type with the step that reads it there | The plan's, which answers what was open question 2 |
 
 ## Open questions
 

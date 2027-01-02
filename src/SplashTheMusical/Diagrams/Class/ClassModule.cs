@@ -45,6 +45,39 @@ public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		Flowchart.FlowchartRenderer.PlaceOf(((ClassLayout)layout).Root, element, 0, 0);
 
+	internal override IReadOnlyList<PartNote> PartNotes(MermaidDocument document)
+	{
+		var diagram = (ClassDocument)document;
+		return ClassNotes.Any(diagram.Statements) ? ClassData.From(diagram).PartNotes() : [];
+	}
+
+	/// <remarks>A member's mark stands at its row, and a relation's beside its label.</remarks>
+	internal override MarkPlace? MarkPlace(DiagramLayout layout, DiagramRenderContext context, PartNote note)
+	{
+		ArgumentNullException.ThrowIfNull(note);
+		var root = ((ClassLayout)layout).Root;
+		return note.Element.Kind switch
+		{
+			AnimationElementKind.Edge => Flowchart.FlowchartMarks.OfEdge(root, note.Element.Id),
+			AnimationElementKind.Group => Flowchart.FlowchartMarks.OfGroup(root, note.Element.Id),
+			_ when note.Part >= 0 => ClassBox.RowOf(root, note.Element.Id, note.Part),
+			_ => Flowchart.FlowchartMarks.OfNode(root, note.Element.Id),
+		};
+	}
+
+	internal override MarkSurroundings MarkSurroundings(DiagramLayout layout, DiagramRenderContext context)
+	{
+		var drawn = (ClassLayout)layout;
+		var around = new MarkSurroundings();
+		Flowchart.FlowchartMarks.Surround(drawn.Root, around);
+		if (drawn.TitleBox is { } title)
+		{
+			around.Texts.Add(title);
+		}
+
+		return around;
+	}
+
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => ClassStyles.Rules(config);
 
 	public override string DiagramType => "classDiagram";

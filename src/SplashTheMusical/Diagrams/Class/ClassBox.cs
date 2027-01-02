@@ -2,6 +2,7 @@
 // Upstream: packages/mermaid/src/diagrams/class/shapeUtil.ts
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Rough;
+using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Class;
@@ -55,6 +56,17 @@ internal readonly struct ClassBoxLine(string text, bool italic, bool underline =
 /// </summary>
 internal static class ClassBox
 {
+	// The groups of the members and of the methods among the label groups of a class.
+	private const int MemberGroup = 2;
+	private const int MethodGroup = 3;
+
+	/// <summary>
+	/// The place of a numbered mark at a member of the class, or <c>null</c> when the drawing has no such member.
+	/// </summary>
+	/// <param name="index">The index of the member among the members and then the methods.</param>
+	public static MarkPlace? RowOf(FlowchartDrawing drawing, string id, int index) =>
+		FlowchartMarks.OfRow(drawing, id, MemberGroup, index) ?? FlowchartMarks.OfRow(drawing, id, MethodGroup, index - FlowchartMarks.RowsOf(drawing, id, MemberGroup));
+
 	public static void Measure(FlowchartMeasure measure, FlowNode node, ClassBoxContent content)
 	{
 		var html = measure.NodeHtmlLabels;

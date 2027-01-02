@@ -274,11 +274,11 @@ internal static class FigureReference
 
 			Write a figure to explain how something goes from a start to an end when one way is the usual one and other things
 			happen off it, as in a life cycle: that is a path. Write one too for which case leads where: those are questions
-			over their outcomes. Write one to compare processes stage by stage: those are tracks. And write one for what sits
-			inside what when one thing sits in two others at once: that is a nest. Otherwise write a Mermaid type:
-			stateDiagram-v2 for what goes round between its states and never ends, such as a lock, sequenceDiagram for
-			messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts. Lanes on one clock show how
-			things hold each other up. STM checks them and does not draw them yet, so write a gantt where the picture is needed.
+			over their outcomes. Write one to compare processes stage by stage: those are tracks. Write one for how things on one
+			clock hold each other up: those are lanes. STM does not draw their strip, panels:, count and callout yet, so leave
+			those out. And write one for what sits inside what when one thing sits in two others at once: that is a nest.
+			Otherwise write a Mermaid type: stateDiagram-v2 for what goes round between its states and never ends, such as a
+			lock, sequenceDiagram for messages, erDiagram for tables, gantt for dates, and flowchart for a system's parts.
 			A map: shows a system's parts too. STM draws them and lists each route's steps, without lines yet.
 
 			Write what things mean, with no colour, size or position. STM places and draws them.
@@ -357,7 +357,7 @@ internal static class FigureReference
 		MockupReference.Lines(page, "  ", """
 			A map needs a route, because the routes place its groups: one column to the right for each group that a step comes
 			to. The parts of a group stand in the order of their lines, so write them in the order the route reaches them.
-			Shared steps have one number. Rows go in 'blocks:'.
+			Shared steps have one number.
 			""");
 		page.Append('\n');
 		MockupReference.Lines(page, "  ", MapExample);

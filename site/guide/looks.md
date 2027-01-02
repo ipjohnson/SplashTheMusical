@@ -130,6 +130,20 @@ Every other type keeps mermaid.js's layout, and takes the comments of the whole 
 
 <LookDiagram look="calm" diagram="shares" />
 
+In a class diagram a `@note` above a class, a member, a relation or a namespace is about that part. A number stands at the
+part, and the same number stands under the picture with the text:
+
+```mermaid
+classDiagram
+  %% @note A loaf is never changed after it is baked.
+  class Loaf {
+    %% @note In grams.
+    +int weight
+  }
+  %% @note One order in nine has more than ten.
+  Order *-- Loaf : holds
+```
+
 `@title` takes the place of a title that the diagram has in Mermaid's own syntax. A diagram that plays an
 [animation](/guide/animation#a-title-and-notes-around-it) plays it between them.
 

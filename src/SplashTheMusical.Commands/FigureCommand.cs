@@ -74,14 +74,17 @@ internal static class FigureCommand
 			host.WriteStderr($"stm: {name} is the diagram type '{document.DiagramType}' and not a figure. A figure's first line after its front matter is 'figure' and its title.\n");
 			return 1;
 		}
-		else if (document is FigureDocument { Clock: { } clock })
+		else if (document is FigureDocument figure && figure.PartsNotDrawn() is { Count: > 0 } parts)
 		{
-			problems.Add(new MermaidDiagnostic(
-				DiagnosticSeverity.Warning,
-				"STM reads and writes a figure with 'time' and 'lane', and does not draw it yet. Write a 'gantt' where the picture is needed now.",
-				clock.Line,
-				clock.Column)
-			{ Code = FigureProblems.NotBuilt, Length = FigureSyntax.Time.Length });
+			foreach (var part in parts)
+			{
+				problems.Add(new MermaidDiagnostic(
+					DiagnosticSeverity.Warning,
+					$"STM reads and writes '{part.Word}' and does not draw it yet, so it refuses to draw this figure. Leave it out where the picture is needed now.",
+					part.Line,
+					part.Column)
+				{ Code = FigureProblems.NotBuilt, Length = part.Word.Length });
+			}
 		}
 		else if (!HasError(problems))
 		{

@@ -1,0 +1,12 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6558b1bd954df54d
+layout	1
+graph	TB	50	20	50	8	8
+node	AVeryLongNameOfAClassThatHoldsTheYearlyReport		830.078125	135
+node	Station		71.453125	81
+edge	AVeryLongNameOfAClassThatHoldsTheYearlyReport	Station	id_AVeryLongNameOfAClassThatHoldsTheYearlyReport_Station_1	1	1	200	42	10	c
+size	846.078125	324
+place	AVeryLongNameOfAClassThatHoldsTheYearlyReport	423.0390625	75.5	830.078125	135
+place	Station	423.0390625	275.5	71.453125	81
+route	AVeryLongNameOfAClassThatHoldsTheYearlyReport	Station	id_AVeryLongNameOfAClassThatHoldsTheYearlyReport_Station_1	423.0390625	189	423.0390625,143 423.0390625,189 423.0390625,235
